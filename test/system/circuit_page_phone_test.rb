@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: on a phone a circuit's name stays on one line (the font shrinks to fit), the title bands of its
+# On a phone a circuit's name stays on one line (the font shrinks to fit), the title bands of its
 # boxes are darker. Since 2026-12-08 (option B) the figures in "Circuit info" are raised near-black tiles and the box
 # is a grey gradient. The colours apply on computers too.
-# New look (owner's picks CX D and IN C, 2026-12-12): no boxes and no title bands on the circuit page (the info a
+# New look: no boxes and no title bands on the circuit page (the info a
 # dark glass rgb(24 27 31 / 0.88)), and the standings exactly the tournament's. Since 2026-12-24 the box is "About"
 # and has no figures.
 class CircuitPagePhoneTest < ApplicationSystemTestCase
@@ -48,7 +48,7 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_equal "rgba(24, 27, 31, 0.88)", bg.call("[data-circuit-points]")
   end
 
-  # New look (owner's pick CX_STANDINGS, 2026-12-12): the circuit standings are the tournament's, names white and
+  # New look: the circuit standings are the tournament's, names white and
   # semibold.
   test "the standings' names, places and points are white, the names semibold" do
     @circuit.circuit_standings.create!(player: players(:player_one), points: 9, best_result: 9, events_count: 1,
@@ -70,7 +70,7 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_equal ["600"], weights.uniq, "the names are semibold"
   end
 
-  test "on a phone the registered count of the coming events is white (owner, 2026-12-08)" do
+  test "on a phone the registered count of the coming events is white" do
     Tournament.create!(name: "Stage 2", event_organizer: event_organizers(:standard_organizer), circuit: @circuit,
                        state: :registration_open, start_time: 3.weeks.from_now, end_time: 3.weeks.from_now + 8.hours)
     use_phone_viewport(width: 375, height: 812)
@@ -83,7 +83,7 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     assert_equal ["rgb(255, 255, 255)"], colours.uniq
   end
 
-  # Owner, 2026-12-11: no green dot with a halo before the next event's line (and no green edge on it).
+  # No green dot with a halo before the next event's line (and no green edge on it).
   test "the next event line has no green dot" do
     use_phone_viewport(width: 375, height: 812)
     visit circuit_path(@circuit)

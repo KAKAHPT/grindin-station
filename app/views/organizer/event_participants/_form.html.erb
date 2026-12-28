@@ -62,7 +62,7 @@
     </div>
   <% end %>
 
-  <%# No deck here (owner, 2026-12-13): each player gives theirs on the event's You card. %>
+  <%# No deck here (2026-12-13): each player gives theirs on the event's You card. %>
   <%# required: the browser asks for the tick before sending, instead of the form coming back with an error. %>
   <%= f.check_box_with_label :accepted_terms, switch: false, required: true, label: { text: t("organizer.roster.add.terms") } %>
 

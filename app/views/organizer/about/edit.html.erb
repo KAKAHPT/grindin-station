@@ -41,7 +41,7 @@
       </div>
     <% end %>
 
-    <%# Listed in /organizers unless the organizer unticks it (owner, 2026-12-11); their page and events stay public. %>
+    <%# Listed in /organizers unless the organizer unticks it (2026-12-11); their page and events stay public. %>
     <div class="field">
       <%= switch_row f.check_box(:listed, class: "switch"), t("organizer.about.listed"), help: t("organizer.about.listed_help") %>
       <% if !@organizer.listed? || @organizer.hidden_by_admin? %>

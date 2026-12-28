@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-15 (full check, point A): with every module on, the top bar's links broke onto two lines on
+# With every module on, the top bar's links broke onto two lines on
 # tablets and small computers and ran under Sign up and the viewer's picture. Signed in, in Portuguese, the bar
 # needs about 1270 px, so below 1280 px the links live in the menu button's drawer, as on a phone. With Euro and Road
 # to Euro both on, their entry is a button (its label "Euro"), counted with the links.

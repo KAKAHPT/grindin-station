@@ -69,7 +69,7 @@ class ApplicationController < ActionController::Base
   end
 
   # Locale: ?locale= (which is also remembered), else the locale cookie, else the default (English). The browser's
-  # language is not followed: everyone enters in English and picks PT or ES in the top bar (owner, 2026-11-24).
+  # language is not followed: everyone enters in English and picks PT or ES in the top bar (2026-11-24).
   # TODO(user locale): the user's saved preference (users.locale) takes priority here once the column exists.
   # process_action puts the thread's own language back.
   def switch_locale

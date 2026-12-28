@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Organizer mode's menu in the new look (owner's option A "vidro, barra", 2026-12-13, without the white bar before the
+# Organizer mode's menu in the new look (without the white bar before the
 # open page): the side panels' dark glass, the open page a faint white, the + a glass circle, the counts at the right.
 class OrganizerMenuGlassTest < ApplicationSystemTestCase
   GLASS = "rgba(24, 27, 31, 0.92)"

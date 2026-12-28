@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-# Which of the new look's page groups this page is in (owner, 2026-12-12): "event" (a tournament's or a league's own
+# Which of the new look's page groups this page is in (2026-12-12): "event" (a tournament's or a league's own
 # pages), "circuit" or "list" (the event, my events, organizers, decks and rankings lists); nil for every other page.
 # The layouts put it on <body data-look>, and the look's rules at the end of application.css key on it. Only colours
 # and boxes hang on it, never behaviour. A controller may set @page_look (the Settings' live preview draws an event page
-# at an organizer address, owner 2026-12-13).
+# at an organizer address).
 module PageLookHelper
   EVENT_PAGES = %r{\A/(t|leagues)/[^/]}
   CIRCUIT_PAGES = %r{\A/circuits(/|\z)}

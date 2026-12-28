@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Alerts on top of Organizer mode (owner, 2026-12-10): the organizer's unread notices about their events, the ones
+  # Alerts on top of Organizer mode (2026-12-10): the organizer's unread notices about their events, the ones
   # waiting for a decision first, each a click away from the place where it is dealt with.
   class DashboardAlertsTest < ActionDispatch::IntegrationTest
     setup do
@@ -34,7 +34,7 @@ module Organizer
       assert_select "[data-notes-list=needs] .odt-notes-foot a[data-alerts-see-all][href=?]", notifications_path
     end
 
-    test "panel order (owner, 2026-12-16): the head with Create, the counts, the notices, the events, the circuits" do
+    test "panel order: the head with Create, the counts, the notices, the events, the circuits" do
       notice("judge_call", @tournament, 1.minute)
 
       get organizer_root_path

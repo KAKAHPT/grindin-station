@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A web address as people type it, put right (owner, 2026-12-28): "instagram.com/shop" is https://instagram.com/shop.
+# A web address as people type it, put right (2026-12-28): "instagram.com/shop" is https://instagram.com/shop.
 # Anything that does not look like one stays as it was, for the model to refuse.
 module WebAddress
   extend self

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-06: the decklist is a Moxfield link, the commander is picked from the list; players and staff both.
+# The decklist is a Moxfield link, the commander is picked from the list; players and staff both.
 class CommanderEntryTest < ActionDispatch::IntegrationTest
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -18,7 +18,7 @@ class CommanderEntryTest < ActionDispatch::IntegrationTest
     get play_event_path(@tournament.slug)
     assert_select "form[data-decklist-form] [data-commander-fields] input[name='event_participant[commanders][]']",
                   count: 2
-    # Owner, 2026-12-08: a note over the commanders, and the Moxfield box without "(optional)".
+    # A note over the commanders, and the Moxfield box without "(optional)".
     assert_select "[data-commander-fields] [data-commander-note]",
                   text: "If you want to track your commanders, add them here."
     assert_select "form[data-decklist-form] input[placeholder='Moxfield link']"

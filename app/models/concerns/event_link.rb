@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# An event's own address (owner, 2026-12-21): /t/<slug> for a tournament, /leagues/<slug> for a league. Made from the
+# An event's own address (2026-12-21): /t/<slug> for a tournament, /leagues/<slug> for a league. Made from the
 # name when the event is created (Event#populate_slug); the organizer may choose another on the event's form, tidied
 # into letters, digits and hyphens. Every address an event had keeps leading to it (EventOldSlug), so a link already
 # shared never breaks, and no other event can take it.

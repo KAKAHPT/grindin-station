@@ -8,7 +8,7 @@ module Moxfield
 
     def fetch = with_env("MOXFIELD_USER_AGENT" => "MoxKey; test") { Client.fetch("jrEYWVwmNkmcu1ykoAIHBg") }
 
-    # Owner, 2026-12-09: one request per call. Net::HTTP repeats a failed GET once by itself; ours never does, and the
+    # One request per call. Net::HTTP repeats a failed GET once by itself; ours never does, and the
     # request goes out only after the throttle's go (the connection is opened before it).
     test "the request goes out after the go, and Net::HTTP never repeats it" do
       order = []

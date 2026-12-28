@@ -4,7 +4,7 @@ require "test_helper"
 
 module Road
   module Tickets
-    # The organizers pick who holds each ticket of a qualifier (owner, 2026-12-16).
+    # The organizers pick who holds each ticket of a qualifier (2026-12-16).
     class SaveTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength -- every refusal and keep rule
       setup do
         @event = TournamentBuilder.build(players: 6, organizer: event_organizers(:standard_organizer), state: :finished)

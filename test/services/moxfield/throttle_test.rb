@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Moxfield
-  # Owner, 2026-12-09: "1 request a second, with a margin, for everything". The real site and staging share the VPS
+  # "1 request a second, with a margin, for everything". The real site and staging share the VPS
   # (one IP, one clock) but not a database, so each site only starts a call in its own slice of a shared cycle.
   class ThrottleTest < ActiveSupport::TestCase
     test "a call outside its site's window waits for the next window" do

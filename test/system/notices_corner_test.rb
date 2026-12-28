@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24: every short notice shows in the top right corner under the top bar, the same on every page. A
+# Every short notice shows in the top right corner under the top bar, the same on every page. A
 # notice leaves by itself after four seconds, an alert stays until it is closed.
 class NoticesCornerTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   LONG = "A mesa 4 já está fixa para outro jogador. " * 5
@@ -59,7 +59,7 @@ class NoticesCornerTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cl
     assert page.evaluate_script("!document.elementFromPoint(#{spot.join(',')}).closest('#notices')")
   end
 
-  # Owner, 2026-12-27: it was large and had much colour. The colour is only in the symbol.
+  # It was large and had much colour. The colour is only in the symbol.
   test "a small plain box, one line high, the same for both, with a green tick or a red cross" do
     sign_in_as users(:organizer_user)
     show_notices(notice: "Saved.", alert: "Not saved.")

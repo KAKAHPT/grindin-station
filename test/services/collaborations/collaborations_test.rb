@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-21: an event's owner invites other organizer accounts to organize it together, like a circuit's
+# An event's owner invites other organizer accounts to organize it together, like a circuit's
 # partners. The organization accepts or declines from the bell; accepted, it shows beside the host on the event,
 # the event shows on its organizer page and it counts as a circuit partner. With "also give them organizer access"
 # (on by default) accepting puts its person on the event's Staff as an organizer; ending the collaboration takes

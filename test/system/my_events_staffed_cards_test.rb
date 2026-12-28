@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # The events the viewer runs or works at, on /my-events: small cards, three a row on a computer, two on a tablet, one on
-# a phone (owner's option B, 2026-12-23; before, a full-width agenda with the day in a box). The whole card opens the
+# a phone (before, a full-width agenda with the day in a box). The whole card opens the
 # event's organizer side; one without an announced date comes last.
 class MyEventsStaffedCardsTest < ApplicationSystemTestCase
   NAMES = ["Late", "Soon", "To be announced",

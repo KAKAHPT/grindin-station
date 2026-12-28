@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner's pick A, 2026-12-15, computers only (1280 px and up): /events loses its banner, a quiet line invites people
+# Computers only (1280 px and up): /events loses its banner, a quiet line invites people
 # to organize, the filters become a bar held under the top bar (glass only while held), and each group is one
 # sliding row of up to 12 tickets with round arrows and See all. Phones and tablets keep the page as it was.
 class EventsComputerRowsTest < ApplicationSystemTestCase
@@ -70,7 +70,7 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     assert_equal @upcoming.map(&:name), names & @upcoming.map(&:name), "all of them, soonest first"
   end
 
-  # Owner, 2026-12-21 (again, after 2026-12-16): a tournament in the Upcoming row is not shown again in Tournaments.
+  # A tournament in the Upcoming row is not shown again in Tournaments.
   test "computer: a tournament in the Upcoming row is not shown again in the Tournaments row" do
     visit events_path
     tournaments = all("[data-ticket-grid]").find { |grid| grid.has_css?("a[data-row-all][href='#{tournaments_path}']") }

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The circuit card, the owner's option B (2026-12-17), made plainer on 2026-12-20 (owner's option A): under the banner
+# The circuit card, made plainer on 2026-12-20: under the banner
 # the name and organizer, the three figures, then a foot over a hairline with the leader (the champion once over) or
 # the next event, no points and no box, and the state word at its right in a calm colour; the Road to Euro mark
 # (logo and ×N) on the banner when the circuit's qualifiers give tickets. The same card on /circuits, /events and the
@@ -90,7 +90,7 @@ class CircuitCardBTest < ActionDispatch::IntegrationTest
     assert_select "#{@card} [data-road-mark]", count: 0
   end
 
-  # Owner, 2026-12-27: on the organizer's page the figures are words and the Euro tickets are said once, on top.
+  # On the organizer's page the figures are words and the Euro tickets are said once, on top.
   test "the same card on /events, and as a line of words on the organizer's page" do
     stage(start_time: 6.days.from_now).update!(road_ticket_count: 3)
 

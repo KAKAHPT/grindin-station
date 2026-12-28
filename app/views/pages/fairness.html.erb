@@ -1,7 +1,7 @@
 <%# The public seat-fairness report (/fairness): config/seat_fairness.json (real test tournaments, see
     Grindin::SeatReport) rendered as the summary cards, how a tournament's pairings and seats are decided in words (fairness.rules, 2026-12-28: only what the code does; a league says its own on its page)
     and one block per round count (Grindin's weighted seats against the same tables seated at random). Only the
-    essential (owner, 2026-12-28): no note on the method, and the file keeps the figures not shown here. %>
+    essential (2026-12-28): no note on the method, and the file keeps the figures not shown here. %>
 <% content_for :title, t("fairness.title") %>
 <% content_for :description, t("fairness.description") %>
 <% content_for :full_main, "1" %>
@@ -71,7 +71,7 @@
     </section>
   <% end %>
 
-  <%# Smaller tournaments: one piece of information at the foot, no table (owner, 2026-12-28). %>
+  <%# Smaller tournaments: one piece of information at the foot, no table (2026-12-28). %>
   <p class="fr-small" data-small-tournaments><%= t("fairness.small", min: sizes.first, max: sizes.last, rounds: small["rounds"], split: Grindin::SeatReport::SMALL_SPLIT, **@small.transform_values { |rate| percent(rate) }) %></p>
   <p class="mt-4"><%= link_to t("fairness.back"), root_path(locale: params[:locale], anchor: "proof"), class: button_classes(:secondary, size: :sm) %></p>
 </div>

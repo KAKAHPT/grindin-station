@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Registration opens at a set time (owner, 2026-12-17, "Visível, com a hora"): the event is listed with the opening
+# Registration opens at a set time ("Visível, com a hora"): the event is listed with the opening
 # time where Register goes, nobody can register before it, and at that time Register is there by itself.
 class RegistrationOpensAtControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do

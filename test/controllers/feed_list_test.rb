@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The feed as a list (owner's option A, 2026-12-25): results as cards with the winner, one way to write, the bolt
+# The feed as a list (2026-12-25): results as cards with the winner, one way to write, the bolt
 # changed in place, short times, Report and Remove behind the three dots.
 class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
@@ -23,7 +23,7 @@ class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
 
     card = "[data-post='#{result.id}'][data-post-kind=result]"
     assert_select "#{card} h2", text: "#{winner.real_name} won"
-    # The event's Metagame tab: the commanders are what a result makes one want to see (owner, 2026-12-26).
+    # The event's Metagame tab: the commanders are what a result makes one want to see (2026-12-26).
     assert_select "#{card} a[data-row-hit][href=?]", play_metagame_path(@t.slug)
     assert_select "#{card} p a[href=?]", play_metagame_path(@t.slug)
     assert_select "#{card} [data-result-facts]", text: "4 players · Kinnan, Bonder Prodigy"

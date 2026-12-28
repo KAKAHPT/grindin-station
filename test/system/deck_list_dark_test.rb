@@ -17,7 +17,7 @@ class DeckListDarkTest < ApplicationSystemTestCase
   teardown { ENV["MOXFIELD_USER_AGENT"] = @previous_agent }
 
   # The list of My decks opens dark with white letters, under the field, in browsers that let a page style it
-  # (owner, 2026-12-10; Safari and iPhones keep the system's list).
+  # (Safari and iPhones keep the system's list).
   test "the deck list opens dark under its field" do
     Registrations::Enroll.call(event: @event, player: @user.player)
     sign_in_as @user

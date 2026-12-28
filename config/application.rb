@@ -31,7 +31,7 @@ module GrindinStation
 
     # Stored images (covers, avatars, banners) are served by Rails from lasting links the browser keeps, not through
     # a redirect to a disk link that expires after 5 minutes: a phone coming back to an open page asked again for the
-    # expired link and showed a "?" instead of the image (owner, 2026-12-05).
+    # expired link and showed a "?" instead of the image (2026-12-05).
     config.active_storage.resolve_model_to_route = :rails_storage_proxy
     # config.eager_load_paths << Rails.root.join("extras")
   end

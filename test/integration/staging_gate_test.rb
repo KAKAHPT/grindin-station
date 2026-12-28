@@ -28,7 +28,7 @@ class StagingGateTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassL
   end
 
   # An iPhone plays a film through its own media loader, which sends neither the password nor the pass cookie, so the
-  # landing's films and their stills (public on the real site anyway) are served without them (owner, 2026-12-14).
+  # landing's films and their stills (public on the real site anyway) are served without them (2026-12-14).
   test "the site's films and their stills pass without the password; nothing else under them does" do
     %w[/videos/home-tour-6.mp4 /videos/home-tour-6.jpg].each do |path|
       response = @request.get(path)

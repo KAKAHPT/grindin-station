@@ -2,7 +2,7 @@
 
 module Organizer
   # The event's owner invites another organization to organize the event together, or stops it (the Staff page of a
-  # tournament, the Staff tab of a league; owner, 2026-12-21). The organization answers on CollaborationsController.
+  # tournament, the Staff tab of a league). The organization answers on CollaborationsController.
   class EventCollaborationsController < OrganizerController
     require_owner
 
@@ -28,7 +28,7 @@ module Organizer
 
     # By "@handle", else by the organization's shown name (its own, else its person's) as the Staff's list offers
     # it: compared with spaces squeezed (also a no-break space or a person's name saved with extra spaces) and capitals
-    # ignored, so whatever the list offers is found (owner on staging, 2026-12-21); two with the same name ask for the
+    # ignored, so whatever the list offers is found (2026-12-21); two with the same name ask for the
     # handle. Active organizations are few, so they are compared here rather than in SQL.
     def find_organizer(text)
       key = match_key(text)

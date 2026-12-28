@@ -2,7 +2,7 @@
 
 module Circuits
   module Final
-    # Take out (owner, 2026-12-17): the player leaves the final's list (the next one in the standings takes the seat)
+    # Take out (2026-12-17): the player leaves the final's list (the next one in the standings takes the seat)
     # and a standing invitation of theirs to the final is taken back. Never a player already in the final: they drop
     # from its roster. Under the circuit's row lock: taking out twice changes nothing.
     class Remove

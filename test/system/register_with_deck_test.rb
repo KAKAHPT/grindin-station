@@ -16,7 +16,7 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
 
   teardown { ENV["MOXFIELD_USER_AGENT"] = @previous_agent }
 
-  # Register first, then the deck on the You card (owner, 2026-12-10: no deck box before registering).
+  # Register first, then the deck on the You card (no deck box before registering).
   test "register, then pick a deck, see its preview and the notes, save the frozen copy" do
     sign_in_as @user
     visit play_event_path(@event.slug)
@@ -33,14 +33,14 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
       click_button I18n.t("play.events.save")
     end
     assert_selector "[data-you] [data-decklist-submitted]"
-    # "Decklist submitted" in the same soft green as "Registered" (owner, 2026-12-09).
+    # "Decklist submitted" in the same soft green as "Registered" (2026-12-09).
     green = ->(word) { page.evaluate_script("getComputedStyle(document.querySelector('[data-you] #{word}')).color") }
     assert_equal green.call("[data-you-state]"), green.call("[data-decklist-submitted]")
     entry = @event.event_participants.find_by!(player: @user.player)
     assert_equal "4CP", entry.deck_snapshot["name"]
   end
 
-  # Owner, 2026-12-10: "re-import" misled; a Refresh only changes My decks, the event keeps its copy until Save. The
+  # "re-import" misled; a Refresh only changes My decks, the event keeps its copy until Save. The
   # box says so and names the version the event holds under the deck.
   test "a registered player reads Refresh then Save, and which version the event holds" do
     entry = Registrations::Enroll.call(event: @event, player: @user.player)
@@ -50,19 +50,19 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     sign_in_as @user
     visit play_event_path(@event.slug)
     within "[data-you]" do
-      find("[data-you-deck-summary]").click # a submitted deck folds behind its + (owner on staging, 2026-12-17)
+      find("[data-you-deck-summary]").click # a submitted deck folds behind its + (2026-12-17)
       assert_selector "[data-deck-confirm]", text: I18n.t("decks.confirm")
       assert_includes I18n.t("decks.confirm"), "Refresh"
       assert_selector "[data-deck-preview=ready]"
       assert_selector "[data-deck-registered]", text: I18n.t("decks.registered_version", date: "10 Dec 2026, 08:21")
     end
-    # In orange, so it is noticed (owner, 2026-12-10).
+    # In orange, so it is noticed (2026-12-10).
     assert_equal "rgb(255, 189, 122)",
                  page.evaluate_script("getComputedStyle(document.querySelector('[data-deck-registered]')).color")
   end
 
-  # Owner, 2026-12-09, in Chrome: "Paste a Moxfield link" was light grey on the white field and could not be read.
-  # New look (owner's pick C for decklists, 2026-12-12): the field is dark, so the hint is a light grey on it.
+  # "Paste a Moxfield link" was light grey on the white field and could not be read.
+  # New look: the field is dark, so the hint is a light grey on it.
   test "the paste field's hint is a light grey on its dark field" do
     Registrations::Enroll.call(event: @event, player: @user.player)
     sign_in_as @user
@@ -75,7 +75,7 @@ class RegisterWithDeckTest < ApplicationSystemTestCase
     assert_equal ["rgba(255, 255, 255, 0.06)", "rgb(154, 163, 173)"], colours
   end
 
-  # Owner, 2026-12-10: going from My table to the event page, the registered deck flashed. The page came with the
+  # Going from My table to the event page, the registered deck flashed. The page came with the
   # plain frozen copy and then fetched the preview from My decks into its place (art, counts, buttons: another size);
   # coming back, Turbo's stored page showed the preview first, so it went preview, copy, preview. The page now comes
   # with the preview already in the box and fetches nothing, and Refresh still redraws it.

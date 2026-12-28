@@ -3,7 +3,7 @@
 require "test_helper"
 require "old_host_redirect"
 
-# The site's address moves to grindinstation.gg (owner, 2026-12-22): a page opened on an old address answers 301 to
+# The site's address moves to grindinstation.gg (2026-12-22): a page opened on an old address answers 301 to
 # the same page on the main one, so links, bookmarks and search results keep working. What cannot follow a
 # redirect stays where it is: Discord's interactions and sign-in callbacks, the API, the health check, any POST.
 class OldHostRedirectTest < ActiveSupport::TestCase

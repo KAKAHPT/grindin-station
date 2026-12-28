@@ -42,7 +42,7 @@ class SitemapsController < ApplicationController
       .where.not(users: { handle: nil }).pluck("users.handle")
   end
 
-  # Only profiles with something to show (owner, 2026-12-21): public, results shown and at least one finished event
+  # Only profiles with something to show (2026-12-21): public, results shown and at least one finished event
   # played. An empty profile is a thin page with a person's name; its page asks search engines not to list it.
   def public_profiles
     finished = EventParticipant.joins(:event).where(waitlisted: false, events: { state: Tournament.states[:finished] })

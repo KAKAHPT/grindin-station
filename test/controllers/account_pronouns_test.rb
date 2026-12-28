@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Pronouns from a fixed list (owner, 2026-12-12): shown as a small tag after the name in standings and tables.
+# Pronouns from a fixed list (2026-12-12): shown as a small tag after the name in standings and tables.
 class AccountPronounsTest < ActionDispatch::IntegrationTest
   setup do
     @user = users(:player_one)

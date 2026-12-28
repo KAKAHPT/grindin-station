@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-05: on the public event page the decklist field (the You box of a registered player) was nearly the
+# On the public event page the decklist field (the You box of a registered player) was nearly the
 # box's own grey and could not be seen. It is now a clearly lighter
 # grey than its box, with a lighter edge.
 class DecklistFieldTest < ApplicationSystemTestCase
@@ -23,7 +23,7 @@ class DecklistFieldTest < ApplicationSystemTestCase
     assert_lighter_field "[data-you]"
   end
 
-  # The Registration box has no decklist field since 2026-12-10 (owner): the deck comes once registered.
+  # The Registration box has no decklist field since 2026-12-10: the deck comes once registered.
   test "the Registration box has no decklist field" do
     use_phone_viewport
     sign_in_as(users(:organizer_user))

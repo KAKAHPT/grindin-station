@@ -1,4 +1,5 @@
-<%# Account (spec §4): glass boxes and dark glass fields since 2026-12-15 (owner; CSS [data-account] at the end of application.css). %>
+<%# Account (spec §4): glass boxes and dark glass fields since 2026-12-15 (CSS [data-account] at the end of
+    application.css). %>
 <% input = "field-input" %>
 <% field = "field" %>
 <% hint = "form-help" %>
@@ -71,7 +72,7 @@
             <%= f.label :country %>
             <%= f.select :country, country_options(@user.country), { include_blank: "—" }, class: input %>
           </div>
-          <%# Pronouns from a fixed list, shown after the name in standings and tables (owner, 2026-12-12). %>
+          <%# Pronouns from a fixed list, shown after the name in standings and tables (2026-12-12). %>
           <div class="<%= field %>" data-pronouns-field>
             <%= f.label :pronouns %>
             <%= f.select :pronouns, User::PRONOUNS.map { |key| [t("pronouns.#{key}"), key] }, { include_blank: t(".pronouns_none") }, class: input %>
@@ -82,7 +83,7 @@
             <% if Features.on?(:api) %><p class="form-help" data-visibility-api><%= t("api_keys.account") %></p><% end %>
           </div>
         </div>
-        <%# A public profile can keep its results and events to itself (owner, 2026-12-06); shown by default. %>
+        <%# A public profile can keep its results and events to itself (2026-12-06); shown by default. %>
         <%= switch_row f.check_box(:show_results, class: "switch"), t(".show_results"), help: t(".show_results_hint"), bold: true %>
         <%# Moxfield decks (2026-12-09): the registered list goes public when the event ends, unless turned off. %>
         <div id="decklists" data-share-decklists>
@@ -146,7 +147,7 @@
     <div class="p-4 space-y-4">
       <% linkable = OmniauthCallbacksController::PROVIDER_NAMES.select { |provider, _| oauth_enabled?(provider) && !(discord_card && provider == "discord") && @user.identities.none? { |i| i.provider == provider } } %>
       <% if identities.empty? %>
-        <%# A Link button already says that none is linked (owner, 2026-12-24). %>
+        <%# A Link button already says that none is linked (2026-12-24). %>
         <% if linkable.empty? %>
           <p class="<%= hint %>"><%= discord_card ? t(".no_identities_google") : oauth_t("accounts.show.no_identities") %></p>
         <% end %>
@@ -182,7 +183,7 @@
     </div>
   </section>
 
-  <%# cedhpt.com link (owner, 2026-12-11): started from the cedhpt.com player profile, ended here or there. %>
+  <%# cedhpt.com link (2026-12-11): started from the cedhpt.com player profile, ended here or there. %>
   <% cedhpt = @user.cedhpt_link %>
   <section class="card card-soft" data-account-cedhpt>
     <h2 class="card-title"><%= t(".cedhpt_title") %></h2>

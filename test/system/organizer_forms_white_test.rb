@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: on the new tournament, league and circuit forms every text is white, the checkbox labels and the
+# On the new tournament, league and circuit forms every text is white, the checkbox labels and the
 # Back / Cancel link beside the submit button too (labels and help lines: phone_review_white_texts_test).
 class OrganizerFormsWhiteTest < ApplicationSystemTestCase
   WHITE = "rgb(255, 255, 255)"

@@ -70,7 +70,7 @@ class LeagueRegistrationsController < ApplicationController
   private
 
   # A league registered on Discord takes its players there (/register), never here; an online league registered in
-  # its Discord server or another way says so on its page (owner, 2026-12-17).
+  # its Discord server or another way says so on its page (2026-12-17).
   def refuse_off_site
     return if @league.registers_on_site?
 

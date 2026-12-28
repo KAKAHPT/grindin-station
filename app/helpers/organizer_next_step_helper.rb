@@ -2,7 +2,7 @@
 
 # The first block of the organizer's Overview tab: where the event stands and the button of what comes next.
 module OrganizerNextStepHelper
-  # The states that say something nobody could guess under their title (owner, 2026-12-24).
+  # The states that say something nobody could guess under their title (2026-12-24).
   NEXT_WITH_HINT = %w[draft unpublished finished].freeze
 
   # Where the event stands, the first thing on the Overview, with the button of the next step, as { title:, hint:,

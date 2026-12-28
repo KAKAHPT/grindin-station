@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-22: an organizer had an event on their page and 0 on the organizers list. The same figure, place or
+# An organizer had an event on their page and 0 on the organizers list. The same figure, place or
 # list read on two pages has to agree: how many players an event has (EventParticipant.counted), what is past
 # (Event.over) and whose event it is (Event.organized_by).
 class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per figure

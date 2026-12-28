@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The pairings' round button on a phone (owner, 2026-12-13): instead of the row of round buttons, one button that
+# The pairings' round button on a phone (2026-12-13): instead of the row of round buttons, one button that
 # names the round on show ("Round 2 ⌄") and opens every stage under it in the deck picker's dark list. It shares one
 # line with the search, and nothing scrolls sideways. Computers keep the row.
 class PairingsRoundMenuTest < ApplicationSystemTestCase
@@ -39,7 +39,7 @@ class PairingsRoundMenuTest < ApplicationSystemTestCase
     assert_equal "rgba(255, 255, 255, 0.08)", style("[data-round-menu] a[aria-current=page]", "backgroundColor")
   end
 
-  # Owner on an iPhone, 2026-12-13: with the list open the top bar went away and the page would not scroll. The list
+  # With the list open the top bar went away and the page would not scroll. The list
   # is not the Judge Center's sheet: the page behind it scrolls and the top bar stays.
   test "with the list open the page still scrolls and the top bar stays" do
     use_phone_viewport(width: 390, height: 844)
@@ -76,7 +76,7 @@ class PairingsRoundMenuTest < ApplicationSystemTestCase
     assert_current_path(/round=1/)
   end
 
-  # Someone else's change refreshes the pairings by morph; an open list stays open (owner: nobody loses what they do).
+  # Someone else's change refreshes the pairings by morph; an open list stays open (nobody loses what they do).
   test "a live refresh leaves an open list open" do
     use_phone_viewport(width: 390, height: 844)
     visit play_pairings_path(@tournament.slug, round: 2)

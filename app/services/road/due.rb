@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Road
-  # The holders' deadline of a Road to Euro qualifier (owner, 2026-12-16): once it is finished with a ticket still
+  # The holders' deadline of a Road to Euro qualifier (2026-12-16): once it is finished with a ticket still
   # empty, its organizers have PICK_DAYS days to pick, told once by the bell.
   module Due
     extend self

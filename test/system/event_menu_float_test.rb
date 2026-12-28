@@ -10,7 +10,7 @@ class EventMenuFloatTest < ApplicationSystemTestCase
     @tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: 1.hour.ago)
   end
 
-  # Owner on a phone, 2026-12-15: after a pick from the menu the held bar covered the top of the page under it (the
+  # After a pick from the menu the held bar covered the top of the page under it (the
   # league's search), the player's picture rising out of the bar was cut by the top bar, and the dark band behind the
   # bar ended in a hard line. The bar now floats: the picture whole, the page starting clear of the bar, the band
   # fading out with no line.

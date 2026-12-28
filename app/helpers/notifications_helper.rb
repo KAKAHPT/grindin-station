@@ -60,7 +60,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   EVENT_PAGE_KINDS = %w[registered waitlisted waitlist_promoted waitlist_invited event_message
                         saved_few_seats saved_date_announced featured_approved featured_declined].freeze
 
-  # Each kind's group, shown as a coloured symbol before the notice (owner, 2026-12-05).
+  # Each kind's group, shown as a coloured symbol before the notice (2026-12-05).
   NOTIFICATION_GROUPS = {
     "round" => %w[round_published league_table_full],
     "ticket" => %w[registered waitlist_promoted decklist_public featured_requested featured_approved

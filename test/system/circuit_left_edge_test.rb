@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24: the lines of the circuit page's boxes started at four places on a computer and five on a phone, and
+# The lines of the circuit page's boxes started at four places on a computer and five on a phone, and
 # About and Standings were not level. Every line starts on the same left edge now, 16 px inside the page's margin.
 class CircuitLeftEdgeTest < ApplicationSystemTestCase
   EDGES = <<~JS

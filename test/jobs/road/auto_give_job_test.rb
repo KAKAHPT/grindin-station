@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Road
-  # Every hour: deadlines for qualifiers marked after the end, the by-hand notice, Grindin's pick (owner, 2026-12-16).
+  # Every hour: deadlines for qualifiers marked after the end, the by-hand notice, Grindin's pick (2026-12-16).
   class AutoGiveJobTest < ActiveJob::TestCase # rubocop:disable Metrics/ClassLength -- one job, all its steps
     teardown { Features.settings = nil }
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Invitations
-  # "I can't go" (owner, 2026-12-17): the invited player says no. The invitation stays, marked declined, so the
+  # "I can't go" (2026-12-17): the invited player says no. The invitation stays, marked declined, so the
   # organizer sees the answer, the player can no longer register on it (EventInvitation.standing) and, in a circuit's
   # final, the seat passes on (Circuits::FinalList). Under the invitation's row lock: answering twice tells once.
   class Decline

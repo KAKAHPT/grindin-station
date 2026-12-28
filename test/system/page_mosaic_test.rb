@@ -2,14 +2,14 @@
 
 require "application_system_test_case"
 
-# The card mosaic behind every page (.mosaic-bg::before). Owner, 2026-12-05: on a phone the cards no longer showed.
+# The card mosaic behind every page (.mosaic-bg::before). On a phone the cards no longer showed.
 # The page edge's own colour (html.dark) had put the body's grey above the mosaic; the body now isolates, so the
 # mosaic paints over the body's grey again. Phones show it a little stronger (option 2 of 4), wide screens as before.
-# Owner, 2026-12-05: on an iPhone the cards moved a little while scrolling. Sized in % of the screen, the fixed layer
+# On an iPhone the cards moved a little while scrolling. Sized in % of the screen, the fixed layer
 # grew and shrank as Safari's address bar folded, and its tilt turned around a moving centre; it is now sized in lvh
 # (the screen with the bar folded away), which stays the same while the bar moves.
-# New look (owner's pick E, 2026-12-12): the page ground is #1b1e22 and the mosaic shows at 0.06 on every screen.
-# Owner, 2026-12-18: every page as under a dark glass, the mosaic at 0.04 and blurred (page_veil_test.rb).
+# New look (2026-12-12): the page ground is #1b1e22 and the mosaic shows at 0.06 on every screen.
+# Every page as under a dark glass, the mosaic at 0.04 and blurred (page_veil_test.rb).
 class PageMosaicTest < ApplicationSystemTestCase
   MOSAIC = <<~JS
     (() => {
@@ -33,7 +33,7 @@ class PageMosaicTest < ApplicationSystemTestCase
     assert_in_delta 0.04, opacity.to_f, 0.001
   end
 
-  # Owner, 2026-12-16: the social feed had a plain ground, without the card mosaic of the other pages.
+  # The social feed had a plain ground, without the card mosaic of the other pages.
   test "the social feed has the card mosaic of the other pages, on a phone and a wide screen" do
     [[393, 852], [1280, 900]].each do |width, height|
       use_phone_viewport(width: width, height: height)

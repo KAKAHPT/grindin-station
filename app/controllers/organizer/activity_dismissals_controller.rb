@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 module Organizer
-  # The X on a line of What happened (owner, 2026-12-13), like Needs you's: the part is drawn again in place, with its
+  # The X on a line of What happened (2026-12-13), like Needs you's: the part is drawn again in place, with its
   # half of the dashboard's bar (count and latest line). A line returns when something new happens in it
   # (OrganizerActivity, ActivityDismissal). Dismiss all clears by scope: the alerts on needs (the foot of Needs you's
-  # list), every line on happened (the foot of What happened's list), both on anything else (owner, 2026-12-16).
+  # list), every line on happened (the foot of What happened's list), both on anything else (2026-12-16).
   class ActivityDismissalsController < OrganizerController
     include OrganizerAlertStreams
 

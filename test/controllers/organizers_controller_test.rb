@@ -9,7 +9,7 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
     @organizer = EventOrganizer.create!(user: @user)
   end
 
-  # Owner, 2026-12-22: an organizer added to someone else's event had it on their page and 0 events on the list.
+  # An organizer added to someone else's event had it on their page and 0 events on the list.
   test "/organizers counts the events organized with another organizer, and shows the next of them" do
     other = User.create!(name: "Madrid Mana", email_address: "org2-#{SecureRandom.hex(3)}@example.com",
                          password: "password123", handle: "madrid-mana-org")
@@ -67,7 +67,7 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
     assert_select "[data-list-empty]"
   end
 
-  # Owner, 2026-12-11: an organizer may hide from the organizers list; listed unless they say so.
+  # An organizer may hide from the organizers list; listed unless they say so.
   test "an organizer who hid from the list is not on /organizers, and their page still opens" do
     @user.update!(country: "PT")
     other = User.create!(name: "Madrid Mana", email_address: "org2-#{SecureRandom.hex(3)}@example.com",

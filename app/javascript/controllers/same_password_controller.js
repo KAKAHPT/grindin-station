@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 // A new password written twice: says so when the two differ, once the person leaves the second field, and stops saying
-// it as soon as they are the same (owner, 2026-12-28; the page came back with both fields empty). The form does not go
+// it as soon as they are the same (the page came back with both fields empty). The form does not go
 // while they differ.
 export default class extends Controller {
   static targets = ["first", "again", "note"];

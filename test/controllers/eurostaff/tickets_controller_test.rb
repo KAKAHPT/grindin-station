@@ -33,7 +33,7 @@ module Eurostaff
       assert_equal 20, Euro::Ledger.new.pool("PT")
     end
 
-    # Owner, 2026-12-11: a country without a TO said so and gave no way to name one.
+    # A country without a TO said so and gave no way to name one.
     test "the Country Host TO gives a country TO from the line of a country that has none" do
       euro_pool("FR", 5)
       euro_sign_in users(:player_one)

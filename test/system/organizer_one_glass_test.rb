@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Organizer mode wears one dark glass on every page (owner, 2026-12-23): the Create menu of the lists, the league's
+# Organizer mode wears one dark glass on every page (2026-12-23): the Create menu of the lists, the league's
 # Feed and Tables, the Judge Center, Settings and My Subscription still had the old greys.
 class OrganizerOneGlassTest < ApplicationSystemTestCase
   GLASS = "rgba(30, 34, 39, 0.86)"

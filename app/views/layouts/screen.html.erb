@@ -12,7 +12,7 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= page_scripts %>
   </head>
-  <%# The site's card mosaic behind the TV screen too (owner, 2026-12-12). %>
+  <%# The site's card mosaic behind the TV screen too (2026-12-12). %>
   <%= tag.body class: "mosaic-bg h-screen overflow-hidden bg-ground text-ink font-body antialiased", style: mosaic_style do %>
     <%= yield %>
   <% end %>

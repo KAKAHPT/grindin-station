@@ -1,7 +1,7 @@
 <%# Event header card (evhead): the event cover blurred behind (the automatic banner without one, so the page
     matches its ticket on the landing and the lists), the title first
-    (owner, 2026-12-25), one info line, then the state (with · live), the actions on the right (stacked on phones). A
-    share button sits in the top-right corner. No Grindin mark: the top bar has it (owner, 2026-12-23).
+    (2026-12-25), one info line, then the state (with · live), the actions on the right (stacked on phones). A
+    share button sits in the top-right corner. No Grindin mark: the top bar has it (2026-12-23).
     render "shared/event_header", event:, title:, line:, state:, actions: capture { ... }
     Only event is required; title defaults to the event name. The cover is the 960 px variant like the tickets'
     (the original upload when it cannot be resized; EventTicketHelper#ticket_banner picks the fallback art), blurred
@@ -13,7 +13,7 @@
       <div class="evhead-ban" style="background-image: url('<%= event.cover.representable? ? ticket_banner(event, size: 960) : rails_blob_path(event.cover, only_path: true) %>')"></div>
     <% else %>
       <%# Without a cover: the banner the site draws (the mosaic of card arts), as on the event's ticket; the name is
-          the header's own title (owner, 2026-12-11: it showed one lone stock art). %>
+          the header's own title (it showed one lone stock art). %>
       <%= auto_banner(event) %>
     <% end %>
     <div class="evhead-shade"></div>
@@ -32,9 +32,9 @@
       <div class="evhead-actions"><%= actions %></div>
     <% end %>
   </div>
-  <%# In the banner's top-right corner, the bare symbols as on a ticket (owner, 2026-12-23), the same place on every
+  <%# In the banner's top-right corner, the bare symbols as on a ticket (2026-12-23), the same place on every
       page of the event. %>
   <%= share_button(event) %>
-  <%# Saved events (owner, 2026-12-09): beside share, not in Organizer mode. %>
+  <%# Saved events (2026-12-09): beside share, not in Organizer mode. %>
   <% unless organizer_pages? %><div class="save-at-head"><%= save_button(event) %></div><% end %>
 </section>

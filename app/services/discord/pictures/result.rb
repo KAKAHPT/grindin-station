@@ -2,7 +2,7 @@
 
 module Discord
   module Pictures
-    # A league game's result as a picture (the owner's pick C): the winner's registered commander art (else the
+    # A league game's result as a picture: the winner's registered commander art (else the
     # league's cover, else a plain background) with VICTORY, the name, the points won, the new score and place,
     # then the four players with their changes, the league's name and the Grindin mark. A draw says DRAW. Public
     # names only, never an e-mail. In the current locale.

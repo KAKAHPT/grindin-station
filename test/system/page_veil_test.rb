@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-18, set by hand with sliders on the real /events, for the whole site: every page as under a dark glass
+# Every page as under a dark glass
 # (19 % darker, 5 px blur, cards at 5 %), and See all without its box, a little smaller. Done on the ground and the
 # mosaic themselves (no layer over the page): ground #181b1f, cards at 0.04 and blurred 5 px.
 class PageVeilTest < ApplicationSystemTestCase

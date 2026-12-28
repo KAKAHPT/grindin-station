@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-21: the Road page's line under the title and a site admin's Take off the Road.
+# The Road page's line under the title and a site admin's Take off the Road.
 class RoadPagePhoneReviewTest < ApplicationSystemTestCase
   setup do
     upcoming = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
@@ -11,7 +11,7 @@ class RoadPagePhoneReviewTest < ApplicationSystemTestCase
                             country: "ES")
   end
 
-  # Owner on a phone, 2026-12-21: the line under the title reads "Tickets available for the Euro", text alone, with no
+  # The line under the title reads "Tickets available for the Euro", text alone, with no
   # gold box around it.
   test "the line under the title is plain text" do
     use_phone_viewport(width: 390)
@@ -27,7 +27,7 @@ class RoadPagePhoneReviewTest < ApplicationSystemTestCase
     assert_not sub["icon"]
   end
 
-  # Owner on a phone, 2026-12-21: the four figures (qualifier events, tickets, tickets given, players qualified) float
+  # The four figures (qualifier events, tickets, tickets given, players qualified) float
   # with no box, on a phone and on a computer.
   test "the four figures have no box" do
     [[390, 844], [1280, 900]].each do |width, height|
@@ -48,7 +48,7 @@ class RoadPagePhoneReviewTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner on a phone, 2026-12-21: a site admin's Take off the Road had a red dot before the word; only the word now.
+  # A site admin's Take off the Road had a red dot before the word; only the word now.
   test "Take off the Road has no dot" do
     use_phone_viewport(width: 390)
     sign_in_as(users(:admin_user))
@@ -59,7 +59,7 @@ class RoadPagePhoneReviewTest < ApplicationSystemTestCase
     assert_includes ["none", "normal"], dot
   end
 
-  # Owner on a phone, 2026-12-21: Put back (a tournament taken off the Road) loses its green dot too.
+  # Put back (a tournament taken off the Road) loses its green dot too.
   test "Put back has no dot" do
     off = TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
                                   state: :registration_open)

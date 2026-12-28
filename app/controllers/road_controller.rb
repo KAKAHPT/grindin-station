@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# /road-to-euro (owner, 2026-12-16): the Road to the cEDH European Championship. ?tab=events|qualified, the events
+# /road-to-euro (2026-12-16): the Road to the cEDH European Championship. ?tab=events|qualified, the events
 # tab ?show=upcoming|played, ?country= on both, ?page= on Qualified.
 class RoadController < ApplicationController
   allow_unauthenticated_access

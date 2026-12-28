@@ -19,7 +19,7 @@ class PagerKeepsPlaceTest < ApplicationSystemTestCase
     assert_in_delta before, page.evaluate_script("window.scrollY"), 60
   end
 
-  # Owner, 2026-12-06: « First and Last » beside Previous and Next; with "Page X of Y" they stay on one row of a
+  # « First and Last » beside Previous and Next; with "Page X of Y" they stay on one row of a
   # 375 px phone, in the three languages.
   test "on a phone the page count and the four pager buttons share one row" do
     tournament = TournamentBuilder.build(players: 60, organizer: event_organizers(:standard_organizer),

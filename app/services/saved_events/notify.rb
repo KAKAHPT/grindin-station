@@ -5,7 +5,7 @@ module SavedEvents
   # it, a dropped one does not), once per save: the kind is then kept in the save's notified list.
   module Notify
     KINDS = %w[saved_few_seats saved_date_announced].freeze
-    # "Few places" (owner, 2026-12-09): this many places left or fewer, in an event with a player limit.
+    # "Few places" (2026-12-09): this many places left or fewer, in an event with a player limit.
     FEW_SEATS = 5
 
     extend self

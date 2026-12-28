@@ -16,7 +16,7 @@ class ProfilesController < ApplicationController
   private
 
   # "Results on my profile" switched off (User#show_results): visitors get the profile without results or events.
-  # Tournaments and leagues are counted apart (owner, 2026-12-10): the page opens on the tournaments (on the
+  # Tournaments and leagues are counted apart (2026-12-10): the page opens on the tournaments (on the
   # leagues when there are none) and a Tournaments · Leagues switch shows when the player has both.
   def load_history
     @results_hidden = !@user.show_results? && current_user != @user

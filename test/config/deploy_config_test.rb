@@ -49,7 +49,7 @@ class DeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_predicate config.dig("proxy", "hosts"), :present?
   end
 
-  # The move to grindinstation.gg (owner, 2026-12-22): the main address (GS_DOMAIN) and the others the site also
+  # The move to grindinstation.gg (2026-12-22): the main address (GS_DOMAIN) and the others the site also
   # answers on (GS_EXTRA_DOMAINS, each with its own certificate); those in GS_REDIRECT_FROM send their pages to the
   # main one (OldHostRedirect). Both lists are the production environment's GitHub variables.
   test "deploy.yml serves the extra addresses and tells the app which ones move" do

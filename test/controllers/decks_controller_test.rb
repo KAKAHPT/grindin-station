@@ -77,7 +77,7 @@ class DecksControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_match(/\d+/, flash[:alert])
   end
 
-  # Owner, 2026-12-09: the Moxfield queue serves an event's deck first, then a new deck, then a Refresh.
+  # The Moxfield queue serves an event's deck first, then a new deck, then a Refresh.
   test "a new deck of My decks waits behind decks for events, a Refresh behind both" do
     sign_in
     assert_enqueued_with(job: Moxfield::ImportJob, priority: Moxfield::ImportJob::PRIORITIES[:new_deck]) do

@@ -2,7 +2,7 @@
 
 module Circuits
   module Final
-    # Invite N (owner, 2026-12-17): every seat of the circuit's final not invited yet gets an invitation of the final
+    # Invite N (2026-12-17): every seat of the circuit's final not invited yet gets an invitation of the final
     # tournament and its e-mail. Under the final's row lock and in one insert that skips a user already invited, so
     # two clicks invite and mail each player once. Returns the number of new invitations.
     class Invite

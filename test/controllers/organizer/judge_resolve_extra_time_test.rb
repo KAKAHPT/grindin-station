@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Resolved always asks whether the table gets extra time (owner, 2026-12-14, option A): before, it asked only when
+  # Resolved always asks whether the table gets extra time (option A): before, it asked only when
   # the judge had used the stopwatch, and otherwise closed the call at once. The judge picks +1, +2, +3, +5, types
   # other minutes, or resolves without extra time; the stopwatch's time, when measured, comes first.
   class JudgeResolveExtraTimeTest < ActionDispatch::IntegrationTest

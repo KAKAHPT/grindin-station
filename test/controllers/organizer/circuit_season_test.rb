@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner, 2026-12-11: the organizer sets when the circuit starts and ends; its cards read the season from those
+  # The organizer sets when the circuit starts and ends; its cards read the season from those
   # dates (the year, or "2026/27" across two years), and from the latest event's year only without them.
   class CircuitSeasonTest < ActionDispatch::IntegrationTest
     setup do

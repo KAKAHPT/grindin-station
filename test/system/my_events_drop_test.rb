@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # Drop on the /my-events "Playing now" card asks first: nothing happens unless the player confirms. The same window as
-# on the event page, and for leaving a league (owner, 2026-12-24; the browser's own window before).
+# on the event page, and for leaving a league (the browser's own window before).
 class MyEventsDropTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss)

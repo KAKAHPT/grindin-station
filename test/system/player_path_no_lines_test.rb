@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-21: the Player path dialog loses its lines as My round's Road so far did: none under the
+# The Player path dialog loses its lines as My round's Road so far did: none under the
 # title, none around or between place, score, W-L-D and win rate, no edge on the games' box and none between the
 # games. The dialog keeps its own frame and the games their ground.
 class PlayerPathNoLinesTest < ApplicationSystemTestCase

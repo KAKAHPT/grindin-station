@@ -16,9 +16,9 @@
 <% calendar = Circuits::Calendar.new(events) %>
 <%= render "circuits/hero", circuit: @circuit, view: :circuit %>
 
-<%# Under the banner's bottom edge (owner, 2026-12-08): on a computer the circuit's coming events pass from right to left
+<%# Under the banner's bottom edge (2026-12-08): on a computer the circuit's coming events pass from right to left
     as the /events featured row (feat_row), smaller, with the points of every tier in one table beside them
-    (circuits/_tiers, owner 2026-12-27: it was a deck of cards that turned by itself); on a phone only the next event
+    (circuits/_tiers: it was a deck of cards that turned by itself); on a phone only the next event
     stands here (the list under it has the others) and the table sits under it. %>
 <div class="col-span-full cxn<%= " cxn-none" if coming.empty? %>" data-circuit-strip>
   <% if coming.any? %>
@@ -70,14 +70,14 @@
   <%= render "circuits/tiers", tiers: circuit_tiers(rules) %>
 </div>
 
-<%# The circuit's organizers, host and partners (owner, 2026-12-20): only when it has a partner. %>
+<%# The circuit's organizers, host and partners (2026-12-20): only when it has a partner. %>
 <% if @partners.any_partner? %><div class="col-span-full"><%= render "circuits/partners", partners: @partners %></div><% end %>
 
 <%# Under the banner: About and the next five events on the left, the standings on the right. On a phone:
     info, standings, next events. %>
 <div class="col-span-full cx-row">
 <div class="cx-left">
-  <%# About (owner, 2026-12-24: one left edge for every line, and only what the page does not say elsewhere): the
+  <%# About (one left edge for every line, and only what the page does not say elsewhere): the
       description, the organizer while there is no Organizers row above, the dates, the season as a line of dots and
       what counts. No figures here: the season line counts the events, the standings have the leader and the players. %>
   <section class="card cx-box cx-info circuit-points" data-circuit-points>
@@ -90,7 +90,7 @@
       <% end %>
       <% if organizer_line %>
         <span class="cx-org" data-circuit-organizer>
-          <%# The organizer's logo (else the person's picture); initials only without one (owner, 2026-12-11). %>
+          <%# The organizer's logo (else the person's picture); initials only without one (2026-12-11). %>
           <% organizer_picture = @circuit.event_organizer.picture %>
           <% if organizer_picture&.attached? %>
             <%= image_tag url_for(organizer_picture.variant(:thumb)), alt: "", width: 24, height: 24, data: { organizer_logo: true } %>
@@ -106,7 +106,7 @@
       <% end %>
     </div>
     <% end %>
-    <%# When the circuit runs, as the organizer set it (owner, 2026-12-11). %>
+    <%# When the circuit runs, as the organizer set it (2026-12-11). %>
     <% if @circuit.starts_on && @circuit.ends_on %>
       <p class="cx-period" data-circuit-period><span><%= t("lists.circuits.info.period") %></span> <b><%= l(@circuit.starts_on, format: "%-d %b %Y") %> – <%= l(@circuit.ends_on, format: "%-d %b %Y") %></b></p>
     <% end %>
@@ -141,7 +141,7 @@
     </div>
   </section>
   <% if next_events.any? %>
-    <%# List · Calendar (owner, 2026-12-20): the calendar is circuits/_calendar, the switch circuit_calendar_controller. %>
+    <%# List · Calendar (2026-12-20): the calendar is circuits/_calendar, the switch circuit_calendar_controller. %>
     <section class="card cx-box cx-nextbox" data-circuit-next-events data-controller="circuit-calendar">
       <h2 class="card-title cxc-title"><span><%= t("lists.circuits.info.next_events") %></span>
         <span class="cxc-switch" data-calendar-switch>
@@ -168,7 +168,7 @@
           <span class="cx-ev-c"><%= @enrolled.fetch(event.id, 0) %><% if max.finite? && max.positive? %> / <%= max %><% end %></span>
         <% end %>
       <% end %>
-      <%# Fewer than five: each event keeps one row and the rest of the box says there are no more (owner, 2026-12-07). %>
+      <%# Fewer than five: each event keeps one row and the rest of the box says there are no more (2026-12-07). %>
       <% if next_events.size < 5 %><p class="cx-ev-none" data-no-more-events><%= t("lists.circuits.info.no_more_events") %></p><% end %>
       </div>
       <%# Opens the circuit's events under the boxes (the See all events checkbox below). %>
@@ -179,7 +179,7 @@
 
 <%# Show all / Show top swap inside this frame: the page stays where it is and the events below keep their filter. %>
 <%= turbo_frame_tag "circuit_standings", target: "_top", class: "contents" do %>
-<%# The standings as a broadcast board in the site's own table sizes (owner, 2026-12-08): rows slide in, the leader on a
+<%# The standings as a broadcast board in the site's own table sizes (2026-12-08): rows slide in, the leader on a
     taller row with a gold edge, the gap to the leader; Events and Gap leave on a phone. %>
 <section class="card cx-box circuit-standings cx-board overflow-clip" data-circuit-standings>
   <h2 class="card-title"><%= t("lists.circuits.standings") %></h2>
@@ -240,14 +240,14 @@
 <%# A standings name loads that player's side panel here (circuits/player). %>
 <%= turbo_frame_tag "circuit_player", data: { controller: "circuit-panel", action: "keydown.esc@window->circuit-panel#close" } %>
 
-<%# The circuit's events stay folded behind a See all events button (owner, 2026-12-07; phones too), a checkbox the
+<%# The circuit's events stay folded behind a See all events button (phones too), a checkbox the
     button is the label of, checked when the address already asks for a list (Upcoming · Past or Grid · List was
     picked). Grid · List as on /events on computers; phones keep the tickets.
     Both switches swap inside the frame, so the page stays where it is scrolled; other links leave the frame. %>
 <% if events.any? %>
 <div class="col-span-full" data-circuit-all-events>
   <%= check_box_tag "circuit_all_events", "1", params[:filter].present? || params[:view].present?, class: "sr-only cx-all-check", data: { circuit_all_events_check: true } %>
-  <%# With the Next events box, its foot opens the list; this button only when the box is not there (owner, 2026-12-15). %>
+  <%# With the Next events box, its foot opens the list; this button only when the box is not there (2026-12-15). %>
   <% unless next_events.any? %>
     <label for="circuit_all_events" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer cx-all-btn" data-circuit-all-events-toggle><%= t("lists.circuits.see_all_events", count: events.size) %></label>
   <% end %>

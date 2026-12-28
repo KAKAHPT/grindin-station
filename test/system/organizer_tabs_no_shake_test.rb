@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-10: in Organizer mode, going round an event's tabs (Overview, Roster, Judge Center, Staff…) shook
+# In Organizer mode, going round an event's tabs (Overview, Roster, Judge Center, Staff…) shook
 # the page up and down from the second round on. Turbo drew its stored copy of the tab at the top, then the real page
 # came back to where the reader was. Pages with tabs are never previewed now: the page never leaves its place.
 class OrganizerTabsNoShakeTest < ApplicationSystemTestCase

@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Events
-  # "Add to calendar" (owner, 2026-12-22): the .ics file calendars read (RFC 5545) and the Google Calendar page.
+  # "Add to calendar" (2026-12-22): the .ics file calendars read (RFC 5545) and the Google Calendar page.
   class CalendarEntryTest < ActiveSupport::TestCase
     setup do
       @event = TournamentBuilder.build(players: 0, organizer: event_organizers(:standard_organizer),

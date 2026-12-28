@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# An event's hours are its own place's (owner, 2026-12-22): what is typed is read in the event's time zone and what is
+# An event's hours are its own place's (2026-12-22): what is typed is read in the event's time zone and what is
 # read comes back in it, so every date, hour and day printed from the event is local. The database keeps the instant.
 # Never call a bare .in_time_zone on one of these: it goes back to the site's zone.
 module EventTimes

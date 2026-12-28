@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A search, a filter or Grid · List used from a bar held under the top bar, far down a list, on a phone (/events; owner,
-// 2026-12-22): the page first goes back to where the bar starts being held, so the new results show from their start
+// A search, a filter or Grid · List used from a bar held under the top bar, far down a list, on a phone (/events): the
+// page first goes back to where the bar starts being held, so the new results show from their start
 // and not from the middle, or past the end of a short list. Before the refresh, which then keeps that place.
 export default class extends Controller {
   show(event) {

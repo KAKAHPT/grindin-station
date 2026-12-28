@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The top bar holds the mark alone, on every screen, with no word beside it (owner, 2026-12-23), level with the links.
+# The top bar holds the mark alone, on every screen, with no word beside it (2026-12-23), level with the links.
 class TopbarStationTest < ApplicationSystemTestCase
   test "the top bar shows the mark alone, on a computer and on a phone" do
     [nil, :phone].each do |screen|
@@ -16,7 +16,7 @@ class TopbarStationTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-08: on a computer too, Sign in in the top bar is white with black text.
+  # On a computer too, Sign in in the top bar is white with black text.
   test "on a computer the top bar's Sign in is white with black text" do
     visit root_path
 

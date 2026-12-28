@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Organizer mode → About in the new look (owner's pick "B with lines", 2026-12-13): a glass card, dark glass fields,
+# Organizer mode → About in the new look (2026-12-13): a glass card, dark glass fields,
 # a hairline over each section, and View your page as a dark glass button with the globe.
 class OrganizerAboutLookTest < ApplicationSystemTestCase
   setup { sign_in_as(users(:organizer_user)) }

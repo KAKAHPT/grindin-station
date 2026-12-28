@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-15: in Organizer mode a page picked from the Menu bar opened where the page was, the bar
+# In Organizer mode a page picked from the Menu bar opened where the page was, the bar
 # half way down. Like the event pages, it opens with the banner out of sight and the page starting at the Menu bar
 # held under the top bar. The Overview, the desk's own page with the banner's Actions, opens at its top. Computers
 # are unchanged.

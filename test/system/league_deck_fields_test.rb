@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # The league's decklist and commander fields are the tournament's dark glass with white letters on phones and computers
-# (owner, 2026-12-24; white with black text since 2026-12-08).
+# (white with black text since 2026-12-08).
 class LeagueDeckFieldsTest < ApplicationSystemTestCase
   setup do
     @league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -13,7 +13,7 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
     sign_in_as @user
   end
 
-  # Sign up first, the deck after (owner, 2026-12-10: no deck fields on the sign-up).
+  # Sign up first, the deck after (no deck fields on the sign-up).
   test "sign up, then give a decklist in the registered box, dark glass on a phone and a computer" do
     use_phone_viewport
     visit league_path(@league)
@@ -40,7 +40,7 @@ class LeagueDeckFieldsTest < ApplicationSystemTestCase
     assert_dark field
   end
 
-  # Owner, 2026-12-23: a deck already given can be put away, on every screen; without one the box is simply there.
+  # A deck already given can be put away, on every screen; without one the box is simply there.
   test "a deck already given folds behind a line with a +, on a phone and a computer" do
     Registrations::Enroll.call(event: @league, player: @user.player)
     entry = @league.event_participants.find_by!(player: @user.player)

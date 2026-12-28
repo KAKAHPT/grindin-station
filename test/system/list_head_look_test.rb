@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The head of the list pages without the banner of cards (owner, 2026-12-27): on phones and tablets the title, on the
+# The head of the list pages without the banner of cards (2026-12-27): on phones and tablets the title, on the
 # page's left edge, with Upcoming · Past on the same line at the right edge, inside the screen in the three languages.
 class ListHeadLookTest < ApplicationSystemTestCase
   SIZES = [[320, 700], [344, 800], [360, 800], [390, 844], [820, 1100], [1440, 900]].freeze

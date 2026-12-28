@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The organizer picks how the event names its players (owner, 2026-12-22), on a tournament's Settings and a league's
+# The organizer picks how the event names its players (2026-12-22), on a tournament's Settings and a league's
 # form; Name stays the default.
 class PlayerNamesSettingsTest < ActionDispatch::IntegrationTest
   setup do

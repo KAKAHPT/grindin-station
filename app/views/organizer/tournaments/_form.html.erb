@@ -88,7 +88,7 @@
     <%= f.number_field_with_label :top_cut_round_minutes, min: 1, step: 1, disabled: locked %>
   </div>
   <%= tag.div hidden: tournament.one_v_one?, data: { format_fields_target: "pairing" } do %>
-    <%# Under each of the two, only what the option picked does (owner, 2026-12-24; format-fields#explain). %>
+    <%# Under each of the two, only what the option picked does (format-fields#explain). %>
     <%= f.select_with_label :pairing_mode, pairing_mode_options, { selected: tournament.pairing_mode }, disabled: locked,
                             data: { format_fields_target: "rule", action: "format-fields#explain" } %>
     <% Event::PAIRING_MODES.each do |mode| %>

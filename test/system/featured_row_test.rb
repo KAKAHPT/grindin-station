@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# On a computer the featured events on /events are a row of tilted boxes (owner, 2026-12-07). While they all fit the
+# On a computer the featured events on /events are a row of tilted boxes (2026-12-07). While they all fit the
 # screen they stand still, spaced out, and take turns facing the visitor; when they no longer fit they pass slowly
 # from right to left. A box under the mouse faces the visitor and the row waits. Phones keep the sideways strip.
 class FeaturedRowTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
@@ -65,7 +65,7 @@ class FeaturedRowTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     )
   end
 
-  # Owner, 2026-12-07: the filters and the search refresh the page in place; the row must not be rebuilt or stop.
+  # The filters and the search refresh the page in place; the row must not be rebuilt or stop.
   test "the search and the filters leave the row as it is" do
     feature(3)
     visit events_path

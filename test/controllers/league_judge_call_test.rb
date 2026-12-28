@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# A judge call from a league table (owner, 2026-12-05): Call a judge on the table's live counter tells the league's
+# A judge call from a league table (2026-12-05): Call a judge on the table's live counter tells the league's
 # organizer and judges, and the call waits on the organizer's league page until a judge is on it and it is resolved.
 class LeagueJudgeCallTest < ActionDispatch::IntegrationTest
   setup do

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Finishing a Road to Euro qualifier starts its 7 days and tells its organizers (owner, 2026-12-16).
+# Finishing a Road to Euro qualifier starts its 7 days and tells its organizers (2026-12-16).
 class FinishRoadNoticeTest < ActiveJob::TestCase
   test "the finish job starts the deadline of a qualifier" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)

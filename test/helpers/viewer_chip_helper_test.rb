@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The phone Menu bar's chip for a tournament (owner, 2026-12-12): only for a ranked player of a started tournament;
+# The phone Menu bar's chip for a tournament (2026-12-12): only for a ranked player of a started tournament;
 # the place is the latest snapshot's, the final position once finished, none while the standings are hidden.
 class ViewerChipHelperTest < ActionView::TestCase
   setup do

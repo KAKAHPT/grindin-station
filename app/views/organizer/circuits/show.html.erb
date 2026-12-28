@@ -1,5 +1,5 @@
-<%# The organizer's circuit page (owner's option 3, 2026-12-08): the banner with the actions and four figures, a bar of
-    shortcuts that stays under the top bar (section_nav), then Requests (owner: always first), Events (tickets, the split switch on finished ones),
+<%# The organizer's circuit page (2026-12-08): the banner with the actions and four figures, a bar of
+    shortcuts that stays under the top bar (section_nav), then Requests (always first), Events (tickets, the split switch on finished ones),
     Points (the tier cards the players see, edited in place), Standings (podium + table) and Settings. %>
 <%= render layout: "organizer/frame" do %>
 <% own_events = @circuit.events.select { |event| event.event_organizer_id == @circuit.event_organizer_id } %>
@@ -12,7 +12,7 @@
 <% sections = [["requests", t("organizer.circuits.page.nav.requests")], ["events", t("organizer.circuits.page.nav.events")],
                ["points", t("organizer.circuits.page.nav.points")], ["standings", t("organizer.circuits.page.nav.standings")],
                ["settings", t("organizer.circuits.page.nav.settings")]] %>
-<%# A circuit that ends in a final has its section after Points (owner, 2026-12-17). %>
+<%# A circuit that ends in a final has its section after Points (2026-12-17). %>
 <% sections.insert(3, ["final", t("organizer.circuits.final.nav")]) if @final_list %>
 
 <section class="col-span-full co-hero" data-circuit-hero>

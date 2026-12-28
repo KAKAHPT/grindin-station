@@ -19,7 +19,7 @@ class ModalFormBuilder < ActionView::Helpers::FormBuilder
     name, *rest = args
     options = rest.extract_options!
     label_options = options[:label] || {}
-    # label: { mark: false } leaves the word Required out where every field is (Sign in; owner, 2026-12-24).
+    # label: { mark: false } leaves the word Required out where every field is (Sign in).
     required = !options[:required].nil? && label_options[:mark] != false
     label_html =
       label(name, { class: LABEL_CLASSES }.merge(label_options.except(:text, :mark))) do |translation|

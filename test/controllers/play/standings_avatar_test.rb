@@ -10,7 +10,7 @@ module Play
       @pictured = @tournament.event_participants.find { |participant| participant.player.user }
     end
 
-    # Owner, 2026-12-06: an empty slot left a hole before the name; the others show their initial in a disc of the
+    # An empty slot left a hole before the name; the others show their initial in a disc of the
     # picture's size, so the names stay aligned and no row has a gap.
     test "a player with a picture shows it; the others show their initial in the same slot" do
       @pictured.player.user.avatar.attach(io: file_fixture("cover1.jpg").open, filename: "a.jpg",
@@ -36,7 +36,7 @@ module Play
                     text: I18n.t("standings.columns.rank")
     end
 
-    # New look (owner, 2026-12-12): every player has the picture slot; without any picture they all show initials.
+    # New look (2026-12-12): every player has the picture slot; without any picture they all show initials.
     test "while nobody has a picture every player shows their initial" do
       get play_standings_path(@tournament.slug)
 

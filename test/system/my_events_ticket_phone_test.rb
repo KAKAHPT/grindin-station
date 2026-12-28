@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-05, on a phone: the decklist field on a /my-events ticket was still the old near-black. A pressed
+# The decklist field on a /my-events ticket was still the old near-black. A pressed
 # ticket stays still (2026-12-07).
 class MyEventsTicketPhoneTest < ApplicationSystemTestCase
   include SeenColour
@@ -24,7 +24,7 @@ class MyEventsTicketPhoneTest < ApplicationSystemTestCase
     assert_operator seen(field), :>=, seen(@ticket) + 40, "the decklist field is not clearly lighter than the ticket"
   end
 
-  # Owner, 2026-12-07: with the groups sliding sideways on a phone, a pressed ticket stays still: no growth, no
+  # With the groups sliding sideways on a phone, a pressed ticket stays still: no growth, no
   # banner zoom (the growth of 2026-12-05 is gone).
   test "a ticket does not grow or move while a finger presses it" do
     page.execute_script(<<~JS)

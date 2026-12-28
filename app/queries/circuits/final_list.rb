@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Circuits
-  # The seats of a circuit's final (owner, 2026-12-17). From the ranked standings, a player is out when the organizer
+  # The seats of a circuit's final (2026-12-17). From the ranked standings, a player is out when the organizer
   # took them out (CircuitFinalRemoval), when they answered their invitation "I can't go", or when there is no account
   # to invite (a guest, a removed account); the first final_spots players who are not out are the seats. Every seat
   # says where its invitation stands. A few queries for the whole list.

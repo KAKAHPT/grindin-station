@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Up next's Calendar and Week views on Organizer mode's dashboard (owner's option A, 2026-12-15).
+# Up next's Calendar and Week views on Organizer mode's dashboard (2026-12-15).
 class OrganizerUpNextHelperTest < ActionView::TestCase
   include OrganizerDashboardHelper
 

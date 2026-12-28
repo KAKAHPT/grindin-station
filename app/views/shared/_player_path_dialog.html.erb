@@ -5,7 +5,7 @@
   <dialog class="rk-dialog focus:outline-none" tabindex="-1" data-player-path-target="dialog" data-action="click->player-path#backdrop close->player-path#clear" data-player-path-dialog aria-label="<%= t("play.path.title") %>">
     <div class="flex items-center justify-between px-[18px] py-3.5">
       <h2 class="font-display text-base font-semibold text-ink"><%= t("play.path.title") %></h2>
-      <%# A white Close with dark text and a × (owner, 2026-12-09: the small grey × could hardly be seen), like the staff's
+      <%# A white Close with dark text and a × (the small grey × could hardly be seen), like the staff's
           decklist window; its tap area reaches 10 px past it (after:) for a finger. %>
       <button type="button" class="path-close close-x relative after:absolute after:-inset-2.5 after:content-[''] inline-flex shrink-0 items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-white"
               data-action="player-path#close" data-path-close><%= icon("x", class: "text-[12px]") %><span><%= t("common.close") %></span></button>

@@ -1,5 +1,5 @@
 <%= render layout: "organizer/frame" do %>
-<%# Organizer mode → Settings (owner, 2026-12-10): one card per group of choices; for now the dashboard's alerts. %>
+<%# Organizer mode → Settings (2026-12-10): one card per group of choices; for now the dashboard's alerts. %>
 <h1 class="col-span-full font-display text-2xl font-semibold text-ink"><%= t("organizer.mode_settings.title") %></h1>
 
 <section class="col-span-full card max-w-3xl" data-organizer-settings>
@@ -7,7 +7,7 @@
     <h2 class="form-section mt-0"><%= t("organizer.mode_settings.alerts.title") %></h2>
     <%= switch_row f.check_box(:organizer_alerts, class: "switch"), t("organizer.mode_settings.alerts.label"),
                    help: t("organizer.mode_settings.alerts.help"), bold: true %>
-    <%# One switch per kind (owner, 2026-12-10); the hidden blank sends the list even with all of them off. %>
+    <%# One switch per kind (2026-12-10); the hidden blank sends the list even with all of them off. %>
     <fieldset class="mt-4 grid gap-2.5" data-alert-kinds>
       <legend class="mb-2 text-[13px] font-semibold text-white"><%= t("organizer.mode_settings.alerts.which") %></legend>
       <%= hidden_field_tag "user[organizer_alert_kinds][]", "", id: nil %>

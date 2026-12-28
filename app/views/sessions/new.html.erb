@@ -10,7 +10,7 @@
   <%= f.submit t("auth.sign_in"), class: button_classes(:primary, "w-full mt-1"), data: { sending: t("auth.signing_in") } %>
 <% end %>
 
-<%# The top bar only says Sign in (owner, 2026-12-23), so this page also opens accounts, with the button at the foot
+<%# The top bar only says Sign in (2026-12-23), so this page also opens accounts, with the button at the foot
     (Google and Discord open one too; the line that said so left on 2026-12-24). %>
 <%= render "auth/oauth" %>
 

@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # The Final section of the organizer's circuit page (owner, 2026-12-17): the seats from the standings, Invite N,
+  # The Final section of the organizer's circuit page (2026-12-17): the seats from the standings, Invite N,
   # Take out and Put back.
   class CircuitFinalsControllerTest < ActionDispatch::IntegrationTest
     setup do

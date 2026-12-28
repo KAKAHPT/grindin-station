@@ -73,7 +73,7 @@ class ActiveStorageRoutesTest < ActionDispatch::IntegrationTest
   end
 
   # Served at once from a lasting address (proxy route), kept by the browser: no redirect to a disk link that expired
-  # after 5 minutes, which a phone coming back to an open page asked for again and showed as a "?" (owner, 2026-12-05).
+  # after 5 minutes, which a phone coming back to an open page asked for again and showed as a "?" (2026-12-05).
   def assert_image_served(path)
     assert_no_match %r{/redirect/}, path
     get path

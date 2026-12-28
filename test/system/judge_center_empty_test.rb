@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Judge Center's empty notes (owner, 2026-12-24; centred boxes before): "No calls", "No tables" and "No round is
+# The Judge Center's empty notes (centred boxes before): "No calls", "No tables" and "No round is
 # published yet" are plain words at the left, on the same edge as the title over them.
 class JudgeCenterEmptyTest < ApplicationSystemTestCase
   LEFT = <<~JS

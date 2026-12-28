@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-10: in /my-events' Upcoming grid, opening one ticket's decklist (the +) made the tickets beside it
+# In /my-events' Upcoming grid, opening one ticket's decklist (the +) made the tickets beside it
 # grow too and the row lost its shape. Only the opened ticket grows; the others keep their size.
 class MyEventsOpenDeckAloneTest < ApplicationSystemTestCase
   teardown do

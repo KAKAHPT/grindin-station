@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner on a phone, 2026-12-21: suspend a league player from tables for 1, 3 or 7 days or until a date, with a reason
+  # Suspend a league player from tables for 1, 3 or 7 days or until a date, with a reason
   # they see; organizer and judge only; the player reads it on the league page.
   class LeaguePlayerSuspensionTest < ActionDispatch::IntegrationTest
     setup do

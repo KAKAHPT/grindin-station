@@ -8,7 +8,7 @@
     <nav class="eu-tabs rd-tabs" data-road-tabs aria-label="<%= t("road.page.title") %>"><%= safe_join(road_tabs(@tab, @board)) %></nav>
     <%= render "road/country", board: @board, tab: @tab, show: @show %>
   </div>
-  <%# At least a screen tall, so the footer is never in sight when a tab is clicked (owner, 2026-12-16). %>
+  <%# At least a screen tall, so the footer is never in sight when a tab is clicked (2026-12-16). %>
   <div class="rd-body" data-road-body>
     <% if @tab == "qualified" %>
       <%= render "road/qualified", rows: @qualified[:rows] %>

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# A search box in use wears a very faint gold: its edge and its magnifying glass (owner, 2026-12-22), on every page
+# A search box in use wears a very faint gold: its edge and its magnifying glass (2026-12-22), on every page
 # with one, on phones and computers. Left again, it is as it was.
 class SearchFocusTest < ApplicationSystemTestCase
   GOLD = /\brgba?\(236, 184, 84/

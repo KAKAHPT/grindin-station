@@ -22,7 +22,7 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
 
   paginates_per 20
 
-  # A new tournament's swiss rounds last 75 minutes (owner, 2026-11-29); the column's default of 80 stays for leagues.
+  # A new tournament's swiss rounds last 75 minutes (2026-11-29); the column's default of 80 stays for leagues.
   attribute :round_minutes, default: 75
 
   scope :ongoing, -> { where(state: %i[swiss single_elimination]) }
@@ -139,7 +139,7 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
 
   # Check-in decides who plays: once anyone is checked in, the enrolled players who are not are left out
   # (dropped as no-shows) when the event starts. An event that never used check-in starts with everyone.
-  # Late players (owner, 2026-12-25): the desk may still add one while round 2 is not out. They play from the next round
+  # Late players (2026-12-25): the desk may still add one while round 2 is not out. They play from the next round
   # to come out, with no points for the one they missed.
   def takes_late_players? = late_round.present?
 

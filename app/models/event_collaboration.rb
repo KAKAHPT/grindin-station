@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# An organization asked to organize an event together with its owner (owner, 2026-12-21), like a circuit's partners.
+# An organization asked to organize an event together with its owner (2026-12-21), like a circuit's partners.
 # pending → accepted | declined; ended when the owner removes it or the organization leaves (the row stays, so the
 # notices keep their subject; inviting again reuses it). Written only through Collaborations::Invite / Answer / End.
 class EventCollaboration < ApplicationRecord

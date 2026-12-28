@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  # /admin/events/:id: a site admin corrects, cancels and puts back any organizer's event (owner, 2026-12-22).
+  # /admin/events/:id: a site admin corrects, cancels and puts back any organizer's event (2026-12-22).
   class EventControlTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     KINDS = %w[event_closed event_reopened event_restored event_corrected].freeze
 

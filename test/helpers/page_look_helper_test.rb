@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The new look (owner, 2026-12-12) dresses three groups of pages differently: an event's own pages (tournament and
+# The new look (2026-12-12) dresses three groups of pages differently: an event's own pages (tournament and
 # league), the circuit pages, and the lists. The group rides on <body data-look>; every other page gets none.
 class PageLookHelperTest < ActionView::TestCase
   test "an event's own pages are the event look" do

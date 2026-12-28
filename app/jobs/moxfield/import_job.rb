@@ -7,7 +7,7 @@ module Moxfield
   class ImportJob < ApplicationJob
     queue_as :moxfield
 
-    # Queue order (owner, 2026-12-09): a deck for an event first (a registration box, staff), then a new deck of My
+    # Queue order (2026-12-09): a deck for an event first (a registration box, staff), then a new deck of My
     # decks, then a Refresh. Solid Queue takes the lowest number first, also among jobs waiting for the one slot.
     PRIORITIES = { event: 0, new_deck: 10, refresh: 20 }.freeze
 

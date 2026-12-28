@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-09, in Chrome: the staff's decklist window (Judge Center, roster) on a darker background.
+# The staff's decklist window (Judge Center, roster) on a darker background.
 class StaffDecklistWindowTest < ApplicationSystemTestCase
   setup do
     @previous_agent = ENV.fetch("MOXFIELD_USER_AGENT", nil)

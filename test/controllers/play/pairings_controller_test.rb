@@ -33,7 +33,7 @@ module Play
           end
         end
       end
-      # Said once, above the tables (owner, 2026-12-24).
+      # Said once, above the tables (2026-12-24).
       assert_select "[data-round-waiting]", text: "Waiting to start", count: 1
       assert_select "[data-pod-status]", count: 0
       assert_select "a[href*='/organizer/']", count: 0
@@ -78,7 +78,7 @@ module Play
       assert_select "nav[data-play-nav] a[href=?]", play_standings_path(@tournament.slug), text: "Standings"
     end
 
-    # Owner, 2026-12-24: every table said Playing; only what is out of the ordinary has a word.
+    # Every table said Playing; only what is out of the ordinary has a word.
     test "a running round's tables say nothing, but for a result to confirm, in review or disputed" do
       @round.update!(started_at: Time.current)
       get play_pairings_path(@tournament.slug)

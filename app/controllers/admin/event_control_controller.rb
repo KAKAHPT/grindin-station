@@ -2,7 +2,7 @@
 
 module Admin
   # /admin/events/:id: one event of any organizer, opened from its name on /admin/events. A site admin corrects a few
-  # fields, closes or reopens it, cancels it or puts it back (Events::Control; owner, 2026-12-22: nothing left behind on
+  # fields, closes or reopens it, cancels it or puts it back (Events::Control: nothing left behind on
   # the site as litter); everything else stays the organizer's.
   class EventControlController < BaseController
     CORRECTED = %i[name country address start_time end_time date_tba unlisted].freeze

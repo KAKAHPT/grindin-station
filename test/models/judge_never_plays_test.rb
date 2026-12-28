@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-09: "Um juiz nunca pode jogar no mesmo evento." Both directions, on create only, so an old
+# "Um juiz nunca pode jogar no mesmo evento." Both directions, on create only, so an old
 # overlap never blocks a running event.
 class JudgeNeverPlaysTest < ActiveSupport::TestCase
   setup do

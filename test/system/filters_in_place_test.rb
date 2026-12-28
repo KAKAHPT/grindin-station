@@ -8,7 +8,7 @@ class FiltersInPlaceTest < ApplicationSystemTestCase
     TournamentBuilder.build(players: 2, organizer: event_organizers(:standard_organizer), state: :registration_open)
   end
 
-  # Owner, 2026-12-07: choosing a filter in the open drawer flashed on a computer. The select, the season buttons and
+  # Choosing a filter in the open drawer flashed on a computer. The select, the season buttons and
   # a chip's ✕ loaded a whole new page, so the drawer was drawn closed and opened again. Now the page is refreshed in
   # place, like the search: the drawer is the very same element, never closed in between.
   test "on a computer a filter refreshes the list in place, the drawer never closes" do

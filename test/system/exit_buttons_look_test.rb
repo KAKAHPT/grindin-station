@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# Owner on staging, 2026-12-12 (option C of four): the buttons that take a player out of an event (Drop on the You
+# The buttons that take a player out of an event (Drop on the You
 # card and in its dialog, Leave the league, Drop and Leave on /my-events) were out of the new look (a bordeaux block,
 # a soft orange one). They are one look now: a dark glass button with white letters and a small red dot before the word.
-# Owner on a phone, 2026-12-21: no red dot any more, only the word.
+# No red dot any more, only the word.
 class ExitButtonsLookTest < ApplicationSystemTestCase
   GLASS = "rgba(255, 255, 255, 0.06)"
   EDGE = "rgba(255, 255, 255, 0.16)"
@@ -24,7 +24,7 @@ class ExitButtonsLookTest < ApplicationSystemTestCase
     visit play_event_path(tournament.slug)
 
     assert_exit_look "[data-drop-open]"
-    assert_exit_look "[data-you] [data-add-to-calendar]" # beside it, the same quiet look (owner, 2026-12-24)
+    assert_exit_look "[data-you] [data-add-to-calendar]" # beside it, the same quiet look (2026-12-24)
     find("[data-drop-open]").click
     assert_selector "[data-drop-dialog][open]"
     assert_exit_look "[data-drop-confirm]"

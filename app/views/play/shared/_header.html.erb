@@ -10,11 +10,11 @@
 <% links = { event: play_event_path(event.slug, locale: url_locale),
              pairings: play_pairings_path(event.slug, locale: url_locale),
              standings: play_standings_path(event.slug, locale: url_locale) } %>
-<%# Metagame: a finished tournament only (owner, 2026-12-10). %>
+<%# Metagame: a finished tournament only (2026-12-10). %>
 <% links[:metagame] = play_metagame_path(event.slug, locale: url_locale) if metagame_tab?(event) %>
 <% actions = capture do %>
   <div data-play-header-nav class="hidden sm:flex flex-wrap items-center gap-2">
-    <%# The round's time left, only the time, centred above My table (owner, 2026-12-13). On My table it
+    <%# The round's time left, only the time, centred above My table (2026-12-13). On My table it
         counts the table's extra time too. %>
     <% clock = round_clock(current_round, :banner, pod: local_assigns[:pod]) %>
     <% table = (link_to t("play.nav.my_table"), play_me_path(event.slug, locale: url_locale),
@@ -30,8 +30,8 @@
 <% content_for :event_header do %>
   <%= render "shared/event_header", event: event, title: title, state: play_state_line(event, current_round, players),
                                     line: play_info_line(event, players), actions: actions %>
-  <%# The event's pages on a computer: a row of tabs right under the header, the open page underlined (owner,
-      2026-12-07: the small switch inside the header was hard to find). Phones keep their menu button (layouts/play). %>
+  <%# The event's pages on a computer: a row of tabs right under the header, the open page underlined (the small
+      switch inside the header was hard to find). Phones keep their menu button (layouts/play). %>
   <% icons = { event: "house", pairings: "swap", standings: "ranking", metagame: "cards" } %>
   <nav class="event-tabs" data-play-tab-row aria-label="<%= event.name %>">
     <% links.each do |key, path| %>
@@ -40,7 +40,7 @@
       <% end %>
     <% end %>
     <%# The signed-in player's picture, place, win rate and W-L-D at the right end of the tabs, on a computer only
-        (owner, 2026-12-08, like the league page). %>
+        (like the league page). %>
     <% if (mine = my_event_standing(event, current_participant)) %>
       <%= render "play/standings/me", me: mine[0], place: mine[1], players: mine[2] %>
     <% end %>

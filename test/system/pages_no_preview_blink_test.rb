@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on staging, 2026-12-11: on a phone, going from page to page through the menu (My events, Events, somewhere
+# On a phone, going from page to page through the menu (My events, Events, somewhere
 # else) made every picture and banner blink. Coming back to a page seen before, Turbo drew its stored copy first and
 # then the fresh page over it, so each picture was drawn twice. No page is shown from the stored copy on a link now
 # (the Back button still uses it).

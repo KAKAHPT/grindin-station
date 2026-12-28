@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-06: in the league standings a long name went onto a second line. Every name stays on one line (cut
+# In the league standings a long name went onto a second line. Every name stays on one line (cut
 # with an ellipsis), the table never scrolls sideways, and the rank column is just wide enough for three digits.
 # Later the same day: on an iPhone "Win %" broke onto two lines; every header is one line, and a three-digit place
 # (100 and up) keeps its row one line high and the table inside the screen.

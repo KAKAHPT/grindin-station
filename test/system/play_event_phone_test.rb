@@ -30,7 +30,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
       click_button "Save"
     end
 
-    # Told for a few seconds in the corner under the top bar, not in a box over the page (owner, 2026-12-24).
+    # Told for a few seconds in the corner under the top bar, not in a box over the page (2026-12-24).
     assert_selector "#notices [data-flash]", text: "#{@tournament.name}: decklist saved"
     assert_no_selector "[data-flash]", wait: 6 # it leaves after 4 s
     assert_field "Your decklist", with: "https://moxfield.com/decks/phone"
@@ -39,7 +39,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 375
   end
 
-  # Owner, 2026-12-24: the way in is the first thing on a phone (the Euro's card and the organizer were above it); the
+  # The way in is the first thing on a phone (the Euro's card and the organizer were above it); the
   # organizer closes the page. On a computer the organizer sits under the registration, at the right of About.
   test "a phone reads the registration, About, then the organizer; a computer has the last beside About" do
     use_phone_viewport(width: 375, height: 812)
@@ -55,7 +55,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal %w[registration organizer], cards_by("top") - ["about"]
   end
 
-  # Owner, 2026-12-25: a registered player too, with the You card in the registration's place.
+  # A registered player too, with the You card in the registration's place.
   test "on a phone a registered player reads You, About, then the organizer" do
     use_phone_viewport(width: 375, height: 812)
     sign_in_as(@me.player.user)
@@ -71,7 +71,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-tabs-drawer-here]", visible: :visible, text: "Event"
     assert_no_selector "nav[data-play-nav]", visible: :visible
     find("[data-tabs-drawer-open]").click
-    # Owner, 2026-12-12: the new look's dark glass, as in the league and Organizer mode menus.
+    # The new look's dark glass, as in the league and Organizer mode menus.
     assert_equal "rgba(24, 27, 31, 0.92)",
                  evaluate_script("getComputedStyle(document.querySelector('.tabs-drawer')).backgroundColor")
     within("nav[data-play-nav]") do
@@ -84,15 +84,14 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-tabs-drawer-here]", text: "Standings"
     left = page.evaluate_script("document.querySelector('[data-standings-card]').getBoundingClientRect().left")
     assert_operator left, :>=, 8
-    # The table scrolls sideways inside its card but cannot be dragged past its edges (no rubber band, owner
-    # 2026-12-05).
+    # The table scrolls sideways inside its card but cannot be dragged past its edges (no rubber band).
     assert_equal "none", page.evaluate_script(
       "getComputedStyle(document.querySelector('[data-standings-card] .overflow-x-auto')).overscrollBehaviorX"
     )
   end
 
   # Tournament standings on a phone: Rank, Player, Pts, Win % and OWP fit the card, with no sideways scroll even
-  # for a long name (W-L-D shows from wider screens on; owner, 2026-12-05). No "You" chip since 2026-12-14 (owner: it
+  # for a long name (W-L-D shows from wider screens on). No "You" chip since 2026-12-14 (it
   # only took the name's room).
   test "the standings fit a phone: no OWP or W-L-D columns, names keep their room, no sideways scroll" do
     open_standings_on_a_phone
@@ -112,7 +111,7 @@ class PlayEventPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal [true, true], fits
   end
 
-  # Owner, 2026-12-06: the rank column was 48 px wide and a row without a picture kept an empty slot, so a wide gap
+  # The rank column was 48 px wide and a row without a picture kept an empty slot, so a wide gap
   # sat between the place and the name while names were cut. Rank is as wide as three digits need; the player block
   # (picture or initial, then the name; new look 2026-12-12) follows.
   test "on a phone the rank column is just wide enough for three digits and the name starts right after it" do

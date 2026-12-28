@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# /my-events (owner's pick 2026-12-08): the events the signed-in player is registered in first (running now as
+# /my-events: the events the signed-in player is registered in first (running now as
 # live cards with My table and Drop, then Upcoming · Past as rows or as the event tickets), then the events the
 # user runs or works as staff as an agenda by month, with the way into the organizer's side.
 class MyEventsController < ApplicationController
@@ -65,7 +65,7 @@ class MyEventsController < ApplicationController
     view
   end
 
-  # The events the user runs or works as staff (owner, organizer, judge, scorekeeper, caster) and that are not
+  # The events the user runs or works as staff (organizer, judge, scorekeeper, caster) and that are not
   # over, soonest first, each with their role: the way into the organizer's side of each.
   def staffed_events
     return [] unless current_user.staff?
@@ -122,7 +122,7 @@ class MyEventsController < ApplicationController
 
   # The Saved tab and the players counted on every event of the page.
   # Also the events whose check-in is open and not done yet, soonest first, whatever the tab or the search: the
-  # prompt at the top of the page (owner, 2026-12-13).
+  # prompt at the top of the page (2026-12-13).
   def load_saved(events)
     @saved = saved_events
     @enrolled = enrolled_counts(events + @saved)
@@ -145,7 +145,7 @@ class MyEventsController < ApplicationController
 
   def running?(event) = event.is_a?(League) ? event.playing? : event.ongoing?
 
-  # Past its end date but never finished (owner, 2026-12-10: a league not yet played went to Past): it sits on top
+  # Past its end date but never finished (a league not yet played went to Past): it sits on top
   # with the events running now, since only a finished event is past.
   def overdue?(event) = !event.finished? && !event.date_tba && event.end_time.past?
 end

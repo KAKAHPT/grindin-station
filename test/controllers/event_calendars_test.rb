@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# "Add to calendar" (owner, 2026-12-22): the file and where its link shows.
+# "Add to calendar" (2026-12-22): the file and where its link shows.
 class EventCalendarsTest < ActionDispatch::IntegrationTest
   include RateLimitStore
 

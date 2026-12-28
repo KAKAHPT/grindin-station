@@ -102,7 +102,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  # The owner's choice of 2026-12-27: wins, finals and top cuts large, the rest one line.
+  # Wins, finals and top cuts large, the rest one line.
   test "three events: the figures, the line under them and the commanders" do
     three_events
 
@@ -118,7 +118,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "[data-figure=cuts]", text: /\A\s*1\s*top cut\s*\z/
     end
     assert_select "[data-profile-line]", text: /3 tournaments · #{Profiles::Summary.call(rows).win_rate}% of games won/
-    assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (owner, 2026-12-05)
+    assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (2026-12-05)
     assert_select "[data-commanders] li", 2
     assert_select "[data-commanders] li:first-child", text: /Kinnan, Bonder Prodigy\s*1 tournament/
     assert_select "[data-commanders] li:last-child", text: /Mono-U Tempo\s*1 tournament/
@@ -231,7 +231,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "button[data-more]", text: "Show all 7"
   end
 
-  # The page came whole and then shrank to six rows (owner, 2026-12-24): the rows past the first six of the kind on
+  # The page came whole and then shrank to six rows (2026-12-24): the rows past the first six of the kind on
   # show carry data-late, which the styles hide until profile_events_controller takes over.
   test "the seventh event of the kind on show is marked late, a league is not counted among them" do
     6.times { |i| played_event([@owner], position: i + 1, start_time: (i + 1).weeks.ago) }

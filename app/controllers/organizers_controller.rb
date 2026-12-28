@@ -17,7 +17,7 @@ class OrganizersController < ApplicationController
 
   # /organizers: every organizer with a public handle who did not hide from the list (Organizer mode → About),
   # A–Z, with their public event count and next event, those they organize with another organizer included, as on
-  # their page (owner, 2026-12-22); filtered by name (q) and country.
+  # their page (2026-12-22); filtered by name (q) and country.
   def index
     read_filters
     @organizers = listed_organizers

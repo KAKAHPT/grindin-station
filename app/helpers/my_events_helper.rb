@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# /my-events (owner's pick 2026-12-08: J1 for the player's events, C for the staffed ones, the player's part first):
+# /my-events (J1 for the player's events, C for the staffed ones, the player's part first):
 # the small pieces of its rows, live cards and agenda.
 module MyEventsHelper
-  # A list row says only what its buttons do not (owner, 2026-12-08): the waiting-list place or Checked in. Registered
+  # A list row says only what its buttons do not (2026-12-08): the waiting-list place or Checked in. Registered
   # and Decklist missing are left out (Drop and Add decklist already tell).
   def my_row_status(participant)
     if participant.waitlisted?
@@ -15,7 +15,7 @@ module MyEventsHelper
     my_chip(:ok, t("play.events.checked_in")) if participant.checked_in?
   end
 
-  # The viewer's state over a row's name (owner's pick A, 2026-12-14): the waiting-list place, Checked in or
+  # The viewer's state over a row's name (2026-12-14): the waiting-list place, Checked in or
   # Registered, then Decklist missing. Nothing for a dropped player (the row says Dropped) or a saved event.
   def my_row_states(event, participant)
     return unless participant&.playing?
@@ -25,11 +25,11 @@ module MyEventsHelper
     tag.div(safe_join(states), class: "me-sts")
   end
 
-  # The place under an event's name, cut short (owner, 2026-12-08): an address without a comma (a league's street) came
+  # The place under an event's name, cut short (2026-12-08): an address without a comma (a league's street) came
   # out whole and broke the rows' columns.
   def my_city(event) = ticket_city(event)&.truncate(24, separator: " ", omission: "…")
 
-  # A list row's second line: the town, and the word League before a league's (owner, 2026-12-24: "Tournament" stood on
+  # A list row's second line: the town, and the word League before a league's ("Tournament" stood on
   # nearly every row and said nothing). Nothing for a tournament without a town.
   def my_row_place(event)
     parts = [(t("my_events.kind.league") if event.is_a?(League)), my_city(event)].compact
@@ -37,7 +37,7 @@ module MyEventsHelper
   end
 
   # A tournament still taking decklists, without the viewer's. Never a league: there the decklist is always optional
-  # (owner, 2026-12-09: players may play without one to swap decks; even the top cut does not require it).
+  # (players may play without one to swap decks; even the top cut does not require it).
   def my_decklist_missing?(event, participant)
     event.is_a?(Tournament) && participant.decklist.blank? && !event.points_locked? && participant.enrolled?
   end

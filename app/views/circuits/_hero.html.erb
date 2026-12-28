@@ -1,10 +1,11 @@
 <%# The circuit's banner with its name, and the glass Circuit | Metagame switch in its top right corner while the
     Metagame module is on. Locals: circuit, view (:circuit | :metagame; on a computer the Metagame tab's banner is short). No
-    dates of the next events in it (owner, 2026-12-27). %>
+    dates of the next events in it (2026-12-27). %>
 <% banner = circuit.banner.attached? %>
-<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at the top left (no box and no trophy:
-    owner, 2026-12-07). The picture is turbo-permanent: kept as it is from one tab to the other, it does not blink
-    (owner, 2026-12-23). %>
+<%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at
+    the top left (no box and no trophy:). The picture is turbo-permanent: kept as it is from one tab to the other, it
+    does not blink
+    (2026-12-23). %>
 <section class="col-span-full circuit-hero cx-hero<%= " cx-hero-short" if view == :metagame %>" data-circuit-hero>
   <%= tag.div class: "cx-hero-art", id: "circuit-art-#{circuit.id}-#{circuit.banner.blob&.id}", aria: { hidden: true },
               style: ("background-image: url('#{url_for(circuit.banner.variant(:wide))}')" if banner),

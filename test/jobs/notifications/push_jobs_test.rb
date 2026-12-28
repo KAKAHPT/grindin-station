@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Notifications
-  # From the bell row to the phone (owner, 2026-12-22).
+  # From the bell row to the phone (2026-12-22).
   class PushJobsTest < ActiveJob::TestCase
     include PushDevices
 

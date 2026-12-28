@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The event ticket, owner's option C1 (2026-12-13): the name and format line over the cover, the organizer and the
+# The event ticket: the name and format line over the cover, the organizer and the
 # state under it, then a clean foot: the city with the date under it, the players and the save button (the date only
 # there, no chip on the cover). No View event, no Register: the whole ticket opens the event, where Register sits at
 # the top.
@@ -25,7 +25,7 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # One block under the cover (owner, 2026-12-13): organizer, city, date, then the players on the date's line; the save
+  # One block under the cover (2026-12-13): organizer, city, date, then the players on the date's line; the save
   # mark is on the cover beside share since 2026-12-23.
   test "the foot holds the organizer, the city, the date, the players of the limit; save is on the cover" do
     get events_path
@@ -66,14 +66,14 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
 
     get events_path
 
-    # When check-in opens, while it is still to come (owner, 2026-12-21); Registered without a self check-in.
+    # When check-in opens, while it is still to come (2026-12-21); Registered without a self check-in.
     within_ticket { assert_select ".lp-evr-orgrow [data-state-line=check_in]", text: /Check-in opens/ }
     @event.update!(self_check_in_enabled: false)
     get events_path
     within_ticket { assert_select ".lp-evr-orgrow [data-registered]", text: /Registered/ }
   end
 
-  # Owner, 2026-12-24: every ticket of a Past list read Finished, or Registered for who had played. A finished event
+  # Every ticket of a Past list read Finished, or Registered for who had played. A finished event
   # says neither; one left open past its date still reads Registration closed, to its players too.
   test "a finished event says neither Finished nor Registered; one left open past its date reads Registration closed" do
     user = User.create!(name: "Past Reader", email_address: "past-reader@example.com", password: "password123")
@@ -94,7 +94,7 @@ class EventTicketLookTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Owner, 2026-12-24: the registration first, then the organizer (the other way round since 2026-12-13), both before
+  # The registration first, then the organizer (the other way round since 2026-12-13), both before
   # the description.
   test "the event page puts the registration card, then the organizer, before the description" do
     get play_event_path(@event.slug)

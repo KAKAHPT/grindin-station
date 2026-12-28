@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Registration opens at a set time (owner, 2026-12-17): the event page waits with the opening time, then reloads
+# Registration opens at a set time (2026-12-17): the event page waits with the opening time, then reloads
 # itself at that moment and the Register form is there, without the player touching anything.
 class RegistrationOpensAtSystemTest < ApplicationSystemTestCase
   test "the page shows the opening time, then the form by itself once the time comes" do

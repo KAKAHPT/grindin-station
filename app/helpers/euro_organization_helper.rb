@@ -12,7 +12,7 @@ module EuroOrganizationHelper
   end
 
   # "Give country TO" on the line of a country that has none (Tickets, Overview): the Team form filled with the
-  # country, only for whoever gives roles (owner, 2026-12-11: such a line gave no way to name one).
+  # country, only for whoever gives roles (such a line gave no way to name one).
   def euro_give_country_to(code)
     path = euro_org_add_path("country_to", admin: false, country: code)
     if path

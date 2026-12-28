@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# On a phone a long event name uses the header's whole width (owner, 2026-12-11: it was squeezed into a narrow
+# On a phone a long event name uses the header's whole width (it was squeezed into a narrow
 # column because all the text kept clear of the share and save buttons), and nothing sits under those buttons.
 class EventHeaderPhoneLongNameTest < ApplicationSystemTestCase
   setup do

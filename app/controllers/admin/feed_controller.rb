@@ -19,7 +19,7 @@ module Admin
                   notice: t(Posts::Feed.paused? ? "admin.feed.paused_notice" : "admin.feed.resumed_notice")
     end
 
-    # Whether anyone may write on the feed; off by default (owner, 2026-12-12).
+    # Whether anyone may write on the feed; off by default (2026-12-12).
     def posting
       Posts::Feed.posting? ? Posts::Feed.stop_posting! : Posts::Feed.allow_posting!
       Audit.record("feed_posting_switched", on: Posts::Feed.posting?)

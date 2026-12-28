@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# /road-to-euro (owner, 2026-12-16): the public page of the qualifiers, their tickets and the qualified players.
+# /road-to-euro (2026-12-16): the public page of the qualifiers, their tickets and the qualified players.
 class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one page, all its parts
   setup { travel_to Time.zone.local(2026, 12, 16, 12, 0) }
   teardown { Features.settings = nil }
@@ -24,7 +24,7 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "button[data-road-take-off]", 0
   end
 
-  # Owner, 2026-12-24: each number once. The switch is the lists' title and has both counts, whichever is open.
+  # Each number once. The switch is the lists' title and has both counts, whichever is open.
   test "the switch says how many are upcoming and played, and no figure or heading says it again" do
     2.times { |i| qualifier(:registration_open, days: 3 + i) }
     qualifier(:finished, days: -1)
@@ -44,7 +44,7 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "[data-road-qualified] .rd-h", 0
   end
 
-  test "beside the events, the championship's own site and Discord instead of How it works (owner, 2026-12-16)" do
+  test "beside the events, the championship's own site and Discord instead of How it works" do
     qualifier(:registration_open, days: 3, tickets: 2)
     get road_path
 
@@ -58,7 +58,7 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     end
   end
 
-  # Owner, 2026-12-23: lines, no boxes and no banners behind the tournaments.
+  # Lines, no boxes and no banners behind the tournaments.
   test "the page has no boxes and no banner behind a tournament" do
     qualifier(:registration_open, days: 3, tickets: 2)
     get road_path
@@ -69,7 +69,7 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "[data-road-page] .eu-card", 0
   end
 
-  # Owner, 2026-12-23: the name and, under it, the commander they played; the place is on the Qualified tab.
+  # The name and, under it, the commander they played; the place is on the Qualified tab.
   test "latest qualified shows the name and the commanders, never the place" do
     event = qualifier(:finished, days: -1, tickets: 2)
     first, second = event.event_participants.where(final_position: [1, 2]).order(:final_position).to_a
@@ -85,7 +85,7 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_operator response.body.index("data-road-latest"), :<, response.body.index("data-road-champions")
   end
 
-  # Owner, 2026-12-23: the win percentage and the number of wins in place of the bar.
+  # The win percentage and the number of wins in place of the bar.
   test "champion commanders show the part of the qualifiers they won and the wins" do
     names = ["Kinnan, Bonder Prodigy", "Kinnan, Bonder Prodigy", "Najeela, the Blade-Blossom"]
     names.each_with_index do |name, i|

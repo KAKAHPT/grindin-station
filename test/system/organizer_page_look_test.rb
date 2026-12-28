@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The organizer's public page, the owner's design of 2026-12-27: the banner whole on top from side to side, with nothing
+# The organizer's public page: the banner whole on top from side to side, with nothing
 # written over it; the picture on its foot, the whole name, the figures in words, the links and Follow; circuits as one
 # line each and the phone's events with their whole names.
 class OrganizerPageLookTest < ApplicationSystemTestCase

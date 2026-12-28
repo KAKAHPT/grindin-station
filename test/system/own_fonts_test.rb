@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The site's own fonts (owner, 2026-12-17). On a tournament's pages the Google Fonts stylesheet was swapped in on load
+# The site's own fonts (2026-12-17). On a tournament's pages the Google Fonts stylesheet was swapped in on load
 # (media print → all), so Turbo saw a new tag at every tab and put it in the head again, and every visit made the
 # browser fetch from Google. Now the head keeps the same tags from tab to tab and the fonts come from this site.
 class OwnFontsTest < ApplicationSystemTestCase

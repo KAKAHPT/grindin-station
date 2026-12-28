@@ -1,13 +1,13 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Lists keep their place when a filter changes (owner, 2026-12-05). The filter bar (its segments, selects and
+// Lists keep their place when a filter changes (2026-12-05). The filter bar (its segments, selects and
 // search) and a chip's ✕ reload the page, and Turbo scrolls a new page to the top. On the body of each layout: a
 // click on one of those links, or the filter form's submit, remembers where the page was; the next page on the same
 // address scrolls back there once Turbo has rendered it.
 const KEY = "keep-scroll";
 // Upcoming · Past ([data-list-filter]) and Grid · List ([data-view-switch]) refresh in place and keep their scroll on
 // their own (application.js).
-// Inside [data-keep-place] (the Euro pages: Eurostaff, the public page, Admin Euro; owner, 2026-12-11) every form
+// Inside [data-keep-place] (the Euro pages: Eurostaff, the public page, Admin Euro) every form
 // and every link does the same: a switch, a filter or a Save that comes back to the same address leaves the page
 // where it was. A form drawn again with its errors ([role=alert] inside) is shown from the top, as before.
 const SOURCES = "form[data-filter-bar], [data-filter-chips], [data-keep-place] form, [data-keep-place] a[href]";

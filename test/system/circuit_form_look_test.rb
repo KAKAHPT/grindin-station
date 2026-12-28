@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-13: New circuit still had the old light fields; it wears the event forms' look (About's
+# New circuit still had the old light fields; it wears the event forms' look (About's
 # glass card, dark glass fields with white letters), opened as a page or in the pop-up, New and Edit alike.
 class CircuitFormLookTest < ApplicationSystemTestCase
   LOOK = <<~JS

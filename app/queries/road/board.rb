@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Road
-  # What the Road to Euro page reads (owner, 2026-12-16). Listed = a visible multiplayer tournament with tickets, not
+  # What the Road to Euro page reads (2026-12-16). Listed = a visible multiplayer tournament with tickets, not
   # taken off (Road::Due.qualifiers). The figures always read the whole Road; `country` narrows the events and the
   # champions by the event's country, the qualified players and the latest holders by the player's.
   class Board
@@ -99,7 +99,7 @@ module Road
 
     private
 
-    # Unlisted events stay off the page (owner, 2026-12-17).
+    # Unlisted events stay off the page (2026-12-17).
     def listed = Due.qualifiers.visible.listed
 
     def by_country = country ? listed.where(country: country) : listed

@@ -1,7 +1,7 @@
-// The menu of the live counter (shared/_live_counter_menu; owner's pick A, "the table turns", 2026-12-24). It draws
+// The menu of the live counter (shared/_live_counter_menu, "the table turns", 2026-12-24). It draws
 // itself from two numbers: `p`, how far the four quadrants have become cards round the ring (0 the counter, 1 the menu),
 // and `a`, how many places the table has turned clockwise. Springs move both; everything on screen is placed from them
-// in render(). The live counter controller owns the lives, the places and the forms; `host` is what it lends:
+// in render. The live counter controller owns the lives, the places and the forms; `host` is what it lends:
 //   start          the corner of seat 1 now
 //   place(corner)  puts seat 1 at a corner (0 top left, clockwise) in the counter underneath, and remembers it
 const mod = (n, m) => ((n % m) + m) % m;

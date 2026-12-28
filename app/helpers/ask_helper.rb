@@ -3,7 +3,7 @@
 # What the site's own question (app/javascript/ask.js) says and how it is answered.
 module AskHelper
   # A button whose question is answered by holding the yes button down until it fills: only what is truly serious
-  # (owner, 2026-12-28: Delete account and Cancel event). words: what that button says.
+  # (Delete account and Cancel event). words: what that button says.
   def ask_hold(words) = { ask_hold: true, ask_yes: words }
 
   # The event by its name and how many players hear about it.

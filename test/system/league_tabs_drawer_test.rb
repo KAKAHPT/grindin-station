@@ -14,7 +14,7 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     visit league_path(@league, tab: "tables")
     assert_no_selector "nav.tabs a", text: I18n.t("leagues.tabs.standings")
     assert_selector "[data-tabs-drawer-here]", text: I18n.t("leagues.tabs.tables")
-    # Owner, 2026-12-15 (option E1): the button carries the open tab's name, and Menu only for screen readers.
+    # The button carries the open tab's name, and Menu only for screen readers.
     label = "#{I18n.t('topbar.tabs_menu')}: #{I18n.t('leagues.tabs.tables')}"
     assert_selector "[data-tabs-drawer-open][aria-label='#{label}'] [data-tabs-drawer-here]",
                     text: I18n.t("leagues.tabs.tables")
@@ -29,8 +29,8 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     assert_no_selector ".tabs-drawer[data-open=true]"
   end
 
-  # Owner, 2026-12-05: the menu a lighter grey that lets the page show through it, and a lighter shade beside it.
-  # New look (owner, 2026-12-12): the menu was too light beside the new dark glass boxes, so it is the same dark glass
+  # The menu a lighter grey that lets the page show through it, and a lighter shade beside it.
+  # New look (2026-12-12): the menu was too light beside the new dark glass boxes, so it is the same dark glass
   # as the circuit's player panel, a little see-through, blurred behind.
   test "on a phone the tabs menu is a dark glass" do
     use_phone_viewport
@@ -51,7 +51,7 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     assert_operator look["shade"][3], :<=, 0.35, "the shade beside the menu is too dark"
   end
 
-  # Owner, 2026-12-07: on a computer the league's tabs are the tournaments' row under the header, its page straight
+  # On a computer the league's tabs are the tournaments' row under the header, its page straight
   # on the background (no folder box), in the tournaments' column width; phones keep the menu button.
   test "on a wide screen the tabs are the tournaments' row under the header and the menu button is hidden" do
     visit league_path(@league, tab: "tables")
@@ -66,7 +66,7 @@ class LeagueTabsDrawerTest < ApplicationSystemTestCase
     assert_equal "rgba(0, 0, 0, 0)", background_of("[data-tab-page]")
   end
 
-  # Owner, 2026-12-07: on a computer the note over Sign in (the count since 2026-12-24) and the Waiting for players
+  # On a computer the note over Sign in (the count since 2026-12-24) and the Waiting for players
   # title in white bold.
   test "on a wide screen the count and the waiting title are white bold" do
     visit league_path(@league, tab: "tables")

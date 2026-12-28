@@ -3,8 +3,8 @@
 require "test_helper"
 
 module SavedEvents
-  # Owner, 2026-12-09: saving an event tells the player when few places are left and when a date to be announced is
-  # set; once each, never to someone already in the event. No notice when registration opens (owner's choice).
+  # Saving an event tells the player when few places are left and when a date to be announced is
+  # set; once each, never to someone already in the event. No notice when registration opens.
   class NotifyTest < ActiveSupport::TestCase
     include ActiveJob::TestHelper
 
@@ -48,7 +48,7 @@ module SavedEvents
       assert_equal [@bob.id], kinds("saved_date_announced").pluck(:user_id)
     end
 
-    test "registration opening sends nothing (owner: no such notice)" do
+    test "registration opening sends nothing (no such notice)" do
       @event.update_column(:state, Tournament.states.fetch("draft")) # rubocop:disable Rails/SkipsModelValidations
       save!(@alice)
       @event.update!(state: "registration_open")

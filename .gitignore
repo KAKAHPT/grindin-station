@@ -45,5 +45,5 @@
 .DS_Store
 public/mock/
 
-# Design mockups stay on the computer that made them, never on the site (owner, 2026-12-18).
+# Design mockups stay on the computer that made them, never on the site.
 /public/zz-*

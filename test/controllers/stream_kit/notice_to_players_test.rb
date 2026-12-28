@@ -3,7 +3,7 @@
 require "test_helper"
 
 module StreamKit
-  # Registering counts as agreeing to appear (owner, 2026-12-24): the registration box and the privacy page say so.
+  # Registering counts as agreeing to appear (2026-12-24): the registration box and the privacy page say so.
   class NoticeToPlayersTest < ActionDispatch::IntegrationTest
     include StreamKitTestHelper
 

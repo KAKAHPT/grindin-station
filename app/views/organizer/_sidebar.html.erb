@@ -1,7 +1,7 @@
 <%# Option B: Dashboard; each kind with its count and a "+" (organizers only); the organizer profile; Settings; My Subscription. A paused module
     has no line (OrganizerSidebarHelper#organizer_counts). On phones the menu is a drawer: a tab with an arrow on the
     left edge opens it from the left; ✕ or a tap outside closes it (a checkbox and labels, no JavaScript). From md up it
-    sits beside the page and follows it down (sticky, application.css; owner 2026-12-10). %>
+    sits beside the page and follows it down (sticky, application.css). %>
 <% line = "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap" %>
 <% idle = "#{line} text-muted hover:text-ink hover:bg-white/[0.04]" %>
 <% on = "#{line} bg-surface text-ink" %>
@@ -18,7 +18,7 @@
       <%= icon("x") %><span class="sr-only"><%= t("common.close") %></span>
     </label>
   </div>
-  <%# Whose place this is (owner, 2026-12-23): the organizer's logo and name, to the profile editor. %>
+  <%# Whose place this is (2026-12-23): the organizer's logo and name, to the profile editor. %>
   <% if current_user.organizer? && (organizer = current_user.event_organizer) %>
     <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: "org-id", data: { sidebar_organizer: true } do %>
       <% if organizer.picture&.attached? %>
@@ -69,13 +69,13 @@
       <%= icon("globe", class: "text-[16px]") %><span><%= t("api_keys.title") %></span>
     <% end %>
   <% end %>
-  <%# The organizer guide (owner, 2026-12-27): a PDF to download, for everyone in Organizer mode. %>
+  <%# The organizer guide (2026-12-27): a PDF to download, for everyone in Organizer mode. %>
   <%= organizer_guide_link class: idle, symbol: "text-[16px]", words: "whitespace-normal", data: { turbo: false, sidebar_line: "guide" } %>
-  <%# Settings (owner, 2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
+  <%# Settings (2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
   <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>
     <%= icon("gear", class: "text-[16px]") %><span><%= t("organizer.mode_settings.title") %></span>
   <% end %>
-  <%# My Subscription (owner, 2026-12-10): organizers only; the plans come later. %>
+  <%# My Subscription (2026-12-10): organizers only; the plans come later. %>
   <% if current_user.organizer? %>
     <%= link_to organizer_subscription_path, class: (controller_name == "subscriptions" ? on : idle), "aria-current": ("page" if controller_name == "subscriptions"), data: { sidebar_line: "subscription" } do %>
       <%= icon("crown", class: "text-[16px]") %><span><%= t("organizer.subscription.title") %></span>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Metagame
-  # The site's Metagame page (/metagame, owner 2026-12-11): what every finished, visible cEDH tournament played, as one
+  # The site's Metagame page (/metagame): what every finished, visible cEDH tournament played, as one
   # page. Each tournament is read once through Metagame and kept (cache, until the tournament or an entry changes);
   # the page adds the kept summaries up. Filters: period (a year, "3m" = the last three months, "all"), country and
   # size (at least that many players). A circuit's Metagame tab is the same page over that circuit's tournaments.
@@ -108,7 +108,7 @@ class Metagame
     def all_events
       @all_events ||=
         begin
-          # A tournament a site admin left out (Admin → Events, owner 2026-12-16) counts nowhere here.
+          # A tournament a site admin left out (Admin → Events) counts nowhere here.
           scope = Tournament.visible.where(state: :finished, format: "multiplayer", metagame_excluded: false)
           scope = @circuit ? scope.where(circuit_id: @circuit.id).shown_in(@circuit) : scope.shown
           scope.order(start_time: :desc, id: :asc).to_a

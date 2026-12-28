@@ -1,7 +1,7 @@
 <%# The viewer's place in an open-tables league: sign up (also while it is being played), or leave it. The
     decklist (Moxfield link) and commanders are optional, given once signed up (not at sign-up nor on the waiting
-    list, owner 2026-12-10) and editable until the league ends (leagues/_deck_fields).
-    Who is not in the league reads the count and the price first, as on a tournament's page (owner, 2026-12-24).
+    list) and editable until the league ends (leagues/_deck_fields).
+    Who is not in the league reads the count and the price first, as on a tournament's page (2026-12-24).
     Every form carries the tab it is on, so its answer comes back to this same page, refreshed in place.
     Locals: league, registration (their EventParticipant or nil), boxed (true on About: the tournament's Registration
     card; plain on the page on Tables). %>
@@ -32,9 +32,9 @@
                    leave: t("leagues.registration.leave"), button: { class: button_classes(:ghost, size: :sm), data: { league_leave: true } } %>
       <% end %>
     </div>
-    <%# The deck only once in the league: not on the waiting list (owner, 2026-12-10). %>
+    <%# The deck only once in the league: not on the waiting list (2026-12-10). %>
     <% if registration.enrolled? && !league.finished? %>
-      <%# A deck already given folds behind its line, as on the You card and My events (owner, 2026-12-23). %>
+      <%# A deck already given folds behind its line, as on the You card and My events (2026-12-23). %>
       <% given = registration.decklist.present? %>
       <%= tag.div class: "mt-4 max-w-2xl border-t border-line pt-4", data: { league_deck_box: given ? "submitted" : "none" } do %>
         <%= render "shared/deck_line", id: "league_deck_fold_#{SecureRandom.hex(4)}", participant: registration, none: nil, data: { league_deck_summary: true } if given %>

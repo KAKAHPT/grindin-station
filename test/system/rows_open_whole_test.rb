@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24 (points 21 to 23): a row or card opens its page from anywhere, not only from the name, and what has
+# A row or card opens its page from anywhere, not only from the name, and what has
 # its own click (Register, the bookmark, the organizer, Edit, a menu) stays above the link laid over it.
 class RowsOpenWholeTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   # What a click reaches at a place of the box (fractions of its width and height): the address of the link there.

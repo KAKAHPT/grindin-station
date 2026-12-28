@@ -28,12 +28,12 @@ module SeoHelper
   # For a page only a link opens.
   def no_index_tag = tag.meta(name: "robots", content: "noindex")
 
-  # An unlisted event's pages (owner, 2026-12-17): anyone with the link opens them, search engines do not list them.
+  # An unlisted event's pages (2026-12-17): anyone with the link opens them, search engines do not list them.
   def unlisted_robots_tag(event)
     no_index_tag if event&.off_lists?
   end
 
-  # Grindin Station's own Discord server (owner, 2026-12-23), an invite that never expires: the footer, llms.txt, the
+  # Grindin Station's own Discord server (2026-12-23), an invite that never expires: the footer, llms.txt, the
   # landing's data and, written out, the error pages in public/. The one below is cEDH PT's.
   DISCORD = "https://discord.gg/njduxCy4UY"
 
@@ -44,7 +44,7 @@ module SeoHelper
                 "sameAs" => %w[https://www.instagram.com/cedhpt https://www.youtube.com/cedhpt
                                https://www.facebook.com/cedhpt https://x.com/cedhpt https://www.patreon.com/cedhpt
                                https://discord.gg/Vb3GTrHPsW] }.freeze
-  # The other names people type for the site (owner, 2026-12-21): "Grinding Station" is also a Magic card, so the
+  # The other names people type for the site (2026-12-21): "Grinding Station" is also a Magic card, so the
   # product's own name is tied to it here and the search engines can tell the two apart.
   ALTERNATE_NAMES = ["Grindin", "Grinding Station"].freeze
   FEATURES = ["Swiss pairings with no rematches", "Seat 1-4 balanced by each player's seat history",

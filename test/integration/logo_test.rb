@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# One drawing everywhere (owner, 2026-12-23: a folded band of metal): the mark in the pages (shared/_mark), the
+# One drawing everywhere (a folded band of metal): the mark in the pages (shared/_mark), the
 # browser tab's icon and the five error pages, which are plain files no view reaches. The old G tile and
 # departures board are gone.
 class LogoTest < ActionDispatch::IntegrationTest
@@ -21,7 +21,7 @@ class LogoTest < ActionDispatch::IntegrationTest
   end
 
   # A page holds several marks and one may be hidden (the phone's drawer): each paints from its own gradients, or the
-  # shown ones would lose their colour with it. The plain grey after each url() is what shows if a gradient is missing.
+  # shown ones would lose their colour with it. The plain grey after each url is what shows if a gradient is missing.
   test "every mark of a page has its own gradients, and a plain grey behind each" do
     get root_path
     ids = css_select("svg.gsm linearGradient").pluck("id")

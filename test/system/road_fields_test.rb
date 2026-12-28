@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Road to Euro on the tournament form (owner, 2026-12-16): ticking "This tournament gives tickets" shows the Tickets
+# Road to Euro on the tournament form (2026-12-16): ticking "This tournament gives tickets" shows the Tickets
 # field; unticking empties it, so the tournament saves as not a qualifier; a 1v1 format hides the section.
 class RoadFieldsTest < ApplicationSystemTestCase
   setup do

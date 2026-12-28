@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-24: two fields need no word Required, and a new account is explained once, over Sign up. Someone who
+# Two fields need no word Required, and a new account is explained once, over Sign up. Someone who
 # forgot the password has an account: nothing there offers a new one.
 class AuthPagesTextsTest < ActionDispatch::IntegrationTest
   test "sign in and sign up say each thing once" do

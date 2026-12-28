@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Circuits
-  # The circuit page's calendar (owner, 2026-12-20): the months of the Calendar view in Next events.
+  # The circuit page's calendar (2026-12-20): the months of the Calendar view in Next events.
   class CalendarTest < ActiveSupport::TestCase
     setup do
       @organizer = event_organizers(:standard_organizer)

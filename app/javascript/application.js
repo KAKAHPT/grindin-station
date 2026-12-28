@@ -43,14 +43,14 @@ document.addEventListener("turbo:click", (event) => {
 
 // No page is shown from Turbo's stored copy while the real one loads (the Back button still shows the stored copy).
 // Coming back to a page through a link, that copy was drawn first and the fresh page over it: with tabs the page
-// shook up and down (owner, 2026-12-10, Organizer mode), and on a phone every picture and banner blinked, drawn
-// twice (owner on staging, 2026-12-11: My events, Events, any page from the menu).
+// shook up and down (Organizer mode), and on a phone every picture and banner blinked, drawn
+// twice (My events, Events, any page from the menu).
 // Marked when the page is shown, because Turbo takes its copy before turbo:before-cache.
 const noPreview = () => Turbo.cache.exemptPageFromPreview();
 document.addEventListener("turbo:load", noPreview);
 document.addEventListener("turbo:render", noPreview);
 
-// Search boxes filter as you type (owner, 2026-12-06): no Enter needed. A search box of a GET form whose address is
+// Search boxes filter as you type (2026-12-06): no Enter needed. A search box of a GET form whose address is
 // this page (filter bars, standings, admin lists) sends the form 300 ms after the last letter, and deleting the text
 // (or the ✕) brings the whole list back. The page is refreshed in place (morph, scroll kept), so the box stays the
 // same element with its focus and the phone keeps its keyboard; letters typed while the answer was on its way are
@@ -85,7 +85,7 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
 });
 
 // A page refreshed by someone else's change (a turbo stream refresh: another judge's call or note, a result from
-// another table) never takes away what this person is doing (owner, 2026-12-12: "each judge has their own control"):
+// another table) never takes away what this person is doing ("each judge has their own control"):
 // an open dialog stays open as it is (its text, its chosen names), an open menu (<details>) stays open, and a field
 // they typed in or picked keeps it. Only that visit: the person's own actions redraw the page as the server sends it.
 // The refresh is marked as Turbo starts it (only when Turbo will make it: the same tests as Session#refresh) and the
@@ -159,7 +159,7 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   if ((el instanceof HTMLDetailsElement || el instanceof HTMLDialogElement) && el.open) event.preventDefault();
 });
 
-// The same for a part of the page redrawn by a stream replace from someone else's change (owner, 2026-12-13: My table
+// The same for a part of the page redrawn by a stream replace from someone else's change (My table
 // when a tablemate reports or a judge gives a penalty, a pod on the round page): an open <details> inside it stays
 // open and a field the person typed in keeps its text, and the focus and caret come back to it. Each one is found
 // again in the new part by the same key: its form's address and its name for a field, its data attributes for a menu.
@@ -254,7 +254,7 @@ document.addEventListener("turbo:fetch-request-error", refreshFailed);
 document.addEventListener("turbo:before-fetch-response", refreshFailed);
 document.addEventListener("turbo:load", () => { refreshFailures = 0; });
 // Saving an event fills its bookmark at the tap, wherever the event is on the page; the answer then draws the buttons, and
-// if it was not sent they go back (the notice below says so; owner, 2026-12-28).
+// if it was not sent they go back (the notice below says so).
 const pressSaves = (form, pressed) => {
   const id = form.closest?.("[data-save-event]")?.dataset.saveEvent;
   document.querySelectorAll(`[data-save-event="${id}"] button`).forEach((button) => button.setAttribute("aria-pressed", String(pressed)));
@@ -325,7 +325,7 @@ if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") clea
 // The mark goes when the page shows again (Back) and after a while (a form that answers with a file).
 const SENT_FOR = 20000;
 // Meanwhile its button is dimmed and says what it does (data-sending: "Signing in"), at the width it had, or on a slow
-// network it looked broken (owner, 2026-12-28).
+// network it looked broken (2026-12-28).
 const working = new Map();
 const sending = (button) => {
   if (!button) return;
@@ -427,11 +427,11 @@ const filterHref = (link) => {
   return url.href;
 };
 
-// Upcoming · Past on the event lists refreshes the page in place (owner, 2026-12-06): as a plain visit, Turbo first
+// Upcoming · Past on the event lists refreshes the page in place (2026-12-06): as a plain visit, Turbo first
 // painted its stored copy of the other list at the top, then swapped the whole page and scrolled back down, which
 // flashed on a phone. Morphing keeps the page, its banner art and the scroll position; only what changed is redrawn.
 // Grid · List ([data-view-switch]) does the same: on an iPhone it still jumped to the top for a frame and came back.
-// So does any link marked data-in-place (the Road page's tabs and Upcoming · Played, owner 2026-12-16: the floating
+// So does any link marked data-in-place (the Road page's tabs and Upcoming · Played: the floating
 // logo jumped back to the start of its float and the footer jumped; morphed, the head stays the same element).
 document.addEventListener("click", (event) => {
   const link = event.target.closest?.("[data-list-filter] a[href], [data-view-switch] a[href], a[data-in-place]");
@@ -441,7 +441,7 @@ document.addEventListener("click", (event) => {
   inPlace(link.matches("a[data-in-place]") && !link.closest("[data-filter-bar]") ? link.href : filterHref(link));
 });
 
-// The filters refresh in place as well (owner, 2026-12-07): a select, a season button or a chip's ✕ loaded a whole new
+// The filters refresh in place as well (2026-12-07): a select, a season button or a chip's ✕ loaded a whole new
 // page, so on a computer the open filters drawer was drawn closed and opened again, a flash. A filter bar whose
 // address is this page is sent as the same in-place refresh the search uses; its buttons and chips are links to this
 // page and go the same way. A bar aimed at a turbo-frame, or at another page, is left alone. A GET form marked
@@ -466,17 +466,17 @@ document.addEventListener("click", (event) => {
   inPlace(filterHref(link));
 });
 
-// A standings page change (tournament and league standings, owner 2026-12-06) refreshes in place too, and so does
-// a click on a column header that orders the tournament standings (owner, 2026-12-07). The page stays where it was,
-// on phones too (owner, 2026-12-12: going page by page he had to scroll back down to the pager every time; it used
+// A standings page change (tournament and league standings) refreshes in place too, and so does
+// a click on a column header that orders the tournament standings (2026-12-07). The page stays where it was,
+// on phones too (going page by page he had to scroll back down to the pager every time; it used
 // to move to the start of the standings under 640 px).
-// Safari on an iPhone still moved the page (owner, 2026-12-13): while the rows are swapped the page is short for a
+// Safari on an iPhone still moved the page (2026-12-13): while the rows are swapped the page is short for a
 // moment and Safari shifts it, so it ended at the bottom. The place at the tap is kept and put back as soon as the new
 // page is drawn, before it is painted, and only on the page that tap asked for.
-// The last page has fewer rows (owner on an iPhone, 2026-12-13: Next to the last page of a large event still went to
+// The last page has fewer rows (Next to the last page of a large event still went to
 // the bottom): the same scroll left the pager above the screen there, and Previous from it put the pager below. A
 // pager click keeps the pager where it was on the screen instead (under the finger); a column header keeps the scroll.
-// The pairings' round buttons work the same way (owner on a phone, 2026-12-13: Round 4, Round 5, the Top 10… sent the
+// The pairings' round buttons work the same way (Round 4, Round 5, the Top 10… sent the
 // page to its top): the round changes in place and the buttons stay under the finger.
 let standingsKeep = null;
 const KEEP_ANCHORS = ["[data-standings-pages]", "[data-round-selector]", "[data-round-menu]"];
@@ -500,7 +500,7 @@ document.addEventListener("turbo:render", () => {
   if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
 });
 
-// iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page
+// iOS Safari's swipe from the side of the screen (back / forward) is off (2026-12-06): under a Turbo page
 // Safari had no picture of the previous page and slid in a blank white one. A one-finger touch that starts within
 // 24 px of the left or right edge has its default cancelled, which keeps Safari from starting the gesture; touches
 // anywhere else, and pinches, are left alone. A touch that starts on a control (the organizer menu's tab sits on the
@@ -528,7 +528,7 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
   if (event.data?.visit) Turbo.visit(event.data.visit);
 });
 
-// A tapped ticket shows the tap was taken (owner, 2026-12-13: on a phone nothing showed it while the event page
+// A tapped ticket shows the tap was taken (on a phone nothing showed it while the event page
 // loaded). A finished tap on one of its links (a click: a press that turns into a slide sends none) marks the ticket
 // (data-tapped; CSS grows it a little and rings it in light, phones only) until the next page shows; the mark leaves
 // Turbo's stored copy, so coming back shows the ticket as it was.
@@ -545,17 +545,19 @@ const untap = () => document.querySelectorAll("[data-tapped]").forEach((ticket) 
 document.addEventListener("turbo:before-cache", untap);
 window.addEventListener("pageshow", untap);
 
-// Going back to a page the browser kept whole from before signing in showed Sign in to someone signed in (owner,
-// 2026-12-23): such a page is asked for again.
+// Going back to a page the browser kept whole from before signing in showed Sign in to someone signed in (2026-12-23):
+// such a page is asked for again.
 window.addEventListener("pageshow", (event) => {
   if (event.persisted && document.querySelector("[data-topbar-sign-in]")) location.reload();
 });
 
-// A page picked from the event's menus on a phone (the Menu bar's drawer or My table beside it) opens with the banner out of sight: the page starts at the Menu bar held under the top bar (owner,
-// 2026-12-13), except the event's own page (the bar's `data-menu-jump="off"`), which holds the registration. The jump is instant, made before the new page is painted. A short page is given room under it
+// A page picked from the event's menus on a phone (the Menu bar's drawer or My table beside it) opens with the banner
+// out of sight: the page starts at the Menu bar held under the top bar (2026-12-13), except the event's own page (the
+// bar's `data-menu-jump="off"`), which holds the registration. The jump is instant, made before the new page is
+// painted. A short page is given room under it
 // (html.menu-jump, until the next visit that is not someone else's live refresh) so the bar can always get there.
 // Computers have no Menu bar (it is display:none there), so nothing moves.
-// Organizer mode's Menu bar (.lg-tabs) does the same from its phone drawer (owner, 2026-12-15); its Overview has
+// Organizer mode's Menu bar (.lg-tabs) does the same from its phone drawer (2026-12-15); its Overview has
 // data-menu-jump="off". Its row of tabs on computers is not in MENU_LINKS, so nothing moves there.
 const MENU_LINKS = ".event-bar a[href], .lg-tabs .tabs-drawer a[href]";
 let menuJumpTo = null;

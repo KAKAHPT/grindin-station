@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Follows
-  # Following an organizer (owner, 2026-12-22): a notice under the bell when one of their events opens to everyone,
+  # Following an organizer (2026-12-22): a notice under the bell when one of their events opens to everyone,
   # once per person and event.
   class NewEventTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength -- one test per rule
     include ActiveJob::TestHelper

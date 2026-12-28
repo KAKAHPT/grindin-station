@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Changing a list's view or filters keeps the page where it was (owner, 2026-12-05): Grid · List, the filters (a
+# Changing a list's view or filters keeps the page where it was (2026-12-05): Grid · List, the filters (a
 # segment, a select, the search), a chip's ✕ and Upcoming · Past reload the page, and Turbo used to jump to the top.
 class FiltersKeepScrollTest < ApplicationSystemTestCase
   setup do

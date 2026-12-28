@@ -19,7 +19,7 @@ class League < Event # rubocop:disable Metrics/ClassLength
   # More digits than the column takes ended in an error page.
   MAX_NUMBER = 1_000_000
   # Where the players register (2026-12-14): on the league page, or with /register in the league's Discord channel.
-  # An online league (owner, 2026-12-17) may also say Discord without the bot (its server's invite on the page) or
+  # An online league (2026-12-17) may also say Discord without the bot (its server's invite on the page) or
   # another way, told in its description.
   REGISTRATION_MODES = %w[site discord other].freeze
   # The organizer-run modes (pickup, scheduled): three rounds and a final of the top 3, as before.

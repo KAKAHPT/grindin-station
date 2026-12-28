@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The save button of an event (owner, 2026-12-09): a round bookmark that keeps the event in the Saved tab of
+# The save button of an event (2026-12-09): a round bookmark that keeps the event in the Saved tab of
 # /my-events and lets the bell tell the player when few places are left or the date is announced. Pressed (filled)
 # once saved; for a visitor a link to sign in. The wrapper [data-save-event] is what SavedEventsController redraws;
 # where it sits is up to the element around it.

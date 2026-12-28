@@ -27,7 +27,7 @@ class LandingTest < ApplicationSystemTestCase
     assert_empty errors, "console errors on the landing"
   end
 
-  # Owner, 2026-12-14: the films never make a sound on the site, and a film only plays while it is on screen.
+  # The films never make a sound on the site, and a film only plays while it is on screen.
   test "a film plays muted while it is on screen and stops when scrolled away" do
     visit root_path
 
@@ -52,7 +52,7 @@ class LandingTest < ApplicationSystemTestCase
     assert_operator page.evaluate_script("document.querySelector('video[data-home-film=tour]').currentTime"), :>=, 62
   end
 
-  # Owner, 2026-12-14: the organizers' part was too white; dark, with the title and the button in orange. Since
+  # The organizers' part was too white; dark, with the title and the button in orange. Since
   # 2026-12-24 the form has no box of its own and its fields are glass on the card.
   test "the organizers' part is dark with an orange title, dark fields with white letters, also on a phone" do
     [nil, :phone].each do |screen|
@@ -102,7 +102,7 @@ class LandingTest < ApplicationSystemTestCase
     assert yield, "never became true"
   end
 
-  # Owner, 2026-12-23: this part had not taken the glass look; one glass card, its rules and figures in lines, no boxes.
+  # This part had not taken the glass look; one glass card, its rules and figures in lines, no boxes.
   test "the pairings section is one glass card with no boxes inside, on a phone and on a computer" do
     [[390, 844], [1280, 900]].each do |width, height|
       use_phone_viewport(width: width, height: height)

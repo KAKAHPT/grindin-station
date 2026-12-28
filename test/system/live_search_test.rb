@@ -3,7 +3,7 @@
 require "application_system_test_case"
 require_relative "../support/rankings_fixture"
 
-# Search boxes filter as you type (owner, 2026-12-06): no Enter. Each letter narrows the list a moment later, and
+# Search boxes filter as you type (2026-12-06): no Enter. Each letter narrows the list a moment later, and
 # deleting the text brings the whole list back. The box stays the same element, keeps its focus (the phone keeps its
 # keyboard) and keeps every letter typed while the page was refreshing.
 class LiveSearchTest < ApplicationSystemTestCase

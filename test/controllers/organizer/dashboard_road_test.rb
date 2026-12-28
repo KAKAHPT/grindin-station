@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # The Road to Euro cards on the Organizer dashboard (owner, 2026-12-16): one with the days left while a finished
+  # The Road to Euro cards on the Organizer dashboard (2026-12-16): one with the days left while a finished
   # qualifier waits for its holders, one that says "by hand" for a qualifier played off the site, between the head and
   # the notes bar.
   class DashboardRoadTest < ActionDispatch::IntegrationTest

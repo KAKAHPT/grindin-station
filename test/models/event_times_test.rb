@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Each event is in its own place's hours (owner, 2026-12-22): typed and shown in its time zone.
+# Each event is in its own place's hours (2026-12-22): typed and shown in its time zone.
 class EventTimesTest < ActiveSupport::TestCase
   SAO_PAULO = "America/Sao_Paulo"
 

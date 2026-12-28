@@ -1,4 +1,4 @@
-<%# One event of any organizer (owner, 2026-12-22): what it is, a few fields to correct, cancel or put back. %>
+<%# One event of any organizer (2026-12-22): what it is, a few fields to correct, cancel or put back. %>
 <% start = l((@event.start_time_in_database || @event.start_time).in_time_zone(@event.local_zone).to_date) %>
 <section class="col-span-full card overflow-clip" data-admin-event="<%= @event.id %>">
   <h2 class="card-title"><%= @event.name_in_database %></h2>

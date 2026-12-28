@@ -20,7 +20,7 @@ export default class extends Controller {
   }
 
   // The page as the server sends it has the filters closed: a morph leaves the open marks as they are here, so open
-  // filters do not close and reopen (owner, 2026-12-06).
+  // filters do not close and reopen (2026-12-06).
   keep(event) {
     const marked = [this.panelTarget, this.buttonTarget, this.hasShadeTarget && this.shadeTarget].includes(event.target)
     if (marked && ["data-open", "aria-expanded", "data-instant"].includes(event.detail.attributeName)) event.preventDefault()

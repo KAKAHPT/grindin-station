@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13: the league page came back at its top after the decklist's Save (and Leave, Sign up), and for
+# The league page came back at its top after the decklist's Save (and Leave, Sign up), and for
 # everyone watching whenever someone opened or joined a table (a live refresh). It refreshes in place now.
 class LeagueActionsKeepPlaceTest < ApplicationSystemTestCase
   include KeepPlace

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# cedhpt.com link, the player's side (owner, 2026-12-11; see CedhptLink). cedhpt.com sends a signed-in player to
+# cedhpt.com link, the player's side (see CedhptLink). cedhpt.com sends a signed-in player to
 # GET /link/cedhpt?nonce=…&name=…; they sign in here if needed (require_authentication brings them back), read what
 # is shared and press Link or Cancel. Both go back to cedhpt.com's fixed address (RETURN_URL, never one from the
 # request), with the nonce for cedhpt.com's server to claim. /account shows the link and unlinks it.

@@ -3,7 +3,7 @@
 require "application_system_test_case"
 require_relative "../support/rankings_fixture"
 
-# The rankings in the owner's design of 2026-12-27 on computers, tablets and phones, in the three languages: nothing
+# The rankings on computers, tablets and phones, in the three languages: nothing
 # past the screen, no box, the figures in one row, the tabs beside the search (over it on a phone), every line opening
 # its profile, and the search still held under the top bar.
 class RankingsLookTest < ApplicationSystemTestCase

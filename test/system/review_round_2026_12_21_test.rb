@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner's review of 2026-12-21, on a computer: the organizer page's figures on the row of links, not on the banner
+# The organizer page's figures on the row of links, not on the banner
 # beside the name. The league page's registration was put on the left that day; since 2026-12-24 it is at the right of
 # About, over the Organizer, as on a tournament's page (phones: the registration first, the Organizer last).
 class ReviewRound20261221Test < ApplicationSystemTestCase
@@ -38,7 +38,7 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     assert_right_of_about page.evaluate_script(SIDE_BY_SIDE)
   end
 
-  # Owner, 2026-12-24: the same columns as the tournament's page, from 1024 px.
+  # The same columns as the tournament's page, from 1024 px.
   test "computer: the league and the tournament share their columns, their tabs' room and the space over the card" do
     tournament = TournamentBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
     page.driver.browser.manage.window.resize_to(1440, 900)
@@ -75,7 +75,7 @@ class ReviewRound20261221Test < ApplicationSystemTestCase
     assert_right_of_about page.evaluate_script(SIDE_BY_SIDE)
   end
 
-  # Owner, 2026-12-25: as on a tournament, the way in first.
+  # As on a tournament, the way in first.
   test "phone: the registration comes first, the Organizer last" do
     use_phone_viewport
     visit league_path(@league.slug, tab: "about")

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # A line of What happened (Organizer mode's dashboard) cleared by its X, or the whole list by Dismiss all (key ALL).
-# The list shows only what happened after the latest dismissal of a line's key (OrganizerActivity). Owner, 2026-12-13.
+# The list shows only what happened after the latest dismissal of a line's key (OrganizerActivity).
 class ActivityDismissal < ApplicationRecord
   ALL = "all"
 

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Share table (owner, 2026-12-11): on My table a share button whose QR opens, in a tournament, the pairings page at
+# Share table (2026-12-11): on My table a share button whose QR opens, in a tournament, the pairings page at
 # that table (players and result), and in a league the Tables tab at that table (with Join while it waits).
 class TableShareTest < ActionDispatch::IntegrationTest
   test "a tournament table shares the pairings page at that table" do

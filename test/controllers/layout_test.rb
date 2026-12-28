@@ -71,7 +71,7 @@ class LayoutTest < ActionDispatch::IntegrationTest
     assert_select "[data-lang-switch] form:has(button[data-locale=es]) input[name=locale][value=es]"
   end
 
-  # Owner, 2026-12-15: on a computer the languages are a menu beside the viewer's picture (or Sign in), in the site's
+  # On a computer the languages are a menu beside the viewer's picture (or Sign in), in the site's
   # glass menu look; the drawer's EN / PT / ES row stays for phones and tablets.
   test "the language menu lists the three languages, each posting its locale, the current one ticked" do
     get profile_path(users(:player_one).handle, locale: "pt")

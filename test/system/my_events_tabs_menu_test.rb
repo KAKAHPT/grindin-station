@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-15 (later that day): My events' Upcoming · Past · Saved is no longer a pick list. On a
+# My events' Upcoming · Past · Saved is no longer a pick list. On a
 # phone it is three equal buttons, each with its icon, in one glass bar, as Up next's List · Calendar · Week on
 # Organizer mode. Computers keep the switch.
 class MyEventsTabsMenuTest < ApplicationSystemTestCase

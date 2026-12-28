@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The official list of cards that can be a commander (from Scryfall, refreshed daily): players pick their commander
-# from it instead of typing free text, so a name is always a real card (owner, 2026-12-06).
+# from it instead of typing free text, so a name is always a real card (2026-12-06).
 class CreateCommanderCards < ActiveRecord::Migration[8.1]
   def change
     create_table :commander_cards, id: :uuid do |t|

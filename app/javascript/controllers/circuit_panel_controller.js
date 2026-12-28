@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The player panel's frame on a circuit page (owner, 2026-12-07: it must come and go smoothly). Closing slides the
+// The player panel's frame on a circuit page (it must come and go smoothly). Closing slides the
 // panel out before the frame is emptied; picking another player while it is open swaps the content in place,
 // without sliding in again.
 export default class extends Controller {

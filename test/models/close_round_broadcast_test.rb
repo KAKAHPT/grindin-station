@@ -4,7 +4,7 @@ require "test_helper"
 require "turbo/broadcastable/test_helper"
 
 # Close round's own part of the organizer's round page goes out with every table's change, or its line ("2 tables still
-# to finish: 4, 7") and its colour would be old (owner, 2026-12-24).
+# to finish: 4, 7") and its colour would be old (2026-12-24).
 class CloseRoundBroadcastTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include Turbo::Broadcastable::TestHelper

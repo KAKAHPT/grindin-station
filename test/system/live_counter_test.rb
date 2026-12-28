@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# The live counter (owner, 2026-12-05): opened from My table or My round, four lives in seat order clockwise from
+# The live counter (2026-12-05): opened from My table or My round, four lives in seat order clockwise from
 # the top left, a round clock for each side of the table (extra time counts down after it) and, from the logo, the menu
-# (owner's pick A, 2026-12-24): turn the table, report the result, Call a judge, Close the clock. The lives stay on
-# the device (localStorage, every tab) and a refresh keeps the counter open (owner, 2026-12-11); otherwise it opens only
+# (2026-12-24): turn the table, report the result, Call a judge, Close the clock. The lives stay on
+# the device (localStorage, every tab) and a refresh keeps the counter open (2026-12-11); otherwise it opens only
 # from its button (leaving the page and coming back does not reopen it) and stays open for its own buttons (judge,
 # start clock).
 class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
@@ -100,7 +100,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     assert_selector "#my_table [data-table-number]"
   end
 
-  # Owner, 2026-12-11: a refresh must never lose the lives, and the counter stays open after it; the lives are the
+  # A refresh must never lose the lives, and the counter stays open after it; the lives are the
   # same in another tab of the phone (My table opened from a notice).
   test "a refresh keeps the counter open with its lives, and another tab sees the same lives" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
@@ -131,7 +131,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     other.close
   end
 
-  # Owner, 2026-12-11: the phone's screen must not lock while the counter is open (Screen Wake Lock), asked again
+  # The phone's screen must not lock while the counter is open (Screen Wake Lock), asked again
   # when the page comes back into view (the browser drops the lock when it is hidden) and let go when it closes.
   test "the open counter keeps the phone's screen on and lets it go when closed" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
@@ -161,7 +161,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     assert_includes wake_log, "release"
   end
 
-  # Owner, 2026-12-05: leaving My table with the counter open (the phone's back gesture, a link) must not bring the
+  # Leaving My table with the counter open (the phone's back gesture, a link) must not bring the
   # counter back when the player returns: it opens again only from its button.
   test "leaving My table with the counter open does not bring it back" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
@@ -232,7 +232,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     assert_predicate table.reload.pod, :finished?
   end
 
-  # Owner, 2026-12-24: the life sits exactly in the middle of its quadrant, whatever its digits, and touches nothing:
+  # The life sits exactly in the middle of its quadrant, whatever its digits, and touches nothing:
   # not the name over it, not the − and +, not the clocks (2026-12-09: the change, −3 or +1, centred under it and inside
   # the quadrant, which never scrolls). There is no × to close by mistake: the counter closes only from its centre mark.
   test "the numbers sit in the very middle and touch nothing, on a phone and on a computer" do # rubocop:disable Metrics/BlockLength
@@ -295,7 +295,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     assert_selector "[data-quadrant='1'] .lcx-life", text: "38"
   end
 
-  # Owner, 2026-12-14: with long commander names the left column grew and the right-hand lives were cut off.
+  # With long commander names the left column grew and the right-hand lives were cut off.
   test "on a phone the four quadrants are the same size whatever the commander names" do # rubocop:disable Metrics/BlockLength
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.update!(show_commanders_in_standings: true)
@@ -331,7 +331,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     end
   end
 
-  # Owner, 2026-12-09: the counter stays completely still on a phone: taps never scroll, zoom, bounce or select it,
+  # The counter stays completely still on a phone: taps never scroll, zoom, bounce or select it,
   # and the page under it is locked while it is open.
   test "on a phone the open counter cannot scroll, zoom or select" do
     user, tournament = counter_player
@@ -390,7 +390,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
   end
 
-  # The menu is the table (owner's pick A, 2026-12-24): turning it turns the players together, clockwise order kept, the
+  # The menu is the table (2026-12-24): turning it turns the players together, clockwise order kept, the
   # lives stay with their players and the choice stays on the phone. By a finger on the ring or on a card, by its arrows
   # and by the keyboard.
   test "turning the table in the menu moves the four players together" do # rubocop:disable Metrics/BlockLength

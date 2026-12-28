@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The admin Overview in the owner's option A (2026-12-16): the Today rows (Admin::Health::Row), the states with a
+# The admin Overview (2026-12-16): the Today rows (Admin::Health::Row), the states with a
 # coloured dot and the counts that show only when not nought.
 module AdminOverviewHelper
   # More rounds than this and the Round column says "N of M" without the squares.

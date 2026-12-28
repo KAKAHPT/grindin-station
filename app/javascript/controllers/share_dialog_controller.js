@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The share dialog (shared/_share_dialog, owner 2026-12-11): a large QR code of the link, the link itself, Share…
+// The share dialog (shared/_share_dialog): a large QR code of the link, the link itself, Share…
 // (the phone's share sheet, shown only where the browser has one) and Copy link. Closes before Turbo swaps or
 // stores the page, as every dialog does (an open modal swapped out froze an iPhone's page).
 export default class extends Controller {

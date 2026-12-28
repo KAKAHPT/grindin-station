@@ -1,5 +1,5 @@
 <%# One league table as a pod card, the same look as a table on a tournament's pairings page: title band with the
-    name (and Draw, or a result still to confirm; owner, 2026-12-24), the players, and (waiting tables) the Join
+    name (and Draw, or a result still to confirm), the players, and (waiting tables) the Join
     button. A waiting table lists who is in so far and grows as players join; it has no seat order yet, so its seats
     show a dot. A finished game keeps only a faint trace of the accent. Locals: league, table, viewer (participant or
     nil), joinable. %>
@@ -37,8 +37,7 @@
         <% if won %><%= icon("trophy", class: "tw") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %>
       <% end %>
     <% end %>
-    <%# A waiting table shows its free seats too, so it has the four rows of a table being played (computers only;
-        owner, 2026-12-07). %>
+    <%# A waiting table shows its free seats too, so it has the four rows of a table being played (computers only). %>
     <% unless pod %>
       <% free.times do %>
         <li class="px-row px-free hidden sm:flex" data-free-seat>

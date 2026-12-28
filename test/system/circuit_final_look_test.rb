@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The circuit final (owner, 2026-12-17) on computers and phones: the organizer's Final section never scrolls sideways,
+# The circuit final (2026-12-17) on computers and phones: the organizer's Final section never scrolls sideways,
 # every seat's name shows and its buttons stay inside the screen; the circuit form shows the final's fields only with
 # A final event chosen; the player's I can't go sits with Register without spilling out of a phone's screen.
 class CircuitFinalLookTest < ApplicationSystemTestCase

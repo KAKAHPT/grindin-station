@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A request to the public API that comes with a key, `Authorization: Bearer gs_…` (ApiKey, owner, 2026-12-26). Any other
+# A request to the public API that comes with a key, `Authorization: Bearer gs_…` (ApiKey). Any other
 # Authorization is as good as none. A good key counts as used and its answers are nobody else's; a bad one is refused,
 # and so is a key sent by a web page (Origin), where any visitor could copy it. With the module off keys do nothing.
 module ApiKeyReader

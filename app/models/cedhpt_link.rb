@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The link between a Grindin Station account and a cedhpt.com player profile (owner, 2026-12-11).
+# The link between a Grindin Station account and a cedhpt.com player profile (2026-12-11).
 #
 # 1. cedhpt.com sends the signed-in player to /link/cedhpt with a random nonce (64 hex characters).
 # 2. The player, signed in here, confirms: confirm! keeps the nonce's digest (any older link of theirs goes).

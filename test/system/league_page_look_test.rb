@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# League page: the pods and the standings look like a tournament's (owner, 2026-12-06; the pods had light grey rows
+# League page: the pods and the standings look like a tournament's (the pods had light grey rows
 # since 2026-12-05): grey card, two light stripes, white writing, plain seat numbers, the player's picture or initial
 # in the standings, rates as the tournament's (a decimal only when needed, never on 100).
 # The player search sits above the standings card, at its right.
@@ -16,7 +16,7 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     @players[1..3].each { |participant| Leagues::Tables::Join.call(table: table, participant: participant) }
   end
 
-  # New look, option 3 "thin lines" (owner, 2026-12-12): graphite glass card, no stripes, a thin line between rows,
+  # New look, option 3 "thin lines" (2026-12-12): graphite glass card, no stripes, a thin line between rows,
   # white writing.
   test "the standings rows are thin lines with white writing" do
     visit league_path(@league, tab: "standings")
@@ -27,12 +27,12 @@ class LeaguePageLookTest < ApplicationSystemTestCase
                     "the name is white"
     assert_operator ink("[data-league-standings] tbody tr:nth-child(2 of [data-league-row]) td"), :>=, 450,
                     "the rank is a light grey"
-    # Semibold as the tournament standings' names and points (owner, 2026-12-11).
+    # Semibold as the tournament standings' names and points (2026-12-11).
     assert_operator weight("[data-league-standings] tbody td a"), :>=, 600, "the names are semibold"
     assert_operator weight("[data-league-score]"), :>=, 600, "the score is semibold"
   end
 
-  # Owner, 2026-12-09: the rows keep their colour under the pointer.
+  # The rows keep their colour under the pointer.
   test "the standings rows do not change colour under the pointer" do
     visit league_path(@league, tab: "standings")
     %w[1 2].each do |n|
@@ -72,7 +72,7 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
   end
 
-  # Owner, 2026-12-06: as in a tournament's standings, a phone shows place, player, score and win rate; the rest
+  # As in a tournament's standings, a phone shows place, player, score and win rate; the rest
   # (games, opponents' win rate, W-L-D) opens under the row's "+", so the name has the room.
   test "on a phone the rest of a row opens under its plus" do
     use_phone_viewport

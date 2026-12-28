@@ -1,4 +1,4 @@
-<%# What waits for a site admin (owner's option B): one line per kind, who waits, since when, Review. Local: waiting
+<%# What waits for a site admin: one line per kind, who waits, since when, Review. Local: waiting
     (Admin::Waiting). %>
 <section class="col-span-full card overflow-clip" data-admin-waiting>
   <h2 class="card-title"><%= t("admin.overview.waiting.title") %></h2>
@@ -16,7 +16,7 @@
           </div>
           <% if row.since %><span class="aw-since" data-waiting-since><%= admin_waiting_since(row.since) %></span><% end %>
           <%= link_to t("admin.overview.waiting.review"), row.path, class: button_classes(:primary, "aw-go", size: :sm), data: { waiting_review: true } %>
-          <%# × puts the line away until something newer waits (owner on a phone, 2026-12-21). %>
+          <%# × puts the line away until something newer waits (2026-12-21). %>
           <%= button_to admin_waiting_dismissals_path, params: { kind: row.kind }, class: "close-x aw-x",
                                                        form_class: "aw-x-form", aria: { label: t("common.close") },
                                                        data: { waiting_dismiss: row.kind } do %>

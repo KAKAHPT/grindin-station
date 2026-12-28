@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# /metagame (owner's option B, 2026-12-11): on a computer the podium (2nd, 1st, 3rd) with the champions beside it;
+# /metagame (2026-12-11): on a computer the podium (2nd, 1st, 3rd) with the champions beside it;
 # on a phone one column, the first place across, and nothing scrolls sideways.
 class SiteMetagameTest < ApplicationSystemTestCase
   include MetagameWorld

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Byes box wears the same look as the tables beside it (owner, 2026-12-05; new look 2026-12-12): the same
+# The Byes box wears the same look as the tables beside it (new look 2026-12-12): the same
 # graphite card and light edge, the same thin line under the head, the same plain rows, in the swiss pairings and in
 # the top cut.
 class ByesPodToneTest < ApplicationSystemTestCase

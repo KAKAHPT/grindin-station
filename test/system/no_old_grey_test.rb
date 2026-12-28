@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24 (point 16): no box, field or quiet button keeps the old light grey (#3f454d, #464b51 and their
+# No box, field or quiet button keeps the old light grey (#3f454d, #464b51 and their
 # edges) on any page, phones included. The live counter keeps its own look and is not on these pages.
 class NoOldGreyTest < ApplicationSystemTestCase
   OLD = %w[#3f454d #464b51 #49505a #4d5359 #59626d #5f6670 #525962 #717985 #717984 #5f6771].freeze

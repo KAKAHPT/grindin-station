@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Euro
-  # Owner, 2026-12-11: who is above and who is below in the championship, as one tree: the Country Host TO, each
+  # Who is above and who is below in the championship, as one tree: the Country Host TO, each
   # country with its country TO, and the regional TOs under them, with their events and tickets.
   class OrganizationTest < ActiveSupport::TestCase
     include EuroCircuit

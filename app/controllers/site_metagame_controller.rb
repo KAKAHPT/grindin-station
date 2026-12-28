@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# /metagame (owner, 2026-12-11; module `metagame`): the site's metagame, added up from every finished, visible cEDH
+# /metagame (module `metagame`): the site's metagame, added up from every finished, visible cEDH
 # tournament: most played commanders (podium, boxes, the whole table), latest champions, colours and most played
 # cards. Filters ?period= (a year, 3m, all), ?country=, ?size=.
 class SiteMetagameController < ApplicationController

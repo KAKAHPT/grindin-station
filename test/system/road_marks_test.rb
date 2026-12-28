@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# The Road to Euro's marks on every screen (owner, 2026-12-16): the ticket's mark sits in the cover's top-left corner
-# (owner on a phone, 2026-12-21; it was under the share button), clear of the name and the foot, so the date is never
+# The Road to Euro's marks on every screen (2026-12-16): the ticket's mark sits in the cover's top-left corner
+# (it was under the share button), clear of the name and the foot, so the date is never
 # cut and the ticket keeps its height; the organizer's stat never pushes the page sideways.
 class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   LOCALES = %w[en pt es].freeze
@@ -97,8 +97,8 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
     end
   end
 
-  # The owner's option C (2026-12-17): the logo and ×N side by side in one dark glass capsule, the share button's glass,
-  # the number white on no ground (owner, same day: white, not gold).
+  # The logo and ×N side by side in one dark glass capsule, the share button's glass,
+  # the number white on no ground (white, not gold).
   CAPSULE = <<~JS
     ((selector) => {
       const mark = [...document.querySelectorAll(selector)].find((el) => el.getBoundingClientRect().width > 0);
@@ -135,7 +135,7 @@ class RoadMarksSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/
     end
   end
 
-  # Owner, 2026-12-27: the Euro tickets are a line of words under the organizer's figures.
+  # The Euro tickets are a line of words under the organizer's figures.
   test "the organizer page's Euro line sits under the figures and fits at every width" do
     big_road
     [360, 390, 640, 768, 1024, 1280, 1440].each do |width|

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The new look (owner's picks, 2026-12-12): every list of players (standings, pods, My table, the organizer's
+# The new look (2026-12-12): every list of players (standings, pods, My table, the organizer's
 # tables) shows each player as one block: the picture (or the initial), the seat as a badge on its corner where there
 # is a seat, the name, the pronoun tag and the commander under the name (public pages only with the organizer's
 # setting; staff always).

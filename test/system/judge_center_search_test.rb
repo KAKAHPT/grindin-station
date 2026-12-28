@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Judge Center's search above the round's tables (owner, 2026-12-05): a player's name or a table number
+# The Judge Center's search above the round's tables (2026-12-05): a player's name or a table number
 # leaves only the matching tables.
 class JudgeCenterSearchTest < ApplicationSystemTestCase
   test "a name or a table number filters the tables" do

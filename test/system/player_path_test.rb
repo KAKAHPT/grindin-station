@@ -47,9 +47,9 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     end
   end
 
-  # Owner, 2026-12-09: the small grey × could hardly be seen; now a white Close button with dark text and a ×, like the
-  # staff's decklist window. New look (owner's pick D, 2026-12-12): a round white button with a dark ×, its word kept
-  # for screen readers only. Owner on a phone, 2026-12-21 (option A): only a white ×, no circle.
+  # The small grey × could hardly be seen; now a white Close button with dark text and a ×, like the
+  # staff's decklist window. New look (2026-12-12): a round white button with a dark ×, its word kept
+  # for screen readers only. Only a white ×, no circle.
   test "Close is a plain white x and opening the dialog does not ring it" do
     visit play_standings_path(@tournament.slug)
     click_link @winner.name
@@ -75,7 +75,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     assert_no_text "Content missing"
   end
 
-  # Owner, 2026-12-05: the page behind scrolled with the dialog, and after leaving and coming back the path sat
+  # The page behind scrolled with the dialog, and after leaving and coming back the path sat
   # under the standings (a restored snapshot kept the dialog open, no longer on top).
   test "while the path is open the page behind does not scroll, and it scrolls again once closed" do
     visit play_standings_path(@tournament.slug)
@@ -112,7 +112,7 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     assert page.evaluate_script("document.querySelector('[data-player-path-dialog]').matches(':modal')")
   end
 
-  # New look (owner's pick D, 2026-12-12): the path reads as a table on a dark glass (rgb(24 27 31 / 0.94)) with a thin
+  # New look (2026-12-12): the path reads as a table on a dark glass (rgb(24 27 31 / 0.94)) with a thin
   # light edge, no longer a step lighter than the page.
   test "the path is a dark glass box with a thin light edge" do
     visit play_standings_path(@tournament.slug)

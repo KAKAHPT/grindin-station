@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The invited player's "I can't go" (owner, 2026-12-17): the invitation stays, marked declined, the organizers are told,
+# The invited player's "I can't go" (2026-12-17): the invitation stays, marked declined, the organizers are told,
 # and in a circuit's final the seat passes on to the next player of the standings.
 class InvitationDeclineTest < ActionDispatch::IntegrationTest
   setup do

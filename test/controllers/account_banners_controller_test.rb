@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Adjust banner (owner, 2026-12-27): the account's window saves the banner and its place alone, in the page.
+# Adjust banner (2026-12-27): the account's window saves the banner and its place alone, in the page.
 class AccountBannersControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   PLACE = { ratio: 1.7778, wide: { x: 0.5, y: 0.61, zoom: 1 }, phone: { x: 0.47, y: 0.6, zoom: 1.25 } }.freeze
 

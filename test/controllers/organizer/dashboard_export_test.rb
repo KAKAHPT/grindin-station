@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # The dashboard's Export (owner's option A, 2026-12-16): every event the viewer runs or works as a CSV, nobody's
+  # The dashboard's Export (2026-12-16): every event the viewer runs or works as a CSV, nobody's
   # e-mail, audited.
   class DashboardExportTest < ActionDispatch::IntegrationTest
     def sign_in(user)

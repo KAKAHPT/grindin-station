@@ -22,7 +22,7 @@ module Organizer
     private
 
     # The dialog asks for a turbo stream: the notice (or the alert) and the sender's own bell change in place, the
-    # page is not loaded again (owner, 2026-12-06: sending seemed to freeze the page). Without it, back to the page.
+    # page is not loaded again (sending seemed to freeze the page). Without it, back to the page.
     def answer(event, kind, text, status = :ok)
       respond_to do |format|
         format.turbo_stream { render status: status, turbo_stream: streams(kind, text) }

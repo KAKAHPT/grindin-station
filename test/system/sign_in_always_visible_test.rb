@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Players who had an account saw only Sign up at the top (owner, 2026-12-23): a cookie told new browsers apart, and a
+# Players who had an account saw only Sign up at the top (2026-12-23): a cookie told new browsers apart, and a
 # new address, another browser or an app's own browser had none. The top bar now always reads Sign in; whoever has no
 # account finds Google, Discord and Sign up in its form.
 class SignInAlwaysVisibleTest < ApplicationSystemTestCase

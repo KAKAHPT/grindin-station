@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The notifications page, owner's option B (2026-12-13): the X on a notice far down the list marks it read in place;
+# The notifications page: the X on a notice far down the list marks it read in place;
 # the page does not jump to the top and the bell's count follows. Nothing scrolls sideways on a phone.
 class NotificationsPageSystemTest < ApplicationSystemTestCase
   setup do

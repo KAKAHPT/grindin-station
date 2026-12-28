@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Road
-  # The notice when a qualifier ends (owner, 2026-12-16): 7 days to pick, one bell notice to its organizers.
+  # The notice when a qualifier ends (2026-12-16): 7 days to pick, one bell notice to its organizers.
   class DueTest < ActiveSupport::TestCase
     setup do
       @event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)

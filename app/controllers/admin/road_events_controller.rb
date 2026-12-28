@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  # Take a tournament off the Road to Euro (to=out) or put it back (to=in), from the Road page (owner, 2026-12-16).
+  # Take a tournament off the Road to Euro (to=out) or put it back (to=in), from the Road page (2026-12-16).
   # A tournament taken off counts nowhere on the page; its holders stay stored. Back to the list the admin was on;
   # nothing is changed or audited when it is already so.
   class RoadEventsController < BaseController

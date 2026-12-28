@@ -20,7 +20,7 @@ module Staging
     PHONE = %r{\A/(?:manifest\.webmanifest|service-worker\.js|icon\.png|apple-touch-icon\.png)\z}
     # Discord posts the bot's interactions without the password; the app verifies Discord's signature itself.
     DISCORD = "/discord/interactions"
-    # OBS has nowhere to type the password (owner, 2026-12-24). The addresses the site gives it carry an entry
+    # OBS has nowhere to type the password (2026-12-24). The addresses the site gives it carry an entry
     # (Staging.stream_address) that opens these pages with their files, pictures and cable, not the rest of the site.
     STREAM_COOKIE = "staging_stream"
     STREAM_PAGE = %r{\A/stream/(?:dock|live|live/caster)\z}

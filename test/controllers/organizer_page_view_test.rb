@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-07: the organizer page has the Grid · List switch of /events over its events. ?view= picks it and is
+# The organizer page has the Grid · List switch of /events over its events. ?view= picks it and is
 # remembered in the same cookie as /events, so one choice serves both pages.
 class OrganizerPageViewTest < ActionDispatch::IntegrationTest
   setup do
@@ -35,7 +35,7 @@ class OrganizerPageViewTest < ActionDispatch::IntegrationTest
     assert_select "[data-view-switch] a[aria-pressed=true]", text: "List"
   end
 
-  # Owner, 2026-12-07 (computers; the fold is CSS, phones keep them open): the past events stay folded away behind
+  # The past events stay folded away behind
   # a "Past events (N)" button; a later page of them (the pager inside) opens with them unfolded.
   test "past events are folded behind a button that shows how many there are" do
     past = TournamentBuilder.build(players: 2, organizer: @event.event_organizer, state: :finished)

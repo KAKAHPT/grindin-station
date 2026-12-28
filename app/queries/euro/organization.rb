@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Euro
-  # The championship as a tree (owner, 2026-12-11): the Country Host TO, each country with its country TO, and the
+  # The championship as a tree (2026-12-11): the Country Host TO, each country with its country TO, and the
   # regional TOs under them. Every line counts what is at it and under it: the accepted events and their tickets,
   # beside the tickets it holds (the Final's seats, a country's pool, a regional TO's share). With `country:` it
   # is that country's own tree, for its country TO.

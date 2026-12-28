@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-11: saved to an iPhone's home screen, the real site still showed the logo of before 2026-11-26.
+# Saved to an iPhone's home screen, the real site still showed the logo of before 2026-11-26.
 # No page named the icon, so the phone asked for /apple-touch-icon.png, which is served with a one-year cache, and
 # kept its old copy. Every page names the icon with a version taken from the file, so a new picture is a new address.
 class HomeScreenIconTest < ActionDispatch::IntegrationTest

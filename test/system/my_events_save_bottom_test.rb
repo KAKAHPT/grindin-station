@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-09: on a computer the decklist's Save sits at the bottom of every /my-events ticket, right above the
+# On a computer the decklist's Save sits at the bottom of every /my-events ticket, right above the
 # registered count, so the Save buttons of a row line up whatever each ticket holds. Since 2026-12-10 a submitted deck
 # opened with its + grows only its own ticket (the tickets beside it keep their size), so its Save sits at the bottom
 # of its own ticket; tickets whose box is open by itself (no deck yet) still line up.

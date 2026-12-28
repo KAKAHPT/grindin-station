@@ -3,8 +3,8 @@
 <% details = local_assigns[:details] %>
 <% decimals = local_assigns.fetch(:decimals, true) %>
 <% detail_id = dom_id(event_participant, :standing_detail) %>
-<%# Finished, a phone's row is the place, the player, Pts, the decklist and the "+"; Win % moves into the "+" (owner,
-    2026-12-14). The decklist has its own cell beside the "+" (or at the row's end without one). %>
+<%# Finished, a phone's row is the place, the player, Pts, the decklist and the "+"; Win % moves into the "+"
+    (2026-12-14). The decklist has its own cell beside the "+" (or at the row's end without one). %>
 <% win_in_detail = local_assigns[:win_in_detail] %>
 <% deck_cell = capture do %>
   <% if local_assigns[:decklists] %>
@@ -41,8 +41,8 @@
   >
     <%# One line: the name shrinks (ellipsis) so the marks beside it stay in view in a narrow fixed table. %>
     <div class="flex min-w-0 items-center">
-    <%# The player block (owner's new look, 2026-12-12): picture or initial, name, pronoun tag, the commander under the
-        name when the organizer shows commanders. No "You" here (owner, 2026-12-14: it only took the name's room; the
+    <%# The player block (2026-12-12): picture or initial, name, pronoun tag, the commander under the
+        name when the organizer shows commanders. No "You" here (it only took the name's room; the
         row's lighter ground marks the viewer). %>
     <% name = if local_assigns[:path_dialog]
                 link_to(player_name_html(event_participant, cut: true), play_standing_player_path(event_participant.event.slug, event_participant, locale: params[:locale]),

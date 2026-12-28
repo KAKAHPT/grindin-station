@@ -2,7 +2,7 @@
 
 module Euro
   module Articles
-    # One step of a news article (owner, 2026-12-11): the author sends it for approval (every site admin is told),
+    # One step of a news article (2026-12-11): the author sends it for approval (every site admin is told),
     # a site admin publishes or sends it back (its author is told), or it is taken down. Audited. The controller
     # has already checked who may take which step.
     class Step

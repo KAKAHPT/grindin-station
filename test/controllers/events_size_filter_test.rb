@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# /events ?players=: only events with at least that many players enrolled (owner, 2026-12-06).
+# /events ?players=: only events with at least that many players enrolled (2026-12-06).
 class EventsSizeFilterTest < ActionDispatch::IntegrationTest
   setup do
     @organizer = event_organizers(:standard_organizer)

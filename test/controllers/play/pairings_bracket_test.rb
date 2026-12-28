@@ -23,7 +23,7 @@ module Play
         assert_select "a[data-cut-round][aria-current=page]", text: "Top 13"
         assert_select "a", text: "2", count: 0
       end
-      # Phones: one button names the stage on show and lists the same stages (owner, 2026-12-13).
+      # Phones: one button names the stage on show and lists the same stages (2026-12-13).
       assert_select "details[data-round-menu]" do
         assert_select "summary", text: "Top 13"
         assert_select "a", count: 2
@@ -41,7 +41,7 @@ module Play
         assert_select "[data-bracket-stage]", count: 2
         assert_select "[data-bracket-stage='2']" do
           assert_select "h2", text: "Top 13"
-          # Its tables are up but its round has not started: said here, not on each table (owner, 2026-12-24).
+          # Its tables are up but its round has not started: said here, not on each table (2026-12-24).
           assert_select "[data-stage-status=waiting]", text: "Waiting to start", count: 1
           assert_select "[data-pod-status]", count: 0
           assert_select "[data-byes][data-bracket-card] li[data-participant-id=?]", @cut.byes.sole.event_participant_id
@@ -50,7 +50,7 @@ module Play
         end
         assert_select "[data-bracket-stage='3']" do
           assert_select "h2", text: "Finals"
-          # Upcoming once, beside the stage's name (owner, 2026-12-24; every empty table said it again).
+          # Upcoming once, beside the stage's name (every empty table said it again).
           assert_select "[data-stage-status=upcoming]", text: "Upcoming", count: 1
           assert_select "[data-placeholder-table]", text: /Upcoming/, count: 0
           assert_select "[data-placeholder-table][data-bracket-card]", count: 1 do
@@ -108,7 +108,7 @@ module Play
       @tournament.update_columns(top_cut_size: 40) # rubocop:disable Rails/SkipsModelValidations
       get play_pairings_path(@tournament.slug)
       assert_select "main.max-w-\\[2000px\\] [data-bracket]"
-      # The header and the tabs do not move with it (owner, 2026-12-24).
+      # The header and the tabs do not move with it (2026-12-24).
       assert_select ".max-w-\\[1168px\\] .evhead"
       assert_select ".max-w-\\[2000px\\]", count: 1
     end

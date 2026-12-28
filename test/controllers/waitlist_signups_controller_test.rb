@@ -35,7 +35,7 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Owner, 2026-12-24: one title over the form, the shortest description allowed named in its label.
+  # One title over the form, the shortest description allowed named in its label.
   test "the form asks the three questions and for a description" do
     get root_path
     assert_select "#waitlist .lp-wl-t", text: "Waiting list for organizers"

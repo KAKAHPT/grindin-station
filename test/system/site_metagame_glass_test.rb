@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# /metagame and a circuit's Metagame tab in the site's glass (owner approved, 2026-12-16), on every screen: the
+# /metagame and a circuit's Metagame tab in the site's glass, on every screen: the
 # commander boxes, the table, the side cards and the cards list are the glass rgb(30 34 39 / 0.82), the card titles
 # white over a hairline with no band, the period switch the glass switch, the folds a glass pill; on a phone the four
 # totals sit in one row, figure over word.

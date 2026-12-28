@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on staging, 2026-12-15, later: the first tap on the viewer's picture still often did something else, and the
+# The first tap on the viewer's picture still often did something else, and the
 # picture turned square for a moment. The picture is 28 px: a thumb a few pixels off fell on the bar, and an iPhone
 # gives a tap's click to the nearest thing that takes clicks, the bell beside it, since the picture took none. A finger
 # on it pressed the <img> itself, which an iPhone lifts as a square (its press-and-hold preview). Its tap area is now

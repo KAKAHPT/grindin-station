@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Play
-  # Owner, 2026-12-07: the standings can be ordered by any column (a click on its header, a second click turns the
+  # The standings can be ordered by any column (a click on its header, a second click turns the
   # order round), every row keeping its real place; and a signed-in player sees their own picture, place, win rate
   # and W-L-D at the right end of the search row (computers only, by CSS).
   class StandingsSortTest < ActionDispatch::IntegrationTest

@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Closing Organizer mode's alerts (owner, 2026-12-10): the X on one alert and Dismiss all, both in place.
+  # Closing Organizer mode's alerts (2026-12-10): the X on one alert and Dismiss all, both in place.
   class DashboardAlertsDismissTest < ActionDispatch::IntegrationTest
     setup do
       @user = users(:organizer_user)

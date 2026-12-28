@@ -2,7 +2,7 @@
 
 module Eurostaff
   # /eurostaff/articles: the championship's news. Written by the Country Host TO and the country TOs while their
-  # switches are on, and by site admins (owner, 2026-12-11). A TO sees and changes only their own articles and sends
+  # switches are on, and by site admins (2026-12-11). A TO sees and changes only their own articles and sends
   # them for approval; a site admin sees them all, publishes, sends back, takes down. A draft is seen only here.
   class ArticlesController < BaseController
     # Who takes which step, and from which state: the site admin (:approver), whoever publishes without approval

@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode → Stream Kit without the kit: the button that asks for it (owner, 2026-12-24).
+  # Organizer mode → Stream Kit without the kit: the button that asks for it (2026-12-24).
   class StreamKitRequestsTest < ActionDispatch::IntegrationTest
     include StreamKitTestHelper
 

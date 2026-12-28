@@ -1,7 +1,7 @@
 // The site's own question before a step that cannot be taken lightly (data-turbo-confirm), in place of the browser's:
-// a phone that keeps the browser's question from showing left the button doing nothing (owner, 2026-12-25). The button
+// a phone that keeps the browser's question from showing left the button doing nothing (2026-12-25). The button
 // that says yes has the words of the one pressed. Resolves true or false; Escape, the backdrop and a new page say no.
-// data-ask-hold: yes is held down until it fills, for what is truly serious (owner, 2026-12-28); a keyboard or a screen
+// data-ask-hold: yes is held down until it fills, for what is truly serious (2026-12-28); a keyboard or a screen
 // reader, which cannot hold it, presses it as any other.
 // It hangs from <html>, not <body>, so a page redrawn by someone else's change leaves it open.
 const WAY_BACK = "meta[name=ask-back]";

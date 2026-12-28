@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The line above a league's name says its state and format, as a tournament's does (owner, 2026-12-12); it read
+# The line above a league's name says its state and format, as a tournament's does (2026-12-12); it read
 # "Grindin" while the league was in play.
 class LeagueHeaderStateTest < ActionDispatch::IntegrationTest
   setup { @league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer)) }
@@ -20,7 +20,7 @@ class LeagueHeaderStateTest < ActionDispatch::IntegrationTest
     assert_select ".evhead-state", text: "Registration open"
   end
 
-  # The league's own rule is on its page, not with the tournaments' (owner, 2026-12-28).
+  # The league's own rule is on its page, not with the tournaments' (2026-12-28).
   test "a league of open tables says how seats are given, beside the wager" do
     get league_path(@league, locale: "pt")
 

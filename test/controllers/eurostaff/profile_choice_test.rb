@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Eurostaff
-  # Owner on staging, 2026-12-11: a site admin who also holds a role chooses, on entering, which profile to use
+  # A site admin who also holds a role chooses, on entering, which profile to use
   # (both can change things); looking as another TO comes only after, from the site admin profile.
   class ProfileChoiceTest < ActionDispatch::IntegrationTest
     include EuroCircuit

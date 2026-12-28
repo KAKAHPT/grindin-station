@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The strip at the top of the site (Announcement, owner, 2026-12-26).
+# The strip at the top of the site (Announcement).
 class SiteNoticeTest < ActionDispatch::IntegrationTest
   setup do
     @event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),

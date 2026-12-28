@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# cedhpt.com link (owner, 2026-12-11): confirm, claim once, read with the token.
+# cedhpt.com link (2026-12-11): confirm, claim once, read with the token.
 class CedhptLinkTest < ActiveSupport::TestCase
   NONCE = "a" * 64
 

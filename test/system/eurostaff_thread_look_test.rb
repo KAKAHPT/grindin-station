@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24: a request's history in Eurostaff is plain lines with a hairline between them, no boxes and no
+# A request's history in Eurostaff is plain lines with a hairline between them, no boxes and no
 # coloured bars; the first words are green when it was accepted and red when it was sent back.
 class EurostaffThreadLookTest < ApplicationSystemTestCase
   include EuroCircuit

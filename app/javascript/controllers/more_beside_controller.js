@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 // A row that slides sideways: data-more while there is more of it to the right, so its end can fade (the chosen filters
-// on a phone; owner, 2026-12-28).
+// on a phone).
 export default class extends Controller {
   connect() {
     this.sized = new ResizeObserver(() => this.look());

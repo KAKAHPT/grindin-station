@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on staging, 2026-12-11: on the Euro pages a switch, a filter or a Save must leave the page where it was;
+# On the Euro pages a switch, a filter or a Save must leave the page where it was;
 # By country · By country TO on Eurostaff's Tickets sent it back to the top.
 class EuroKeepPlaceTest < ApplicationSystemTestCase
   include EuroTickets

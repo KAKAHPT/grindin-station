@@ -1,5 +1,5 @@
 // What a round clock shows, the same as RoundsHelper#clock_text: the time left; once it is gone, the table's extra time
-// while it has some; then Overtime, counting up (owner, 2026-12-28: only a sign, nothing stops).
+// while it has some; then Overtime, counting up (only a sign, nothing stops).
 const LAST = 99 * 60 + 59 // a round nobody closed keeps the clock's size
 
 export const digits = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;

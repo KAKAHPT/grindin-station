@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# What one does on a profile (owner's design of 2026-12-27): a year and Tournaments · Leagues narrow the events and the
+# What one does on a profile: a year and Tournaments · Leagues narrow the events and the
 # figures, months and commanders follow; a line opens its detail; the months show 6, 12 or 24.
 class ProfilePageTest < ApplicationSystemTestCase
   include ProfilePeople

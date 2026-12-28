@@ -16,10 +16,10 @@
 <% show_beaten = !one_v_one && @tournament.show_beaten_in_standings %>
 <% show_unique = !one_v_one && @tournament.show_unique_in_standings %>
 <%# No Seats column for anyone (seat history is on the player's own table and in the organizer roster's
-    expanded row). The viewer's row is lighter (no "You" chip since 2026-12-14). No movement arrows here (owner, 2026-12-05: Rank,
+    expanded row). The viewer's row is lighter (no "You" chip since 2026-12-14). No movement arrows here (Rank,
     Player, Pts, Win % and the phone's "+"); the organizer roster keeps them. %>
 <% me_id = (current_participant&.id unless @standings_in_modal) %>
-<%# From the first round on (owner, 2026-12-05, as in the leagues): a name opens that player's path (rounds, seats,
+<%# From the first round on (as in the leagues): a name opens that player's path (rounds, seats,
     opponents, the round being played) in a dialog. %>
 <% path_dialog = (@tournament.swiss? || @tournament.single_elimination? || @tournament.finished?) && !@standings_in_modal %>
 <%# Final standings: an icon beside the name opens the link the player gave, when their list is public
@@ -48,18 +48,18 @@
   <%# A search box above the table narrows the list to matching names; each row keeps its real place. %>
   <% query = (params[:q].to_s.strip.first(60) unless @standings_in_modal).to_s %>
   <% places = standings_places(rows) %>
-  <%# From the start on, each header orders the page by its column (owner, 2026-12-07); the rows keep their places. %>
+  <%# From the start on, each header orders the page by its column (2026-12-07); the rows keep their places. %>
   <% sort = (standings_sort if ranked && !@standings_in_modal) %>
   <% head = ->(key, label) { sort ? standings_sort_link(key, label, sort) : label } %>
   <% aria = ->(key) { sort && sort.first == key ? "#{sort.last}ending" : "none" } %>
   <% unless @standings_in_modal %>
-    <%# Back to the top lands here, the top of the standings (owner, 2026-12-13). %>
-    <%# In the same place as the search on Pairings (owner, 2026-12-24). %>
+    <%# Back to the top lands here, the top of the standings (2026-12-13). %>
+    <%# In the same place as the search on Pairings (2026-12-24). %>
     <div class="mb-3 [&_form]:my-0" data-standings-search data-to-top-anchor>
       <%= render "shared/filter_bar", url: request.path, hidden: { locale: params[:locale], sort: params[:sort], dir: params[:dir] }.compact_blank,
                  fields: [[:q, :search, t("standings.search"), query]],
                  count: (t("standings.matches", count: standings_matching(rows, query).size) if query.present?) %>
-      <%# On a phone the round's time left sits beside the search, only the time (owner, 2026-12-13). %>
+      <%# On a phone the round's time left sits beside the search, only the time (2026-12-13). %>
       <%= round_clock(current_round, :search, "sm:hidden") %>
     </div>
     <% if query.present? %>
@@ -77,16 +77,16 @@
   <%# In the narrow play column (a container) Beaten and Unique (1v1: GW% and OGW%) show only from 32rem up; the
       modal shows all. Below 32rem a cEDH table has fixed column widths and the name gives way (cut with an ellipsis),
       so Rank, Player, Pts and Win % always fit a phone without sideways scroll; OWP (and W-L-D, Beaten, Unique) open under
-      a row's "+", as on the profile (owner, 2026-12-05). %>
+      a row's "+", as on the profile (2026-12-05). %>
   <% wide_only = @standings_in_modal ? "" : "hidden @lg:table-cell" %>
   <% pad = @standings_in_modal ? "px-3" : "px-2 @lg:px-3" %>
   <% fixed = !@standings_in_modal && !one_v_one %>
   <% width = ->(narrow) { "#{narrow} @lg:w-auto" if fixed } %>
-  <%# Rank hugs its content at every width, so the name sits close to it (owner, 2026-12-05). %>
+  <%# Rank hugs its content at every width, so the name sits close to it (2026-12-05). %>
   <% hug = ->(narrow) { fixed ? "#{narrow} @lg:w-px" : "w-px" } %>
-  <%# Pts and Win % keep only the room their contents need on a phone, so the name gets the rest (owner, 2026-12-11). %>
+  <%# Pts and Win % keep only the room their contents need on a phone, so the name gets the rest (2026-12-11). %>
   <% num_pad = fixed ? "px-1 @lg:px-3" : pad %>
-  <%# Finished, Win % goes into the phone's "+" (owner, 2026-12-14); the decklist has its own column beside the "+". %>
+  <%# Finished, Win % goes into the phone's "+" (2026-12-14); the decklist has its own column beside the "+". %>
   <% win_in_detail = fixed && @tournament.finished? %>
   <% deck_head = (tag.th(tag.span(t("play.standings.decklist"), class: "sr-only"), scope: "col", class: "w-[30px] px-1 py-2") if decklists) %>
   <div class="<%= "@container" unless @standings_in_modal %> overflow-x-auto">
@@ -99,7 +99,7 @@
           data-tooltip-target="tooltip-rank" aria-sort="<%= aria.("rank") %>"
           <% if fixed %>aria-label="<%= t("standings.columns.rank") %>"<% end %>
         >
-          <%# On a phone the column is as wide as three digits need, so its header is a "#" (owner, 2026-12-06). %>
+          <%# On a phone the column is as wide as three digits need, so its header is a "#" (2026-12-06). %>
           <% if fixed %>
             <%= head.("rank", safe_join([tag.span("#", class: "@lg:hidden", aria: { hidden: true }), tag.span(t("standings.columns.rank"), class: "hidden @lg:inline")])) %>
           <% else %>
@@ -138,7 +138,7 @@
         <% if fixed %>
           <th scope="col" class="w-[30px] @lg:hidden px-1 py-2"><span class="sr-only"><%= t("profiles.details") %></span></th>
         <% end %>
-        <%# W-L-D only in 1v1; a multiplayer table leaves it out (owner, 2026-12-05). %>
+        <%# W-L-D only in 1v1; a multiplayer table leaves it out (2026-12-05). %>
         <% if one_v_one %>
           <th scope="col" class="<%= pad %> py-2 whitespace-nowrap text-right" data-tooltip-target="tooltip-wld">
             <%= t("standings.columns.wld") %>

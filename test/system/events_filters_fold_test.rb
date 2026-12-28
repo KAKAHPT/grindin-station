@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-05: on a phone the events filters took five rows. Now one row (search, a Filters button); Grid · List
+# On a phone the events filters took five rows. Now one row (search, a Filters button); Grid · List
 # (2026-12-22) and the filters open under it with the button and stay open while the visitor filters.
 class EventsFiltersFoldTest < ApplicationSystemTestCase
   setup do
@@ -42,7 +42,7 @@ class EventsFiltersFoldTest < ApplicationSystemTestCase
     assert_selector "form[data-filter-bar] select", visible: :visible, minimum: 4
   end
 
-  # Owner, 2026-12-06: on a computer too the filters hide behind the Filters button; they come in from the right edge
+  # On a computer too the filters hide behind the Filters button; they come in from the right edge
   # of the screen in a glass drawer, one under the other, over a darkened page (option C of three).
   test "on a computer the filters open in a drawer from the right and close with the cross, the shade or Escape" do
     visit events_path

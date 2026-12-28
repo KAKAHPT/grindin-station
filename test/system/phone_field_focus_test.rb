@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-08, on an iPhone: in the event's Registration box the Commander field turned dark grey while typing,
+# In the event's Registration box the Commander field turned dark grey while typing,
 # with the dark letters almost unreadable, while the other fields stay light. On a phone the Registration and You
 # boxes' fields stay white with black text while typing and when a pick from the commander list fills them.
-# New look (owner's pick C for decklists, 2026-12-12): the You box's fields are dark with white letters and keep that
+# New look: the You box's fields are dark with white letters and keep that
 # look while typing and when a pick from the list fills them.
 class PhoneFieldFocusTest < ApplicationSystemTestCase
   DARK_FIELD = "rgba(255, 255, 255, 0.06)"
@@ -41,7 +41,7 @@ class PhoneFieldFocusTest < ApplicationSystemTestCase
     sign_in_as(user)
     visit play_event_path(event.slug)
 
-    # The commander field is on the You card, once registered (owner, 2026-12-10).
+    # The commander field is on the You card, once registered (2026-12-10).
     field = "[data-you] [data-commander-field='0']"
     find(field).click
     find(field).send_keys("Tym")

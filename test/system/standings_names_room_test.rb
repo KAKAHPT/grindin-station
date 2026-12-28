@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-11: the points and win rate pushed further right so more of each name shows, in a
+# The points and win rate pushed further right so more of each name shows, in a
 # tournament's standings and a league's. On a 390 px phone the Pts, Win % and "+" columns are as narrow as their
 # contents need and the name takes the rest.
 class StandingsNamesRoomTest < ApplicationSystemTestCase
@@ -36,7 +36,7 @@ class StandingsNamesRoomTest < ApplicationSystemTestCase
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth"), "nothing scrolls sideways"
   end
-  # Owner, 2026-12-11: the league standings in the tournament standings' letters (he prefers those).
+  # The league standings in the tournament standings' letters (he prefers those).
   LETTERS = <<~JS
     ((rows) => { const tr = document.querySelector(rows);
       const cells = [...tr.cells].filter((c) => c.offsetWidth);

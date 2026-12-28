@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-21: on the league's Players tab a long name pushed Remove onto the next line. Now each
+# On the league's Players tab a long name pushed Remove onto the next line. Now each
 # row is the name on one line (an ellipsis) with a ⋯ at the right, always beside it; the ⋯ opens the player's sheet,
 # where the organizer suspends them for a few days with a reason.
 class LeaguePlayersSheetTest < ApplicationSystemTestCase

@@ -40,7 +40,7 @@ module Admin
     end
 
     # `to=out` leaves a tournament out of the site's Metagame page and the circuits' Metagame tabs, anything else takes
-    # it back (owner, 2026-12-16: tournaments that have nothing to do with it must not move the metagame). The
+    # it back (tournaments that have nothing to do with it must not move the metagame). The
     # tournament's own Metagame tab stays as it is.
     def metagame
       event = Event.find(params.expect(:id))

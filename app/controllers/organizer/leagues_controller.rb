@@ -154,7 +154,7 @@ module Organizer
     end
     private :readmitted_notice
 
-    # Whether a player paid the league's entry, marked on the Players tab on the day (owner, 2026-12-09), as the
+    # Whether a player paid the league's entry, marked on the Players tab on the day (2026-12-09), as the
     # tournament roster does; organizer, judge and scorekeeper.
     def paid_participant
       @league = League.staffed_by(current_user).find(params[:id])
@@ -315,7 +315,7 @@ module Organizer
       send(loader) if loader
     end
 
-    # The Discord tab (the owner, module discord): the link and, once the bot is in a server, what it offers.
+    # The Discord tab (module discord): the link and, once the bot is in a server, what it offers.
     def load_discord
       return @tab = "tables" unless @owner && Features.on?(:discord)
 

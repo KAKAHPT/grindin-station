@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Registration opens at a set time (owner, 2026-12-17): the event shows in Registration open, nobody registers or joins
+# Registration opens at a set time (2026-12-17): the event shows in Registration open, nobody registers or joins
 # the waiting list before that moment, and from it on the same check lets people in (no job, no state change).
 class RegistrationOpensAtTest < ActiveSupport::TestCase
   setup do

@@ -61,7 +61,7 @@
         <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted"><%= t("screen.latest") %></p>
         <% latest = finished.first %>
         <% winner = outcome.call(latest) %>
-        <%# The latest result as a pod card (owner, 2026-12-12): the table, then the winner as the player block. %>
+        <%# The latest result as a pod card (2026-12-12): the table, then the winner as the player block. %>
         <div id="screen_latest_<%= latest.id %>" class="screen-pop px-card sc-latest" data-screen-latest>
           <div class="px-head">
             <h3><%= t("play.tables.table") %> <%= latest.number %></h3>

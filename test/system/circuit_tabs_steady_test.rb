@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# A circuit's Circuit | Metagame switch on a phone (owner, 2026-12-17): the banner stays exactly as it was, the same
+# A circuit's Circuit | Metagame switch on a phone (2026-12-17): the banner stays exactly as it was, the same
 # height (so the picture is not zoomed in on one tab), the same corners, the name and the switch in the same
-# place; the picture stays on the screen meanwhile (owner, 2026-12-23: it blinked and changed size).
+# place; the picture stays on the screen meanwhile (it blinked and changed size).
 class CircuitTabsSteadyTest < ApplicationSystemTestCase
   include MetagameWorld
 
@@ -70,7 +70,7 @@ class CircuitTabsSteadyTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-27: the dates left the banner, which keeps the height it had with them on a phone.
+  # The dates left the banner, which keeps the height it had with them on a phone.
   test "phone: without the Metagame tab the banner is still a picture, not a strip" do
     Features.switch!(:metagame, false)
     use_phone_viewport

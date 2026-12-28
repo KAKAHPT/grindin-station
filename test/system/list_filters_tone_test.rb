@@ -2,15 +2,15 @@
 
 require "application_system_test_case"
 
-# The filters at the top of the lists and the circuit cards are the site's dark glass on every screen (owner,
-# 2026-12-24): the search and the menus kept the old light grey on phones and tablets until then. Checked on a tablet
+# The filters at the top of the lists and the circuit cards are the site's dark glass on every screen (2026-12-24): the
+# search and the menus kept the old light grey on phones and tablets until then. Checked on a tablet
 # and on a computer.
 class ListFiltersToneTest < ApplicationSystemTestCase
   GLASS = "rgba(30, 34, 39, 0.82)"
   # The year and Grid · List switches sit flat with an inner hairline since the new look (2026-12-12).
   FLOATING = ["[data-filter-bar] label", "[data-filter-bar] select", ".feat-card"].freeze
 
-  # The largest blur in the element's box-shadow, in px: the filters and cards float over the page (owner, 2026-12-05).
+  # The largest blur in the element's box-shadow, in px: the filters and cards float over the page (2026-12-05).
   def shadow_blur(selector)
     shadow = page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).boxShadow")
     shadow.scan(/rgba?\([^)]*\)\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/).map { |_, _, blur| blur.to_f }.max.to_f
@@ -62,7 +62,7 @@ class ListFiltersToneTest < ApplicationSystemTestCase
                  width: art.offsetWidth, box: art.closest(".feat-card").offsetWidth };
       })()
     JS
-    # Without a cover the box shows the automatic banner (owner, 2026-12-11), not one lone stock art.
+    # Without a cover the box shows the automatic banner (2026-12-11), not one lone stock art.
     assert_equal AutoBannerHelper::ARTS, art["arts"]
     assert_operator art["opacity"], :>=, 0.3, "the banner cannot be seen"
     assert_operator art["width"], :>=, art["box"] - 2, "the banner does not fill the box"

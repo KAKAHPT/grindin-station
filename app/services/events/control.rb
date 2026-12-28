@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Events
-  # A site admin closes, reopens, cancels or puts back any organizer's event (owner, 2026-12-22), from its page on
+  # A site admin closes, reopens, cancels or puts back any organizer's event (2026-12-22), from its page on
   # /admin/events. Closing keeps the event on the site; canceling hides it and deletes nothing. The organizer always
   # hears of it. The state is written on its own, so an event with an old invalid field can be closed or canceled too.
   module Control # rubocop:disable Metrics/ModuleLength -- the four steps of two kinds of event

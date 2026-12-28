@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The pieces the event ticket (shared/_event_ticket, owner's option C1, 2026-12-13) adds to EventTicketHelper's: the
+# The pieces the event ticket (shared/_event_ticket) adds to EventTicketHelper's: the
 # state word's tone, the foot's count and the viewer's own mark.
 module TicketFootHelper
   include EventZoneHelper
@@ -12,8 +12,8 @@ module TicketFootHelper
     "open" if event.registration_open? && !event.registration_over?
   end
 
-  # "24/32", or "24" without a player limit; with word: "24/32 registered", so the number says what it is (owner,
-  # 2026-12-23: the tickets and /events' featured boxes; a circuit's small boxes have no room for it).
+  # "24/32", or "24" without a player limit; with word: "24/32 registered", so the number says what it is (the tickets
+  # and /events' featured boxes; a circuit's small boxes have no room for it).
   def ticket_count(event, enrolled, word: false)
     max = event.maximum_participants
     limit = max unless max.infinite?
@@ -24,7 +24,7 @@ module TicketFootHelper
   end
 
   # A player in a tournament (not on its waiting list) reads when check-in opens, never when registration opens
-  # (owner, 2026-12-21): "Check-in opens 30 Jan, 08:00", while self check-in is on and its time is still to come.
+  # (2026-12-21): "Check-in opens 30 Jan, 08:00", while self check-in is on and its time is still to come.
   # The time, or nil. Also the event page's header word (EventsHelper#play_eyebrow).
   CHECK_IN_STATES = %w[registration_open registration_closed].freeze
 
@@ -45,7 +45,7 @@ module TicketFootHelper
   end
 
   # "Registered" / "On the waiting list" when the signed-in viewer is in the event, else nil. Not once the event is over
-  # (owner, 2026-12-24).
+  # (2026-12-24).
   def ticket_viewer_mark(event)
     return if event.finished? || event.registration_over?
 

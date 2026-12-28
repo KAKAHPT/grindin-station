@@ -21,7 +21,7 @@ module EventsHelper
     end
   end
 
-  # "Opens 20 Mar, 18:00": registration open with its opening time still to come (owner, 2026-12-17).
+  # "Opens 20 Mar, 18:00": registration open with its opening time still to come (2026-12-17).
   def event_opens_label(event)
     t("play.events.state.opens", at: event_time(event, event.registration_opens_at, "%-d %b, %H:%M"))
   end
@@ -55,7 +55,7 @@ module EventsHelper
     event_header_zone(event) ? state.delete_suffix(event_zone_note(event).to_s) : state
   end
 
-  # Registration open (also while it waits for its opening time: a full event reads Sold out, owner 2026-12-21) and
+  # Registration open (also while it waits for its opening time: a full event reads Sold out) and
   # the enrolled players fill the maximum. Only that state: a full open-tables league in play keeps its own word.
   def header_sold_out?(event, players)
     return false if players.nil? || !event.registration_open? || event.registration_over?
@@ -64,7 +64,7 @@ module EventsHelper
   end
 
   # The line over Register on a tournament's and a league's page, in the tickets' words: "24/32 registered · 10,00 €"
-  # (owner, 2026-12-24). Who waits only when somebody does, the price only while one can register.
+  # (2026-12-24). Who waits only when somebody does, the price only while one can register.
   def registration_line(event, enrolled, waitlist: 0, price: false)
     count = tag.b(ticket_count(event, enrolled, word: true), class: "text-ink [&_em]:not-italic")
     safe_join([count, (t("play.events.counts_waitlist", count: waitlist) if waitlist.positive?),

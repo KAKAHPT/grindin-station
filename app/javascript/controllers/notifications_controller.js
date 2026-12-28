@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus";
 // the frame fetches fresh ones the first time it shows and reloads on every later opening (also after Back, where
 // the page comes from Turbo's cache), so it shows what came in meanwhile. A live morph refresh of the page (round, pairings) keeps the pop-up open and its rows. It never shows
 // together with the viewer's menu (which opens on hover or focus): opening it takes the focus off the picture, and the
-// menu opening (focus or pointer on the picture) closes it (owner, 2026-12-05).
+// menu opening (focus or pointer on the picture) closes it (2026-12-05).
 export default class extends Controller {
   static targets = ["bell", "panel", "frame", "list"];
 
@@ -49,7 +49,7 @@ export default class extends Controller {
   }
 
   // A dismissed card fades and the ones under it move up; the answer, which draws the list anew, waits for that
-  // (owner, 2026-12-28). A list drawn meanwhile leaves out the cards still on their way.
+  // (2026-12-28). A list drawn meanwhile leaves out the cards still on their way.
   leave({ target }) {
     const card = target.closest("[data-popover-notification]");
     if (!card) return;

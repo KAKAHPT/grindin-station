@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# What AI assistants and answer engines read (owner, 2026-12-21): llms.txt, the landing's description of cEDH PT, the
+# What AI assistants and answer engines read (2026-12-21): llms.txt, the landing's description of cEDH PT, the
 # site and the software with the names people type ("Grinding Station"), the card of a pasted link on the list pages,
 # and empty player profiles kept out of search engines.
 class SearchEnginesNamesTest < ActionDispatch::IntegrationTest
@@ -45,7 +45,7 @@ class SearchEnginesNamesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Discord: #{SeoHelper::DISCORD}"
   end
 
-  # Owner, 2026-12-23: the site's own Discord server; cEDH PT's stays only in cEDH PT's own data.
+  # The site's own Discord server; cEDH PT's stays only in cEDH PT's own data.
   test "the footer's two Discord links open Grindin Station's server" do
     ["/", "/events", "/session/new"].each do |page|
       get page

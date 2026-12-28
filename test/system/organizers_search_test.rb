@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: on a computer the search on /organizers filled the whole row. It is a short box on the left now,
-# with the country filter right beside it. From 1280 px the country is in the Filters drawer (owner, 2026-12-15,
-# list_pages_computer_bar_test), so this is a tablet's row.
+# On a computer the search on /organizers filled the whole row. It is a short box on the left now,
+# with the country filter right beside it. From 1280 px the country is in the Filters drawer
+# (list_pages_computer_bar_test), so this is a tablet's row.
 class OrganizersSearchTest < ApplicationSystemTestCase
   test "on a tablet the organizers search is a short box with the country filter beside it" do
     page.current_window.resize_to(1024, 900)
@@ -24,7 +24,7 @@ class OrganizersSearchTest < ApplicationSystemTestCase
     page.current_window.resize_to(1280, 960)
   end
 
-  # Owner, 2026-12-07: on a phone the search and the country filter sat on two lines; they share one now.
+  # On a phone the search and the country filter sat on two lines; they share one now.
   test "on a phone the organizers search and the country filter sit side by side" do
     use_phone_viewport(width: 375, height: 812)
     visit organizers_path

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-17: in Organizer mode, going from Settings to Invitations, Staff, Judge Center…, the dark
+# In Organizer mode, going from Settings to Invitations, Staff, Judge Center…, the dark
 # band behind the Menu bar blinked, and the bar sat tight under the top bar. A new page drew its held bar without its
 # band, which then faded in (0.15 s), and a live refresh (the Judge Center's) could drop the held mark for a frame. The
 # band now shows whole from the first frame and through a live refresh, here and on the event pages, which share the

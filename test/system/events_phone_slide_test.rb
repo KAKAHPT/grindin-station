@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: on a phone each group of /events (next up, tournaments, leagues) shows one event at a time in a
-# row that swipes sideways; "See all" opens the whole group below. Owner, 2026-12-13: the row slides freely under the
+# On a phone each group of /events (next up, tournaments, leagues) shows one event at a time in a
+# row that swipes sideways; "See all" opens the whole group below. The row slides freely under the
 # finger and stays wherever it is let go (half of one ticket and half of the next if so), and it never moves by itself;
 # only the featured strip still does.
 class EventsPhoneSlideTest < ApplicationSystemTestCase
@@ -39,7 +39,7 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
            "one ticket fills the row and the others wait to the side"
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
-    # Owner on a phone, 2026-12-21: no dots under the row; See all sits at the title's right, a little greyer.
+    # No dots under the row; See all sits at the title's right, a little greyer.
     assert_no_selector "[data-slide-dots], [data-autoslide-target='dot']", visible: :all
     beside = page.evaluate_script(BESIDE)
     assert beside["level"] && beside["right"] && beside["above"], beside.inspect
@@ -68,7 +68,7 @@ class EventsPhoneSlideTest < ApplicationSystemTestCase
                  "half of one ticket and half of the next stay on screen"
   end
 
-  # Owner, 2026-12-13: the row stuttered on an iPhone. Nothing in it is a live blur (the share button's glass is a plain
+  # The row stuttered on an iPhone. Nothing in it is a live blur (the share button's glass is a plain
   # dark circle there).
   test "on a phone nothing in a row blurs what is behind it" do
     use_phone_viewport(width: 375, height: 812)

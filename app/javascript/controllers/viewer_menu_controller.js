@@ -2,13 +2,13 @@ import { Controller } from "@hotwired/stimulus";
 
 // The viewer's menu under their picture (shared/_topbar). It opens by CSS: a mouse over the picture (:hover) or a tap
 // on it (its focus, :focus-within). On an iPhone both stay after a tap on a part of the page that is not a button,
-// so the menu lingered and sometimes took a second tap to close (owner on staging, 2026-12-15). Here a press
+// so the menu lingered and sometimes took a second tap to close (2026-12-15). Here a press
 // anywhere but the menu's cards and the picture closes it at once (data-shut hides it whatever :hover or focus say),
 // a second tap on the picture closes it too, and Escape. A mouse passing over the picture, a tap on it or a keyboard
 // focus opens it again. A tap on the picture opens it by itself (data-open), never waiting for Safari's :hover or focus,
-// which an iPhone does not always give after a tap (owner, 2026-12-15: the first tap often did nothing).
+// which an iPhone does not always give after a tap (the first tap often did nothing).
 // The picture also takes the click itself (tap): an iPhone hands a tap's click to the nearest thing that takes clicks,
-// which was the bell beside it, and a thumb a little off the picture sent its press to the bar (owner, later that day).
+// which was the bell beside it, and a thumb a little off the picture sent its press to the bar (later that day).
 const CARDS = ".topbar-me-group, .topbar-me-foot a";
 const TRIGGER = ".topbar-me-trigger";
 
@@ -98,7 +98,7 @@ export default class extends Controller {
   }
 
   // Open by a tap or kept open by focus, never counting :hover: Safari puts :hover on what a finger touches before the
-  // press reaches here, so the first light tap found the menu "shown" and closed it (owner on a phone, 2026-12-17).
+  // press reaches here, so the first light tap found the menu "shown" and closed it (2026-12-17).
   get held() {
     if (this.element.hasAttribute("data-shut")) return false;
     return this.element.hasAttribute("data-open") || this.element.matches(":focus-within");

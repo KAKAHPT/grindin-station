@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Notifications
-  # Sends each person's bell its new unread count, live on whatever page they have open (owner, 2026-12-12: people
+  # Sends each person's bell its new unread count, live on whatever page they have open (people
   # only notice the notice). Replaces the count alone (`notifications/_unread_count`), nothing else on the page.
   class BroadcastCountJob < ApplicationJob
     queue_as :default

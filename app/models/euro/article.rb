@@ -4,7 +4,7 @@ module Euro
   # A piece of news on the championship's public page (/euro/news/:slug). Plain text, a paragraph per blank line;
   # only a published one is public. Its address is made from the first title and never changes afterwards.
   # A TO's article goes draft → pending (sent for approval) → published by a site admin, or back to draft
-  # (owner, 2026-12-11); a site admin publishes their own at once.
+  # (2026-12-11); a site admin publishes their own at once.
   class Article < ApplicationRecord
     include PictureLimits
 

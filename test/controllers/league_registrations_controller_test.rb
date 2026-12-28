@@ -30,7 +30,7 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     assert_select "[data-registration=enrolled]"
   end
 
-  # Each form carries the tab it is on, so the answer comes back to that page, refreshed in place (owner, 2026-12-13).
+  # Each form carries the tab it is on, so the answer comes back to that page, refreshed in place (2026-12-13).
   test "the answer comes back to the tab the form was on; anything else is dropped" do
     sign_in
     post league_registration_path(@league, tab: "about"), params: { accepted_terms: "1" }
@@ -49,7 +49,7 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     assert_equal I18n.t("leagues.registration.accept_terms"), flash[:alert]
   end
 
-  # Owner, 2026-12-24: the tournament's line over the button (the count, the price), so About no longer repeats them.
+  # The tournament's line over the button (the count, the price), so About no longer repeats them.
   test "who is not in the league reads the count and the price over the button, About no longer does" do
     @league.update!(price: 2.5, currency: :euro)
     get league_path(@league)
@@ -86,7 +86,7 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     delete league_registration_path(@league)
 
     assert_not @league.event_participants.exists?(player: @user.player)
-    # Told under the bell, not in a banner (owner, 2026-12-08).
+    # Told under the bell, not in a banner (2026-12-08).
     assert_equal "#{@league.name}: you left the league", flash[:bell_notice]
   end
 
@@ -119,7 +119,7 @@ class LeagueRegistrationsControllerTest < ActionDispatch::IntegrationTest # rubo
     assert_not participant.reload.dropped?
   end
 
-  # The sign-up form has no deck fields (they come once signed up, owner 2026-12-10); a deck sent with it is kept.
+  # The sign-up form has no deck fields (they come once signed up); a deck sent with it is kept.
   test "a decklist and commanders sent with the sign-up are stored" do
     CommanderCard.create!(name: "Kinnan, Bonder Prodigy")
     sign_in

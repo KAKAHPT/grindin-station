@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Judge Center on a phone (owner on an iPhone, 2026-12-14): a call card with a judge at the table ran past the
+# The Judge Center on a phone (2026-12-14): a call card with a judge at the table ran past the
 # screen's right edge (the clock, Start and +5 min cut off). Its list was a grid with an automatic column, which grew to
 # the card's widest line (a long commander, kept on one line); the column is now the screen's width.
 class JudgeCenterPhoneTest < ApplicationSystemTestCase
@@ -40,7 +40,7 @@ class JudgeCenterPhoneTest < ApplicationSystemTestCase
   end
 
   # Organizer mode's Menu bar stays under the top bar while the page goes down; the cards went by behind it, readable
-  # through its light glass (owner's screenshots, 2026-12-14). Held, it gets the event pages' dark band.
+  # through its light glass (2026-12-14). Held, it gets the event pages' dark band.
   test "the Menu bar held under the top bar hides what goes by behind it" do
     bar = find(".lg-tabs")
     assert_not bar[:"data-stuck"]

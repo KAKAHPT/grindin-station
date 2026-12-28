@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Euro
-  # Owner, 2026-12-11: the public page filters by country and by TO: events (to come and played), qualified players,
+  # The public page filters by country and by TO: events (to come and played), qualified players,
   # commanders and organizers. The figures on top never change with a filter.
   class PublicFiltersTest < ActionDispatch::IntegrationTest
     include EuroTickets

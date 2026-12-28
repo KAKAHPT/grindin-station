@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-06: no sentence mentions Discord while Discord sign-in is not set up (OmniauthHelper#oauth_t).
+# No sentence mentions Discord while Discord sign-in is not set up (OmniauthHelper#oauth_t).
 class OauthCopyTest < ActionDispatch::IntegrationTest
   test "without Discord sign-in the pages name only Google" do
     [new_session_path, new_registration_path, new_password_path, privacy_path].each do |path|

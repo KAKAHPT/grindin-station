@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Saved events (owner, 2026-12-09): the save button on an event's ticket, list row and page. Signed-in players
+# Saved events (2026-12-09): the save button on an event's ticket, list row and page. Signed-in players
 # only (a visitor is sent to sign in); drafts and canceled events answer 404. The answer redraws every save button
 # of the event on the page.
 class SavedEventsController < ApplicationController

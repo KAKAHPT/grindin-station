@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The owner's decisions of 2026-12-25: a late player plays from the next round, a disqualified one leaves, and a player
+# A late player plays from the next round, a disqualified one leaves, and a player
 # added by e-mail is told.
 class LateAndDisqualifiedTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   include ActionMailer::TestHelper

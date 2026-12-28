@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# An online league (owner, 2026-12-17) on a phone: the league form shows the registration and invite fields only
+# An online league (2026-12-17) on a phone: the league form shows the registration and invite fields only
 # once Online league is ticked; the league page says Online with the Discord server, and its registration box
 # (another way: the description says how) stays inside the screen. Nothing scrolls sideways.
 class LeagueOnlineLookTest < ApplicationSystemTestCase

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The league page as a tournament's (owner, 2026-12-25): on a phone the way in first and the Organizer last, and the
+# The league page as a tournament's (2026-12-25): on a phone the way in first and the Organizer last, and the
 # staff's Manage event near the top; from 1024 px the right column is Registration, Wager, Organizer, Manage event.
 class LeaguePageOrderTest < ApplicationSystemTestCase
   PARTS = { registration: "[data-league-registration]", manage: "[data-manage-event]", about: "[data-about]",

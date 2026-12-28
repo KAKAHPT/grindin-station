@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  # A league player's sheet, opened from the Players tab (owner on a phone, 2026-12-21): their place, points, record,
+  # A league player's sheet, opened from the Players tab (2026-12-21): their place, points, record,
   # win rate and games, and what the staff can do about them: suspend from tables (organizer, judge), mark paid
   # (organizer, judge, scorekeeper), remove or readmit (organizer, judge; LeaguesController's own actions).
   class LeaguePlayersController < OrganizerController

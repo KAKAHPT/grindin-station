@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-24: the player's own pages say each thing once, and only what is true today.
+# The player's own pages say each thing once, and only what is true today.
 class PlayerTextsTest < ActionDispatch::IntegrationTest
   setup do
     @user = users(:player_one)

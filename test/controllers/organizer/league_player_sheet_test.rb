@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner on a phone, 2026-12-21: the league's Players tab was a list of names with Remove, and a long name pushed
+  # The league's Players tab was a list of names with Remove, and a long name pushed
   # Remove onto the next line. Now each row is the name on one line with place · points · W-L-D · games under it and
   # a ⋯ at the right; the chips All · Unpaid · Suspended · Removed narrow the list; a row opens the player's sheet
   # (figures, games, suspend 1/3/7 days or until a date with a reason, Mark paid, Remove).

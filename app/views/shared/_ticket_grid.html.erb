@@ -8,8 +8,7 @@
     (never by itself since 2026-12-13: autoslide with auto off keeps the dots), with a See all button that opens the
     whole group below. %>
 <%# row (optional, /events grid view): on a computer (1280 px and up) the group is one sliding row of up to 12 tickets
-    with round arrows over its ends (desk_row_controller) and See all at the heading's right (owner's pick A,
-    2026-12-15); phones and tablets keep the slide or the grid. A hash: all (See all's address, optional), title (the
+    with round arrows over its ends (desk_row_controller) and See all at the heading's right (2026-12-15); phones and tablets keep the slide or the grid. A hash: all (See all's address, optional), title (the
     heading when the page shows none), more (events shown in the row on a computer only, after events), dup (ids
     hidden from the row on a computer: they are in the Upcoming events row there). %>
 <% slide = local_assigns[:slide] && !local_assigns[:list] && events.size > 1 %>
@@ -27,7 +26,7 @@
           <%= section_icon(icon) if local_assigns[:icon] %><%= title %>
         </h2>
         <% if row&.dig(:all) %><%= link_to t("lists.row.see_all"), row[:all], class: "desk-all", data: { row_all: true } %><% end %>
-        <%# On a phone See all sits at the title's right (owner, 2026-12-21: no dots, nothing under the row). %>
+        <%# On a phone See all sits at the title's right (no dots, nothing under the row). %>
         <% if slide && local_assigns[:heading] %><%= render "shared/slide_toggle", count: local_assigns[:paginate]&.total_count || events.size %><% end %>
       </div>
     <% end %>

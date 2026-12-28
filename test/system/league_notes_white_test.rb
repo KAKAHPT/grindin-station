@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-06: on a computer the league's short notes were grey and hard to read; they are white now: Tables
+# On a computer the league's short notes were grey and hard to read; they are white now: Tables
 # ("Tables cannot be opened right now"), My round ("You are not at a table right now"), Games and Feed ("No game has
 # finished yet"), and the viewer's W-L-D and win rate under their name and place.
 class LeagueNotesWhiteTest < ApplicationSystemTestCase
@@ -36,7 +36,7 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     assert_white "[data-tables-closed]"
   end
 
-  # Owner on a phone, 2026-12-12: My round's Tables button white with black letters (a visitor and a player alike).
+  # My round's Tables button white with black letters (a visitor and a player alike).
   test "My round's Tables button is white with black letters" do
     use_phone_viewport
     visit league_path(@league, tab: "mine")
@@ -50,7 +50,7 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     JS
   end
 
-  # Owner on staging, 2026-12-11 (phone): "No table is waiting for players" and the visitor's "Register to open or
+  # "No table is waiting for players" and the visitor's "Register to open or
   # join tables" were grey on grey; every note of the Tables tab is white, on phones as on computers.
   test "the Tables tab's notes are white for a visitor and an enrolled player" do
     use_phone_viewport
@@ -67,7 +67,7 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     assert_white "[data-tables-visitor] [data-counters] b"
   end
 
-  # Owner, 2026-12-07: on a computer the one-line notes with their button float on the background, without a box.
+  # On a computer the one-line notes with their button float on the background, without a box.
   test "on a computer My round's and Tables' notes have no box" do
     visit league_path(@league, tab: "mine")
     assert_equal "rgba(0, 0, 0, 0)", background_of("[data-no-table]")
@@ -76,7 +76,7 @@ class LeagueNotesWhiteTest < ApplicationSystemTestCase
     assert_equal "rgba(0, 0, 0, 0)", background_of("[data-open-table]")
   end
 
-  # Owner, 2026-12-09: the Feed's "No game has finished yet" centred, with no box behind it.
+  # The Feed's "No game has finished yet" centred, with no box behind it.
   test "on a computer the Feed's note is centred, without a box" do
     visit league_path(@league, tab: "feed")
     assert_selector "[data-league-feed] [data-none-played]"

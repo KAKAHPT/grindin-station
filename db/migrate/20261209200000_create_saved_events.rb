@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Saved events (owner, 2026-12-09): a player keeps an event to follow it before registering; notified holds the
+# Saved events (2026-12-09): a player keeps an event to follow it before registering; notified holds the
 # bell notices already sent for this save (few places, date announced), so each goes once.
 class CreateSavedEvents < ActiveRecord::Migration[8.1]
   def change

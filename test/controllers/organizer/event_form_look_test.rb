@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # The event forms in the new look (owner, 2026-12-13): the live preview beside them is the public page in the event
+  # The event forms in the new look (2026-12-13): the live preview beside them is the public page in the event
   # pages' look (it showed the old one: its organizer address was not an event page), and the forms wear About's glass.
   class EventFormLookTest < ActionDispatch::IntegrationTest
     setup do

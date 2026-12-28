@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-15, on the real site: on a refresh of /events the featured boxes jumped. They were drawn packed at
+# On a refresh of /events the featured boxes jumped. They were drawn packed at
 # the left until the row's script placed them (about 130 px further right), and the first box turned to the visitor
 # at once. They must appear all in their places, and only then start taking turns.
 class FeaturedRowNoJumpTest < ApplicationSystemTestCase

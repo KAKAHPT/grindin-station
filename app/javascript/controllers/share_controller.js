@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 // A share button (an event, a table): opens the page's share dialog with a large QR code of the link, Share… and
-// Copy link (owner, 2026-12-11). On a page without the dialog it falls back to the phone's share sheet, or copies
+// Copy link (2026-12-11). On a page without the dialog it falls back to the phone's share sheet, or copies
 // the link and says so for a moment.
 export default class extends Controller {
   static values = { url: String, title: String, copied: String };

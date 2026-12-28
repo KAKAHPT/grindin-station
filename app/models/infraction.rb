@@ -59,7 +59,7 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Before the row is written: it holds its table from then on, and whoever enters a result has the event first.
   before_create :hold_the_event, if: -> { pod && costs_the_match? }
   before_create :refuse_a_second_one, if: -> { pod && costs_the_match? }
-  # A disqualification takes the player out of the tournament (owner, 2026-12-25); taken back, they return.
+  # A disqualification takes the player out of the tournament (2026-12-25); taken back, they return.
   after_create :take_out_of_the_event, if: :disqualifies?
   after_create :create_associated_penalty, if: lambda {
     Infraction.penalties.slice(:match_loss, :disqualification).value?(penalty_for_database)
@@ -73,7 +73,7 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   after_destroy :rank_again, if: :disqualifies?
 
-  # A game loss, match loss or disqualification shows as a red row (owner, 2026-12-13): the open pairings, My table,
+  # A game loss, match loss or disqualification shows as a red row (2026-12-13): the open pairings, My table,
   # round pages and Judge Centers redraw when one is given or removed.
   after_commit :broadcast_penalty_bar, on: %i[create destroy], if: -> { pod_id.present? && penalty.in?(PodPenaltyHelper::SHOWN) }
 

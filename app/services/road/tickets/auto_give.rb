@@ -2,7 +2,7 @@
 
 module Road
   module Tickets
-    # Nobody picked by the deadline (owner, 2026-12-16): Grindin fills the empty tickets, in number order, with the
+    # Nobody picked by the deadline (2026-12-16): Grindin fills the empty tickets, in number order, with the
     # players by final place, passing over a player who already holds a ticket of this event or whose account holds
     # one of another qualifier still on the Road. The organizer's own picks stay and the organizer can still change
     # everything on the holders card.

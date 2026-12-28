@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner, 2026-12-21: on an event's Staff (tournament page, league tab) the owner invites another organization by
+  # On an event's Staff (tournament page, league tab) the owner invites another organization by
   # its name to organize the event together; the organization answers on Organizer mode → Organize together (the
   # bell opens it); accepted, it shows on the public event beside the host and the event on its organizer page.
   class EventCollaborationsTest < ActionDispatch::IntegrationTest

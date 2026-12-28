@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The admin pages in their groups, with what waits beside each (owner's option A, 2026-12-16): the side menu
+# The admin pages in their groups, with what waits beside each (2026-12-16): the side menu
 # (admin/_sidebar), the tabs and the phone menu (admin/_nav).
 module AdminMenuHelper
   # Which waiting kinds each page answers (the Overview's rows): their count shows beside it, in the first's colour.

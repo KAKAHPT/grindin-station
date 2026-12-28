@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on staging, 2026-12-11: on a phone the deck box's two fields (the My decks list and the pasted link) wrote
+# On a phone the deck box's two fields (the My decks list and the pasted link) wrote
 # their text at the 16 px of every phone field, far larger than the rest of the box, and cut the commanders' names.
 class DeckBoxPhoneFieldsTest < ApplicationSystemTestCase
   setup do
@@ -34,7 +34,7 @@ class DeckBoxPhoneFieldsTest < ApplicationSystemTestCase
     assert_equal "13px", size_of(".deck-box .deck-paste input")
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
 
-    # The same box on a /my-events ticket (owner's second photo, 2026-12-11).
+    # The same box on a /my-events ticket.
     visit my_events_path(view: "grid")
     assert_selector ".deck-box select", visible: :all
     assert_equal "13px", size_of(".deck-box select")
@@ -45,7 +45,7 @@ class DeckBoxPhoneFieldsTest < ApplicationSystemTestCase
   end
 end
 
-# Owner on staging, 2026-12-11: the league page's About, wager and registration texts were grey on grey boxes.
+# The league page's About, wager and registration texts were grey on grey boxes.
 class LeagueAboutWhiteTest < ApplicationSystemTestCase
   WHITE = "rgb(255, 255, 255)"
   ABOUT_TITLES = %w[dt h3].freeze
@@ -74,7 +74,7 @@ class LeagueAboutWhiteTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner on a phone, 2026-12-11: the labels (When, Where, Price, Players) and the section titles (More information,
+  # The labels (When, Where, Price, Players) and the section titles (More information,
   # Prizes, Rules…) white and bold, on the league's About and the tournament's About alike.
   test "the About labels and section titles are white and bold, league and tournament" do
     league = LeagueBuilder.build(players: 2, organizer: users(:organizer_user).event_organizer)

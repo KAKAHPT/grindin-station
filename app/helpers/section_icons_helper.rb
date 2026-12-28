@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Small drawn symbols before the section titles of /events (owner, 2026-12-05): Featured a star, the next events an
+# Small drawn symbols before the section titles of /events (2026-12-05): Featured a star, the next events an
 # hourglass, Tournaments crossed swords, Leagues a fan of three cards, the visitor's running events a flame. Each is
 # drawn in its own colour, without a square since 2026-12-15 (.sec-ic-<kind> in application.css). Drawn for Grindin,
 # 24 px grid, strokes.
@@ -18,7 +18,7 @@ module SectionIconsHelper
     leagues: [[:rect, { **FAN_CARD, transform: "rotate(-18 12 19)" }],
               [:rect, { **FAN_CARD, transform: "rotate(18 12 19)" }],
               [:rect, FAN_CARD]],
-    # Circuits: three stops joined into one road (owner, 2026-12-08: circuits on /events).
+    # Circuits: three stops joined into one road (circuits on /events).
     circuits: [[:circle, { cx: 5.5, cy: 17.5, r: 2.3 }], [:circle, { cx: 12, cy: 6.5, r: 2.3 }],
                [:circle, { cx: 18.5, cy: 17.5, r: 2.3 }],
                [:path, { d: "M6.7 15.5 10.8 8.5M13.2 8.5l4.1 7M7.8 17.5h8.4" }]],

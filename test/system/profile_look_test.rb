@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# How the profile is drawn (owner, 2026-12-27): the banner from side to side right under the top bar, the name on it and
+# How the profile is drawn (2026-12-27): the banner from side to side right under the top bar, the name on it and
 # clear of the switch, the figures in one row, nothing past the screen, on computers, tablets and phones, for the
 # player and the judge, in the three languages; the grey light enough to read and Follow white.
 class ProfileLookTest < ApplicationSystemTestCase

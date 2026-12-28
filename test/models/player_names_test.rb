@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# How an event names its players (owner, 2026-12-22): the account's name, the Discord name, or both; a player
+# How an event names its players (2026-12-22): the account's name, the Discord name, or both; a player
 # without Discord keeps the name; the real name stays for exports.
 class PlayerNamesTest < ActiveSupport::TestCase
   setup do

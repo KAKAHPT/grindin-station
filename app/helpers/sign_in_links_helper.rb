@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Sign in and Sign up links that bring the person back to the page they were on (owner's review, 2026-12-22: "Sign in
+# Sign in and Sign up links that bring the person back to the page they were on (2026-12-22: "Sign in
 # to register" ended on the home page and the event was lost). Authentication#remember_return_to keeps the address.
 module SignInLinksHelper
   AUTH_PAGES = %w[sessions registrations confirmations passwords].freeze

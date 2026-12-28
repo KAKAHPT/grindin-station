@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # On a phone the featured events on /events sit in one row, one at a time, that the visitor swipes sideways and that
-# moves on by itself every 10 seconds, back to the first after the last (owner, 2026-12-05).
+# moves on by itself every 10 seconds, back to the first after the last (2026-12-05).
 class FeaturedSlideTest < ApplicationSystemTestCase
   setup do
     3.times do |index|

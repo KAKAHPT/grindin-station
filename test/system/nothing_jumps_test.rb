@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24: things that jumped. The player's window opened as a strip and grew, the search moved between
+# Things that jumped. The player's window opened as a strip and grew, the search moved between
 # Pairings and Standings, and the profile and the Metagame tab came whole and then shrank.
 class NothingJumpsTest < ApplicationSystemTestCase
   BOX = "(({ left, top, width }) => [left, top, width].map(Math.round))" \

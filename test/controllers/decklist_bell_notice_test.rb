@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-08: a player who saves their decklist, or cancels their registration, is told for a few seconds in the
+# A player who saves their decklist, or cancels their registration, is told for a few seconds in the
 # corner under the top bar, not by a box over the page; the notice is never stored as a notification.
 class DecklistBellNoticeTest < ActionDispatch::IntegrationTest
   setup do

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# An online league (owner, 2026-12-17): played over a webcam; players register on the site, in the league's Discord
+# An online league (2026-12-17): played over a webcam; players register on the site, in the league's Discord
 # server (its invite on the league page) or another way the description tells.
 class LeagueOnlineTest < ActiveSupport::TestCase
   INVITE = "https://discord.gg/liga-online"

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The box an organizer pastes on their own site (Organizer mode → API; owner, 2026-12-26): their next events, or the
+# The box an organizer pastes on their own site (Organizer mode → API): their next events, or the
 # standings of a tournament, a league or a circuit. Inside anybody's page, so it knows nobody: no key, script, session
 # nor cookie, and it finds things as the public API does, never as the pages do (they show a draft to its staff).
 class EmbedsController < ApplicationController

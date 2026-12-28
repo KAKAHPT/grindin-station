@@ -7,7 +7,7 @@ module RoadHelper
 
   LOGO = "road/cedh-euro-logo.webp"
   LOGO_RATIO = 954.0 / 900
-  # The championship's own site and Discord (owner, 2026-12-16): everything about the Euro is there.
+  # The championship's own site and Discord (2026-12-16): everything about the Euro is there.
   EURO_SITE = "https://www.cedheurope.com/"
   EURO_DISCORD = "https://discord.gg/sjkjRVrYu4"
   # Days either side of today in which a day and month cannot be read as another year's.
@@ -123,13 +123,13 @@ module RoadHelper
   end
 
   # A listed qualifier's mark on its event ticket's cover, under the share button: the logo (22 px) and ×N side by side
-  # in one glass capsule (owner's option C, 2026-12-17). Nil for any other event and while the module is off, so the
+  # in one glass capsule (2026-12-17). Nil for any other event and while the module is off, so the
   # ticket stays as it was.
   def road_ticket_mark(event)
     road_mark(event.road_ticket_count) if road_card?(event)
   end
 
-  # The same mark on a circuit card's banner (owner, 2026-12-17): the tickets of the circuit's listed qualifiers
+  # The same mark on a circuit card's banner (2026-12-17): the tickets of the circuit's listed qualifiers
   # (Circuits::CardFacts). Nil without any and while the module is off.
   def road_circuit_mark(count)
     road_mark(count) if Features.on?(:road) && count.positive?

@@ -1,11 +1,11 @@
-<%# One circuit card (/circuits, /events and the organizer page), the owner's option B (2026-12-17): the banner (the
+<%# One circuit card (/circuits, /events and the organizer page): the banner (the
     automatic one without it) framed inside the card, with the Road to Euro mark on its corner when the circuit's
     qualifiers give tickets; the name and organizer; events, different players and season in one row; then the foot
-    (owner, 2026-12-20: no box, no points, the state not bold): the first of the standings (the champion once over) or,
+    (no box, no points, the state not bold): the first of the standings (the champion once over) or,
     without standings, the next event, with the state word at its right in a calm colour. A circuit ending in a final (2026-12-17): its winner is the champion; once the circuit's
     events are over and the final is still to play, the strip shows the final; before, the leader is only Leader.
     Locals: circuit, events_count, players_count, season, facts (Circuits::CardFacts), line (optional, the organizer
-    page, owner 2026-12-27: one line per circuit, without what that page already says: the organizer, Featured and the
+    page: one line per circuit, without what that page already says: the organizer, Featured and the
     Road mark; its figures in words, without the zeros). %>
 <% line = local_assigns[:line] %>
 <% banner = circuit.banner.attached? %>

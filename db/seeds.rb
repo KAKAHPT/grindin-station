@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The test site (GS_STAGING=1) starts empty: its testers build their own data (owner, 2026-12-01), and these samples
+# The test site (GS_STAGING=1) starts empty: its testers build their own data (2026-12-01), and these samples
 # need test files that are not in the image and share a known weak password. db:prepare seeds a fresh database, so
 # this must skip, not abort. (`defined?`: test/config/seeds_test.rb loads this file outside Rails.)
 if defined?(Staging) && Staging.on?

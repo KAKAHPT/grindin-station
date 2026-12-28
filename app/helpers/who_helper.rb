@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The player block of the new look (shared/_who, owner 2026-12-12) and the preload its pictures need.
+# The player block of the new look (shared/_who) and the preload its pictures need.
 module WhoHelper
   AVATAR = { avatar_attachment: { blob: { variant_records: { image_attachment: :blob } } } }.freeze
   # A participant's player and account with the picture, for preload(seatings: { event_participant: WHO }).

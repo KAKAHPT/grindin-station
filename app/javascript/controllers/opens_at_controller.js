@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
-// The registration box of an event whose registration opens later (owner, 2026-12-17): once the opening time comes,
+// The registration box of an event whose registration opens later (2026-12-17): once the opening time comes,
 // the page reloads itself so Register appears. The server counts the seconds left (the phone's clock may be wrong);
 // a short random wait spreads the reloads of everyone waiting on the same event. A phone that slept past the time
 // reloads when it is shown again.

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Admin
-  # What waits for a site admin's answer, for the top of the Overview (owner, 2026-12-11): one row per kind that
+  # What waits for a site admin's answer, for the top of the Overview (2026-12-11): one row per kind that
   # has something waiting, oldest first inside it. Never cached: an answered request must leave at once.
-  # A row the admin put away with its × (owner on a phone, 2026-12-21) is left out, with its count, until something
+  # A row the admin put away with its × (2026-12-21) is left out, with its count, until something
   # newer than that × waits there (Row#newest); the requests themselves stay on their pages.
   class Waiting
     NAMES = 3

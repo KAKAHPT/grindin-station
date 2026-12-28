@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The dashboard's notices bar (owner's option A, 2026-12-16): two halves, Needs you and What happened. A tap opens
+// The dashboard's notices bar (2026-12-16): two halves, Needs you and What happened. A tap opens
 // that half's list under the bar and closes the other; a second tap closes it. The open half is data-open on the bar's
 // section (CSS shows its list); the halves are drawn again by the dismiss streams, so each new one is told whether it
 // is open (halfTargetConnected).

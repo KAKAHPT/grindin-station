@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# An event may show a player's Discord username (owner, 2026-12-22): the privacy page and the account say so, only
+# An event may show a player's Discord username (2026-12-22): the privacy page and the account say so, only
 # while Discord sign-in is set up.
 class PlayerNamesNoticeTest < ActionDispatch::IntegrationTest
   include EnvHelper

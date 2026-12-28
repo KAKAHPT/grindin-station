@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The owner's report of 2026-12-25: in a browser that shows no questions the button did nothing.
+# In a browser that shows no questions the button did nothing.
 class AdminOnSiteTest < ApplicationSystemTestCase
   TURNS = [%w[on off], %w[off on]].freeze
 

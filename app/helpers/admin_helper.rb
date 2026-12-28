@@ -74,7 +74,7 @@ module AdminHelper
   end
 
   # An audit action that records something going wrong (a failed sign-in, a rate limit) shows red, the rest is plain
-  # grey words (owner, 2026-12-24).
+  # grey words (2026-12-24).
   def audit_action_tone(action) = action.end_with?("failed", "limited") ? :danger : :muted
 
   # "key: value, key: value" from an audit row's data.

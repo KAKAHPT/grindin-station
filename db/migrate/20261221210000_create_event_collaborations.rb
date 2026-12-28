@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Organizations that organize an event together with its owner (owner, 2026-12-21): invited by the owner, answered by
+# Organizations that organize an event together with its owner (2026-12-21): invited by the owner, answered by
 # the organization (pending → accepted | declined; ended when either side stops it). event_staff is the organizer
 # access the acceptance gave, taken away when it ends.
 class CreateEventCollaborations < ActiveRecord::Migration[8.1]

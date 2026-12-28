@@ -14,7 +14,7 @@
     <span class="sr-only"><%= t("notifications.title") %></span>
     <%= render "notifications/unread_count", unread: unread %>
   <% end %>
-  <%# The rows come with the page, so the first tap opens the pop-up whole at once (owner on a phone, 2026-12-15: it
+  <%# The rows come with the page, so the first tap opens the pop-up whole at once (it
       opened as an empty sliver until the server answered); the frame still asks for fresh rows when it first shows,
       and on every later opening (notifications_controller). %>
   <div id="notifications-popover" class="notif-pop" data-notifications-target="panel" role="region" aria-label="<%= t("notifications.title") %>" tabindex="-1" hidden>

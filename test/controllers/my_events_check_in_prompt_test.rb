@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-13 (option A): on /my-events, each event whose check-in is open and where the player has not checked
+# On /my-events, each event whose check-in is open and where the player has not checked
 # in shows the event page's check-in prompt at the top, with the event's name, and Check in comes back to the list.
 class MyEventsCheckInPromptTest < ActionDispatch::IntegrationTest
   OPEN = Time.zone.local(2026, 11, 7, 11, 30)

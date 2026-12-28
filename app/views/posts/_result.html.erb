@@ -1,5 +1,5 @@
 <%# A finished tournament on the feed: its picture, who won, the players and the winner's commander when known. The whole
-    card opens the event's Metagame tab (owner, 2026-12-26). Locals: post, winner, liked, url_locale, compact (the circuit page's: no picture, no bolt). %>
+    card opens the event's Metagame tab (2026-12-26). Locals: post, winner, liked, url_locale, compact (the circuit page's: no picture, no bolt). %>
 <% event = post.event %>
 <% path = metagame_tab?(event) ? play_metagame_path(event.slug, locale: url_locale) : event_page_path(event, url_locale) %>
 <% facts = [t("feed.players", count: event.players_count), road_commanders(event, winner)].compact.join(" · ") %>

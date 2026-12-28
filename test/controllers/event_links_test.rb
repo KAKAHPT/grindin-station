@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# An event's own address (owner, 2026-12-21): a league opens at /leagues/<its link>, a tournament at /t/<its link>;
+# An event's own address (2026-12-21): a league opens at /leagues/<its link>, a tournament at /t/<its link>;
 # the organizer may change it on the event's form, and every older address (and a league's code) still opens it.
 class EventLinksTest < ActionDispatch::IntegrationTest
   setup do

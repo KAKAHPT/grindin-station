@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-21: the Nationals (full by invitation, registration opening on the day at 08:00) read "Opens 30 Jan,
+# The Nationals (full by invitation, registration opening on the day at 08:00) read "Opens 30 Jan,
 # 08:00" on their tickets. A full event reads Sold out; a player in it reads when check-in opens.
 class TicketCheckInLineTest < ActionView::TestCase
   include EventTicketHelper

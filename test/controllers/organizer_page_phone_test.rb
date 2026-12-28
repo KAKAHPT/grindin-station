@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# /o/:handle (owner, 2026-12-07 and 2026-12-27): an organizer's figures in words, their name said once, and the events
+# /o/:handle (2026-12-07 and 2026-12-27): an organizer's figures in words, their name said once, and the events
 # as a short list on a phone.
 class OrganizerPagePhoneTest < ActionDispatch::IntegrationTest
   setup do
@@ -11,7 +11,7 @@ class OrganizerPagePhoneTest < ActionDispatch::IntegrationTest
     @organizer = EventOrganizer.create!(user: @user)
   end
 
-  # Owner, 2026-12-07: organizers follow nobody, they are only followed. The page shows events, circuits and
+  # Organizers follow nobody, they are only followed. The page shows events, circuits and
   # followers, never "following"; since 2026-12-27 in one line of words, what is zero left out.
   test "the organizer page says events, circuits and followers in one line, without the zeros" do
     event("Stat Cup", starts: 2.days.from_now)
@@ -29,7 +29,7 @@ class OrganizerPagePhoneTest < ActionDispatch::IntegrationTest
     assert_select "[data-organizer-header]", text: /following/, count: 0
   end
 
-  # Owner, 2026-12-27: on the organizer's own page their name is not said again on each ticket, row and circuit; an
+  # On the organizer's own page their name is not said again on each ticket, row and circuit; an
   # event of somebody else they organize together still says whose it is.
   test "the organizer's own events and circuits do not repeat their name, a shared event says whose it is" do
     other = User.create!(name: "Madrid Mana", email_address: "org2-#{SecureRandom.hex(3)}@example.com",
@@ -54,7 +54,7 @@ class OrganizerPagePhoneTest < ActionDispatch::IntegrationTest
     assert_select ".circuit-card .cc-org", text: /Porto Grinders/
   end
 
-  # Owner, 2026-12-07: on a phone the organizer's events are a list (small cover, name, date and place, an arrow),
+  # On a phone the organizer's events are a list (small cover, name, date and place, an arrow),
   # one row per event linking to it; the tickets stay for larger screens.
   test "the organizer page carries a phone list of its events, each row linking to the event" do
     soon = event("Row Cup", starts: 2.days.from_now)

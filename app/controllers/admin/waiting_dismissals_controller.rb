@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  # The × on a line of the Overview's Waiting for you (owner on a phone, 2026-12-21): puts that line away for this
+  # The × on a line of the Overview's Waiting for you (2026-12-21): puts that line away for this
   # admin until something newer waits there. The requests themselves are not touched.
   class WaitingDismissalsController < BaseController
     def create

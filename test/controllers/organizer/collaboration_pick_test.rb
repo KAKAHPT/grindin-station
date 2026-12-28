@@ -21,7 +21,7 @@ module Organizer
            params: { collaboration: { organizer: name, give_access: access } }
     end
 
-    # Owner on staging, 2026-12-21: picking an organization from the list answered "No active organization has that
+    # Picking an organization from the list answered "No active organization has that
     # name"; only its @handle worked. Whatever the list offers must be found, spaces and capitals aside.
     test "every name the list offers is found, with or without organizer access" do
       bare = other_organizer

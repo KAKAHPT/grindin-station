@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# cedhpt.com link, the player's side (owner, 2026-12-11): confirm page, Link, Cancel, unlink from the account.
+# cedhpt.com link, the player's side (2026-12-11): confirm page, Link, Cancel, unlink from the account.
 class CedhptLinksControllerTest < ActionDispatch::IntegrationTest
   NONCE = "d" * 64
 

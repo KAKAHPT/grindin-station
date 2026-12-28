@@ -1,9 +1,8 @@
-<%# The live counter of a table (owner, 2026-12-05): an Open clock button and the full-screen dialog it opens. Four
+<%# The live counter of a table (2026-12-05): an Open clock button and the full-screen dialog it opens. Four
     grey quadrants with the life totals in seat order, clockwise from the top left (on a phone each quadrant turns to
     its player, the phone lying in the middle of the table). The life sits exactly in the middle of its quadrant; each
-    half of the quadrant is a button, with a thin − or + behind it and a line one hardly sees between the two (owner,
-    2026-12-24: no bigger buttons than that). The Grindin Station mark in the centre opens the menu (shared/_live_counter_menu: turn the table, the result, Call a judge,
-    Close the clock: the only way to close it on a screen, no × to hit by mistake, owner 2026-12-09), between two round
+    half of the quadrant is a button, with a thin − or + behind it and a line one hardly sees between the two (no bigger buttons than that). The Grindin Station mark in the centre opens the menu (shared/_live_counter_menu: turn the table, the result, Call a judge,
+    Close the clock: the only way to close it on a screen, no × to hit by mistake), between two round
     clocks, one facing each side of the table (one on a computer, where everything stands upright). Lives stay on this
     device (live_counter_controller); the counter opens only from its button.
     Locals:
@@ -65,7 +64,7 @@
                 </span>
                 <% if player[:commander].present? %><span class="lcx-cmd"><%= player[:commander] %></span><% end %>
               </div>
-              <%# The change (−3, +1) hangs centred under the number, so it never moves it (owner, 2026-12-09). %>
+              <%# The change (−3, +1) hangs centred under the number, so it never moves it (2026-12-09). %>
               <span class="lcx-num">
                 <span class="lcx-life" data-live-counter-target="life">40</span>
                 <span class="lcx-delta" data-live-counter-target="delta" hidden></span>

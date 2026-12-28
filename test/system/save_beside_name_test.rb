@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-15: in the list view (Events and My events) the bookmark sat over Register and took its room; on a
+# In the list view (Events and My events) the bookmark sat over Register and took its room; on a
 # computer it now follows the event's name. Phones keep it where it was, beside the buttons.
 class SaveBesideNameTest < ApplicationSystemTestCase
   setup do

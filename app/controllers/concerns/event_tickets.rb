@@ -6,7 +6,7 @@ module EventTickets
   extend ActiveSupport::Concern
 
   FILTER_KEYS = %i[q season country organizer play players].freeze
-  # ?players=: only events with at least this many players enrolled (owner, 2026-12-06).
+  # ?players=: only events with at least this many players enrolled (2026-12-06).
   SIZES = [20, 50, 100].freeze
   # ?sort=: date (upcoming soonest first, past latest first), organizer (by name, then date) or name.
   SORTS = %w[date organizer name].freeze
@@ -95,7 +95,7 @@ module EventTickets
       .where.not(state: Tournament.states.values_at(*Event::HIDDEN_STATES))
   end
 
-  # What the public lists show: the visible events that are not unlisted (owner, 2026-12-17). The viewer's own
+  # What the public lists show: the visible events that are not unlisted (2026-12-17). The viewer's own
   # events (My events: playing, saved) keep visible_events.
   def listed_events = visible_events.listed
 

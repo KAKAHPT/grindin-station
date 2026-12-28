@@ -15,7 +15,7 @@ export default class extends Controller {
     };
     this.element.addEventListener("turbo:before-morph-attribute", this.keepOpen);
     // A tap outside closes it; on a phone the shade is the menu's own ::before, so a tap on it reports the menu itself.
-    // A tap, not a click: an iPhone sends no click for a tap on plain text or the background (owner, 2026-12-13, the
+    // A tap, not a click: an iPhone sends no click for a tap on plain text or the background (the
     // pairings' round list stayed open), and a finger that moves is a scroll, which leaves the menu open.
     this.down = (event) => {
       this.press = { x: event.clientX, y: event.clientY, target: event.target };
@@ -90,7 +90,7 @@ export default class extends Controller {
 
   // The page behind stays still only under the phone's sheet (a fixed panel over a shade). The other menus on this
   // controller (the pairings' round list, Actions, Create) open under their button and leave the page free: locking
-  // it stopped the scroll and took the top bar away on an iPhone (owner, 2026-12-13).
+  // it stopped the scroll and took the top bar away on an iPhone (2026-12-13).
   sync() {
     const sheet = [...document.querySelectorAll("details[data-controller~='seat-menu'][open] .seat-menu-panel")]
       .some((panel) => getComputedStyle(panel).position === "fixed");

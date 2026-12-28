@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13 (option "A + C"): on a phone, inside a tournament or a league, the event's Menu bar follows the
+# On a phone, inside a tournament or a league, the event's Menu bar follows the
 # page down, held under the top bar. Players tapped the top button by mistake and left the event. The top bar's menu
 # stays the site's menu (the event's pages in it were taken out the same day: more confusing).
 class EventMenuStickyTest < ApplicationSystemTestCase
@@ -58,7 +58,7 @@ class EventMenuStickyTest < ApplicationSystemTestCase
     find("[data-tabs-drawer-open]").click
     assert_selector ".tabs-drawer[data-open=true]"
     wait_until { page.evaluate_script("getComputedStyle(document.querySelector('.tabs-drawer')).opacity") == "1" }
-    # Owner, 2026-12-15 (option E1): the pages open right under the held bar, over the page.
+    # The pages open right under the held bar, over the page.
     menu = page.evaluate_script(<<~JS)
       (() => { const r = document.querySelector('.tabs-drawer').getBoundingClientRect();
                return { top: r.top, bottom: r.bottom,

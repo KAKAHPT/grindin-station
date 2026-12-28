@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# What the site admins tell everybody (owner, 2026-12-26): a notice under the bell, or a strip at the top of the site
+# What the site admins tell everybody (2026-12-26): a notice under the bell, or a strip at the top of the site
 # from one hour to another.
 class CreateAnnouncements < ActiveRecord::Migration[8.1]
   def change # rubocop:disable Metrics/MethodLength -- one table

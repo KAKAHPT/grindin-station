@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Eurostaff
-  # Owner, 2026-12-11: a page that shows how the championship is organized (who is above, who is below, how many
+  # A page that shows how the championship is organized (who is above, who is below, how many
   # are under each), for the Country Host TO (everything) and each country TO (their own country).
   class OrganizationControllerTest < ActionDispatch::IntegrationTest
     include EuroCircuit
@@ -35,7 +35,7 @@ module Eurostaff
       assert_select "[data-org-regional='#{@catalunya.id}'] form[action='#{eurostaff_team_member_path(@catalunya)}']"
     end
 
-    # Owner, 2026-12-11: the roles are given inside the tree's page too, with the same form as Team.
+    # The roles are given inside the tree's page too, with the same form as Team.
     test "the Country Host TO gives a country TO from the Organization page and comes back to it" do
       euro_organizer(users(:player_five))
       euro_sign_in users(:player_one)

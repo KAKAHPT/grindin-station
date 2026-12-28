@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Organizer mode's dashboard (owner, 2026-12-16, compact since 2026-12-23): the events table's search, filters,
+# Organizer mode's dashboard (compact since 2026-12-23): the events table's search, filters,
 # Archived, sort, Columns and See all; the notices bar's two halves; Create; and on a phone the rows in two lines, the
 # switch on its own row, nothing past the screen's edge.
 class OrganizerDashboardTableTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength

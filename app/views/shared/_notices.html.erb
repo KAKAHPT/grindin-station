@@ -1,5 +1,5 @@
 <%# The short notices of every page (the flash), in the top right corner under the top bar, whose box #notices is there even
-    when empty (owner, 2026-12-24: one place and one look). A notice leaves by itself after four seconds, an alert stays
+    when empty (one place and one look). A notice leaves by itself after four seconds, an alert stays
     until it is closed (flash controller); application.js keeps them through a live refresh. A turbo stream appends this
     same partial to #notices. Locals: messages, { kind => text }. %>
 <% messages.each do |kind, text| %>

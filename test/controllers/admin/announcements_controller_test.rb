@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  # Admin → Notices (owner, 2026-12-26): under the bell, or a strip at the top of the site.
+  # Admin → Notices (2026-12-26): under the bell, or a strip at the top of the site.
   class AnnouncementsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     setup { sign_in users(:admin_user) }
 

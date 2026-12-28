@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Judge Center on a computer, the owner's review of 2026-12-13: the tab's call count in red (yellow on the white
+# The Judge Center on a computer: the tab's call count in red (yellow on the white
 # open tab could not be read), the bell switch over the judges, each table's foot with Call on the left and +5 min at
 # the right end, and no wide empty middle (the waiting calls and the calls a judge is at side by side, the tables
 # filling the row).
@@ -49,7 +49,7 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metric
     assert box["sameRow"], box.inspect
   end
 
-  # Owner, 2026-12-13: giving time must leave the page whole (it must never come back empty), by the Add button, by
+  # Giving time must leave the page whole (it must never come back empty), by the Add button, by
   # Enter in the field and by +5 min.
   test "typed minutes, Enter and +5 min each add time and the page stays whole" do
     table = "[data-judge-table-grid] [data-judge-table]"
@@ -81,7 +81,7 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metric
     cards.each { |width| assert width > tables * 0.4, "table #{width} of #{tables}" }
   end
 
-  # Owner, 2026-12-24: the three titles at one height (also with a table whose extra time is up), the buttons together
+  # The three titles at one height (also with a table whose extra time is up), the buttons together
   # at the left, the search at the right end of their line.
   test "the three titles are level, the buttons at the left and the search on their line" do
     @round.update!(started_at: (@round.duration + 1.hour).ago)

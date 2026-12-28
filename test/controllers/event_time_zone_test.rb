@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# An event's own time zone on its form and pages (owner, 2026-12-22).
+# An event's own time zone on its form and pages (2026-12-22).
 class EventTimeZoneTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per page
   SAO_PAULO = "America/Sao_Paulo"
 

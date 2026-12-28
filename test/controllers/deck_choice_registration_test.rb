@@ -86,12 +86,12 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_select "[data-registration] select[name='event_participant[deck_id]']", count: 0
     register(decklist: "https://moxfield.com/decks/Whatever9")
     assert_equal "https://moxfield.com/decks/Whatever9", entry.decklist
-    # The link field is on the You card, once registered (owner, 2026-12-10).
+    # The link field is on the You card, once registered (2026-12-10).
     get play_event_path(@event.slug)
     assert_select "[data-you] input[name='event_participant[decklist]']"
   end
 
-  # The deck box is on the You card once registered, never in the registration box (owner, 2026-12-10).
+  # The deck box is on the You card once registered, never in the registration box (2026-12-10).
   test "the You card offers My decks, who sees the list and Refresh then Save" do
     sign_in
     get play_event_path(@event.slug)

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The forms that answer the person at once (owner, 2026-12-28).
+# The forms that answer the person at once (2026-12-28).
 class HandMadeFormsTest < ApplicationSystemTestCase
   setup { @user = users(:player_one).tap { |user| user.update!(password: "password123") } }
 

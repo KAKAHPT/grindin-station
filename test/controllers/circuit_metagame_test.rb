@@ -2,8 +2,8 @@
 
 require "test_helper"
 
-# A circuit's Metagame tab (owner, 2026-12-11): the site Metagame page's layout, from the circuit's own finished
-# tournaments; part of the `metagame` module. No filters there (owner, 2026-12-20): a circuit is already its own period.
+# A circuit's Metagame tab (2026-12-11): the site Metagame page's layout, from the circuit's own finished
+# tournaments; part of the `metagame` module. No filters there (2026-12-20): a circuit is already its own period.
 class CircuitMetagameTest < ActionDispatch::IntegrationTest
   include MetagameWorld
 
@@ -36,7 +36,7 @@ class CircuitMetagameTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Elsewhere"
   end
 
-  test "figures are written as they are here, on /metagame and on the circuit page (owner on a phone, 2026-12-17)" do
+  test "figures are written as they are here, on /metagame and on the circuit page" do
     get metagame_circuit_path(@circuit)
 
     assert_select "[data-meta-totals] [data-total=events] b", text: "1"

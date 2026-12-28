@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Admin → Notices, the strip at the top of the site and Admin → Organizers in a browser (owner, 2026-12-26).
+# Admin → Notices, the strip at the top of the site and Admin → Organizers in a browser (2026-12-26).
 class AdminAnnouncementsTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup { @admin = users(:admin_user) }
 

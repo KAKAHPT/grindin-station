@@ -1,6 +1,6 @@
 <%# The account's Judge card (judge profile phase 1, 2026-12-09), inside the account form so a judge's two switches
     save with it. Four states: not a judge, request pending, declined (reason; a new request after the wait), judge.
-    Since 2026-12-16 (owner on staging) each state opens with a coloured word (`.jr-state`): waiting amber, not
+    Since 2026-12-16 each state opens with a coloured word (`.jr-state`): waiting amber, not
     approved and removed red, a judge's verified date green. Locals: user, form (the account form builder). %>
 <% url_locale = params[:locale] %>
 <% latest = user.latest_judge_request %>

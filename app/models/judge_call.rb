@@ -136,7 +136,7 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
   # A stopwatch was used at a table and its time was not given yet: resolving offers that time first.
   def time_to_give? = pod.present? && timer_started_at.present? && time_given.nil? && status == "acknowledged"
 
-  # Resolving a call at a table always asks whether the table gets extra time (owner, 2026-12-14; before, only after
+  # Resolving a call at a table always asks whether the table gets extra time (before, only after
   # the stopwatch).
   def asks_extra_time? = pod.present? && time_given.nil? && status == "acknowledged"
 

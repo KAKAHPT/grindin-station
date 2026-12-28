@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Adjust banner (owner, 2026-12-27): a banner with words fell under the person's name, and nobody could move it. The
+# Adjust banner (2026-12-27): a banner with words fell under the person's name, and nobody could move it. The
 # account's window shows the profile's own top; what is seen there is what the profile then shows.
 class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include ProfilePeople

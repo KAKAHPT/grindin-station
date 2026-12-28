@@ -40,7 +40,7 @@ module Organizer
       assert_equal [@pod1, @pod2].map { |pod| "pod_#{pod.id}" }, css_select("[id^=pod_]:not([id$=_state])").pluck("id")
     end
 
-    # Owner, 2026-12-24: beside Close round, how many tables are missing and which; grey until none is.
+    # Beside Close round, how many tables are missing and which; grey until none is.
     test "Close round names the tables still to finish, a judge call included, and turns white once none is left" do
       get organizer_tournament_round_path(@t, @round)
       assert_select "#round_#{@round.id}_close [data-tables-left=?]", "2",

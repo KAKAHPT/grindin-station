@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# Phones only (owner on staging, 2026-12-12): the player's picture rises out of the top of the Menu bar with their
+# Phones only (2026-12-12): the player's picture rises out of the top of the Menu bar with their
 # place beside it inside the bar, and under them, a little to the right, their wins-losses-draws as bare numbers (no W,
-# L, D, no win rate; owner moved the place down and the record right and down, 2026-12-12). On a
+# L, D, no win rate). On a
 # league page and on a tournament's pages once it has started.
 class ViewerChipPhoneTest < ApplicationSystemTestCase
   test "on a league page the picture rises out of the Menu bar, the place and record inside it" do

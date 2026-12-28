@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The feed as a list (owner's option A, 2026-12-25), used as a person does: on a computer writing and the filters stand
+# The feed as a list (2026-12-25), used as a person does: on a computer writing and the filters stand
 # at the right; under 1024 px each opens from its button, and the first post is near the top.
 class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   WIDTHS = [360, 390, 430, 640, 768, 912, 1023, 1024, 1180, 1280, 1440].freeze

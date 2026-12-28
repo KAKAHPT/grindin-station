@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Each notification carries a coloured symbol for its group (owner, 2026-12-05).
+# Each notification carries a coloured symbol for its group (2026-12-05).
 class NotificationsHelperTest < ActionView::TestCase
   test "every notification kind has a group symbol" do
     kinds = I18n.t("notifications.kinds", locale: :en).keys.map(&:to_s)

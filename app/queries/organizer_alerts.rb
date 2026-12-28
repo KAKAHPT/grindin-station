@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Alerts on top of Organizer mode (owner, 2026-12-10): a user's unread notices about the events they run, the ones
+# Alerts on top of Organizer mode (2026-12-10): a user's unread notices about the events they run, the ones
 # waiting for a decision first, then the newest; `count` is all of them, `list` the few shown.
 class OrganizerAlerts
   URGENT_KINDS = %w[judge_call table_contested circuit_request_received league_cancel_requested

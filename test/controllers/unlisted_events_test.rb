@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Unlisted events (owner, 2026-12-17, "Contam"): kept out of every list (Events, the organizer's page,
+# Unlisted events ("Contam"): kept out of every list (Events, the organizer's page,
 # circuits, the Road, search engines, the feed); anyone with the link sees the event and registers; its results count.
 class UnlistedEventsTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per list
   setup do

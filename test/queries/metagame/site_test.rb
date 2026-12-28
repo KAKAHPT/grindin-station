@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The site's Metagame page (owner, 2026-12-11): every finished cEDH tournament feeds one page of commanders,
+# The site's Metagame page (2026-12-11): every finished cEDH tournament feeds one page of commanders,
 # champions, colours and cards.
 class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
   include MetagameWorld

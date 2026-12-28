@@ -4,7 +4,7 @@ require "test_helper"
 
 module Api
   module V1
-    # cedhpt.com link, cedhpt.com's server side (owner, 2026-12-11).
+    # cedhpt.com link, cedhpt.com's server side (2026-12-11).
     class CedhptLinksControllerTest < ActionDispatch::IntegrationTest
       NONCE = "e" * 64
 

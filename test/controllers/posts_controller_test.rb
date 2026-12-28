@@ -91,7 +91,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-post='#{result.id}'][data-post-kind=result]"
   end
 
-  # Owner on staging, 2026-12-09: with the Social feed switched off, the circuit page's "See all" led to a 404.
+  # With the Social feed switched off, the circuit page's "See all" led to a 404.
   # A paused feed shows no posts, likes or link on the circuit page.
   test "with the feed switched off the circuit page shows no feed" do
     Tournaments::FinishTournamentJob.perform_now(@t)

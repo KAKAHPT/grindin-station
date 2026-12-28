@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module ApiKeys
-  # An organizer's request for a key of the API (owner, 2026-12-26), only while the admins let them ask on the site
+  # An organizer's request for a key of the API (2026-12-26), only while the admins let them ask on the site
   # (Admin → API): one at a time, told to the site admins under the bell and on the Overview. Giving access answers it;
   # a no too, and then it may be asked again WAIT days later. As StreamKit::Request.
   class Request

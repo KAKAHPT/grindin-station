@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24: one side margin on the whole site, 24 px on computers (the top bar's) and 16 px on phones, and one
+# One side margin on the whole site, 24 px on computers (the top bar's) and 16 px on phones, and one
 # column for Home, the Road, a tournament, a league and Fair seats, so the page does not jump from one to another.
 class PageEdgesTest < ApplicationSystemTestCase
   EDGES = <<~JS

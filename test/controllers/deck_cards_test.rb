@@ -19,7 +19,7 @@ class DeckCardsTest < ActionDispatch::IntegrationTest
     deck
   end
 
-  # Owner, 2026-12-09: under the large preview, the pictures of the deck's two commanders.
+  # Under the large preview, the pictures of the deck's two commanders.
   test "the commanders' pictures sit under the large preview" do
     sign_in
     deck = with_card_data(decks(:four_c_p))

@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // request starts (not when it renders, which could reopen a dialog the reader has just closed) and is emptied on
 // close, so the next player never shows over the previous one. While it is open the page behind does not scroll
 // (html.path-open), and a page left with it open is cached closed: a restored snapshot would bring it back open but
-// no longer on top, sitting under the standings (owner, 2026-12-05).
+// no longer on top, sitting under the standings (2026-12-05).
 export default class extends Controller {
   static targets = ["dialog", "frame"]
 

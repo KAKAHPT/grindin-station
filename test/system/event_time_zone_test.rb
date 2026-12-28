@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Time zone field of the event form (owner, 2026-12-22): on a new event it follows the country until a zone is
+# The Time zone field of the event form (2026-12-22): on a new event it follows the country until a zone is
 # picked by hand; on a saved one the country moves nothing.
 class EventTimeZoneFieldTest < ApplicationSystemTestCase
   setup do

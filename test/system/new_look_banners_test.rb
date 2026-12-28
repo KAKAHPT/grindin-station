@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# The new look must not cover the pictures people uploaded (owner on staging, 2026-12-12): the organizer's banner on
-# their page and on /organizers, the circuit cards' banner (framed inside the card since the owner's option B,
-# 2026-12-17, with a light shade at its foot only), and a circuit's Next events boxes in the /events featured look.
+# The new look must not cover the pictures people uploaded (2026-12-12): the organizer's banner on
+# their page and on /organizers, the circuit cards' banner (framed inside the card since, with a light shade at its foot
+# only), and a circuit's Next events boxes in the /events featured look.
 class NewLookBannersTest < ApplicationSystemTestCase
   LIST_CARD = "rgb(30, 34, 39)"
   GLASS = "rgba(30, 34, 39, 0.82)"

@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Road to Euro (owner, 2026-12-16): the tournament form's section where an organizer marks a cEDH tournament as a
+  # Road to Euro (2026-12-16): the tournament form's section where an organizer marks a cEDH tournament as a
   # qualifier with its number of tickets. A tournament that is not a qualifier keeps its form exactly as before.
   class RoadFieldsTest < ActionDispatch::IntegrationTest
     SECTIONS = %w[event structure results registration standings].freeze

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The phone Menu bar's chip for the player looking at a tournament (shared/_viewer_chip, owner 2026-12-12).
+# The phone Menu bar's chip for the player looking at a tournament (shared/_viewer_chip).
 module ViewerChipHelper
   STARTED = %w[swiss single_elimination finished].freeze
 

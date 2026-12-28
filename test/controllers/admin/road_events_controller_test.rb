@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  # A site admin takes a tournament off the Road to Euro and puts it back (owner, 2026-12-16).
+  # A site admin takes a tournament off the Road to Euro and puts it back (2026-12-16).
   class RoadEventsControllerTest < ActionDispatch::IntegrationTest
     setup do
       @event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Road to Euro page on every screen (owner, 2026-12-16): the logo 290 px beside the text on a computer, 190 px over
+# The Road to Euro page on every screen (2026-12-16): the logo 290 px beside the text on a computer, 190 px over
 # it on a phone, nothing sideways, flags with no ring, only the head's logo moving (and still with reduced motion).
 class RoadPageTest < ApplicationSystemTestCase
   setup do
@@ -59,7 +59,7 @@ class RoadPageTest < ApplicationSystemTestCase
     looks.each { |shadow, border, outline| assert_equal ["none", "none", "none"], [shadow, border, outline] }
   end
 
-  test "nothing on the page moves by itself, the logo included (owner, 2026-12-25)" do
+  test "nothing on the page moves by itself, the logo included" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     visit road_path(show: "played")
     assert_selector "[data-road-logo] img"

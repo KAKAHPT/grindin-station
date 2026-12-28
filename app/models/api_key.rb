@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A key of the API (owner, 2026-12-26): who reads Grindin Station's public data from their own site, until when and how
+# A key of the API (2026-12-26): who reads Grindin Station's public data from their own site, until when and how
 # much. Site admins make them (Admin → API); one given to an organizer (event_organizer, one row each) is made by that
 # organizer, on Organizer mode → API, and has no digest until then. Only the SHA-256 digest is kept: the key itself is
 # shown once, and one taken away never comes back.

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The top bar's bell (owner's choice 1 of three, 2026-12-24): the bell alone, with no round button and no glow, its
+# The top bar's bell (2026-12-24): the bell alone, with no round button and no glow, its
 # count in a small red pill on its corner, a finger's room around it; the bar keeps its places.
 class BellLookTest < ApplicationSystemTestCase
   BELL = "[data-notifications-bell]"

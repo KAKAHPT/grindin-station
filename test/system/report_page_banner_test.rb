@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The 1v1 Report result page (owner, 2026-12-23): its banner sat inside the form's narrow column, so from 768 px up the
+# The 1v1 Report result page (2026-12-23): its banner sat inside the form's narrow column, so from 768 px up the
 # tournament's name came out a few letters per line. It has the banner of the other pages of the tournament now.
 class ReportPageBannerTest < ApplicationSystemTestCase
   setup do

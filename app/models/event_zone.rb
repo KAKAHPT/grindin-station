@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The time zones an event may be in, by country (owner, 2026-12-22).
+# The time zones an event may be in, by country (2026-12-22).
 module EventZone
   SITE = "Europe/Lisbon"
   # Where the zone list puts another zone before the one most of the country lives in.

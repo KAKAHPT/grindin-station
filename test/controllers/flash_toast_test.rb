@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The short notices (shared/_notices): one look and one place, in the top bar, on every layout (owner, 2026-12-24).
+# The short notices (shared/_notices): one look and one place, in the top bar, on every layout (2026-12-24).
 class FlashToastTest < ActionDispatch::IntegrationTest
   test "a notice leaves by itself after four seconds and an alert stays until its button" do
     page = notices(notice: "Saved", alert: "Not saved")

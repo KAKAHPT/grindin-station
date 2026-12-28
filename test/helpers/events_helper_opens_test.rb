@@ -2,8 +2,8 @@
 
 require "test_helper"
 
-# The header's state with an opening time (owner, 2026-12-17): "Opens …" while waiting; a full event says Sold out,
-# also while it waits (owner, 2026-12-21: the Nationals, full by invitation, read "Opens 30 Jan, 08:00"); a full
+# The header's state with an opening time (2026-12-17): "Opens …" while waiting; a full event says Sold out,
+# also while it waits (the Nationals, full by invitation, read "Opens 30 Jan, 08:00"); a full
 # open-tables league in play keeps its own word as before.
 class EventsHelperOpensTest < ActionView::TestCase
   tests EventsHelper

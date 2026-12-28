@@ -9,7 +9,7 @@
 <% playing = league.event_participants.select(&:counted?) %>
 <% content_for :page_width, "max-w-[1168px]" if @tab %>
 <%# The decklist's Save, Leave and the table actions that stay on their tab come back refreshed in place, and so does a
-    live refresh (someone opened or joined a table): the page stays where it was (owner, 2026-12-13: it went back to
+    live refresh (someone opened or joined a table): the page stays where it was (it went back to
     its top, for everyone watching). %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% content_for :event_header do %>
@@ -17,7 +17,7 @@
                                     state: play_state_line(league, nil, playing.size),
                                     line: play_info_line(league, playing.size) %>
   <%# On a computer the league's tabs are the tournaments' row of tabs under the header, the player's own line at its
-      right end (owner, 2026-12-07); phones keep the menu button below. %>
+      right end (2026-12-07); phones keep the menu button below. %>
   <% if @tab %>
     <nav class="event-tabs" data-league-tab-row aria-label="<%= league.name %>">
       <% league_tabs(league, @tab).each do |tab| %>
@@ -31,10 +31,10 @@
 <% end %>
 
 <% if @tab %>
-  <%# Phones: the Menu bar stays under the top bar while the page goes down (.event-bar, stuck controller; owner,
-      2026-12-13). The top bar's menu stays the site's menu. %>
+  <%# Phones: the Menu bar stays under the top bar while the page goes down (.event-bar, stuck controller). The top
+      bar's menu stays the site's menu. %>
   <%# About opens at its top when picked from the menus (registration, decklist); every other tab starts at this bar
-      (application.js, `data-menu-jump`; owner, 2026-12-13). %>
+      (application.js, `data-menu-jump`). %>
   <%= tag.div class: "event-bar event-bar-bleed col-span-full pt-2 sm:hidden",
               data: { league_menu_bar: true, controller: "stuck", menu_jump: (@tab == "about" ? "off" : nil) } do %>
     <%= render "shared/tabs", pages: true, drawer: true, drawer_title: league.name, tabs: league_tabs(league, @tab), trailing: (render("shared/viewer_chip", user: @me.player.user, name: @me.name, rank: @my_rank, wins: @me.number_of_wins, losses: @me.number_of_losses, draws: @me.number_of_draws) if @me) %>
@@ -61,8 +61,8 @@
 
 <% if @tab.nil? || @tab == "about" %>
 <%# Phones and narrow screens: where one registers (the player's own line and decklist too), About, the wager, who runs
-    the league last, as on a tournament (owner, 2026-12-25). From 1024 px About on the left and, on the right, the
-    registration, the wager and the Organizer, in the tournament page's widths (owner, 2026-12-24; it was over About since
+    the league last, as on a tournament (2026-12-25). From 1024 px About on the left and, on the right, the
+    registration, the wager and the Organizer, in the tournament page's widths (it was over About since
     2026-12-21). The right column is no box of its own below that (`contents`). %>
 <div class="col-span-full grid grid-cols-1 items-start gap-4 sm:gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(345px,1fr)] <%= "pt-4" unless @tab %>" data-league-top>
   <div class="contents lg:order-last lg:flex lg:flex-col lg:gap-3">
@@ -126,8 +126,8 @@
           <%= event_zone_note(league) %>
           <%= render "shared/calendar_links", event: league %>
         </dd>
-        <%# An online league says Online in place of the address, with its Discord server when it has one (owner,
-            2026-12-17). %>
+        <%# An online league says Online in place of the address, with its Discord server when it has one
+            (2026-12-17). %>
         <% if league.online? %>
           <dt class="text-muted"><%= t("play.events.where") %></dt>
           <dd data-league-online-where>

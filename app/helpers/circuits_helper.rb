@@ -21,7 +21,7 @@ module CircuitsHelper
     end
   end
 
-  # A circuit card's next event (owner's option B, 2026-12-17): the town of its address, else its name, and the day:
+  # A circuit card's next event (2026-12-17): the town of its address, else its name, and the day:
   # "Braga · 10 Jan".
   def circuit_card_next(event)
     place = event.address.to_s.split(",").last.to_s.strip.presence || event.name

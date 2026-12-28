@@ -4,8 +4,8 @@
     in a drawer that slides in from the left, with the whole logo and a button that closes it (Stimulus menu).
     Local modal_sign_in: true opens Sign in in the modal frame (only the application layout has one). %>
 <% here = ->(path) { request.path == path || request.path.start_with?("#{path}/") } %>
-<%# A paused module (config/features.yml) has no link. Euro and Road to Euro share one place (owner's option A,
-    2026-12-16): Road alone is a link there, both are one entry "Euro" (:euro_group, shared/_topbar_euro_group). %>
+<%# A paused module (config/features.yml) has no link. Euro and Road to Euro share one place (2026-12-16): Road alone
+    is a link there, both are one entry "Euro" (:euro_group, shared/_topbar_euro_group). %>
 <% euro, road = Features.on?(:euro), Features.on?(:road) %>
 <% links = [[t("topbar.home"), root_path(locale: params[:locale]), request.path == root_path, "house"],
             [t("topbar.events"), events_path(locale: params[:locale]), here.(events_path), "calendar-dots"],
@@ -67,7 +67,7 @@
       <%= render "shared/lang_menu" %>
       <% if authenticated? %>
         <%# The viewer: their picture alone (or initials), no name beside it; hovering or tapping it opens their
-            menu (owner's option C, 2026-12-15): two glass cards, their own pages (profile, events, decks, account),
+            menu (2026-12-15): two glass cards, their own pages (profile, events, decks, account),
             then the work ones (Organizer mode, Admin, Eurostaff…), and Log out as a small button of its own under
             them. Only the line under the mouse lights up. %>
         <% unsaved = current_user.handle_changed? %>
@@ -116,7 +116,7 @@
         </div>
         <%= render "notifications/bell" %>
       <% else %>
-        <%# Always Sign in, never Sign up (owner, 2026-12-23): its form leads whoever has no account to Create account. %>
+        <%# Always Sign in, never Sign up (2026-12-23): its form leads whoever has no account to Create account. %>
         <%= link_to t("topbar.sign_in"), sign_in_path, data: { topbar_sign_in: true, turbo_frame: ("modal" if local_assigns[:modal_sign_in]) }.compact, class: small_button_classes(:secondary) %>
       <% end %>
     </div>

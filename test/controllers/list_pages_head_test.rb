@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-27: no list page opens with the banner of cards any more, only its title.
+# No list page opens with the banner of cards any more, only its title.
 class ListPagesHeadTest < ActionDispatch::IntegrationTest
   test "the list pages open with their title and no banner of cards" do
     [organizers_path, circuits_path, tournaments_path, leagues_path, events_path, upcoming_events_path,

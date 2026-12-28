@@ -7,7 +7,7 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
     organizer_state_word(tournament.state, organizer_state_label(tournament))
   end
 
-  # The organizer lists' state as a coloured word, no box (owner 2026-12-01): open green, not yet open or closed sand,
+  # The organizer lists' state as a coloured word, no box: open green, not yet open or closed sand,
   # being played blue, canceled red, over grey.
   STATE_WORD_TONES = {
     registration_open: :done, draft: :missing, registration_closed: :missing, swiss: :waiting,

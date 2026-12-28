@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# A player's path in a league (owner, 2026-12-05): a name in the league standings opens a dialog with their games,
+# A player's path in a league (2026-12-05): a name in the league standings opens a dialog with their games,
 # like the path at the end of a tournament.
 class LeaguePlayerPathTest < ActionDispatch::IntegrationTest
   setup do

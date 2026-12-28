@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# On or off is the same switch everywhere (owner, 2026-12-25), CSS .switch. In a form it is a check box with class
+# On or off is the same switch everywhere (2026-12-25), CSS .switch. In a form it is a check box with class
 # "switch" (switch_row draws it with its words); a page that changes the thing at once uses switch_button. A box that is
 # not on or off (accepting rules, picking several from a list, removing a picture) stays a tick box.
 module SwitchHelper

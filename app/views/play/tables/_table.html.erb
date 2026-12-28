@@ -5,14 +5,14 @@
 <% one_v_one = event.one_v_one? %>
 <div id="my_table">
   <% if pod %>
-    <%# Owner's option A (2026-12-12): the pod card, bigger. Round and time left at the top with the state, the table
+    <%# The pod card, bigger. Round and time left at the top with the state, the table
         number large, then the players as the player block (picture with the seat badge, name, pronoun, You, the
         commander with the organizer's setting). %>
     <section data-table-card class="px-card mt-a">
       <div data-table-head class="mt-head">
         <p class="mt-round">
           <%= t("play.tables.round", number: round.number) %>
-          <%# The round clock while the round runs: only the time, larger, on a phone (owner, 2026-12-13); a computer
+          <%# The round clock while the round runs: only the time, larger, on a phone (2026-12-13); a computer
               has it in the banner above My table. %>
           <% if round.started? && round.finished_at.nil? %>
             <span data-time-left class="sm:hidden">
@@ -128,9 +128,9 @@
         <% end %>
       </details>
     <% end %>
-    <%# Share table (owner, 2026-12-11): the QR opens the pairings at this table, players and result. %>
+    <%# Share table (2026-12-11): the QR opens the pairings at this table, players and result. %>
     <%= table_share_button(play_pairings_path(event.slug, round: round.number, anchor: dom_id(pod)), event.name) if pod %>
-    <%# Call a judge only once the round has started (owner, 2026-12-05). %>
+    <%# Call a judge only once the round has started (2026-12-05). %>
     <%= render "play/tables/judge_button", called: judge_called, event: event, url_locale: url_locale if judge_called || (pod && round&.started?) %>
   </div>
 </div>

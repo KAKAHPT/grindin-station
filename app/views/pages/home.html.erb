@@ -1,6 +1,6 @@
-<%# The landing (/), owner's order of 2026-12-23: the logo over the card wall; one line that leads to every event; the
+<%# The landing (/): the logo over the card wall; one line that leads to every event; the
     tour film of a tournament day with its chapters (home_film and home_chapters controllers); the Stream Kit's film,
-    while that module is on (owner, 2026-12-24); the organizers' waiting list, open; and last the pairings: the four rules in a row, then the seat figures from config/seat_fairness.json (no
+    while that module is on (2026-12-24); the organizers' waiting list, open; and last the pairings: the four rules in a row, then the seat figures from config/seat_fairness.json (no
     film there since 2026-12-23). The film never has sound on the site: a silent file, muted. %>
 <% content_for :whole_title, "#{t("app.name")} · #{t("seo.home_title")}" %>
 <% content_for :head, home_structured_data %>
@@ -40,7 +40,7 @@
       <%= link_to events_path(locale: url_locale), class: "hc-btn hc-btn-w hc-btn-lg", data: { see_all_events: true } do %>
         <%= t("landing.home.all_events") %> <span aria-hidden="true">&rarr;</span>
       <% end %>
-      <%# The site's own Discord, in its colour, straight from the first screen (owner, 2026-12-26). %>
+      <%# The site's own Discord, in its colour, straight from the first screen (2026-12-26). %>
       <%= link_to SeoHelper::DISCORD, class: "hc-btn hc-btn-d hc-btn-lg", target: "_blank", rel: "noopener", data: { home_discord: true } do %>
         <%= icon("discord", class: "text-[20px]") %><%= t("landing.home.join_discord") %>
       <% end %>

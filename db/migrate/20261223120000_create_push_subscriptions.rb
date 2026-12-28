@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Phone notices (Web Push, owner 2026-12-22): the devices a person turned them on for.
+# Phone notices (Web Push): the devices a person turned them on for.
 class CreatePushSubscriptions < ActiveRecord::Migration[8.1]
   def change # rubocop:disable Metrics/MethodLength -- one table
     create_table :push_subscriptions, id: :uuid do |t|

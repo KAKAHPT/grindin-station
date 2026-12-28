@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24: the button at the foot of /fairness opened the Home at the film, which had taken the seats' old
+# The button at the foot of /fairness opened the Home at the film, which had taken the seats' old
 # place; it opens the seats, their small title clear of the top bar.
 class FairnessBackTest < ApplicationSystemTestCase
   test "the seat tests' button goes back to the seats on the landing, on a computer and on a phone" do

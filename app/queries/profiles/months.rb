@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Profiles
-  # The bar of events per month (owner, 2026-12-27), for a player (gold = won) and a judge (gold = head judge): the
+  # The bar of events per month (2026-12-27), for a player (gold = won) and a judge (gold = head judge): the
   # months up to the newest event, each with its events, the gold ones first.
   # dated: [[Date, gold, name], ...] -> [[first day of the month, [[gold, name], ...]], ...], empty without events.
   module Months

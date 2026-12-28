@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner on a phone, 2026-12-21: a player who picked pronouns on their account sees them on their public profile,
+# A player who picked pronouns on their account sees them on their public profile,
 # beside the name, in the page's language; also when the results are kept private.
 class ProfilePronounsTest < ActionDispatch::IntegrationTest
   setup do

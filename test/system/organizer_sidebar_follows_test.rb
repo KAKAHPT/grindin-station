@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-10: on a computer Organizer mode's left menu follows the page down a long list, so Tournaments,
+# On a computer Organizer mode's left menu follows the page down a long list, so Tournaments,
 # Leagues and Settings stay a click away without going back to the top.
 class OrganizerSidebarFollowsTest < ApplicationSystemTestCase
   teardown { page.driver.browser.manage.window.resize_to(1280, 960) } # back to the size the other tests expect

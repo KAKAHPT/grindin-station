@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# A game loss must be seen, not only be in the page (owner, 2026-12-13): the player's row shows a soft red ground and
+# A game loss must be seen, not only be in the page (2026-12-13): the player's row shows a soft red ground and
 # the word in red in the public pairings, My table, the Judge Center and the organizer's round page (no bar at its left
 # since 2026-12-24).
 # The pods' own row rules (stripes, the px-card reset) must never paint over it.

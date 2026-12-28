@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-18: a league player's path with many games could not be scrolled to its end. The games
+# A league player's path with many games could not be scrolled to its end. The games
 # sat in a box of their own (26rem) taller than the room left in the dialog, and that box kept the finger's scroll to
 # itself, so its last games stayed under the dialog's bottom edge. In the dialog the path now scrolls as one, like a
 # tournament's path; My round keeps its own box on the page.

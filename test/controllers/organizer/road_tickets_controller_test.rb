@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # The holders card on a qualifier's Settings tab (owner, 2026-12-16): the organizers pick who got each ticket.
+  # The holders card on a qualifier's Settings tab (2026-12-16): the organizers pick who got each ticket.
   class RoadTicketsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one card, all its states
     setup do
       @event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)

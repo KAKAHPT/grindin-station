@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# The banner the site draws for an event without a cover (owner 2026-11-29) and for a circuit without a banner
-# (owner 2026-12-07): a leaning, out-of-focus mosaic of card arts picked from the slug (the id for a circuit). Only
-# the picture: the name is written beside or under it wherever it shows (owner 2026-12-17; it was in the logo's tiles).
+# The banner the site draws for an event without a cover and for a circuit without a banner
+# : a leaning, out-of-focus mosaic of card arts picked from the slug (the id for a circuit). Only
+# the picture: the name is written beside or under it wherever it shows (it was in the logo's tiles).
 module AutoBannerHelper
   ARTS = 12
 

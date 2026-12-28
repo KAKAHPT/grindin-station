@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# What a site admin tells everybody, the organizers or the players (Admin → Notices, owner, 2026-12-26): one notice
+# What a site admin tells everybody, the organizers or the players (Admin → Notices): one notice
 # under the bell (place "bell", sent by Announcements::Send), or a strip at the top of every page (place "top") from
 # starts_at to ends_at, in one of three kinds, each with its colour. For the organizers it can be for one alone
-# (recipient, owner, 2026-12-28).
+# (recipient).
 class Announcement < ApplicationRecord
   PLACES = %w[top bell].freeze
   AUDIENCES = %w[everyone organizers players].freeze

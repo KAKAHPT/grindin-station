@@ -3,7 +3,7 @@
 module Api
   module V1
     # With a key: GET /api/v1/tournaments, every finished cEDH tournament anyone can see, whoever organized it, for
-    # sites of statistics (EDHTop16; owner, 2026-12-27). since (epoch seconds or ISO 8601) leaves out what did not
+    # sites of statistics (EDHTop16). since (epoch seconds or ISO 8601) leaves out what did not
     # change from then on; ten a page, the latest change first, so what changes between two pages is told again.
     # The document for who reads it is docs/api/tournaments.openapi.yaml.
     class TournamentsController < BaseController

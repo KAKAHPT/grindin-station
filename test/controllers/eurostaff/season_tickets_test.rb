@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Eurostaff
-  # Owner on staging, 2026-12-11: the season's total of tickets is set on the Tickets page itself, with a chart of
+  # The season's total of tickets is set on the Tickets page itself, with a chart of
   # how many each country has, its part of the total, and how many are still to give.
   class SeasonTicketsTest < ActionDispatch::IntegrationTest
     include EuroCircuit

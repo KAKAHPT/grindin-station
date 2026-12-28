@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone held sideways, 2026-12-23 (a tablet can be the same width): the league's tabs and the player's own
+# The league's tabs and the player's own
 # line ran off the screen, and since the page never slides sideways nobody could reach them. Every word, link and
 # button of these pages stays inside the screen, or inside a box that a finger can drag, or ends in an ellipsis there.
 class SidewaysPhoneTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength

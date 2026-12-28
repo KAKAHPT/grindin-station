@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-23: the mouse over a player opened a bubble saying the name that is already there. No list has one;
+# The mouse over a player opened a bubble saying the name that is already there. No list has one;
 # only a name the page cuts says itself whole.
 class NoNameBubblesTest < ActionDispatch::IntegrationTest
   LONG = "Maximiliano Bartolomeu de Vasconcelos"

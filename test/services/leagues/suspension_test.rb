@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Leagues
-  # Owner on a phone, 2026-12-21: the organizer suspends a league player for a while (1, 3 or 7 days or until a date)
+  # The organizer suspends a league player for a while (1, 3 or 7 days or until a date)
   # with a reason the player sees. A suspended player cannot open or join a table (on the site or on Discord, which
   # go through the same services); the games already played stay; the suspension ends by itself or when lifted.
   class SuspensionTest < ActiveSupport::TestCase

@@ -98,7 +98,7 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     assert_select ".topbar-links a[href^='/rankings']"
   end
 
-  # A name in the running standings opens the player's path (owner, 2026-12-05); the path links the profile.
+  # A name in the running standings opens the player's path (2026-12-05); the path links the profile.
   test "names in the pairings open the player's profile, in the standings their path, which links it" do
     get "/t/#{@tournament.slug}/pairings"
     assert_select "a[href^='/p/launch-player']", { minimum: 1 }, "no profile link on pairings"

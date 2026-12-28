@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner's pick (2026-12-08): /my-events shows the events the player plays in first (J1: running now as live cards,
+# /my-events shows the events the player plays in first (J1: running now as live cards,
 # Upcoming · Past as rows by default, Grid · List, a search), then the events they run or work at as a month agenda
 # (C).
 class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
@@ -42,8 +42,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-rows=past]"
   end
 
-  # Owner's option A (2026-12-11), brought to the C1 ticket on 2026-12-14, then made the ticket itself on 2026-12-15
-  # (owner on a phone: the running card still had the old look beside the tickets): in the Grid a running event's
+  # In the Grid a running event's
   # card is the event ticket, the same cover, name and share button, the same foot (organizer, city, date, players,
   # save), the table line under the name, the state a green word at the organizer's right, and its buttons in one
   # row under the foot.
@@ -65,7 +64,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
-  # Owner, 2026-12-14: in the List a running event's card is one of the new rows (pick A): cover, the state over the
+  # In the List a running event's card is one of the new rows (pick A): cover, the state over the
   # name, the buttons stacked at the right; on a phone the cover beside the name and the buttons in one row under.
   test "in the List a running event's card is a row like the others" do
     page.driver.browser.manage.window.resize_to(1440, 900)
@@ -87,7 +86,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal 0, look["sideways"]
   end
 
-  # Owner, 2026-12-11: on a computer a lone running event filled the whole width; it is one box the size of a ticket.
+  # On a computer a lone running event filled the whole width; it is one box the size of a ticket.
   test "on a computer a running event's card is the size of a ticket, its buttons inside it" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as(@user)
@@ -115,7 +114,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-my-rows=upcoming] [data-my-row] .me-dt", visible: :visible, minimum: 1
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth")
-    # Owner, 2026-12-08: the buttons have one width on every row.
+    # The buttons have one width on every row.
     widths = page.evaluate_script(<<~JS)
       [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button:not(dialog *)")]
         .map((el) => Math.round(el.getBoundingClientRect().width))
@@ -141,23 +140,23 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     visit my_events_path
     assert_equal "rgb(255, 255, 255)", style.call(find("[data-my-add-decklist]"), "backgroundColor")
     assert_equal "rgb(30, 34, 39)", style.call(find("[data-my-staffed] .me-run", match: :first), "backgroundColor")
-    # Drop is the dark glass of the ways out (owner, 2026-12-12; was a dark red).
+    # Drop is the dark glass of the ways out (was a dark red).
     assert_equal "rgba(255, 255, 255, 0.06)",
                  style.call(find("[data-my-rows=upcoming] [data-my-drop]", match: :first), "backgroundColor")
 
     visit my_events_path(view: "grid")
     assert_equal "rgba(255, 255, 255, 0.06)",
                  style.call(find(".lp-evr-mine [data-my-drop]", match: :first), "backgroundColor")
-    # Owner, 2026-12-14: Registered only once, the word in the ticket's foot (light green since 2026-12-23).
+    # Registered only once, the word in the ticket's foot (light green since 2026-12-23).
     assert_no_selector "[data-my-panel] [data-my-registered]"
     assert_equal "rgb(148, 201, 168)", style.call(find("[data-ticket-foot] [data-registered]", match: :first), "color")
     field = find("[data-my-decklist-form] .field-input", match: :first)
-    # New look (owner's pick C for decklists, 2026-12-12): the ticket's deck field is dark with white letters.
+    # New look: the ticket's deck field is dark with white letters.
     assert_equal ["rgba(255, 255, 255, 0.06)", "rgb(255, 255, 255)"],
                  [style.call(field, "backgroundColor"), style.call(field, "color")]
   end
 
-  # Owner, 2026-12-08: the Grid · List switch on My events wears the /events switch's colours.
+  # The Grid · List switch on My events wears the /events switch's colours.
   test "Grid · List on My events looks like the one on Events" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as(@user)

@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-15 (mockups public/zz-menus.html, option E1): an event's phone menu button is four gold squares, the
+# An event's phone menu button is four gold squares, the
 # open page's name and a caret (the site menu keeps its three lines), and the pages open right under it, not from
 # the side. Every phone tabs menu (shared/_tabs_drawer) has this look.
-# Owner on a phone, 2026-12-21 (option A): the gold tile shows the open page's own symbol (Event a house, Pairings
+# The gold tile shows the open page's own symbol (Event a house, Pairings
 # the arrows, Standings the podium), the one beside it in the menu; four squares only for a tab without one.
 class TabsMenuE1Test < ApplicationSystemTestCase
   GOLD = "rgb(233, 213, 140)"

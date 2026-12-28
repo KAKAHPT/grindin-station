@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-21: the league Tables tab's sentence-and-button boxes float on the page like the
+# The league Tables tab's sentence-and-button boxes float on the page like the
 # nothing-here notes (test/system/empty_notes_no_box_test.rb).
 class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
   LOOK = <<~JS
@@ -35,7 +35,7 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
     participant.update!(player: @player.player)
   end
 
-  # Owner on a phone, 2026-12-21 (later still): "still boxes in the leagues". The Tables tab's sentence-and-button
+  # The Tables tab's sentence-and-button
   # boxes (Open a table, the registration, You are at a table, the suspension) float on the page too.
   test "phone and computer: the league Tables tab has no boxes" do
     visitor = User.create!(name: "Visitante", email_address: "visita-#{SecureRandom.hex(4)}@example.com",
@@ -68,7 +68,7 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
     assert_plain_box("[data-league-suspended]")
   end
 
-  # Owner on a phone, 2026-12-21: My round's Road so far loses its outer box and title band, and the lines between
+  # My round's Road so far loses its outer box and title band, and the lines between
   # place, score, W-L-D and win rate; the games keep their own ground, without lines.
   test "Road so far: no outer box, no lines between the figures" do
     play_two_games

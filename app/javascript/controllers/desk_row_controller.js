@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A group of /events as one sliding row on a computer (1280 px and up; owner's pick A, 2026-12-15): the round
+// A group of /events as one sliding row on a computer (1280 px and up): the round
 // arrows over the row's ends move it by a screenful and hide at its ends. Below 1280 px the arrows are hidden (CSS)
 // and the track is the phone's slide or the grid, so nothing here moves anything.
 export default class extends Controller {

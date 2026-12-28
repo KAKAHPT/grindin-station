@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module ApplicationHelper
-  # One way to write a percentage (owner, 2026-12-25): 98.8% in English, 98,8% in Portuguese and Spanish, no ".0".
+  # One way to write a percentage (2026-12-25): 98.8% in English, 98,8% in Portuguese and Spanish, no ".0".
   def percent(value) = "#{number_with_precision(value, precision: 1, strip_insignificant_zeros: true)}%"
 
   RESULT_BASE = "inline-flex items-center font-medium"
@@ -36,7 +36,7 @@ module ApplicationHelper
   end
 
   # Without a result the name stands alone: an empty slot for the mark pushed the name right of the commander under it
-  # (owner, 2026-12-14). The mark is 16 px plus 8 px, which the commander line repeats (.sx-cmd after [data-result-mark]).
+  # (2026-12-14). The mark is 16 px plus 8 px, which the commander line repeats (.sx-cmd after [data-result-mark]).
   def result_badge(result, player)
     return tag.span(short_player_name(player)) if result.nil?
 
@@ -69,7 +69,7 @@ module ApplicationHelper
 
   # The user menu's Organizer mode line: always the dashboard (its left menu leads to each event's organizer page),
   # from public pages and from inside Organizer mode alike; it never jumps between an event's public and organizer
-  # pages (owner's decision, 2026-12-04).
+  # pages (2026-12-04).
   def organizer_path_builder = organizer_root_path(locale: params[:locale].presence)
 
   # The body style that hands .mosaic-bg its picture (the upright card mosaic).

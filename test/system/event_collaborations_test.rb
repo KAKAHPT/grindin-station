@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-21: the host invites another organization from the event's Staff, the organization accepts from
+# The host invites another organization from the event's Staff, the organization accepts from
 # Organize together, and the public event shows it under With. On a phone nothing scrolls sideways, also with a long
 # organization name.
 class EventCollaborationsSystemTest < ApplicationSystemTestCase
@@ -23,7 +23,7 @@ class EventCollaborationsSystemTest < ApplicationSystemTestCase
       sign_in_as(@host)
       visit organizer_tournament_staff_index_path(@event)
       invite_width = page.evaluate_script(INVITE_WIDTH)
-      assert_operator invite_width, :<, 160, "Invite is as wide as the card (owner: too wide)"
+      assert_operator invite_width, :<, 160, "Invite is as wide as the card (too wide)"
       within("[data-collaborations]") do
         fill_in "collaboration[organizer]", with: @guest.name
         assert_checked_field "collaboration[give_access]"

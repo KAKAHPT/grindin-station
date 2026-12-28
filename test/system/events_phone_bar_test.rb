@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# /events on a phone (owner, 2026-12-22): no banner; the search takes the row with Filters at its right and stays under
+# /events on a phone (2026-12-22): no banner; the search takes the row with Filters at its right and stays under
 # the top bar on the way down; Upcoming · Past, Grid · List and the filters come in from the right.
 class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength -- one test per thing the bar does
   BAR = "[data-desk-bar]"
@@ -68,7 +68,7 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
-  # Owner on staging, 2026-12-22: not above the page, chosen with the filters; Upcoming unless one picks Past.
+  # Not above the page, chosen with the filters; Upcoming unless one picks Past.
   test "Upcoming · Past is with the filters, starts on Upcoming, and Past shows as a chip that takes it back" do
     [["en", 390], ["pt", 360], ["es", 360]].each do |locale, width|
       use_phone_viewport(width: width, height: 700)
@@ -127,7 +127,7 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_no_selector "[data-phone-view]", visible: :visible
   end
 
-  # The computer's drawer (owner, 2026-12-22: opened under the row, the filters pushed the list down).
+  # The computer's drawer (opened under the row, the filters pushed the list down).
   test "the filters come in from the right over the page, on every page that has them" do
     [events_path, circuits_path, rankings_path].each do |path|
       visit path

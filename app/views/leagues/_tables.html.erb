@@ -8,7 +8,7 @@
       <%= link_to t("leagues.tabs.mine"), league_path(league.slug, tab: "mine", locale: params[:locale]), class: button_classes(:primary) %>
     </div>
   <% elsif league.tables_open? && @participant&.enrolled? && @participant.suspended? %>
-    <%# Suspended by the staff (owner, 2026-12-21): until when and why, in place of Open a table. %>
+    <%# Suspended by the staff (2026-12-21): until when and why, in place of Open a table. %>
     <div class="card grid gap-1 px-4 py-4 text-[13px] text-ink" data-league-suspended data-plain-box>
       <p class="font-semibold"><%= t("leagues.tables.suspended_until", date: l(@participant.suspended_until, format: "%-d %b, %H:%M")) %></p>
       <p class="whitespace-pre-line"><%= @participant.suspension_reason %></p>

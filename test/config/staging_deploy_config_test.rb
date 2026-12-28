@@ -54,7 +54,7 @@ class StagingDeployConfigTest < ActiveSupport::TestCase # rubocop:disable Metric
     assert_nil config["accessories"], "staging must never boot or reboot the shared Postgres"
   end
 
-  # A second address (owner, 2026-12-22: grindinstation.gg), each with its own certificate; GS_DOMAIN stays the main.
+  # A second address (grindinstation.gg), each with its own certificate; GS_DOMAIN stays the main.
   test "extra addresses are served beside the main one" do
     extra = config(extra: " staging.gs.example.gg , ,staging.other.test")
     assert_equal ["staging.gs.example.test", "staging.gs.example.gg", "staging.other.test"], extra.dig("proxy", "hosts")

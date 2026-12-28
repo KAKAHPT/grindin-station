@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The feed's posting switch (owner, 2026-12-12): while it is off, the default, nobody writes on the feed (players,
+# The feed's posting switch (2026-12-12): while it is off, the default, nobody writes on the feed (players,
 # organizers, admins); the automatic result posts go on. A site admin turns it on and off on /admin/feed.
 class FeedPostingSwitchTest < ActionDispatch::IntegrationTest
   setup do

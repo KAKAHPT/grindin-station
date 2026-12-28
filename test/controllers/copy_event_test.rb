@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# "Copy event" (owner, 2026-12-22): a store that runs the same event every week gets the new event form filled in,
+# "Copy event" (2026-12-22): a store that runs the same event every week gets the new event form filled in,
 # on the next date. Only settings are copied, and only from the organizer's own events.
 class CopyEventTest < ActionDispatch::IntegrationTest
   include Collaborators

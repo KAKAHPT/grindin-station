@@ -92,7 +92,7 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
   end
 
   # Full while registration is open: the chip reads Sold out and Register becomes Join waiting list. A full event
-  # reads Sold out also while its registration waits for its opening time (owner, 2026-12-21: the Nationals, full by
+  # reads Sold out also while its registration waits for its opening time (the Nationals, full by
   # invitation, read "Opens 30 Jan, 08:00").
   def ticket_sold_out?(event, sold_out)
     sold_out && event.registration_open? && !event.registration_over?
@@ -102,8 +102,8 @@ module EventTicketHelper # rubocop:disable Metrics/ModuleLength -- the pieces of
   # sold out in the warn tone, everything else muted.
   # No tag while registration is simply open where a Register button already says it; open: true (the event ticket,
   # which has no button since 2026-12-13) names it in the open tone. Sold out, closed, running and finished keep theirs.
-  # Registration opening later says when ("Opens 20 Mar, 18:00", owner 2026-12-17) wherever it is shown.
-  # A finished event says nothing (owner, 2026-12-24: every ticket of a Past list read Finished).
+  # Registration opening later says when ("Opens 20 Mar, 18:00") wherever it is shown.
+  # A finished event says nothing (every ticket of a Past list read Finished).
   def ticket_state_line(event, sold_out, open: false)
     return if event.finished?
     return ticket_check_in_line(event) if ticket_check_in_at(event)

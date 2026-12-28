@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The circuit's organizers line (owner, 2026-12-20): See all opens every organizer, five a row on a computer, one a
+# The circuit's organizers line (2026-12-20): See all opens every organizer, five a row on a computer, one a
 # row on a phone, and nothing scrolls sideways; Back after a profile link shows the page whole.
 class CircuitPartnersLookTest < ApplicationSystemTestCase
   setup do

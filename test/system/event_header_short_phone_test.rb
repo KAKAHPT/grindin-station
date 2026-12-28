@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13: on a phone the banner inside a tournament's and a league's pages took too much room. Half the
+# On a phone the banner inside a tournament's and a league's pages took too much room. Half the
 # height: the picture lies behind the text (not above it), the name, the line with the players, share and bookmark at
 # the side, and no Grindin mark in its corner. Computers keep theirs.
 class EventHeaderShortPhoneTest < ApplicationSystemTestCase

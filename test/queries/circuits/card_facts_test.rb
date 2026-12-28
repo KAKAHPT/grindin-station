@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# What a circuit card shows besides its counts (owner's option B, 2026-12-17): the state from the period, the leader
+# What a circuit card shows besides its counts (2026-12-17): the state from the period, the leader
 # of the standings, the next event and the Road to Euro tickets of its qualifiers, for a whole list at once.
 module Circuits
   class CardFactsTest < ActiveSupport::TestCase

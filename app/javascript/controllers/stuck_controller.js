@@ -1,12 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Marks a sticky bar with data-stuck while it is held at its top (the event's Menu bar on phones, owner 2026-12-13),
+// Marks a sticky bar with data-stuck while it is held at its top (the event's Menu bar on phones),
 // so its glass band shows only then. Checked on scroll, resize and after Turbo redraws the page, since a live morph
 // drops the attribute the server never sent.
 //
 // The band fades in and out as the reader scrolls. A page that arrives with the bar already held (a pick from the
 // Menu bar opens there) shows the band whole from its first frame, and a live refresh keeps the mark: the band faded
-// in on every new page and dipped on every refresh, which blinked behind the bar (owner on a phone, 2026-12-17).
+// in on every new page and dipped on every refresh, which blinked behind the bar (2026-12-17).
 export default class extends Controller {
   connect() {
     this.check = this.check.bind(this)

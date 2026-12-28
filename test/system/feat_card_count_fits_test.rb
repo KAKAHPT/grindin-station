@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13: on a computer the circuit's Next events boxes showed "12 of 256 registered" past the box's edge.
+# On a computer the circuit's Next events boxes showed "12 of 256 registered" past the box's edge.
 # The players count and View event stay inside the box, side by side, in every language, on the circuit page (the
 # smaller boxes). /events' featured row has no View event since 2026-12-24: there the count stays inside the box, no
 # tag repeats the title, and a long name shows whole on two lines.
@@ -50,7 +50,7 @@ class FeatCardCountFitsTest < ApplicationSystemTestCase
       visit events_path(locale: locale)
       assert_selector "[data-feat-row] .feat-card"
       check("[data-feat-row]", locale)
-      # The number says what it is (owner, 2026-12-23).
+      # The number says what it is (2026-12-23).
       assert_equal "128/256 #{locale == 'en' ? 'registered' : 'inscritos'}",
                    find("[data-feat-card='#{@event.slug}'] [data-feat-count]", match: :first)[:textContent].squish
     end

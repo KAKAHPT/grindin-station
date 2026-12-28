@@ -7,7 +7,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     @organizer = event_organizers(:standard_organizer)
   end
 
-  # The landing, owner's order of 2026-12-23: the logo with the name under it, one line to every event (no tickets), the
+  # The landing: the logo with the name under it, one line to every event (no tickets), the
   # tour film right under it, the organizers' form, and the pairings (four rules and the seat figures, no film) last.
   test "the landing renders without signing in: logo, the way to the events, the tour, organizers, pairings" do
     get root_path
@@ -36,7 +36,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-attribution]", text: /Wizards of the Coast/
   end
 
-  # Owner, 2026-12-14: the films play on the site without sound, ever.
+  # The films play on the site without sound, ever.
   test "the tour's and the Stream Kit's films: silent loops that play inline, with a still before they start" do
     get root_path
 
@@ -52,7 +52,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "video[controls]", count: 0
   end
 
-  # Owner, 2026-12-24: the Stream Kit on the landing, only while its module is on.
+  # The Stream Kit on the landing, only while its module is on.
   test "until the kit is out its part says it is available soon, with no button, to everybody" do
     Features.settings = Features.settings.merge(stream_kit_open: false)
     %w[en pt es].each do |locale|
@@ -99,7 +99,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=tour] [data-chapter]:first-child", text: /The site/
   end
 
-  # Owner, 2026-12-24: one line each; the full rule on rematches is on /fairness, so nothing said before is lost.
+  # One line each; the full rule on rematches is on /fairness, so nothing said before is lost.
   test "the landing's texts are one line each and the seat tests page keeps the full rule on rematches" do
     get root_path
 
@@ -113,7 +113,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   text: /avoid pairing you with the same person twice.*not always possible/
   end
 
-  # What is said is what the code does. Only tournaments: a league's rule is on its own page (owner, 2026-12-28).
+  # What is said is what the code does. Only tournaments: a league's rule is on its own page (2026-12-28).
   test "how a tournament's pairings and seats work, in the three languages, with nothing about leagues" do
     { "en" => "had it least", "pt" => "teve menos vezes", "es" => "ha tenido menos veces" }.each do |locale, least|
       get fairness_path(locale: locale)
@@ -123,7 +123,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     end
   end
 
-  # Owner, 2026-12-28: whoever runs small tournaments would ask; one line at the foot, no table.
+  # Whoever runs small tournaments would ask; one line at the foot, no table.
   test "the seat tests sum up the smaller tournaments in one line, from the report, in the three languages" do
     small = JSON.parse(Rails.root.join("config/seat_fairness.json").read).fetch("small")
     { "en" => ["8 to 39", "under 24", "52.9%", "61.1%"], "pt" => ["8 a 39", "abaixo de 24", "52,9%", "61,1%"],
@@ -160,7 +160,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=events] h2", text: "Eventos"
   end
 
-  # Owner, 2026-12-14: the organizers' text says the account is free and no longer says players never pay.
+  # The organizers' text says the account is free and no longer says players never pay.
   test "the organizers' text offers a free account and leaves out players never pay" do
     get root_path
 
@@ -170,7 +170,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=organizers]", text: /never pay/, count: 0
   end
 
-  # Owner, 2026-12-14: See our tests belongs in the top band, under the logo, as well as beside the figures.
+  # See our tests belongs in the top band, under the logo, as well as beside the figures.
   test "the landing links to the seat tests from the top band and from the figures" do
     get root_path
 
@@ -178,7 +178,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=pairings] a[data-tests][href=?]", fairness_path, text: "See our tests"
   end
 
-  # Owner, 2026-12-14 (second look): the rules as four cards, then the two figures as bars.
+  # The rules as four cards, then the two figures as bars.
   test "the pairings show the four rules as cards and the two figures as bars sized by the report" do
     six = JSON.parse(Rails.root.join("config/seat_fairness.json").read).dig("rounds", "6")
 
@@ -189,7 +189,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-figure=random] i[style=?]", "width: #{six['random']['fair_rate']}%"
   end
 
-  # Owner, 2026-12-14 (second look): the tour film across, its chapters under it, each bar filling as it plays.
+  # The tour film across, its chapters under it, each bar filling as it plays.
   test "every tour chapter has a progress bar and its end" do
     get root_path
 
@@ -216,7 +216,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   text: format("%.2f%%", value.call("7", "random", "never_first"))
     assert_select "[data-rounds='5'] .fr-mono", text: value.call("5", "fair", "worst_example").join("·")
     assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back"
-    # Owner, 2026-12-28: only the essential, no note on how the tests ran.
+    # Only the essential, no note on how the tests ran.
     assert_select ".fr-note", 1
     assert_select "[data-rounds='3'] .fr-note", text: "With 3 rounds, about 1 in 4 players always goes without seat 1."
     assert_select "[data-fairness]", { text: /generated on|database/, count: 0 }
@@ -273,7 +273,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
       assert_select "[data-upcoming-event='#{queued.slug}'] [data-registered][data-waitlisted]",
                     text: "On the waiting list"
     end
-    # The grid's C1 ticket names an open registration instead of a Register button (owner, 2026-12-13); the list
+    # The grid's C1 ticket names an open registration instead of a Register button (2026-12-13); the list
     # rows keep theirs.
     assert_select "[data-upcoming-event='#{other.slug}'] a[data-register]", text: "Register"
     get events_path(view: "grid")
@@ -390,7 +390,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
       assert_select "a[data-privacy-link]"
       assert_select "[data-attribution]"
     end
-    # Owner, 2026-12-15: the line under the logo ("Fair seats and live tables… Made by cEDH PT.") left the footer.
+    # The line under the logo ("Fair seats and live tables… Made by cEDH PT.") left the footer.
     assert_no_match "Made by cEDH PT", response.body
   end
 

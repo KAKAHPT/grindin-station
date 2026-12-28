@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The share dialog's QR code (owner, 2026-12-11): drawn by the server for a page of this site only, never for an
+# The share dialog's QR code (2026-12-11): drawn by the server for a page of this site only, never for an
 # address elsewhere.
 class ShareQrControllerTest < ActionDispatch::IntegrationTest
   test "a page of the site gets its QR code as a picture" do

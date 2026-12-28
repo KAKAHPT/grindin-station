@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-06: the organizer sends one message to all the players (a ready-made one, changed or not, or their
+# The organizer sends one message to all the players (a ready-made one, changed or not, or their
 # own words) and each player gets it on the bell.
 class MessagePlayersTest < ApplicationSystemTestCase
   setup do
@@ -62,7 +62,7 @@ class MessagePlayersTest < ApplicationSystemTestCase
     assert_equal [late.last.player.user_id], Notification.where(kind: "event_message").pluck(:user_id)
   end
 
-  # Owner, 2026-12-06 (staging): sending seemed to freeze the page, which waited with no sign and then loaded again.
+  # Sending seemed to freeze the page, which waited with no sign and then loaded again.
   test "sending answers in place: the dialog closes, the notice shows and the page is not loaded again" do
     visit organizer_tournament_event_participants_path(@tournament, layout: "application")
     execute_script("window.samePage = true")
@@ -79,7 +79,7 @@ class MessagePlayersTest < ApplicationSystemTestCase
     assert_equal "", find("[data-message-dialog] textarea").value
   end
 
-  # Owner, 2026-12-06 (iPhone on staging): after a send the page stayed frozen until a reload. A modal <dialog> taken
+  # After a send the page stayed frozen until a reload. A modal <dialog> taken
   # off the page while open (Turbo swapping the body) can leave an iPhone's page inert, so it closes first.
   test "a dialog still open closes before Turbo swaps the page" do
     visit organizer_tournament_event_participants_path(@tournament, layout: "application")

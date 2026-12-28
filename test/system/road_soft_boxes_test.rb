@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# The Road page's lists sit in one large, hardly seen box, and what stands beside the events in a fainter one (owner's
-# option B, 2026-12-23). A "nothing here" sentence never sits inside a box.
+# The Road page's lists sit in one large, hardly seen box, and what stands beside the events in a fainter one
+# (2026-12-23). A "nothing here" sentence never sits inside a box.
 class RoadSoftBoxesTest < ApplicationSystemTestCase
   CLEAR = "rgba(0, 0, 0, 0)"
   MAIN = "[data-road-events]"
@@ -37,7 +37,7 @@ class RoadSoftBoxesTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-24: the switch is the list's title, on the rows' own left edge.
+  # The switch is the list's title, on the rows' own left edge.
   test "Upcoming · Played starts where the rows start" do
     [[1440, 900], [390, 844]].each do |width, height|
       use_phone_viewport(width: width, height: height)

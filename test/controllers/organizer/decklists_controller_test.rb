@@ -64,7 +64,7 @@ module Organizer
                     organizer_tournament_decklist_path(@tournament, @entry)
     end
 
-    # Owner, 2026-12-13: Add player asks for no deck (no decklist, no Commander / Partner); each player gives theirs
+    # Add player asks for no deck (no decklist, no Commander / Partner); each player gives theirs
     # on the event's You card. The roster's own edit still takes a link (below).
     test "Add player has no deck fields and takes no deck" do
       sign_in users(:organizer_user)

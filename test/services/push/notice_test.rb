@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# What the lock screen says (owner, 2026-12-22).
+# What the lock screen says (2026-12-22).
 class PushNoticeTest < ActiveSupport::TestCase
   setup do
     @event = TournamentBuilder.build(players: 5, organizer: event_organizers(:standard_organizer), state: :swiss)

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-07: /events shows up to 10 featured events (it was 6), the soonest first.
+# /events shows up to 10 featured events (it was 6), the soonest first.
 class FeaturedLimitTest < ActionDispatch::IntegrationTest
   test "events shows up to ten featured events, the soonest first" do
     Event.update_all(featured: false) # rubocop:disable Rails/SkipsModelValidations

@@ -91,7 +91,7 @@ module Eurostaff
       assert_not Euro::Article.find_by!(title: "Third").cover.attached?
     end
 
-    # Owner, 2026-12-11: the Country Host TO and the country TOs write news too; a site admin approves it.
+    # The Country Host TO and the country TOs write news too; a site admin approves it.
     # Spain's country TO writes a draft; publishing it themselves is refused.
     def spain_draft
       euro_sign_in users(:player_two)
@@ -128,7 +128,7 @@ module Eurostaff
       assert_response :success
     end
 
-    # Owner, 2026-12-11: the Country Host TO keeps publishing without approval; only the country TOs ask for it.
+    # The Country Host TO keeps publishing without approval; only the country TOs ask for it.
     test "the Country Host TO publishes their own article at once, no site admin asked" do
       euro_sign_in users(:player_one)
       write

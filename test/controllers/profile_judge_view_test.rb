@@ -13,7 +13,7 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
     @organizer = event_organizers(:standard_organizer)
   end
 
-  # The owner's design of 2026-12-27: the player's page with a judge's figures.
+  # The player's page with a judge's figures.
   test "a public judge view: the type under the name, three figures, the events and the record as sentences" do
     judged_event(state: :finished, head: true)
 

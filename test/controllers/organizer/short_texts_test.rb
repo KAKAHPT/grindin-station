@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode without the lines that said the title or the field again (owner, 2026-12-24): the circuit's page and
+  # Organizer mode without the lines that said the title or the field again (2026-12-24): the circuit's page and
   # form, the organizer page's editor, Add player, Invitations and the side pages. What explains a rule stays.
   class ShortTextsTest < ActionDispatch::IntegrationTest
     include StreamKitTestHelper

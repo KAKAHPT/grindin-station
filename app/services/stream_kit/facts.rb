@@ -3,8 +3,8 @@
 module StreamKit
   # A tournament as plain data for the stream: only what a visitor without an account may see, plus the commanders the
   # players filled in (the kit's settings say if they show). Never a decklist, an e-mail, a note, or pairings not yet
-  # published. A profile that is not public gives its name, its country and its commander, and nothing else (owner,
-  # 2026-12-24): no picture, no place, no points, no record. A guest has no profile: the event's own figures show.
+  # published. A profile that is not public gives its name, its country and its commander, and nothing else
+  # (2026-12-24): no picture, no place, no points, no record. A guest has no profile: the event's own figures show.
   #
   # {name, slug, city, players, over, finished, hidden (standings), swiss_rounds, cut_size, next_event, started,
   #  rounds: [{id, number, kind ("swiss" or "cut"), size (of a cut round), final, started_at, minutes, finished,

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-09, on a phone: a submitted deck filled the /my-events ticket (preview, Open on Moxfield, Save) and it
+# A submitted deck filled the /my-events ticket (preview, Open on Moxfield, Save) and it
 # was hard to tell one event from the next. With a decklist, the phone shows one line "Decklist submitted" with a +
 # that opens the box; without one the box stays open to submit it. Computers fold the same way since 2026-12-10.
 class MyEventsDeckFoldTest < ApplicationSystemTestCase
@@ -39,7 +39,7 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
       assert_button "Save"
       # The line is the title: no second "Decklist" label over "Your deck".
       assert_no_selector "[data-my-decklist]", visible: :visible
-      # Owner, 2026-12-09: Save in the middle of the box.
+      # Save in the middle of the box.
       centres = evaluate_script(<<~JS)
         (() => {
           const form = document.querySelector("#{@ticket} [data-my-decklist-form]").getBoundingClientRect();
@@ -62,7 +62,7 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-10: on a computer too the open box (deck, commanders) took too much room.
+  # On a computer too the open box (deck, commanders) took too much room.
   test "on a computer a submitted deck folds into one line with a + too" do
     submit_deck
     sign_in_as(@user)
@@ -79,7 +79,7 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-09: the league tickets fold the same way, with the + that turns into a - when open.
+  # The league tickets fold the same way, with the + that turns into a - when open.
   test "on a phone a league's submitted deck folds into one line with a + too" do
     league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
                                  state: :registration_open, start_time: 2.days.from_now, end_time: 1.month.from_now)

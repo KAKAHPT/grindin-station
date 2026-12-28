@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The Metagame tab of a finished tournament (owner, 2026-12-10): the champion and the rest of the cut, the commanders
+# The Metagame tab of a finished tournament (2026-12-10): the champion and the rest of the cut, the commanders
 # played and the cards the frozen decklists run. Computed on request; the card count is cached per event.
 class Metagame
   TOP_WITHOUT_CUT = 8
@@ -93,7 +93,7 @@ class Metagame
                   wins: wins, losses: losses, draws: draws, cut: entries.count { |entry| made_cut?(entry) })
   end
 
-  # Every list counts, private ones too: only the share is shown, never whose list it is (owner, 2026-12-10).
+  # Every list counts, private ones too: only the share is shown, never whose list it is (2026-12-10).
   def card_counts
     @card_counts ||=
       begin

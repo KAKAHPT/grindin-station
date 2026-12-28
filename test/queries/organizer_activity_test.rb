@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# What happened in the events someone runs or works, over the last day (owner, 2026-12-13): registrations, the
+# What happened in the events someone runs or works, over the last day (2026-12-13): registrations, the
 # waiting list, drops, rounds started and closed, tables reported; newest first. Read only, from the events' own rows.
 class OrganizerActivityTest < ActiveSupport::TestCase
   setup do

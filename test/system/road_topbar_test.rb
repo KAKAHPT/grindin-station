@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Road to Euro in the top bar (owner's option A, 2026-12-16; spec "Top bar"). With road on and euro off a plain
+# The Road to Euro in the top bar (spec "Top bar"). With road on and euro off a plain
 # "Road to Euro" link stands where the Euro link would be; with both on one entry "Euro" whose two pages open in a
 # small glass menu from 1280 px (mouse, keyboard or a tap) and are two ordinary lines in the drawer below; with only
 # euro on the bar is as it was.

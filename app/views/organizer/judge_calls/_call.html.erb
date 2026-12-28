@@ -35,7 +35,7 @@
       <%= button_to t("organizer.judge_calls.take"), [:acknowledge, :organizer, event, call], method: :patch,
                     class: button_classes(:primary, size: :sm), data: { judge_take: true } %>
     <% else %>
-      <%# At a table, Resolved first asks whether the table gets extra time (the pop-up below; owner, 2026-12-14). %>
+      <%# At a table, Resolved first asks whether the table gets extra time (the pop-up below). %>
       <% if call.asks_extra_time? %>
         <button type="button" class="<%= button_classes(:primary, size: :sm) %>" data-action="dialog#open" data-judge-resolve data-judge-resolve-ask><%= t("organizer.judge_calls.resolve") %></button>
       <% else %>
@@ -86,7 +86,7 @@
     </div>
   <% end %>
 
-  <%# Owner's option A (2026-12-14): the stopwatch's minutes first when it was used, then +1, +2, +3, +5, other
+  <%# The stopwatch's minutes first when it was used, then +1, +2, +3, +5, other
       minutes, No extra time and Back. %>
   <% if call.asks_extra_time? %>
     <% close_path = [:close, :organizer, event, call] %>

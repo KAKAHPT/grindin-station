@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  # Owner, 2026-12-11 (option B): the admin Overview opens with what waits for a site admin's answer, one line per
+  # The admin Overview opens with what waits for a site admin's answer, one line per
   # kind with who waits, since when and a Review button; only kinds with something waiting are listed.
   class WaitingBoardTest < ActionDispatch::IntegrationTest
     include EuroCircuit
@@ -35,7 +35,7 @@ module Admin
         assert_select "[data-waiting-since]", text: /4 days/
         assert_select "a[data-waiting-review][href='#{admin_organizers_path}']"
       end
-      # The total is in the head of the page, once (owner, 2026-12-24).
+      # The total is in the head of the page, once (2026-12-24).
       assert_select "[data-admin-head] [data-head-waiting]", text: "2 requests waiting for you"
       assert_select "[data-admin-waiting] h2", text: "Waiting for you"
     end

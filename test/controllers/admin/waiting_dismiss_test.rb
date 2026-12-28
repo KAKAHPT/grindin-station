@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  # Owner on a phone, 2026-12-21: an organizer request nobody answers stayed on the admin Overview for ever. Each line
+  # An organizer request nobody answers stayed on the admin Overview for ever. Each line
   # of Waiting for you has a × that puts it away for that admin; it comes back only when something newer waits. The
   # request itself stays on Admin → Organizers.
   class WaitingDismissTest < ActionDispatch::IntegrationTest

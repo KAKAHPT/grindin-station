@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on staging, 2026-12-15 (iPhone): with the viewer's menu open, a tap somewhere that is not the menu should close
+# With the viewer's menu open, a tap somewhere that is not the menu should close
 # it at once; it lagged, and sometimes took a second tap. The menu opened only on CSS :hover and :focus-within, and on
 # an iPhone both stay after a tap on a part of the page that is not a button (the space between the two cards and
 # beside Log out counted as the menu too). A touch outside the cards now closes it, a second tap on the picture too;
@@ -58,7 +58,7 @@ class ViewerMenuTapTest < ApplicationSystemTestCase
     assert_current_path my_events_path
   end
 
-  # Owner on staging, 2026-12-15, after the fix above: the first tap on the picture often did nothing and a second was
+  # The first tap on the picture often did nothing and a second was
   # needed. The menu still waited for Safari's :hover or focus after the tap, which an iPhone does not always give; the
   # tap alone now opens it, and a second tap alone closes it.
   test "a bare touch on the picture opens it at once, with no hover or focus from the browser" do

@@ -24,7 +24,7 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     assert AuditEvent.exists?(action: "judge_requested", subject_id: request.id)
   end
 
-  # The certification programmes are on hold (Fábio, 2026-12-10): only community requests until a new one starts.
+  # The certification programmes are on hold (2026-12-10): only community requests until a new one starts.
   test "the form asks only for a community request: no certified choice or fields" do
     sign_in @user
     get new_judge_request_path

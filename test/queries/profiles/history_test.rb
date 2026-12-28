@@ -57,7 +57,7 @@ module Profiles
       assert_not History.call(user: @user.reload).first.decklist_visible
     end
 
-    # Owner, 2026-12-10: the profile switches between tournaments and leagues, so each row says which it is, and a
+    # The profile switches between tournaments and leagues, so each row says which it is, and a
     # league's top cut (LeagueCutRound) counts as a cut like a tournament's.
     test "each row says tournament or league; a league's cut round counts as making the cut" do
       tournament = played_event(@user, position: 3)
@@ -140,7 +140,7 @@ module Profiles
       assert_equal "Standard · Bo3", row.format_line
     end
 
-    # The profile's feats (owner, 2026-12-16: tables won in a row, wins from seat 4, swiss without a loss) read each
+    # The profile's feats (tables won in a row, wins from seat 4, swiss without a loss) read each
     # swiss round's seat and result in round order; a cut round is not a swiss game.
     test "swiss games: the seat and the result of each swiss round, in round order" do
       event =

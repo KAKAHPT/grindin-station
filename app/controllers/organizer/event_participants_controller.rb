@@ -76,7 +76,7 @@ module Organizer
 
       return create_list if @mode == "list"
 
-      # Add player asks for no deck (owner, 2026-12-13): the player gives it on the event's You card.
+      # Add player asks for no deck (2026-12-13): the player gives it on the event's You card.
       @event_participant.attributes = event_participant_params.except(:decklist, :commanders)
       @event_participant.added_by_organizer = picked_without_email?
 
@@ -279,7 +279,7 @@ module Organizer
     end
 
     # The organizer typed their e-mail: the player is told, and one with no account until now how to get into it
-    # (owner, 2026-12-25).
+    # (2026-12-25).
     def tell_by_mail
       return if @event_participant.event.hidden_from_public? # a draft: told once it opens (Events::TellAddedJob)
 

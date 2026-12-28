@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The small things that answer the person (owner, 2026-12-28).
+# The small things that answer the person (2026-12-28).
 class HandMadeDetailsTest < ApplicationSystemTestCase
   setup { @user = users(:player_one).tap { |user| user.update!(password: "password123") } }
 

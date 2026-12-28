@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The dashboard's events table (owner's option A, 2026-12-16): the search (name and town, any case, accents ignored),
+// The dashboard's events table (2026-12-16): the search (name and town, any case, accents ignored),
 // State, Type and Date menus, sort by a column's head, Archived (the finished and canceled events in place of those to
 // come; State and Date do not apply to them and hide), Columns (kept on this device) and See all: the first five events
 // show until it is tapped, and a search or a filter always looks at them all. Everything is read from the page itself

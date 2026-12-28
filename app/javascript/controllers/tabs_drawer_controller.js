@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// An event's phone menu (shared/_tabs_drawer, owner's option E1, 2026-12-15): the pages open as a short list right
+// An event's phone menu (shared/_tabs_drawer): the pages open as a short list right
 // under the button, and the page behind does not scroll while it is open. On opening, the list fits the room left
 // under the button; with too little room the page first moves up so the bar sits under the top bar.
 const ROOM = 240; // px a list needs before the page is moved up

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Moxfield
-  # Owner, 2026-12-09: nobody may flood the site's one Moxfield queue on purpose. A player refused by a Moxfield limit
+  # Nobody may flood the site's one Moxfield queue on purpose. A player refused by a Moxfield limit
   # (adds and refreshes a minute, decks waiting, a deck refreshed again too soon) gets a strike; STRIKES within WINDOW
   # block their adds and refreshes for BLOCK, audited `moxfield_blocked`. Counted in Rails.cache (Solid Cache in
   # production, shared by every worker); each site counts its own players.

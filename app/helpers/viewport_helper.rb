@@ -23,7 +23,7 @@ module ViewportHelper
   end
 
   # The icon a phone puts on its home screen. The file is served with a one-year cache, so its address carries a
-  # version taken from the picture: a new picture is a new address (owner, 2026-12-11: an iPhone kept the old logo).
+  # version taken from the picture: a new picture is a new address (an iPhone kept the old logo).
   # With phone notices on, the manifest too: an iPhone gives them only to a site put on the Home Screen. Not on the
   # big-screen pages (app: false): with it their icon would open the home page instead of the clock.
   def home_screen_icon_link(app: true)

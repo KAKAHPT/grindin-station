@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# A game loss given to a player shows at once as a red row of the table (owner, 2026-12-13): on the public pairings, on
+# A game loss given to a player shows at once as a red row of the table (2026-12-13): on the public pairings, on
 # My table, in the Judge Center and on the organizer's round page. A match loss and a disqualification show the same
 # way; a warning shows nothing. Giving or removing one refreshes the open pages.
 class PodPenaltyBarTest < ActionDispatch::IntegrationTest

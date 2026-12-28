@@ -38,7 +38,7 @@ module Organizer
       params[:minutes].to_i.negative? ? -EXTRA_TIME_STEP : EXTRA_TIME_STEP
     end
 
-    # Minutes typed by hand beside +5 min (owner, 2026-12-13): a whole number from 1 to CUSTOM_TIME_MAX, else nil.
+    # Minutes typed by hand beside +5 min (2026-12-13): a whole number from 1 to CUSTOM_TIME_MAX, else nil.
     def custom_minutes
       minutes = Integer(params[:custom].to_s, 10, exception: false)
       minutes if minutes&.between?(1, CUSTOM_TIME_MAX)

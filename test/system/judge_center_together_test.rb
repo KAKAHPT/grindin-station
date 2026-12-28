@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Two judges in the Judge Center at the same time (owner, 2026-12-12: everyone does their own work, nothing they
+# Two judges in the Judge Center at the same time (everyone does their own work, nothing they
 # are doing is lost, they only notice the notices). One writes notes and messages the team; the other, in the
 # middle of typing a message, then with a seat menu open, keeps all of it and sees the notes and the bell arrive.
 class JudgeCenterTogetherTest < ApplicationSystemTestCase

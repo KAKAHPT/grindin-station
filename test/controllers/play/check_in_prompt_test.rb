@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Play
-  # Owner, 2026-12-13: once check-in opens, a player who has not checked in is asked at the top of the event's pages,
+  # Once check-in opens, a player who has not checked in is asked at the top of the event's pages,
   # as soon as they open the event, with the Check in button right there.
   class CheckInPromptTest < ActionDispatch::IntegrationTest
     OPEN = Time.zone.local(2026, 11, 7, 11, 30)

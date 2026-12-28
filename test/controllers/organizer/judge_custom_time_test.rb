@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Time given by hand from a Judge Center table (owner, 2026-12-13): the judge types the minutes beside +5 min.
+  # Time given by hand from a Judge Center table (2026-12-13): the judge types the minutes beside +5 min.
   # 1 to 60 minutes are added; anything else is refused and the table keeps its time.
   class JudgeCustomTimeTest < ActionDispatch::IntegrationTest
     setup do

@@ -122,7 +122,7 @@ module Organizer
       end
     end
 
-    # No buttons, so no Actions column (owner, 2026-12-24).
+    # No buttons, so no Actions column (2026-12-24).
     test "a caster's roster ends at the details, a judge's at the actions" do
       sign_in_as("caster")
       get organizer_tournament_event_participants_path(@tournament, layout: "application")

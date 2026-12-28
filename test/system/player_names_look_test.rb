@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Player names (owner, 2026-12-22): with "Name / Discord" the Discord username is always read whole. On a phone it
+# Player names (2026-12-22): with "Name / Discord" the Discord username is always read whole. On a phone it
 # sits on its own line under the name (owner's pick after the first pictures, where a long name cut it off); from
 # 640 px both stay on one line with the slash. Nothing scrolls sideways.
 class PlayerNamesLookTest < ApplicationSystemTestCase

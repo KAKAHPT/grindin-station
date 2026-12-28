@@ -6,7 +6,7 @@ module JudgeCalls
   # pod already has one, the new reason is added to it and the staff are told again. The savepoint keeps a caller's
   # transaction usable after the refused insert.
   class Open
-    # kind: what the staff's notice says; a contested result is "table_contested" (owner, 2026-12-10).
+    # kind: what the staff's notice says; a contested result is "table_contested" (2026-12-10).
     # reason: what a person typed; detail: what the site says about the table, as data (JudgeCallsHelper).
     def self.call(event:, reason: nil, detail: nil, pod: nil, participant: nil, except: [], kind: "judge_call") # rubocop:disable Metrics/ParameterLists -- keywords, each with its default
       JudgeCall.transaction do

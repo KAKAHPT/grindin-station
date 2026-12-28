@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on staging, 2026-12-15: the account page still wore the old look (grey boxes under dark title bands, almost
+# The account page still wore the old look (grey boxes under dark title bands, almost
 # white fields). It now wears the glass of Organizer mode's About and the event forms: glass boxes with a hairline
 # under a white title, dark glass fields with white letters, glass buttons; Delete account keeps a red title.
 class AccountGlassTest < ApplicationSystemTestCase

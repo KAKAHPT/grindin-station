@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The seats of a circuit's final (owner, 2026-12-17): the first final_spots players of the standings who are not out
+# The seats of a circuit's final (2026-12-17): the first final_spots players of the standings who are not out
 # (taken out, said they cannot go, or no account to invite), and what each seat's invitation is.
 module Circuits
   class FinalListTest < ActiveSupport::TestCase

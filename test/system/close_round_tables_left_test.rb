@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Beside Close round, how many tables are missing and which (owner, 2026-12-24): the line and the button's look follow
+# Beside Close round, how many tables are missing and which (2026-12-24): the line and the button's look follow
 # the tables while the organizer watches; on a phone the line stands over the button.
 class CloseRoundTablesLeftTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper

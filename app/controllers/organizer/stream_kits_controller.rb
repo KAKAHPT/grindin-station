@@ -83,7 +83,7 @@ module Organizer
 
     private
 
-    # Until the kit is out (owner, 2026-12-25) everybody reads that it comes soon, whoever was given one too.
+    # Until the kit is out (2026-12-25) everybody reads that it comes soon, whoever was given one too.
     def not_out_yet
       action_name == "show" ? without_kit : raise(ActiveRecord::RecordNotFound)
     end

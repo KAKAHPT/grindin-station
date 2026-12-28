@@ -22,7 +22,7 @@ class MyEventsTicketsTest < ActionDispatch::IntegrationTest
                   tournament_event_participant_path(@mine, @mine.event_participants.find_by!(player: @user.player))
   end
 
-  # Owner, 2026-12-10: on /my-events the tickets stay still under the mouse (their buttons were hard to click while
+  # On /my-events the tickets stay still under the mouse (their buttons were hard to click while
   # the ticket leaned); /events keeps the lean.
   test "the player's own tickets do not lean towards the mouse; the events page's do" do
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }

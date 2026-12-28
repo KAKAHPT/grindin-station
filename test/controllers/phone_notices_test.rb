@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Phone notices on the account and what ends them (owner, 2026-12-22).
+# Phone notices on the account and what ends them (2026-12-22).
 class PhoneNoticesTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per way out
   include PushDevices
   include RateLimitStore

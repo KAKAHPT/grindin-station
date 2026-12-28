@@ -74,9 +74,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     where("events.state = ? OR events.event_organizer_id NOT IN (?)", Tournament.states.fetch("finished"),
           EventOrganizer.suspended.select(:id))
   }
-  # Not unlisted (owner, 2026-12-17): unlisted events stay out of every public list; their page and results do not.
+  # Not unlisted (2026-12-17): unlisted events stay out of every public list; their page and results do not.
   scope :listed, -> { where(unlisted: false).shown }
-  # Not kept off the site by an admin, itself or its organizer (owner, 2026-12-25: people trying the software). What
+  # Not kept off the site by an admin, itself or its organizer (people trying the software). What
   # adds events up for others (rankings, metagame, circuits, profiles, the feed) reads this one.
   scope :shown, lambda {
     where(hidden_by_admin: false).where.not(event_organizer_id: EventOrganizer.hidden_by_admin.select(:id))
@@ -188,7 +188,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Picking a Discord choice for Player names fetches the players' current Discord names at once (PlayerNames).
   after_commit -> { Discord::RefreshNamesJob.perform_later },
                if: -> { saved_change_to_player_names? && player_names != "name" }
-  # Saved events (owner, 2026-12-09): a tournament's date to be announced now set.
+  # Saved events (2026-12-09): a tournament's date to be announced now set.
   after_update_commit :notify_savers
   after_update_commit -> { StreamKit.event_changed(id) },
                       if: -> { saved_change_to_state? || saved_change_to_hide_standings_until_finished? }
@@ -278,7 +278,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Left in Registration open by its organizer past its end: the pages say closed and nobody signs up (2026-12-22).
   def registration_over? = registration_open? && !date_tba && end_time.present? && end_time.past?
 
-  # Registration open with an opening time still to come (owner, 2026-12-17): the pages say when it opens, nobody
+  # Registration open with an opening time still to come (2026-12-17): the pages say when it opens, nobody
   # registers before it, and from that moment the same check lets people in (no job, no change of state).
   def registration_waiting? = registration_open? && opening_later?
 
@@ -361,8 +361,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     end
   end
 
-  # The first `count` of the waiting list join the event at once, in line order; the rest close up (owner,
-  # 2026-12-09). Returns how many were added.
+  # The first `count` of the waiting list join the event at once, in line order; the rest close up (2026-12-09). Returns
+  # how many were added.
   def promote_next_from_waitlist!(count)
     with_lock do
       next 0 if points_locked? # started meanwhile
@@ -618,7 +618,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     errors.add(:base, :player_limits_size) unless limits.all? { |limit| limit.between?(0, 9999) }
   end
 
-  # Registration opens before the event is over (owner, 2026-12-17).
+  # Registration opens before the event is over (2026-12-17).
   def opens_before_the_end
     errors.add(:registration_opens_at, :after_end) if registration_opens_at >= end_time
   end

@@ -56,7 +56,7 @@ class BrandNameTest < ApplicationSystemTestCase
     assert_operator gap, :>=, 0, "and stays on the screen"
   end
 
-  # Owner, 2026-12-08: the viewer's menu wears the bell pop-up's smoked glass (option A3), less see-through (0.86);
+  # The viewer's menu wears the bell pop-up's smoked glass (option A3), less see-through (0.86);
   # since 2026-12-15 (option C) each of its cards does.
   test "the viewer's menu is the bell pop-up's smoked glass" do
     sign_in_as(users(:organizer_user))
@@ -76,9 +76,9 @@ class BrandNameTest < ApplicationSystemTestCase
     assert_equal "rgba(255, 255, 255, 0.12)", look["border"]
   end
 
-  # Owner, 2026-12-08 (iPhone): the page showed sharp behind the menu. A backdrop-filter on the bar stops the blur of
+  # The page showed sharp behind the menu. A backdrop-filter on the bar stops the blur of
   # any glass inside it, so the bar's own blur sits on its ::before and the bar itself has none.
-  # Phones keep the dark glass; computers have the clearer one since 2026-12-15 (owner's look A), still on ::before.
+  # Phones keep the dark glass; computers have the clearer one since 2026-12-15, still on ::before.
   test "the top bar does not stop the blur of the menu and the bell pop-up" do
     visit events_path
     look = bar_glass

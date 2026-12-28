@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The notifications page, owner's option B (2026-12-13): one glass box with the title and Mark all as read, an
+# The notifications page: one glass box with the title and Mark all as read, an
 # All · Unread switch, and an X on each unread notice that marks it read where it is, without leaving the page.
 class NotificationsPageTest < ActionDispatch::IntegrationTest
   setup do

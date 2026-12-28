@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  # Owner, 2026-12-24: the normal state of a row is a plain grey word; a box, a dot or a colour is for what is not.
+  # The normal state of a row is a plain grey word; a box, a dot or a colour is for what is not.
   class PlainStatesTest < ActionDispatch::IntegrationTest
     BOX = "span[class*='bg-']"
 

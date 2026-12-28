@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# A site admin on a phone and on a computer cancels an organizer's event and puts it back (owner, 2026-12-22).
+# A site admin on a phone and on a computer cancels an organizer's event and puts it back (2026-12-22).
 class AdminEventControlTest < ApplicationSystemTestCase
   setup do
     @event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),

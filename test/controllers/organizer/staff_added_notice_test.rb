@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # A person put on an event's Staff hears it under the bell (owner, 2026-12-20): an organizer account on the Staff
+  # A person put on an event's Staff hears it under the bell (2026-12-20): an organizer account on the Staff
   # shows as a partner of the event's circuit, so nobody is listed without knowing.
   class StaffAddedNoticeTest < ActionDispatch::IntegrationTest
     setup do

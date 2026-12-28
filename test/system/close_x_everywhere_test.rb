@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-21: the Player path's plain white × (no circle, no box, no word) is the close of every
+# The Player path's plain white × (no circle, no box, no word) is the close of every
 # window and panel on the site: share, the rankings' How is it calculated, the filters' drawer, a circuit's player
 # panel, Organizer mode's menu, the Judge Center's tools, the deck's cards view, the check-in prompt and the
 # organizer pop-ups. Every one carries .close-x.

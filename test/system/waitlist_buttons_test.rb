@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-09: the waiting list's buttons (Send invite, Add to bracket, Remove and the Add the first N one) are
+# The waiting list's buttons (Send invite, Add to bracket, Remove and the Add the first N one) are
 # all the same size, on a phone and on a computer.
 class WaitlistButtonsTest < ApplicationSystemTestCase
   setup do

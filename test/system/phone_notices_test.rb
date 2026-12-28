@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The account's Phone notices card in a real browser (owner, 2026-12-22): one state at a time, the worker under the
+# The account's Phone notices card in a real browser (2026-12-22): one state at a time, the worker under the
 # site's content policy, and turning on. The browser's own push service is replaced: tests reach no outside host.
 class PhoneNoticesCardTest < ApplicationSystemTestCase
   include PushDevices

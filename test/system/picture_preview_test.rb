@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# A chosen banner, cover or logo shows on the form at once, before Save (owner, 2026-12-13): nobody has to leave the
+# A chosen banner, cover or logo shows on the form at once, before Save (2026-12-13): nobody has to leave the
 # page to see it took. Nothing is stored until the form is saved.
 class PicturePreviewTest < ApplicationSystemTestCase
   setup do

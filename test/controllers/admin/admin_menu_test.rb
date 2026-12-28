@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Admin
-  # Owner's option A (2026-12-16): the admin pages in a glass menu at the side, in groups (Requests, Site, System),
+  # The admin pages in a glass menu at the side, in groups (Requests, Site, System),
   # with what waits beside its page in the colour of the Overview's dots; the phone menu has the same groups and
   # counts, and its button shows how much waits in all.
   class AdminMenuTest < ActionDispatch::IntegrationTest

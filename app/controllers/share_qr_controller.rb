@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The share dialog's QR code (owner, 2026-12-11): a picture of the full link of a page of this site, for a phone's
+# The share dialog's QR code (2026-12-11): a picture of the full link of a page of this site, for a phone's
 # camera. Only a path on this site (it starts with one slash, no spaces, no other host), so the server never draws
 # a code that leads elsewhere.
 class ShareQrController < ApplicationController

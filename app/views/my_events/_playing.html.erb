@@ -4,10 +4,10 @@
 <% here = ->(extra = {}) { my_events_path({ show: shown, view: @view, q: @q.presence, locale: params[:locale] }.merge(extra).compact) } %>
 <% total = @running.size + @upcoming.size + @past.size %>
 <section class="col-span-full me-zone" data-my-playing>
-  <%# Computers: held under the top bar while the list scrolls (owner, 2026-12-15). %>
+  <%# Computers: held under the top bar while the list scrolls (2026-12-15). %>
   <div class="me-head desk-bar" data-controller="stuck">
     <h2><%= t("my_events.playing") %> <span class="me-count"><%= total %></span></h2>
-    <%# On a phone the search and Grid · List are held under the top bar, without the title (owner, 2026-12-23). %>
+    <%# On a phone the search and Grid · List are held under the top bar, without the title (2026-12-23). %>
     <div class="me-tools phone-bar" data-controller="stuck results-start"
          data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
       <%= form_with url: my_events_path, method: :get, data: { filter_bar: true }, class: "me-search" do %>
@@ -24,13 +24,13 @@
 
   <%# Running now: the tournaments the viewer is seated in, the leagues in play and the league tables they sit at. %>
   <% if @running.any? || @league_tables.present? %>
-    <%# The cards follow the view (owner, 2026-12-14): C1 tickets in the Grid, pick A rows in the List. A row opens the
-        event from anywhere and ends with a white arrow, like the rows below (owner, 2026-12-24). %>
+    <%# The cards follow the view (2026-12-14): C1 tickets in the Grid, pick A rows in the List. A row opens the
+        event from anywhere and ends with a white arrow, like the rows below (2026-12-24). %>
     <div class="me-lives me-lives-<%= @view %>" data-my-running>
       <% @running.each do |event| %>
         <% participant = @participants[event.id] %>
         <% state = @tables[event.id] %>
-        <%# Past its end date but not started by the organizer yet: on top all the same (owner, 2026-12-10). %>
+        <%# Past its end date but not started by the organizer yet: on top all the same (2026-12-10). %>
         <% not_started = event.is_a?(League) ? !event.playing? : !event.ongoing? %>
         <% chip = t(not_started ? "my_events.ongoing" : "my_events.playing_now") %>
         <% line = if not_started
@@ -48,10 +48,10 @@
           <%# Drop (or Leave) while the event runs: the event page offers it only before the swiss. %>
           <%= render "shared/event_ticket_mine", event: event, participant: participant if participant && !@knocked_out.include?(participant.id) %>
         <% end %>
-        <%# A league runs for weeks: its decklist stays open to change, folded in one line with a + (owner, 2026-12-09). %>
+        <%# A league runs for weeks: its decklist stays open to change, folded in one line with a + (2026-12-09). %>
         <% deck = (render("shared/ticket_deck", event: event, participant: participant, always: true) if event.is_a?(League) && participant&.playing?) %>
         <% if @view == "grid" %>
-          <%# The Grid: the event ticket itself (owner, 2026-12-15). %>
+          <%# The Grid: the event ticket itself (2026-12-15). %>
           <%= render "shared/event_ticket", event: event, enrolled: @enrolled[event.id].to_i, still: true,
                                             live: { state: chip, line: line, acts: acts, deck: deck, data: { my_live: event.slug } } %>
         <% else %>
@@ -94,7 +94,7 @@
     </div>
   <% end %>
 
-  <%# Phones (owner, 2026-12-15, later that day): the three lists as three equal buttons with their icons in one glass
+  <%# Phones (later that day): the three lists as three equal buttons with their icons in one glass
       bar, the look of Up next's List · Calendar · Week on Organizer mode (it was the event pages' pick list); computers
       keep the switch below. %>
   <% lists = [{ label: t("my_events.tab_upcoming", count: @upcoming.size), path: here.(show: nil), active: shown.nil?, icon: "calendar-dots" },
@@ -109,7 +109,7 @@
     <span class="seg" data-view-switch data-my-tabs>
       <%= link_to t("my_events.tab_upcoming", count: @upcoming.size), here.(show: nil), class: ("seg-on" unless shown), "aria-current": shown.nil?.to_s %>
       <%= link_to t("my_events.tab_past", count: @past.size), here.(show: "past"), class: ("seg-on" if @past_tab), "aria-current": @past_tab.to_s %>
-      <%# Saved events (owner, 2026-12-09): the events the player follows before registering. %>
+      <%# Saved events (2026-12-09): the events the player follows before registering. %>
       <%= link_to t("my_events.tab_saved", count: @saved.size), here.(show: "saved"), class: ("seg-on" if @saved_tab), "aria-current": @saved_tab.to_s, data: { my_saved_tab: true } %>
     </span>
   </div>

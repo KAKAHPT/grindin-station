@@ -2,7 +2,7 @@
     three in a league with pods of three). Full: the seats, the result (I won / It was a draw), the clock and asking
     the organizer to cancel. Locals: league, table, participant. %>
 <% locale = params[:locale] %>
-<%# Owner's option A (2026-12-12): the pod card, bigger, with the player block per seat. %>
+<%# The pod card, bigger, with the player block per seat. %>
 <section class="card game-card px-card mt-a overflow-clip sm:max-w-md" data-my-table="<%= table.state %>" data-controller="dialog">
   <div class="mt-head">
     <h2 class="mt-round"><%= table.pod ? table.pod.round.display_name : t("leagues.tables.my_table") %></h2>
@@ -31,7 +31,7 @@
               <%= button_to t("leagues.tables.close"), close_league_table_path(league, table, locale: locale), class: button_classes(:secondary, size: :sm) %>
             </div>
           <% else %>
-            <%# White with dark text, like the other main buttons (owner, 2026-12-08). %>
+            <%# White with dark text, like the other main buttons (2026-12-08). %>
             <%= button_to t("leagues.tables.close"), close_league_table_path(league, table, locale: locale), class: button_classes(:primary, size: :sm), data: { close_table: true } %>
           <% end %>
         <% else %>
@@ -75,7 +75,7 @@
         <% end %>
       <% else %>
         <% how = league.result_confirmation == "none" ? "" : "_pending" %>
-        <%# Owner, 2026-12-05: two equal buttons with a wide gap, so nobody taps the wrong result. %>
+        <%# Two equal buttons with a wide gap, so nobody taps the wrong result. %>
         <div class="mx-auto grid max-w-sm grid-cols-2 gap-6" data-report-form>
           <%= button_to t("leagues.tables.i_won"), report_league_table_path(league, table, locale: locale), params: { result: "win" },
                         class: button_classes(:primary, "w-full"), form: { data: { report: "win", turbo_confirm: t("leagues.tables.confirm_win#{how}") } } %>
@@ -128,6 +128,6 @@
       <% end %>
     </dialog>
   <% end %>
-  <%# Share table (owner, 2026-12-11): the QR opens the Tables tab at this table, so a phone can join it. %>
+  <%# Share table (2026-12-11): the QR opens the Tables tab at this table, so a phone can join it. %>
   <div class="border-t border-line px-4 py-3"><%= table_share_button(league_path(league.slug, tab: "tables", anchor: dom_id(table)), league.name) %></div>
 </section>

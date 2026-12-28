@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# The circuit card, the owner's option B (2026-12-17), read in the browser on /circuits and /events (the organizer's
+# The circuit card, read in the browser on /circuits and /events (the organizer's
 # page has it as a line, organizer_page_look_test), on a computer and on phones: the site's glass, the banner framed
 # inside the card with the Road mark on its top-right corner, the name under the banner, the three figures in one row,
-# then the foot (2026-12-20, owner): the leader in white with no box and no points, the state word at its right on the
+# then the foot (2026-12-20): the leader in white with no box and no points, the state word at its right on the
 # same line, not bold; nothing past the card.
 class CircuitCardBLookTest < ApplicationSystemTestCase
   GLASS = "rgba(30, 34, 39, 0.82)"

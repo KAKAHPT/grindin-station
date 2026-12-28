@@ -10,10 +10,10 @@ class EventsController < ApplicationController
 
   FEATURED_LIMIT = 10
   NEXT_UP = 4
-  # Computers show each group as one sliding row of up to 12 tickets (owner, 2026-12-15); Upcoming events then lists
+  # Computers show each group as one sliding row of up to 12 tickets (2026-12-15); Upcoming events then lists
   # the next 12, the first four of them being NEXT_UP (phones show only those).
   ROW = 12
-  # Upcoming events reach this far ahead (owner, 2026-12-22); a later event is in the Tournaments or Leagues lists.
+  # Upcoming events reach this far ahead (2026-12-22); a later event is in the Tournaments or Leagues lists.
   UPCOMING = 60.days
   KINDS = %w[tournaments leagues].freeze
   CIRCUITS_LIMIT = 9
@@ -33,8 +33,8 @@ class EventsController < ApplicationController
     # Drawn on the first page only, but left out of the lists on every page: each page starts where the last one ended.
     @next_up = first_page? ? next_up : []
     @next_up_more = first_page? ? upcoming.drop(NEXT_UP) : []
-    # An event shown under "running now" or "Upcoming events" is not listed again in its own section (owner,
-    # 2026-12-21, tournaments and leagues alike: with every ECL and Nationals event listed, repeats make no sense).
+    # An event shown under "running now" or "Upcoming events" is not listed again in its own section (tournaments and
+    # leagues alike: with every ECL and Nationals event listed, repeats make no sense).
     shown = @ongoing + next_up
     @tournaments = ticket_scope(Tournament, past: @past, except: shown.grep(Tournament), filters: @filters)
     @leagues = ticket_scope(League, past: @past, except: shown.grep(League), filters: @filters)
@@ -46,7 +46,7 @@ class EventsController < ApplicationController
   end
 
   # GET /events/upcoming: every listed event starting within UPCOMING, tournaments and leagues together, soonest
-  # first (the Upcoming events row's See all on a computer; owner, 2026-12-15).
+  # first (the Upcoming events row's See all on a computer).
   def upcoming
     @view = events_view
     @events = ticket_preload(starting_soon.order(:start_time, :id))
@@ -56,7 +56,7 @@ class EventsController < ApplicationController
 
   private
 
-  # Circuits, after Leagues (owner, 2026-12-08): the circuits of the events this page lists (so the filters and
+  # Circuits, after Leagues (2026-12-08): the circuits of the events this page lists (so the filters and
   # Upcoming · Past apply), featured first, then the newest; none when the page is narrowed to one kind of event.
   def load_circuits
     @circuits = []

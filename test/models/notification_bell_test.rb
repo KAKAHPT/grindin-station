@@ -3,7 +3,7 @@
 require "test_helper"
 require "turbo/broadcastable/test_helper"
 
-# The bell's count follows new notices on every page, live (owner, 2026-12-12: people only notice the notice).
+# The bell's count follows new notices on every page, live (people only notice the notice).
 class NotificationBellTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
   include Turbo::Broadcastable::TestHelper

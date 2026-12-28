@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-09 (mock-up approved): on a computer View cards opens the deck's cards under the deck cards, which keep
+# On a computer View cards opens the deck's cards under the deck cards, which keep
 # their size and look (only a white ring on the open one); four views, a large preview, Hide cards / ✕ / Escape close.
 # Phones keep My decks as it was.
 class MyDecksCardsTest < ApplicationSystemTestCase
@@ -76,7 +76,7 @@ class MyDecksCardsTest < ApplicationSystemTestCase
 
   private
 
-  # The deck's buttons fold behind the + on its date line (owner, 2026-12-10).
+  # The deck's buttons fold behind the + on its date line (2026-12-10).
   def open_deck_buttons(card = "[data-deck=ready]")
     first("#{card} [data-deck-fold]").click
   end

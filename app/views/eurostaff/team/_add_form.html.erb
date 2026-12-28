@@ -1,4 +1,4 @@
-<%# The form that gives a role (owner, 2026-12-11: the same on Team and on Organization). Whoever manages roles
+<%# The form that gives a role (the same on Team and on Organization). Whoever manages roles
     picks a country TO or a regional TO under one; a country TO only adds regional TOs under themselves.
     Locals: country_tos (the country TOs a regional TO may go under), from ("organization" to come back there). %>
 <% manages = access.can?(:manage_roles) %>

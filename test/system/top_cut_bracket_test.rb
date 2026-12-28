@@ -37,7 +37,7 @@ class TopCutBracketTest < ApplicationSystemTestCase
                     page.evaluate_script("window.innerWidth")
   end
 
-  # The bracket has no tabs of its own: the round buttons above name every stage (owner, 2026-12-13).
+  # The bracket has no tabs of its own: the round buttons above name every stage (2026-12-13).
   test "on a phone one stage shows at a time, the round the page is on" do
     use_phone_viewport(width: 375, height: 812)
 

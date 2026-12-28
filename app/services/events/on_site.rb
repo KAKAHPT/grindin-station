@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Events
-  # Admin → Events and Admin → Organizers, On the site (owner, 2026-12-25): off, the event or everything of the
+  # Admin → Events and Admin → Organizers, On the site (2026-12-25): off, the event or everything of the
   # organizer leaves the public lists and counts nowhere (Event.shown); on again, all of it is back as if it had never
   # left. What is stored added up (rankings, circuits' standings) is made again.
   module OnSite

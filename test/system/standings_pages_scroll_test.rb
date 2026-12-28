@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# Changing page in the standings (owner, 2026-12-06). It was a plain visit, so the page jumped. The page now stays
-# where it was, on a phone too (owner on a phone, 2026-12-12: going page by page, he had to scroll back down to the
+# Changing page in the standings (2026-12-06). It was a plain visit, so the page jumped. The page now stays
+# where it was, on a phone too (going page by page, he had to scroll back down to the
 # pager every time; it used to move to the start of the standings).
 class StandingsPagesScrollTest < ApplicationSystemTestCase
   setup do
@@ -20,7 +20,7 @@ class StandingsPagesScrollTest < ApplicationSystemTestCase
     assert_in_delta before, page.evaluate_script("window.scrollY"), 10
   end
 
-  # Safari on an iPhone (owner, 2026-12-13, it came back): while the rows are swapped the page is short for a moment
+  # Safari on an iPhone (it came back): while the rows are swapped the page is short for a moment
   # and Safari moves it, so it ended at the bottom of the page. Chrome does not, so the test moves the page to the end
   # in the middle of the swap, as Safari does, and the page must still end where it was.
   test "on a phone the page comes back where it was even if the browser moves it during the swap" do
@@ -40,7 +40,7 @@ class StandingsPagesScrollTest < ApplicationSystemTestCase
     assert_in_delta before, page.evaluate_script("window.scrollY"), 10
   end
 
-  # The last page has fewer rows (owner on an iPhone, 2026-12-13: Next to the last page of a large event still went to
+  # The last page has fewer rows (Next to the last page of a large event still went to
   # the bottom). Keeping the scroll there left the page at its end with the pager above the screen, and Previous from
   # the last page put it below the screen. The pager now stays where it was on the screen, under the finger.
   test "on a phone the pager stays in place going to the shorter last page and back" do

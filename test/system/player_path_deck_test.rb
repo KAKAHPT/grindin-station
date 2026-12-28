@@ -19,8 +19,8 @@ class PlayerPathDeckTest < ApplicationSystemTestCase
     within "dialog[data-player-path-dialog]" do
       assert_selector "[data-path-games]", visible: :visible
       assert_no_selector "[data-path-deck]", visible: :visible
-      # Owner, 2026-12-09: a worked switch, two equal halves with an icon each, the chosen one dark on a white pill.
-      # New look (owner's pick D, 2026-12-12): a glass switch, the chosen half white on a grey pill.
+      # A worked switch, two equal halves with an icon each, the chosen one dark on a white pill.
+      # New look (2026-12-12): a glass switch, the chosen half white on a grey pill.
       assert_selector "[data-path-switch] label svg", count: 2
       assert_switch_on "games"
       find("label[data-path-tab=deck]").click

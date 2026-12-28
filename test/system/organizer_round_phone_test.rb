@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The organizer's round page on a phone (owner on staging, 2026-12-14).
+# The organizer's round page on a phone (2026-12-14).
 class OrganizerRoundPhoneTest < ApplicationSystemTestCase
   COMMANDER = "Silas Renn, Seeker Adept / Rograkh, Son of Rohgahh"
 
@@ -66,7 +66,7 @@ class OrganizerRoundPhoneTest < ApplicationSystemTestCase
     })()
   JS
 
-  # Owner's option A (2026-12-14): the rounds are one button like the public pairings' ("Round 1 ⌄"), the clock beside
+  # The rounds are one button like the public pairings' ("Round 1 ⌄"), the clock beside
   # it, then Standings, Pairings and Slips side by side at one width, then Close round across.
   test "the round bar: a round button with the clock beside it, three equal tools, then Close round" do
     @tournament.update_columns(swiss_rounds_count: 4) # rubocop:disable Rails/SkipsModelValidations
@@ -90,7 +90,7 @@ class OrganizerRoundPhoneTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner's option A (2026-12-14): the picked winner's row turns gold with a bar at its left and a full trophy, the
+  # The picked winner's row turns gold with a bar at its left and a full trophy, the
   # others fade, and Confirm names who wins. Before, a tap showed nothing.
   test "picking a table's winner shows it in gold and names it on Confirm" do
     visit organizer_tournament_round_path(@tournament, @round)

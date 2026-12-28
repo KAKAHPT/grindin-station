@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner's pick A (2026-12-14): the List rows of "Events I play in" look like the /events list rows. A 16:9 cover in
+# The List rows of "Events I play in" look like the /events list rows. A 16:9 cover in
 # front, the viewer's state over the name (Registered in amber, Decklist missing in orange), the date, the players
 # large with a bar, the buttons stacked at the right. On a phone: cover beside the name, then date and players, then
 # the buttons in one row.

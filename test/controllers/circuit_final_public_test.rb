@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# A circuit ending in a final on the public side (owner, 2026-12-17): the card's strip (the final once the circuit's
+# A circuit ending in a final on the public side (2026-12-17): the card's strip (the final once the circuit's
 # events are over, then its winner as champion) and the circuit page's Final line with the tournament, Top X and,
 # once played, the champion. A circuit ending by its standings has none.
 class CircuitFinalPublicTest < ActionDispatch::IntegrationTest

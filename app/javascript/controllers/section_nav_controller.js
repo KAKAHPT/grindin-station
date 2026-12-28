@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The organizer circuit page's shortcuts bar (owner's option 3, 2026-12-08): it stays under the top bar and lights the
+// The organizer circuit page's shortcuts bar (2026-12-08): it stays under the top bar and lights the
 // section being read; a click scrolls to the section (anchors, scroll-margin in the CSS).
 export default class extends Controller {
   static targets = ["link"]

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Admin → Events and Admin → Organizers, On the site (owner, 2026-12-25): somebody tries the software on the real site
+# Admin → Events and Admin → Organizers, On the site (2026-12-25): somebody tries the software on the real site
 # and nobody else sees it nor has a figure changed by it. Each test takes the event off by both ways: the event's own
 # button and its organizer's.
 class OffSiteTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per place

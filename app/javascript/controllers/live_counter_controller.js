@@ -28,12 +28,12 @@ const deafen = () => {
 
 // The live counter of a table (shared/_live_counter): four life totals in seat order, the round clocks and, from the
 // mark in the centre, the menu that turns the table and holds the actions (live_counter_menu.js). The lives stay on
-// this device (localStorage, per pod: every tab of the phone sees the same lives, and a refresh never loses them,
-// owner 2026-12-11), so a live refresh of the table (a result, extra time) redraws the counter with the same lives
+// this device (localStorage, per pod: every tab of the phone sees the same lives, and a refresh never loses them), so a
+// live refresh of the table (a result, extra time) redraws the counter with the same lives
 // and, if it was open, opens it again.
 //
-// The counter opens only from its button (owner, 2026-12-05): leaving the page (a link, the back gesture) closes
-// it, so coming back to My table never brings it up again on its own. A refresh keeps it open (owner, 2026-12-11);
+// The counter opens only from its button (2026-12-05): leaving the page (a link, the back gesture) closes
+// it, so coming back to My table never brings it up again on its own. A refresh keeps it open (2026-12-11);
 // the open state is per tab (sessionStorage). Its own buttons (call a judge, start the clock) post and come back to
 // the page: the counter stays open across those.
 //
@@ -63,7 +63,7 @@ export default class extends Controller {
     document.addEventListener("turbo:visit", this.forget);
     document.addEventListener("turbo:before-cache", this.closeForCache);
     document.addEventListener("turbo:submit-end", this.answered);
-    // My table, the event page and the league page refresh in place after an action (owner, 2026-12-13): the morph
+    // My table, the event page and the league page refresh in place after an action (2026-12-13): the morph
     // keeps this controller but redraws the counter as the server sends it, closed and with its starting lives.
     // The morph never takes the dialog's open mark away itself (a modal dialog losing it that way leaves the page
     // behind it unclickable); resync opens or closes it properly afterwards.
@@ -76,10 +76,10 @@ export default class extends Controller {
     // Another tab of this phone changed the lives: show them here too, so neither tab writes back old ones.
     this.synced = (event) => { if (event.key === this.storageKey) this.takeLives(); };
     window.addEventListener("storage", this.synced);
-    // The browser drops the screen lock while the page is hidden: ask again when it comes back (owner, 2026-12-11).
+    // The browser drops the screen lock while the page is hidden: ask again when it comes back (2026-12-11).
     this.woke = () => { if (this.dialogTarget.open) this.keepAwake(); };
     document.addEventListener("visibilitychange", this.woke);
-    // Completely still (owner, 2026-12-09): no drag or pinch inside the counter (taps still count), and turned
+    // Completely still (2026-12-09): no drag or pinch inside the counter (taps still count), and turned
     // back when the phone turns sideways.
     this.turn = this.turn.bind(this);
     window.addEventListener("resize", this.turn);
@@ -232,7 +232,7 @@ export default class extends Controller {
     this.keepAwake();
   }
 
-  // The phone's screen stays on while the counter is open (owner, 2026-12-11: it kept locking). A browser without
+  // The phone's screen stays on while the counter is open (it kept locking). A browser without
   // the Screen Wake Lock, or one that refuses it (battery saver), lets the screen sleep as before.
   async keepAwake() {
     if (!navigator.wakeLock || document.visibilityState !== "visible" || this.asking) return;

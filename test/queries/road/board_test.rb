@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Road
-  # What the Road to Euro page reads (owner, 2026-12-16): the qualifiers to come and played, the figures, the champion
+  # What the Road to Euro page reads (2026-12-16): the qualifiers to come and played, the figures, the champion
   # commanders, the latest holders and the qualified players.
   class BoardTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
     setup { travel_to Time.zone.local(2026, 12, 16, 12, 0) }

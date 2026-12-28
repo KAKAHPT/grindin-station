@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Eurostaff
-  # Owner, 2026-12-11: a site admin picks any TO and sees Eurostaff as that TO sees it, read only.
+  # A site admin picks any TO and sees Eurostaff as that TO sees it, read only.
   class ViewingControllerTest < ActionDispatch::IntegrationTest
     include EuroCircuit
 
@@ -103,7 +103,7 @@ module Eurostaff
       end
     end
 
-    # Owner on staging, 2026-12-11: an admin who is also the Country Host TO picked their own name and could
+    # An admin who is also the Country Host TO picked their own name and could
     # change nothing.
     test "an admin's own role is not in the list, and picking it never makes them read only" do
       admin = users(:admin_user)

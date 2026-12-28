@@ -1,4 +1,4 @@
-<%# The Metagame tab of a finished tournament (owner's option A, Pódio, 2026-12-10): the champion over their
+<%# The Metagame tab of a finished tournament (Pódio, 2026-12-10): the champion over their
     commanders' art, the final's other players, the rest of the cut, then the commanders and the most played cards.
     A player with a public list opens it below the cut in the My decks card views (deck_cards_controller.js). %>
 <% content_for :title, "#{current_event.name} · #{t('play.nav.metagame')}" %>
@@ -7,7 +7,7 @@
 <%= render "play/shared/header", section: :metagame %>
 <% meta = @meta %>
 <% champion = meta.champion %>
-<%# Top cut · Commanders · Cards are tabs (owner, 2026-12-10): as links to the sections they scrolled the page, to its
+<%# Top cut · Commanders · Cards are tabs (2026-12-10): as links to the sections they scrolled the page, to its
     bottom when the sections were short. metagame_tabs_controller.js shows one panel at a time without moving the page;
     without JavaScript they stay links to the sections, all shown. %>
 <div class="mg" data-controller="deck-cards metagame-tabs">
@@ -19,7 +19,7 @@
     <% end %>
   </nav>
   <%# On a phone the tabs are one button that names the open one and opens the list under it, the pairings' round
-      button (owner, 2026-12-13); computers keep the row. %>
+      button (2026-12-13); computers keep the row. %>
   <details data-meta-menu class="round-menu mg-menu sm:hidden" data-controller="seat-menu" data-action="toggle->seat-menu#toggled">
     <summary class="round-menu-btn" aria-label="<%= t('play.nav.metagame') %>">
       <span class="truncate" data-metagame-tabs-target="label"><%= meta_tabs.first.last %></span><%= icon("caret-right", class: "round-menu-caret") %>

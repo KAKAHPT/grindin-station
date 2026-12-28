@@ -27,7 +27,7 @@ module Play
       assert_select "nav[data-play-nav]"
     end
 
-    # Owner, 2026-12-05: Call a judge only once the round has started; before that (waiting for pairings, or the
+    # Call a judge only once the round has started; before that (waiting for pairings, or the
     # round published but not started) the button is not there.
     test "no Call a judge button before the round starts" do
       @round.update!(started_at: nil)
@@ -186,7 +186,7 @@ module Play
       assert_redirected_to play_event_path(@tournament.slug)
     end
 
-    # Owner, 2026-12-10: a player who really played but is out (knocked out, or the event over) got "Only players in
+    # A player who really played but is out (knocked out, or the event over) got "Only players in
     # this event can open that page" from the My table button. The button shows only while the page opens, and a
     # stale link (a notification, an old tab) sends them to the standings with a notice under the bell.
     test "a knocked-out player has no My table button and is sent to the standings" do

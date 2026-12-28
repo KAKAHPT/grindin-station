@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# System tests: an action that comes back to the same page keeps the page where it was (owner, 2026-12-13). Mark the
+# System tests: an action that comes back to the same page keeps the page where it was (2026-12-13). Mark the
 # control, put it under the middle of the screen, act, then assert_kept_place: the same body (refreshed in place, not
 # loaded again) and the same scroll.
 module KeepPlace

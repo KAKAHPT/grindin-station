@@ -23,10 +23,10 @@ class MyDecksTest < ApplicationSystemTestCase
     assert_equal ["rgb(134, 232, 168)", "500", "rgba(0, 0, 0, 0)"], style
   end
 
-  # Owner, 2026-12-09, in Chrome: the card a darker grey that sits back, "100 cards" white, Refresh white with black
+  # The card a darker grey that sits back, "100 cards" white, Refresh white with black
   # text, Open on Moxfield black with white text, Remove a soft red. Later that day (card views): View cards (white)
-  # beside Refresh, Open on Moxfield and Remove on the row under them. New look (owner's pick C for decklists,
-  # 2026-12-12): the card is a glass box (rgb(30 34 39 / 0.9)); its buttons keep their colours.
+  # beside Refresh, Open on Moxfield and Remove on the row under them. New look: the card is a glass box (rgb(30 34 39 /
+  # 0.9)); its buttons keep their colours.
   test "the card sits back, its count is white, View cards beside Refresh and Open on Moxfield under them" do
     sign_in_as users(:player_one)
     visit decks_path
@@ -47,7 +47,7 @@ class MyDecksTest < ApplicationSystemTestCase
     assert_equal expected, rows
   end
 
-  # Owner, 2026-12-09, on an iPhone: Open on Moxfield took the whole card's width on a phone and pushed Remove out.
+  # Open on Moxfield took the whole card's width on a phone and pushed Remove out.
   test "on a phone the three buttons share one row inside the card" do
     sign_in_as users(:player_one)
     use_phone_viewport(width: 390, height: 844)
@@ -64,7 +64,7 @@ class MyDecksTest < ApplicationSystemTestCase
     assert_equal [I18n.t("decks.refresh"), I18n.t("decks.open"), I18n.t("decks.remove")], boxes.map(&:first)
     assert(boxes.all? { |(_, left, right)| left >= 0 && right >= 0 }, "every button inside the card: #{boxes.inspect}")
     assert_equal 1, boxes.map(&:last).uniq.size, "one row: #{boxes.inspect}"
-    # Owner, on an iPhone: the words of Open on Moxfield touched the button's edges.
+    # The words of Open on Moxfield touched the button's edges.
     room = page.evaluate_script(<<~JS)
       [...document.querySelectorAll("[data-deck=ready] .deck-acts .btn")].filter((b) => b.offsetParent).map((b) => {
         const r = document.createRange(); r.selectNodeContents(b);
@@ -74,7 +74,7 @@ class MyDecksTest < ApplicationSystemTestCase
     assert(room.all? { |gap| gap >= 10 }, "at least 10 px between the words and each edge: #{room.inspect}")
   end
 
-  # Owner, 2026-12-09: the link box is the events' search field (short, dark glass), not a full-width box.
+  # The link box is the events' search field (short, dark glass), not a full-width box.
   test "the link box is the events' search field with a white Add deck" do
     previous = ENV.fetch("MOXFIELD_USER_AGENT", nil)
     ENV["MOXFIELD_USER_AGENT"] = "MoxKey; test"
@@ -89,7 +89,7 @@ class MyDecksTest < ApplicationSystemTestCase
 
   private
 
-  # The deck's buttons fold behind the + on its date line (owner, 2026-12-10).
+  # The deck's buttons fold behind the + on its date line (2026-12-10).
   def open_deck_buttons(card = "[data-deck=ready]")
     first("#{card} [data-deck-fold]").click
   end

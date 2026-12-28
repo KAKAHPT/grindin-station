@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The new look of every page (owner's picks, 2026-12-12, mockup public/zz-look.html): colours and boxes only. Each
+# The new look of every page: colours and boxes only. Each
 # group of pages (an event's own pages, circuits, the lists) has its picks, read from <body data-look>.
 class NewLookTest < ApplicationSystemTestCase
   GLASS = "rgba(30, 34, 39, 0.82)"
@@ -26,7 +26,7 @@ class NewLookTest < ApplicationSystemTestCase
     assert_equal "rgb(255, 255, 255)", style_of("[data-about] dl dt", "color"), "About labels are white"
     assert_equal "700", style_of("[data-about] dl dt", "fontWeight"), "and bold"
     assert_equal "rgb(255, 255, 255)", style_of("[data-about] .card-title, [data-about].card > .card-title", "color"),
-                 "the boxes' small titles are white too (owner, 2026-12-24)"
+                 "the boxes' small titles are white too"
   end
 
   test "a secondary button is dark glass" do
@@ -52,7 +52,7 @@ class NewLookTest < ApplicationSystemTestCase
     assert_selector ".evhead-state", text: "Playing"
   end
 
-  # Owner on a phone, 2026-12-21 (option A): the close button is only a white ×, no circle.
+  # The close button is only a white ×, no circle.
   test "the player path closes with a plain white ×, the glass switch and a white Moxfield button" do
     tournament = finished_tournament
     winner = tournament.rounds.sole.pods.find_by!(number: 1).seatings.order(:order).first.event_participant
@@ -91,7 +91,7 @@ class NewLookTest < ApplicationSystemTestCase
 
   private
 
-  # Owner, 2026-12-12: the side panels were too light beside the new boxes; the filters' drawer on a computer is the
+  # The side panels were too light beside the new boxes; the filters' drawer on a computer is the
   # same dark glass as the tabs menu and the circuit's player panel.
   test "the events filters' drawer on a computer is the dark glass" do
     visit events_path

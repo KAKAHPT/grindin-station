@@ -2,7 +2,7 @@
 
 # The Metagame tab's pictures and figures (play/metagame/show).
 module MetagameHelper
-  # A finished tournament has the tab (owner, 2026-12-10: only after the end, with a champion).
+  # A finished tournament has the tab (only after the end, with a champion).
   def metagame_tab?(event) = event.is_a?(Tournament) && event.finished?
 
   # The commander's card art behind a box (partners side by side): the stored lookup, else Scryfall's named art.

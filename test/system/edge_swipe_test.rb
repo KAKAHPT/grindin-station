@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# iOS Safari's swipe from the side of the screen (back / forward) is off (owner, 2026-12-06): under a Turbo page Safari
+# iOS Safari's swipe from the side of the screen (back / forward) is off (2026-12-06): under a Turbo page Safari
 # had no picture of the previous page and showed a blank white one. A touch starting at the very edge has its default
 # cancelled, which keeps Safari from starting the gesture; touches elsewhere, and pinches, are left alone. Only there:
 # on Android a thumb that starts near the side scrolls the page like any other (2026-12-23).
@@ -27,7 +27,7 @@ class EdgeSwipeTest < ApplicationSystemTestCase
   end
 
   # The organizer menu's tab sits on the left edge, 24 px wide: its taps were cancelled with the swipe, so the menu
-  # opened late or not at all on an iPhone (owner, 2026-12-06). A touch that starts on a control is a tap, not a swipe.
+  # opened late or not at all on an iPhone (2026-12-06). A touch that starts on a control is a tap, not a swipe.
   test "a touch on a control at the edge, as the organizer menu's tab, is not cancelled" do
     use_phone_viewport(width: 390, height: 844)
     sign_in_as(users(:organizer_user))

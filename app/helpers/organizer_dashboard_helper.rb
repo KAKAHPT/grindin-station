@@ -6,7 +6,7 @@ module OrganizerDashboardHelper
   # States in which the event is being played: the line shows In play in green.
   LIVE_STATES = %w[swiss single_elimination play closing finals].freeze
 
-  # Up next's views (owner's option A, 2026-12-15): List · Calendar · Week, each with its icon.
+  # Up next's views (2026-12-15): List · Calendar · Week, each with its icon.
   UP_NEXT_VIEWS = { "list" => "list", "calendar" => "calendar-blank", "week" => "calendar-dots" }.freeze
   UP_NEXT_WEEKS = %i[earlier this_week next_week later no_date].freeze
 
@@ -51,7 +51,7 @@ module OrganizerDashboardHelper
   # The weekday letters over the Calendar, Monday first ("MON", "SEG", "LUN").
   def up_next_weekdays = t("date.abbr_day_names").rotate(1).map { |name| name.delete(".").first(3).upcase }
 
-  # What happened (owner, 2026-12-13): the icon per kind and the line's words.
+  # What happened (2026-12-13): the icon per kind and the line's words.
   ACTIVITY_ICONS = { registered: "user-plus", waitlisted: "user-list", dropped: "user-minus",
                      round_started: "play", round_closed: "check", results: "cards" }.freeze
 
@@ -74,7 +74,7 @@ module OrganizerDashboardHelper
 
   def activity_path(event) = event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event)
 
-  # The road sign before an alert (owner, 2026-12-10): a red warning triangle with "!" when it waits for a decision,
+  # The road sign before an alert (2026-12-10): a red warning triangle with "!" when it waits for a decision,
   # a blue information sign with "i" otherwise.
   def alert_sign(urgent)
     kind = urgent ? "warning" : "info"

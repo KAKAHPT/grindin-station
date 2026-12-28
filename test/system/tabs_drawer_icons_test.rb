@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-05: every line of the phone tabs menu (events and leagues, public and Organizer mode) starts with an
+# Every line of the phone tabs menu (events and leagues, public and Organizer mode) starts with an
 # icon, so the tabs stand out.
 class TabsDrawerIconsTest < ApplicationSystemTestCase
   setup do

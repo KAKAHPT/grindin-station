@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# The bell's pop-up: a coloured symbol before each notice by its kind (owner, 2026-12-05), the notifications page
-# shows the same symbols, bare since 2026-12-24; each notice is a loose dark card (owner's window B, 2026-12-24).
+# The bell's pop-up: a coloured symbol before each notice by its kind (2026-12-05), the notifications page
+# shows the same symbols, bare since 2026-12-24; each notice is a loose dark card (2026-12-24).
 class NotificationsIconsTest < ApplicationSystemTestCase
   test "each notice has its group's symbol, bare, on a loose dark card in the bell's window" do
     user = users(:player_one)

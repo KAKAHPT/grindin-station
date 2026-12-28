@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The Discord names an event shows stay current (owner, 2026-12-22): the bot asks Discord for the username of the
+# The Discord names an event shows stay current (2026-12-22): the bot asks Discord for the username of the
 # players of events that show it, each at most once every 12 hours.
 module Discord
   class RefreshNamesJobTest < ActiveJob::TestCase

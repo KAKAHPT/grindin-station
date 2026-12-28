@@ -49,13 +49,13 @@ class CircuitsController < ApplicationController
     ActiveRecord::Associations::Preloader.new(records: @results.map(&:event), associations: covers).call
   end
 
-  # The Metagame tab (owner, 2026-12-11): the site's Metagame page, from this circuit's finished tournaments, under the
+  # The Metagame tab (2026-12-11): the site's Metagame page, from this circuit's finished tournaments, under the
   # Circuit tab's banner.
   def metagame
     # One tournament after the other is read the same way (each kept afterwards): alike enough to read as an N+1.
     Prosopite.pause
     @circuit = Circuit.find(params[:id])
-    @site = Metagame::Site.new({}, @circuit) # no filters: the circuit is its own period (owner, 2026-12-20)
+    @site = Metagame::Site.new({}, @circuit) # no filters: the circuit is its own period (2026-12-20)
     @commanders = @site.commanders
     @champions = @site.champions
     @cards = @site.cards
@@ -108,7 +108,7 @@ class CircuitsController < ApplicationController
   end
 
   # The circuit's feed: the latest posts about its events. None while the Social feed is off: its link and likes
-  # would lead to the feed's 404 (owner on staging, 2026-12-09).
+  # would lead to the feed's 404 (2026-12-09).
   def load_posts
     return @posts = [] unless Features.on?(:feed)
 

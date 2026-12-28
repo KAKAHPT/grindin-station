@@ -15,12 +15,12 @@ module PlayerNamesHelper
   end
 
   # What a name's title says: the whole name where the page cuts it (over: the letters that fit), nothing where it is
-  # already read whole (owner, 2026-12-23: a bubble repeating the name under the mouse).
+  # already read whole (a bubble repeating the name under the mouse).
   def cut_name_title(name, over: 30) = (name if name.to_s.length > over)
 
   # The name as the event's lists draw it (standings, pairings, league tables). With Name / Discord the two parts
   # are separate spans: from 640 px one line "Name / username", on a phone the username on its own smaller line
-  # under the name (owner, 2026-12-22), so it is always read whole. cut: the name's old 30-letter cut.
+  # under the name (2026-12-22), so it is always read whole. cut: the name's old 30-letter cut.
   def player_name_html(participant, cut: false)
     handle = participant.respond_to?(:real_name) && PlayerNames.shown_handle(participant)
     return (cut ? truncate(participant.name) : participant.name) if !handle || participant.name == handle

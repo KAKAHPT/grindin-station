@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Every organizer form in the new look (owner on a phone, 2026-12-13): the pop-ups and the forms opened as a page
+# Every organizer form in the new look (2026-12-13): the pop-ups and the forms opened as a page
 # wear the event forms' glass card, and every field on an organizer page (staff, invitations, the round page's search,
 # the Judge Center, the circuit's points) is dark glass with white letters instead of the old almost white field.
 # The admin area keeps its own fields.

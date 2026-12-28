@@ -1,7 +1,7 @@
 <%# The line a deck box folds behind ("✓ Decklist submitted · deck name  +", the + a - when open); CSS only, the
     checkbox (.me-deck-*). Right before the box itself, a .me-deck-body. Locals: id (the checkbox's, one per page),
     participant, none (the words without a deck), data (the line's own mark), name_only (true on the You card, which
-    already says "Decklist submitted" above: only the deck's name, else the words of `none`; owner, 2026-12-24). %>
+    already says "Decklist submitted" above: only the deck's name, else the words of `none`). %>
 <% deck_name = participant.deck_snapshot&.dig("name").presence if participant.decklist.present? %>
 <input type="checkbox" id="<%= id %>" class="me-deck-check sr-only">
 <%= tag.label for: id, class: "me-deck-sum", data: data do %>

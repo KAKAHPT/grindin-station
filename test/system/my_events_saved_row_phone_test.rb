@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-11: on a phone a Saved row's buttons took a column beside the text and cut the event's name.
+# On a phone a Saved row's buttons took a column beside the text and cut the event's name.
 # The name wraps whole beside the cover (pick A, 2026-12-14); since 2026-12-24 the whole row opens the event, so no
 # button: the bookmark over a white arrow at the row's right end, level with the cover.
 class MyEventsSavedRowPhoneTest < ApplicationSystemTestCase

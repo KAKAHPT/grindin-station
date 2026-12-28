@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-06: on a very wide browser the site footer stayed in a 1040 px column in the middle while the top
+# On a very wide browser the site footer stayed in a 1040 px column in the middle while the top
 # bar runs from edge to edge, so the footer did not follow the window. Its content now spans the same width as the
 # top bar's (24 px from each edge), on the landing, the lists and the event pages.
 class FooterFullWidthTest < ApplicationSystemTestCase

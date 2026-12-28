@@ -37,8 +37,8 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
     status_chip(pod_status_tone(status), dot: false) { t("rounds.status.#{status}") }
   end
 
-  # Among many tables only what is out of the ordinary has a word: a result to confirm, in review or disputed (owner,
-  # 2026-12-24; every table said Playing, Waiting to start or Finished).
+  # Among many tables only what is out of the ordinary has a word: a result to confirm, in review or disputed (every
+  # table said Playing, Waiting to start or Finished).
   def unusual_pod?(pod)
     pod.report_status.in?(%i[pending review disputed])
   end
@@ -193,7 +193,7 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # A 1v1 rate (OMW, GW, OGW) as "66.7%".
-  # A rate as a percentage (owner, 2026-12-06): a full 100 is always "100%", never "100.0%"; the others show one
+  # A rate as a percentage (2026-12-06): a full 100 is always "100%", never "100.0%"; the others show one
   # decimal, or none when decimals is false (a table where no rate needs one, see rates_need_decimals?).
   def rate_label(rate, decimals: true)
     percent = (rate * 100).round(1)

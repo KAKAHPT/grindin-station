@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# An event ticket leans only a little towards the mouse (owner, 2026-12-10: it leaned too much and seemed to run
+# An event ticket leans only a little towards the mouse (it leaned too much and seemed to run
 # away from the pointer). With the mouse at a corner the side under it comes towards the reader, never away, and the
 # lean stays within two degrees each way.
 class TicketTiltTest < ApplicationSystemTestCase

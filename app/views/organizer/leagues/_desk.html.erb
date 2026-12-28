@@ -1,7 +1,7 @@
-<%# The organizer's open-tables league as a banner (owner, 2026-12-08, like the circuit page): the league's cover or its
+<%# The organizer's open-tables league as a banner (like the circuit page): the league's cover or its
     automatic banner fading into the page, the name, where it stands, the next step and View public page, then four
     figures and the step's hint. Locals: league. Uses @pending_tables, @cut_field, @cut_round. %>
-<%# The banner's buttons as the tournament's (owner, 2026-12-13): one Actions button, the forward step first, then
+<%# The banner's buttons as the tournament's (2026-12-13): one Actions button, the forward step first, then
     Reopen and View public page (organizer/_hero_menu). %>
 <% step = ->(to, label, kind, confirm = nil, **sent) {
      main = kind == :primary
@@ -80,7 +80,7 @@
     </dl>
     <% unless league.site_zone? %><p class="lg-hint" data-event-zone><%= event_zone_words(league) %></p><% end %>
     <%# Past its end date no table opens (League#tables_open?) and the league cannot start: the reason and the way
-        to Edit, instead of the plain hint (owner on staging, 2026-12-13). Closing stays in the Actions menu. %>
+        to Edit, instead of the plain hint (2026-12-13). Closing stays in the Actions menu. %>
     <% ended = league.past_end? && (league.play? || league.registration_open? || league.registration_closed?) %>
     <% if ended %>
       <p class="lg-hint lg-ended" data-league-ended>

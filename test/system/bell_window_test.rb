@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The bell's window (owner's window B, 2026-12-24): loose cards. However many there are, Clear and See all stay in sight
+# The bell's window (2026-12-24): loose cards. However many there are, Clear and See all stay in sight
 # and the list scrolls; a tap between two cards is the window's, never the page's under it.
 class BellWindowTest < ApplicationSystemTestCase
   test "many notices scroll above the two buttons, which stay on the screen" do

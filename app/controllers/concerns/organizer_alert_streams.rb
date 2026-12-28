@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The turbo streams that redraw Organizer mode's alerts in place after some were read: the alerts, the dashboard's
-# Need you figure (the alerts' only count since their title went, owner 2026-12-16) and the bell's count.
+# Need you figure (the alerts' only count since their title went) and the bell's count.
 module OrganizerAlertStreams
   private
 

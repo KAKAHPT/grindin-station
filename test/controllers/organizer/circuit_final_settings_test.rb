@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # The circuit's settings: how it ends (owner, 2026-12-17). A final links one of the organizer's tournaments and
+  # The circuit's settings: how it ends (2026-12-17). A final links one of the organizer's tournaments and
   # turns its Invitation only on; going back to the standings unlinks it and leaves the tournament as it is.
   class CircuitFinalSettingsTest < ActionDispatch::IntegrationTest
     setup do

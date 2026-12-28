@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>" class="dark">
   <head>
-    <%# Home gives its whole title, the name first: people search for the name (owner, 2026-12-23). %>
+    <%# Home gives its whole title, the name first: people search for the name (2026-12-23). %>
     <% page_title = content_for(:whole_title) || safe_join([content_for(:title), t("app.name")].compact_blank, " · ") %>
     <title><%= page_title %></title>
     <%= viewport_meta %>
@@ -16,7 +16,7 @@
     <%= page_scripts %>
   </head>
   <%# The grey card mosaic, still and very faint, behind every page but the landing, which brings its own hero. A
-      full-width page that wants it says content_for(:mosaic) (the feed, owner 2026-12-16). %>
+      full-width page that wants it says content_for(:mosaic) (the feed). %>
   <% mosaic = !content_for?(:full_main) || content_for?(:mosaic) %>
   <%= tag.body class: ["flex min-h-dvh flex-col bg-ground text-ink font-body antialiased", ("mosaic-bg" if mosaic)], style: (mosaic_style if mosaic), data: { controller: "keep-scroll", action: "click->keep-scroll#remember submit->keep-scroll#remember", look: page_look } do %>
     <%= render "shared/staging_strip" if Staging.on? %>
@@ -26,7 +26,7 @@
     <%# A full-width page (the landing) sets content_for(:full_main) and lays out its own columns; a wider one (the
         profile) sets content_for(:wide_main). %>
     <%# The body is a full-height column and the page takes the room left, so a short page (a profile with few
-        events) keeps the footer at the bottom of the screen (owner, 2026-12-07). %>
+        events) keeps the footer at the bottom of the screen (2026-12-07). %>
     <main class="w-full flex-1 <%= content_for?(:full_main) ? "pb-12" : content_for?(:wide_main) ? "max-w-2xl mx-auto px-4 pt-4 pb-12" : "max-w-md mx-auto px-4 pt-4 pb-12" %>">
       <%= yield %>
     </main>

@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-10, on an iPhone: on the event page the You card's deck box (the deck menu, the link, the preview)
+# On the event page the You card's deck box (the deck menu, the link, the preview)
 # took most of the screen. On a phone it folds into one line with a + that turns into a - when open, as on My events.
-# On a computer a submitted deck folds the same way, as on My events (owner on staging, 2026-12-17); without a deck
+# On a computer a submitted deck folds the same way, as on My events (2026-12-17); without a deck
 # the box stays open there.
 class YouDeckFoldTest < ApplicationSystemTestCase
   setup do
@@ -35,7 +35,7 @@ class YouDeckFoldTest < ApplicationSystemTestCase
     end
   end
 
-  # "Decklist submitted" is said once, in the states above it (owner, 2026-12-24).
+  # "Decklist submitted" is said once, in the states above it (2026-12-24).
   test "a submitted deck: the line has only the deck's name" do
     entry = @event.event_participants.find_by!(player: @user.player)
     entry.update!(decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg",

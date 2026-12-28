@@ -9,7 +9,7 @@
 <% manager = %w[organizer judge].include?(role) && !held %>
 <% keeper = manager || (role == "scorekeeper" && !held) %>
 <%= content_for :sub_navigation do %>
-  <%# Owner's option A (2026-12-14): the rounds are one button like the public pairings' ("Round 1 ⌄", every stage
+  <%# The rounds are one button like the public pairings' ("Round 1 ⌄", every stage
       in its list, the ones still to come greyed), the clock beside it, then Standings, Pairings and Slips side by side
       at one width, then the round's next step. From 1024 px all on one line. %>
   <% round_label = ->(round) { round.is_a?(SingleEliminationRound) ? round.display_name : t("play.tables.round", number: round.number) } %>

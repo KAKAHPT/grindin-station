@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-13 (later): the page first says who runs it (the Organizer card), then the player's own part (You, the
+# The page first says who runs it (the Organizer card), then the player's own part (You, the
 # league's registration box). Since 2026-12-24 a tournament's Registration card comes before the Organizer
 # (event_ticket_look_test), and since 2026-12-25 a league's too. On a phone a registered player reads You first
 # (play_event_phone_test).

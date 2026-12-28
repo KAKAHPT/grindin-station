@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Sends a page opened on an old address of the site to the same page on the main one (301), so links, bookmarks
-# and search results keep working after a move (owner, 2026-12-22: grindinstation.gg). Only GET and HEAD move:
+# and search results keep working after a move (grindinstation.gg). Only GET and HEAD move:
 # a form sent from an old page is served where it was sent (its session and CSRF token belong to that address).
 # Paths that cannot follow a redirect stay too: the health check, Discord's interactions and the sign-in
 # callbacks (the OAuth state lives in the old address's session), the API (clients drop the token on another

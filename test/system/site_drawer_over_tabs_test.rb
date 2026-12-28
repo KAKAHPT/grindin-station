@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-15 (Admin → Modules): with the site's menu open from the top bar's three lines, the
+# With the site's menu open from the top bar's three lines, the
 # page's own Menu button (the gold four squares, option E1) showed on top of it. That button is lifted only while
 # its own list is open; the site's menu covers it like the rest of the page.
 class SiteDrawerOverTabsTest < ApplicationSystemTestCase

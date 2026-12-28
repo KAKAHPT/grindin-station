@@ -3,7 +3,7 @@
 require "test_helper"
 
 # The old player page "Are you sure you want to Sign up for …" (a decklist field and Commander / Partner typed by hand)
-# no longer opens (owner, 2026-12-13): nothing linked to it, and it showed the layout from before the You card. Its
+# no longer opens (2026-12-13): nothing linked to it, and it showed the layout from before the You card. Its
 # address takes the player to the event page: the registration card to sign up, the You card for the deck.
 class OldPlayerFormGoneTest < ActionDispatch::IntegrationTest
   setup do

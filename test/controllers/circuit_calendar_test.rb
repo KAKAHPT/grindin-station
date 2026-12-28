@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The circuit page's calendar (owner, 2026-12-20): List · Calendar in Next events.
+# The circuit page's calendar (2026-12-20): List · Calendar in Next events.
 class CircuitCalendarTest < ActionDispatch::IntegrationTest
   setup do
     @circuit = circuits(:standard_circuit)
@@ -10,7 +10,7 @@ class CircuitCalendarTest < ActionDispatch::IntegrationTest
     @circuit.update!(event_organizer: @organizer)
   end
 
-  # Owner, 2026-12-27: the dates of the next events left the banner; Next events has them.
+  # The dates of the next events left the banner; Next events has them.
   test "the banner has no dates, on either tab" do
     travel_to Time.zone.local(2026, 12, 20, 12) do
       stage("Lisboa Winter Open", Date.new(2027, 1, 16))

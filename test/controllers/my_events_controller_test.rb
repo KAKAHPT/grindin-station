@@ -26,7 +26,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_select "[data-my-rows=upcoming] [data-my-row='#{@mine.slug}'] a[href=?]", play_event_path(@mine.slug)
     assert_select "a[href=?]", play_event_path(@other.slug), count: 0
-    # Owner's pick A (2026-12-14): the viewer's state over the name, Registered and Decklist missing.
+    # The viewer's state over the name, Registered and Decklist missing.
     assert_select "[data-my-row='#{@mine.slug}'] .me-sts [data-my-status=registered]",
                   text: I18n.t("play.events.registered")
     assert_select "[data-my-row='#{@mine.slug}'] .me-sts [data-my-status=missing]",
@@ -35,7 +35,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select ".topbar-links a.on[href=?]", my_events_path, text: I18n.t("topbar.my_events")
   end
 
-  # Owner's pick A (2026-12-14): without a player limit the count read "9 9 players".
+  # Without a player limit the count read "9 9 players".
   test "an event without a player limit says the players once" do
     @mine.update_columns(participants_range: 2..) # rubocop:disable Rails/SkipsModelValidations
     sign_in
@@ -63,7 +63,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-my-panel] [data-my-check-in=soon]"
     assert_select "[data-my-events] [data-list-header] h1", text: I18n.t("my_events.title")
     assert_select "[data-my-events] [data-list-filter]", count: 0
-    # Owner, 2026-12-14: Registered once, in amber in the ticket's foot; the panel's green word is gone.
+    # Registered once, in amber in the ticket's foot; the panel's green word is gone.
     assert_select "[data-my-panel] [data-my-registered]", count: 0
     assert_select "[data-ticket-foot] [data-registered]", text: I18n.t("play.events.registered")
     assert_select "[data-my-panel] form[data-my-decklist-form] input[name='event_participant[decklist]']"
@@ -110,7 +110,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-my-rows=past] [data-my-row='#{@mine.slug}']"
   end
 
-  # Owner, 2026-12-24: the past tickets said Registered; the place takes that spot, in the List's words.
+  # The past tickets said Registered; the place takes that spot, in the List's words.
   test "in Past, a Grid ticket shows the player's place where the state goes" do
     @mine.update_columns(start_time: 3.days.ago, end_time: 2.days.ago, # rubocop:disable Rails/SkipsModelValidations
                          state: Tournament.states.fetch("finished"))
@@ -124,7 +124,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  # Owner, 2026-12-10: a league whose dates have passed but that was never played went to Past. Only a finished
+  # A league whose dates have passed but that was never played went to Past. Only a finished
   # event is past; one whose end date has gone by without finishing sits on top with the events running now.
   test "an event past its end date but not finished stays on top, not in Past" do
     league = LeagueBuilder.build(players: 3, organizer: event_organizers(:standard_organizer),
@@ -182,7 +182,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-list-empty] a[href=?]", events_path
   end
 
-  # Saved events (owner, 2026-12-09): a third tab beside Upcoming · Past.
+  # Saved events (2026-12-09): a third tab beside Upcoming · Past.
   test "the Saved tab lists saved events not over and not registered, soonest first" do
     later, soon, over =
       [[9, 10], [2, 3], [-3, -2]].map do |from, to|
@@ -219,7 +219,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   private
 
-  # Owner, 2026-12-09: a decklist given on the league page never showed on My events (the box was for tournaments
+  # A decklist given on the league page never showed on My events (the box was for tournaments
   # only). A league ticket now has the same box, saved on the league registration, until the league ends.
   test "a league ticket shows the decklist and saves it on the league registration" do
     league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
@@ -240,7 +240,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_equal "https://moxfield.com/decks/league2", entry.reload.decklist
   end
 
-  # Owner, 2026-12-09: a league decklist is always optional (players swap decks; even the top cut does not require
+  # A league decklist is always optional (players swap decks; even the top cut does not require
   # one), so a league row never asks for it.
   test "a league without a decklist never shows Add decklist on its row" do
     league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
@@ -270,7 +270,7 @@ class MyEventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-my-live='#{league.slug}'] [data-my-deck-summary]", text: /Decklist submitted/
   end
 
-  # Owner, 2026-12-09: "Add decklist" over the deck box's own "Your deck" said the same thing twice.
+  # "Add decklist" over the deck box's own "Your deck" said the same thing twice.
   test "with the Moxfield import on the ticket's deck box has one title" do
     previous = ENV.fetch("MOXFIELD_USER_AGENT", nil)
     ENV["MOXFIELD_USER_AGENT"] = "MoxKey; test"

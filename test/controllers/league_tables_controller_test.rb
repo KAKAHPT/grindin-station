@@ -71,7 +71,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     end
   end
 
-  # Owner, 2026-12-24: Tables' title says In play and Games holds only finished games, so their cards say no state; a
+  # Tables' title says In play and Games holds only finished games, so their cards say no state; a
   # drawn game says Draw.
   test "the league's tables say no state, only Draw" do
     pod = LeagueBuilder.fill_table!(@league, @players.first(4))
@@ -83,7 +83,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     assert_select "[data-league-table] .px-head", text: "#{pod.round.display_name} Draw"
   end
 
-  # Owner, 2026-12-24: the sentence by Open a table says how a table starts, also with three where the league allows it.
+  # The sentence by Open a table says how a table starts, also with three where the league allows it.
   test "the Tables tab says with how many players a table starts" do
     as(0) do
       get league_path(@league, tab: "tables")
@@ -207,7 +207,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       assert_select "[data-my-games] [data-path-round]", 0
       post report_league_table_path(@league, table), params: { result: "win" }
       get league_path(@league, tab: "mine")
-      # My games read like the Player path (owner, 2026-12-05): the numbers, then one card per game; the other
+      # My games read like the Player path (2026-12-05): the numbers, then one card per game; the other
       # players open their own path in the standings' dialog.
       assert_select "[data-my-games] [data-player-path='#{@players[0].id}'] [data-path-stats]"
       assert_select "[data-my-games] .path-head", 0

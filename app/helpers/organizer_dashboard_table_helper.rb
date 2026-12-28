@@ -5,7 +5,7 @@
 module OrganizerDashboardTableHelper
   # The table's columns the organizer can hide (Columns); the name always shows.
   TABLE_COLUMNS = %i[date kind state registered].freeze
-  # How many events show before See all (owner, 2026-12-23).
+  # How many events show before See all (2026-12-23).
   TABLE_SHOWN = 5
 
   # The table's state groups (State filter): in play, registration open, registration closed (and a league closed or
@@ -52,7 +52,7 @@ module OrganizerDashboardTableHelper
   # Today where the event is played.
   def event_today(start) = Time.current.in_time_zone(start.time_zone).to_date
 
-  # The day and the hour, short (owner, 2026-12-23): ["2 Jan", "10:00"], ["Today", "09:00"], or a span alone,
+  # The day and the hour, short (2026-12-23): ["2 Jan", "10:00"], ["Today", "09:00"], or a span alone,
   # ["20 – 21 Feb", nil]. The year shows only when the day is far from today; "No date yet" while it is to be
   # announced or unset.
   def dashboard_when(event)

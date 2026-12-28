@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  # The Final section of the organizer's circuit page (owner, 2026-12-17): invite the seats of the final, take a
+  # The Final section of the organizer's circuit page (2026-12-17): invite the seats of the final, take a
   # player out of its list, put them back. Each answer goes back to the section; a refusal is the page's alert.
   class CircuitFinalsController < OrganizerController
     require_organizer

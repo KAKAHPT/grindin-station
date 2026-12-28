@@ -2711,7 +2711,7 @@ en:
       first_page: "First page"
       last_page: "Last page"
   flash:
-    # Shown for a few seconds under the bell, never stored (owner, 2026-12-08).
+    # Shown for a few seconds under the bell, never stored (2026-12-08).
     bell:
       judge_requested: "Judge request sent: you will get the answer here."
       decklist_saved: "%{event}: decklist saved"
@@ -3704,7 +3704,7 @@ en:
           one: "Player"
           other: "Players"
         season: "Season"
-        # The circuit card, option B (owner, 2026-12-17): the state word and the gold strip.
+        # The circuit card, option B (2026-12-17): the state word and the gold strip.
         states:
           upcoming: "Upcoming"
           running: "Running"

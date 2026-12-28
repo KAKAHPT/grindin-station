@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Play
-  # The Metagame tab of a finished tournament (/t/:slug/metagame, owner 2026-12-10): the champion and the cut, the
+  # The Metagame tab of a finished tournament (/t/:slug/metagame): the champion and the cut, the
   # commanders and the most played cards. A player's public decklist opens in the My decks card views (frame
   # "deck_cards"). Tournaments only; 404 before the end.
   class MetagameController < BaseController

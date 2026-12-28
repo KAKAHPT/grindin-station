@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# Organizer forms (staff, searches…) had light, almost white fields with dark grey text (owner, 2026-12-05). The event
-# forms (tournament and league New, Settings, Edit) moved to About's look on 2026-12-13 (owner): dark glass fields
+# Organizer forms (staff, searches…) had light, almost white fields with dark grey text (2026-12-05). The event
+# forms (tournament and league New, Settings, Edit) moved to About's look on 2026-12-13: dark glass fields
 # with white letters, and every other organizer field followed the same day.
 class OrganizerFieldsTest < ApplicationSystemTestCase
   setup { sign_in_as(users(:organizer_user)) }
@@ -17,7 +17,7 @@ class OrganizerFieldsTest < ApplicationSystemTestCase
     assert_glass_field "league_name"
   end
 
-  # Owner, 2026-12-11 (phone, the roster): the search box was grey with grey letters; since 2026-12-13 every organizer
+  # The search box was grey with grey letters; since 2026-12-13 every organizer
   # field is dark glass with white letters (organizer_forms_glass_test).
   test "the roster's and the round page's search boxes are dark glass with white text, on a phone too" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))

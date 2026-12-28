@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-06: a rate shows its decimal only when it matters. A full 100 is always "100%"; a table shows one
+# A rate shows its decimal only when it matters. A full 100 is always "100%"; a table shows one
 # decimal on every other rate when any of its rates needs it (20.0% beside 22.1%), and none otherwise.
 class RateLabelsTest < ActionView::TestCase
   include TournamentsHelper

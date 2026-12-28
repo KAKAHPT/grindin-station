@@ -5,7 +5,7 @@
   <div class="p-4 flex flex-col gap-3">
     <% check_in = participant.enrolled? && !participant.checked_in? && event.self_check_in_enabled && !event.points_locked? && event.check_in_open? %>
     <% needs_deck = check_in && participant.check_in_needs_deck? %>
-    <%# The states in words, no boxes (owner, 2026-12-24), and Check in at the row's right end (owner, 2026-12-10: it
+    <%# The states in words, no boxes (2026-12-24), and Check in at the row's right end (it
         had a line of its own); the words break before the button does. %>
     <div data-you-states class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <% if participant.waitlisted? %>
@@ -20,7 +20,7 @@
         <% end %>
       <% end %>
       <% if check_in %>
-        <%# A required decklist is asked for before check-in, no longer at registration (owner, 2026-12-10). %>
+        <%# A required decklist is asked for before check-in, no longer at registration (2026-12-10). %>
         <% if needs_deck %>
           <span data-check-in-needs-deck class="sm:ml-auto max-sm:w-full text-[12px] font-semibold text-warn"><%= t("play.events.check_in_needs_deck") %></span>
         <% else %>
@@ -51,11 +51,11 @@
       <p data-check-in-opens class="text-[12px] text-muted"><%= t("play.events.check_in_opens_at", time: event_time(event, event.check_in_opens_at, :short)) %></p>
     <% end %>
 
-    <%# On a phone the Moxfield deck box folds into one line with a + (owner, 2026-12-10: it took most of the screen),
+    <%# On a phone the Moxfield deck box folds into one line with a + (it took most of the screen),
         as the /my-events tickets (shared/_ticket_deck, .me-deck-*); on a computer a submitted deck folds the same way
-        (data-you-deck, owner on staging 2026-12-17: as on My events), without one the box stays open there. CSS only
+        (data-you-deck: as on My events), without one the box stays open there. CSS only
         (the checkbox). Without the import the deck part is one small field and stays as it is. %>
-    <%# Only once in the event: nothing about decks while on the waiting list (owner, 2026-12-10). %>
+    <%# Only once in the event: nothing about decks while on the waiting list (2026-12-10). %>
     <% if participant.enrolled? %>
     <% fold = "you_deck_fold_#{participant.id}" if Moxfield.enabled? %>
     <%= tag.div class: "flex flex-col gap-2.5", data: { you_deck: (participant.decklist.present? ? "submitted" : "none") } do %>
@@ -63,7 +63,7 @@
         <%= render "shared/deck_line", id: fold, participant: participant, none: t("decks.picker.label"), name_only: true, data: { you_deck_summary: true } %>
       <% end %>
       <div class="<%= "me-deck-body" if fold %>">
-        <%# With the Moxfield import the deck box has its own "Your deck" title, so this one goes (owner, 2026-12-09). %>
+        <%# With the Moxfield import the deck box has its own "Your deck" title, so this one goes (2026-12-09). %>
         <% decklist_title = locked || !Moxfield.enabled? %>
         <% if decklist_title || participant.decklist.blank? %>
           <div class="flex items-center justify-between gap-2 mb-1.5">

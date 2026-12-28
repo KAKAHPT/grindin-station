@@ -8,7 +8,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   setup { build_rankings_world }
 
-  # The owner's design of 2026-12-27: the title, one line, the tabs beside the search, plain lines.
+  # The title, one line, the tabs beside the search, plain lines.
   test "the points tab: the line, tabs, rows and the topbar link" do
     get rankings_path(tab: "points")
 
@@ -106,7 +106,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-how=elo]"
   end
 
-  # Owner, 2026-12-10: the rating help explains cEDH pods only; 1v1 and the other formats are not on yet.
+  # The rating help explains cEDH pods only; 1v1 and the other formats are not on yet.
   test "the rating help does not describe 1v1 or other formats" do
     get rankings_path(tab: "elo")
 
@@ -235,7 +235,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     count
   end
 
-  # Owner, 2026-12-27: a signed-in listed player sees their place, their share of the players and their figure;
+  # A signed-in listed player sees their place, their share of the players and their figure;
   # nobody else's, and nothing when they are not ranked or not signed in.
   test "the viewer's own place, share and points" do
     get rankings_path(tab: "points")

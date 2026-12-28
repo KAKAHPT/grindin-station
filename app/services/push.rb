@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Phone notices (Web Push, owner 2026-12-22): a few of the bell's notices also on the lock screen of the devices a
+# Phone notices (Web Push): a few of the bell's notices also on the lock screen of the devices a
 # person turned them on for (PushSubscription). It starts from the bell rows just written, so it reaches exactly the
 # people the bell does. One secret, VAPID_PRIVATE_KEY; without it nothing of this exists on the site.
 module Push

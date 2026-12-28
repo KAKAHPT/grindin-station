@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-17: a light tap on the picture almost never opened the menu at the first try; a second tap
+# A light tap on the picture almost never opened the menu at the first try; a second tap
 # (or a slower press) did. Safari puts :hover on what a finger touches before it sends the press, and the menu showed
 # on :hover, so the press found the menu "already open" and closed it; the click of a quick tap came within 600 ms and
 # was ignored. A finger's press now goes by the menu's own open mark, never by a hover the touch itself gave, and on a

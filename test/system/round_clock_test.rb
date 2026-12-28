@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The round's time left, only the time (owner, 2026-12-13). Phone: beside the player search, level with it, and on
+# The round's time left, only the time (2026-12-13). Phone: beside the player search, level with it, and on
 # My table; never in the banner. Computer: centred above My table in the banner; never beside the search.
 class RoundClockTest < ApplicationSystemTestCase
   setup do

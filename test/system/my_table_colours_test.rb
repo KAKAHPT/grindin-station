@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# My table (owner, 2026-12-05; new look option A, 2026-12-12): the pods' graphite card, the head (round, state,
+# My table (new look option A, 2026-12-12): the pods' graphite card, the head (round, state,
 # table number) set off by a thin line instead of a band, the Open clock button below it in a lighter grey, and a
 # thin light line around the card.
 class MyTableColoursTest < ApplicationSystemTestCase

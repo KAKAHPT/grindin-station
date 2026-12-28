@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Road to Euro cards fit every screen (owner, 2026-12-16): no sideways scroll, the button inside its card, the
+# The Road to Euro cards fit every screen (2026-12-16): no sideways scroll, the button inside its card, the
 # events table under the cards.
 class OrganizerDashboardRoadTest < ApplicationSystemTestCase
   setup do
@@ -41,7 +41,7 @@ class OrganizerDashboardRoadTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-24: no gold edge on the card and no box round the days, a bare gold figure.
+  # No gold edge on the card and no box round the days, a bare gold figure.
   test "the cards are plain glass, the days a bare gold figure and by hand an amber word" do
     visit organizer_root_path
     assert_selector "[data-road-due]", count: 2

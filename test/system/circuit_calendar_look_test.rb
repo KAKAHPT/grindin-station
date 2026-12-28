@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The circuit's calendar (owner, 2026-12-20): Calendar swaps the list for a month grid moved with ‹ ›, and nothing
+# The circuit's calendar (2026-12-20): Calendar swaps the list for a month grid moved with ‹ ›, and nothing
 # scrolls sideways on a phone.
 class CircuitCalendarLookTest < ApplicationSystemTestCase
   setup do

@@ -2,7 +2,7 @@
 
 # My decks (/decks, 2026-12-09): the player's Moxfield decks, brought over in the background by Moxfield::ImportJob.
 # Free for every signed-in player. Adds and refreshes are limited per player so nobody can fill the site-wide queue;
-# every refusal by a limit counts towards a temporary block (Moxfield::Guard, owner 2026-12-09).
+# every refusal by a limit counts towards a temporary block (Moxfield::Guard).
 class DecksController < ApplicationController
   before_action :refuse_blocked, only: %i[create refresh]
   rate_limit to: Deck::IMPORTS_PER_MINUTE, within: 1.minute, only: %i[create refresh], by: -> { current_user.id },

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module StreamKit
-  # An organizer's request for the kit (owner, 2026-12-24): one at a time, told to the site admins under the bell and
+  # An organizer's request for the kit (2026-12-24): one at a time, told to the site admins under the bell and
   # on the Overview. Giving the kit answers it; "not now" too, and then it may be asked again WAIT days later.
   class Request
     WAIT = 30

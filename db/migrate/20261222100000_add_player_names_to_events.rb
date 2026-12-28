@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# How an event names its players (owner, 2026-12-22): name | discord | both; and when Grindin last asked Discord for a
+# How an event names its players (2026-12-22): name | discord | both; and when Grindin last asked Discord for a
 # linked account's current username.
 class AddPlayerNamesToEvents < ActiveRecord::Migration[8.1]
   def change

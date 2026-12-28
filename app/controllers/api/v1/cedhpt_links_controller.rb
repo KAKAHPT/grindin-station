@@ -2,7 +2,7 @@
 
 module Api
   module V1
-    # cedhpt.com link, cedhpt.com's server side (owner, 2026-12-11; see CedhptLink). No session, cookie or CSRF,
+    # cedhpt.com link, cedhpt.com's server side (see CedhptLink). No session, cookie or CSRF,
     # never cached.
     #   POST   /api/v1/cedhpt_links/claim  {nonce}    → {token, player}  once, within 10 minutes of the confirmation
     #   GET    /api/v1/cedhpt_links/me     (Bearer)   → the linked player's totals and finished events

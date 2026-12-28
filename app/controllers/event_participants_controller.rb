@@ -30,7 +30,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     render layout: "modal"
   end
 
-  # The old player page (a decklist field and Commander / Partner typed by hand) no longer opens (owner, 2026-12-13):
+  # The old player page (a decklist field and Commander / Partner typed by hand) no longer opens (2026-12-13):
   # signing up is the event page's registration card, the deck its You card.
   def new
     redirect_to play_event_path(load_event.slug)
@@ -102,7 +102,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     redirect_to @event, bell_notice: t("flash.notice.waitlist_invite_declined")
   end
 
-  # The invited player's "I can't go" (owner, 2026-12-17): only with an invitation still standing, before the event
+  # The invited player's "I can't go" (2026-12-17): only with an invitation still standing, before the event
   # starts and while the player is not in it.
   def decline_invitation
     @event = load_event
@@ -126,7 +126,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     @event_participant = EventParticipant.new
 
     # Dropped from a /my-events ticket: back to that list, where the ticket now reads Dropped. Told for a few
-    # seconds, never stored (owner, 2026-12-08).
+    # seconds, never stored (2026-12-08).
     canceled = t("flash.bell.registration_canceled", event: @event.name)
     redirect_to back_to(@event), flash: { bell_notice: canceled }
   end
@@ -211,7 +211,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     redirect_to event, alert: registration_errors
   end
 
-  # The deck is given after registering, also when the event requires one (asked before check-in; owner, 2026-12-10).
+  # The deck is given after registering, also when the event requires one (asked before check-in).
   def entry_complete? = terms_accepted? && commander_known?
 
   def save_entry
@@ -219,7 +219,7 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   rescue ActiveRecord::InvalidForeignKey # the picked deck was removed meanwhile, on another device
     redirect_to back_to(@event), alert: t("decks.choice.not_yours")
   else
-    # Told for a few seconds, never stored (owner, 2026-12-08).
+    # Told for a few seconds, never stored (2026-12-08).
     notice = t("flash.bell.decklist_saved", event: @event.name)
     return redirect_to(back_to(@event), flash: { bell_notice: notice }) if saved
 

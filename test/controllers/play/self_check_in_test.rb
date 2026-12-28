@@ -19,7 +19,7 @@ module Play
         get play_event_path(@tournament.slug)
         assert_response :success
         assert_select "[data-you] form[data-check-in] button", text: "Check in"
-        # In the states' row, at its right end (owner, 2026-12-10).
+        # In the states' row, at its right end (2026-12-10).
         assert_select "[data-you] [data-you-states] form[data-check-in].ml-auto"
 
         patch check_in_tournament_event_participants_path(@tournament)
@@ -74,8 +74,8 @@ module Play
       end
     end
 
-    # A required decklist is asked for before check-in, not at registration (owner, 2026-12-10;
-    # test/controllers/deck_after_registration_test.rb).
+    # A required decklist is asked for before check-in, not at registration
+    # (test/controllers/deck_after_registration_test.rb).
     test "registration never asks for the decklist, even when the organizer requires one" do
       travel_to Time.zone.local(2026, 11, 6, 12, 0)
       other = User.create!(name: "Newcomer", email_address: "newcomer-#{SecureRandom.hex(3)}@example.com",

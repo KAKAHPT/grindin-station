@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Circuit page, Next events on a computer (owner, 2026-12-10): the date box has room, the month and weekday sit on one
+# Circuit page, Next events on a computer (2026-12-10): the date box has room, the month and weekday sit on one
 # line under the day instead of breaking onto two lines against it.
 class CircuitNextEventsDateTest < ApplicationSystemTestCase
   setup do

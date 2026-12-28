@@ -23,14 +23,14 @@ module RosterHelper
                     "tracking-[0.02em] whitespace-nowrap #{DESK_CHIP_TONES.fetch(tone)}", &block)
   end
 
-  # A staff member's role, each in its own soft colour (.role-chip, owner 2026-11-29).
+  # A staff member's role, each in its own soft colour (.role-chip).
   def staff_role_chip(role)
     tag.span t("organizer.staff.roles.#{role}"), class: "role-chip", data: { role: role }
   end
 
   # One word of the roster's Desk column, coloured by what it says (.desk-word): done green, missing sand,
   # waiting list blue, dropped red; on the invitations page invited orange, registered faint green. No box behind it
-  # (owner 2026-11-29).
+  # .
   def desk_word(tone, text)
     tag.span text, class: "desk-word", data: { tone: tone }
   end
@@ -54,7 +54,7 @@ module RosterHelper
       return desk_word(:waiting, t("organizer.roster.desk.waitlist", position: participant.waitlist_position))
     end
 
-    # Only what is missing (owner, 2026-12-25): a checked-in player says nothing.
+    # Only what is missing (2026-12-25): a checked-in player says nothing.
     desk_word(:missing, t("organizer.roster.desk.not_checked_in")) unless participant.checked_in?
   end
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Events
-  # "Copy event" (owner, 2026-12-22): a new event form filled in from one of the organizer's own, for a store that runs
+  # "Copy event" (2026-12-22): a new event form filled in from one of the organizer's own, for a store that runs
   # the same event every week. Only settings are copied, never players, rounds, staff or results, nor what belongs to
   # that one event: its state, link, Euro tickets, the request to be featured, a date to be announced.
   module Copy

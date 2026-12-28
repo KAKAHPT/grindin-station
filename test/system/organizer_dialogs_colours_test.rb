@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Organizer pop-ups left the old near-black (owner, 2026-12-05: a light grey body, light fields); since 2026-12-13 they
+# Organizer pop-ups left the old near-black (a light grey body, light fields); since 2026-12-13 they
 # wear the event forms' glass: the card glass, the body without its own ground, the fields dark glass.
 class OrganizerDialogsColoursTest < ApplicationSystemTestCase
   def background(selector)
@@ -22,7 +22,7 @@ class OrganizerDialogsColoursTest < ApplicationSystemTestCase
     assert_equal "rgba(0, 0, 0, 0)", background("[data-modal-body]")
   end
 
-  # Owner, 2026-12-07: a form opened as a whole page (modal_page) kept the near-black body. New circuit, the case
+  # A form opened as a whole page (modal_page) kept the near-black body. New circuit, the case
   # then, wears the event forms' glass since 2026-12-13 (circuit_form_look_test); Add player opened by its address
   # is such a page too.
   test "a form opened as a whole page (Add player) is the same glass" do

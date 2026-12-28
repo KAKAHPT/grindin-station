@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# Changing round on the pairings (owner on a phone, 2026-12-13): Round 4, Round 5, the Top 10… sent the page back to
+# Changing round on the pairings (2026-12-13): Round 4, Round 5, the Top 10… sent the page back to
 # its top. The page is refreshed in place now and the round buttons stay where they were on the screen, as the
-# standings pager does. On a phone the stages are picked from the round button (owner, 2026-12-13); the button
+# standings pager does. On a phone the stages are picked from the round button (2026-12-13); the button
 # stays where it was.
 class PairingsRoundsInPlaceTest < ApplicationSystemTestCase
   setup do

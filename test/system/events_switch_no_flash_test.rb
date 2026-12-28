@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Upcoming · Past on /events must not flash (owner, 2026-12-06, on a phone). It was a full Turbo visit: from the second
+# Upcoming · Past on /events must not flash (on a phone). It was a full Turbo visit: from the second
 # tap Turbo first painted its stored copy of the page at the top, then swapped the whole body (banner art included)
 # and only then scrolled back down. The switch now refreshes the page in place: same body, no frame at the top.
 class EventsSwitchNoFlashTest < ApplicationSystemTestCase
@@ -39,7 +39,7 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
     assert_in_place before
   end
 
-  # Owner, 2026-12-06, on an iPhone: Grid · List still jumped to the top for a frame and came back.
+  # Grid · List still jumped to the top for a frame and came back.
   test "Grid · List refreshes the page in place, without a frame at the top" do
     find("[data-filter-fold-toggle]").click
     page.execute_script("window.scrollTo(0, 0); window.scrollBy(0, document.querySelector('[data-desk-bar]')" \
@@ -57,7 +57,7 @@ class EventsSwitchNoFlashTest < ApplicationSystemTestCase
     assert_in_place before
   end
 
-  # Owner, 2026-12-06, on an iPhone with the filters closed: Upcoming → Past flashed the Filters button light and the
+  # Upcoming → Past flashed the Filters button light and the
   # row twitched. Past adds a hidden "filter" field to the bar's form; it was the form's first child, so the morph
   # shifted every sibling by one: it took the Filters button, the shade and the panel out and turned the hidden
   # submit button (transparent, light text) into the Filters button, whose colours then faded in. With the filters

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Top cut · Commanders · Cards on the Metagame tab (owner, 2026-12-10): they were links to the sections and sent the
+# Top cut · Commanders · Cards on the Metagame tab (2026-12-10): they were links to the sections and sent the
 # page to its bottom when the sections were short. They are tabs now: one panel at a time and the page stays put.
 class MetagameTabsTest < ApplicationSystemTestCase
   setup do
@@ -43,7 +43,7 @@ class MetagameTabsTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner on an iPhone, 2026-12-13: on a phone the three tabs are one button naming the open one, opening the list
+  # On a phone the three tabs are one button naming the open one, opening the list
   # under it, as the pairings' round button. Computers keep the row.
   test "on a phone the tabs are one button that opens the list, and a pick shows that panel" do
     use_phone_viewport(width: 390, height: 844)

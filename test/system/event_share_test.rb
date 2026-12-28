@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# A share button on every event ticket (events, my events) and in the event page's header (owner, 2026-12-05). Since
-# 2026-12-11 (owner) it opens a dialog with a large QR code of the event's link, for a phone's camera, and under it
+# A share button on every event ticket (events, my events) and in the event page's header (2026-12-05). Since
+# 2026-12-11 it opens a dialog with a large QR code of the event's link, for a phone's camera, and under it
 # Share… (the phone's own share sheet) and Copy link.
 class EventShareTest < ApplicationSystemTestCase
   setup do
@@ -69,7 +69,7 @@ class EventShareTest < ApplicationSystemTestCase
     end
   end
 
-  # It followed the title, so it moved with the title's length from page to page (owner, 2026-12-06); in the top-right
+  # It followed the title, so it moved with the title's length from page to page (2026-12-06); in the top-right
   # corner without a circle, as on a ticket, since 2026-12-23.
   test "the header's share button stays in the header's top-right corner on every page of the event" do
     league = League.create!(name: "A league with quite a long name to wrap", state: :registration_open,

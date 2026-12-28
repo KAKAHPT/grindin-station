@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Discord
-  # Keeps the Discord names events show current (owner, 2026-12-22): for the events whose Player names show the
+  # Keeps the Discord names events show current (2026-12-22): for the events whose Player names show the
   # Discord name and that are still on (not finished or canceled, or finished in the last week), asks Discord for the
   # current username of each linked player not checked in the last 12 hours. Hourly, and at once when an organizer
   # picks a Discord choice. Stops at Discord's rate limit or when Discord cannot be reached; the next run goes on.

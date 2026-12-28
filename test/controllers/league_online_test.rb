@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# An online league (owner, 2026-12-17): the organizer marks it online and says how players register (the site, the
+# An online league (2026-12-17): the organizer marks it online and says how players register (the site, the
 # league's Discord server or another way told in the description); the league page and its ticket say Online and
 # show the way in.
 class LeagueOnlineControllerTest < ActionDispatch::IntegrationTest

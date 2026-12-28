@@ -132,7 +132,7 @@ module StreamKit
 
     private
 
-    # The dock speaks English until another language is picked in it (owner, 2026-12-24): never the site's cookie nor
+    # The dock speaks English until another language is picked in it (2026-12-24): never the site's cookie nor
     # ?locale, which an address saved in OBS would bring back every time.
     def switch_locale
       picked = available_locale(params[:language])

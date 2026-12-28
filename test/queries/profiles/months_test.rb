@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Profiles
-  # The bar of events per month (owner, 2026-12-27), the same for a player and a judge.
+  # The bar of events per month (2026-12-27), the same for a player and a judge.
   class MonthsTest < ActiveSupport::TestCase
     test "the 24 months up to the newest event, each with its events, the gold ones first" do
       months = Months.of([[Date.new(2026, 12, 20), false, "Lisbon"], [Date.new(2026, 12, 5), true, "Porto"],

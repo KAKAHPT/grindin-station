@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  # Admin → API (owner, 2026-12-26): whether organizers can ask for a key on the site, who asks, the keys, and making
+  # Admin → API (2026-12-26): whether organizers can ask for a key on the site, who asks, the keys, and making
   # one. A key made here for a name is shown once, in the answer to the press; one for an organizer (their @) is made by
   # them, on Organizer mode → API, and no admin sees it.
   class ApiKeysController < BaseController

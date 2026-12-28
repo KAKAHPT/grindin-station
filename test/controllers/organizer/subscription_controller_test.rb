@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode → My Subscription (owner, 2026-12-10): under Settings, for organizers; a short text for now, the
+  # Organizer mode → My Subscription (2026-12-10): under Settings, for organizers; a short text for now, the
   # plans come later. Players never pay (organizer tiers only).
   class SubscriptionControllerTest < ActionDispatch::IntegrationTest
     def sign_in(user)

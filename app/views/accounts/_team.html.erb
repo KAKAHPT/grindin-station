@@ -1,6 +1,6 @@
 <%# The account's Team card: the current team with its members (leave; the owner removes members and invites by
     handle), or pick an existing team to request a place / create one. Under it, what is pending: requests to
-    accept (owner), invitations received, the player's own request. Locals: user. %>
+    accept, invitations received, the player's own request. Locals: user. %>
 <% url_locale = params[:locale] %>
 <% membership = user.team_membership %>
 <% team = membership&.team %>

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: the player panel on a circuit must come and go smoothly. It slides in, slides out again when
+# The player panel on a circuit must come and go smoothly. It slides in, slides out again when
 # closed (it used to vanish at once), does not slide in a second time when another player is picked while it is open,
 # and scrolling inside it never scrolls the page behind.
 class CircuitPlayerPanelTest < ApplicationSystemTestCase

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Road page's switches change the page in place (owner on staging, 2026-12-16): going from Events to Qualified
+# The Road page's switches change the page in place (2026-12-16): going from Events to Qualified
 # made the floating logo jump back to the start of its float and the footer jump. The head stays the same element
 # (the logo keeps floating), the page stays where it was, and under the tabs there is always at least a screen before
 # the footer, so it is never in sight when a tab is clicked.

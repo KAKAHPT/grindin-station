@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Play
-  # The Metagame tab (owner, 2026-12-10): only for a finished tournament, the champion first; a player's decklist
+  # The Metagame tab (2026-12-10): only for a finished tournament, the champion first; a player's decklist
   # opens in the My decks card views when that list is public.
   class MetagameTest < ActionDispatch::IntegrationTest
     setup do

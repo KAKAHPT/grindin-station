@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Organizer mode → Settings (owner, 2026-12-10): show the alerts on top of the dashboard, on unless turned off, and
+# Organizer mode → Settings (2026-12-10): show the alerts on top of the dashboard, on unless turned off, and
 # the kinds unticked there (new kinds show until someone unticks them).
 class AddOrganizerAlertsToUsers < ActiveRecord::Migration[8.1]
   def change

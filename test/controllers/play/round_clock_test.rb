@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Play
-  # The round's time left, only the time (owner, 2026-12-13): on a computer in the banner, above My table, on every
+  # The round's time left, only the time (2026-12-13): on a computer in the banner, above My table, on every
   # page of the tournament; on a phone on My table and beside the player search (pairings and standings).
   class RoundClockTest < ActionDispatch::IntegrationTest
     setup do

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-24: a Road to Euro tournament says its tickets in one line of the registration card, without the logo:
+# A Road to Euro tournament says its tickets in one line of the registration card, without the logo:
 # "1 Euro ticket · Road to Euro", the tickets in gold, between the count and the button, all on one left edge.
 class RoadEventLineTest < ApplicationSystemTestCase
   LOCALES = %w[en pt es].freeze

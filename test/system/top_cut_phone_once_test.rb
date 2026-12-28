@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-13: a finished tournament's cut showed Top 16 and Finals twice, in the round buttons
+# A finished tournament's cut showed Top 16 and Finals twice, in the round buttons
 # and in the bracket's tabs under the search, with the round's name once more beside them. The owner wants one row,
 # the rounds through to the final: the round buttons name every stage, the bracket has no tabs of its own and the
 # round's name is not repeated under the row on a phone. Computers are unchanged. Since the same day a phone shows one

@@ -11,7 +11,7 @@ module Leagues
     def start(league, by:)
       league.with_lock do
         refuse("not_startable") unless league.registration_open? || league.registration_closed?
-        # Started after its end date it would show "In play" with no table to open (owner on staging, 2026-12-13).
+        # Started after its end date it would show "In play" with no table to open (2026-12-13).
         refuse("ended") if league.past_end?
         move(league, :play, by)
       end

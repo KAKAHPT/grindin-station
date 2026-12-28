@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The red row of a player at a table where a judge gave them a game loss, a match loss or a disqualification (owner,
-# 2026-12-13): public pairings, My table, the Judge Center and the organizer's round page. A warning shows nothing.
+# The red row of a player at a table where a judge gave them a game loss, a match loss or a disqualification
+# (2026-12-13): public pairings, My table, the Judge Center and the organizer's round page. A warning shows nothing.
 # Read once per event and render (also inside live broadcasts): a page of many tables or rounds (the bracket) makes
 # one query.
 module PodPenaltyHelper

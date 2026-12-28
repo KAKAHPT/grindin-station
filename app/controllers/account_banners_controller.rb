@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Save banner, in the account's Adjust banner window (owner, 2026-12-27): the banner and its place on the profile,
+# Save banner, in the account's Adjust banner window (2026-12-27): the banner and its place on the profile,
 # nothing else. The page changes in place, so what is typed in the rest of the account stays typed.
 class AccountBannersController < ApplicationController
   def update

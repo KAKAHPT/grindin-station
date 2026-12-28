@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-15 (mockups public/zz-menus.html, option C): the viewer's menu is two glass cards (their own pages;
+# The viewer's menu is two glass cards (their own pages;
 # then Organizer mode, Admin…) and Log out a small button of its own under them; only the line under the mouse lights
 # up, the open page is not marked.
 class ViewerMenuGlassTest < ApplicationSystemTestCase

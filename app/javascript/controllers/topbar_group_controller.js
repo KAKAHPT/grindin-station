@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The top bar's Euro entry (shared/_topbar_euro_group; owner's option A, 2026-12-16). From 1280 px its menu shows
+// The top bar's Euro entry (shared/_topbar_euro_group). From 1280 px its menu shows
 // under the mouse (data-hover, set here from the mouse's own pointer events, since a browser may say it cannot hover
 // while a mouse is plugged in: a touch laptop in tablet mode, CI's Chrome; plus CSS :hover where it can) and the
 // keyboard's focus (:focus-within); a tap or a pen toggles it here (data-open),

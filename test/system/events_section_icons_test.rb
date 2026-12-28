@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-05: on /events each section title starts with a small drawn symbol in its own colour (Featured a
+# On /events each section title starts with a small drawn symbol in its own colour (Featured a
 # star, Upcoming events an hourglass, Tournaments crossed swords, Leagues a fan of cards), and Featured is white.
 class EventsSectionIconsTest < ApplicationSystemTestCase
   setup do
@@ -25,7 +25,7 @@ class EventsSectionIconsTest < ApplicationSystemTestCase
     assert_not_equal "rgb(255, 255, 255)", colour, "the symbol has its own colour"
   end
 
-  # Owner on a phone, 2026-12-15: the symbols without their square, as on a computer since #495.
+  # The symbols without their square, as on a computer since #495.
   test "on a phone the section symbols stand alone, without a square" do
     use_phone_viewport
     visit events_path

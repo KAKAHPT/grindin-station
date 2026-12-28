@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Admin → Events, Metagame column (owner, 2026-12-16): each cEDH tournament has one switch: off leaves it out of
+# Admin → Events, Metagame column (2026-12-16): each cEDH tournament has one switch: off leaves it out of
 # the site's Metagame page. The ten columns fit a 1440 px screen
 # in every language without scrolling sideways, and the tier menu never shrinks under its text.
 class AdminEventsMetagameTest < ApplicationSystemTestCase

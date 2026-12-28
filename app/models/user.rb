@@ -4,7 +4,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include PictureLimits
 
   VISIBILITIES = %w[public participants private].freeze
-  # Pronouns from a fixed list (owner, 2026-12-12), shown as a tag after the name in standings and tables.
+  # Pronouns from a fixed list (2026-12-12), shown as a tag after the name in standings and tables.
   PRONOUNS = %w[he_him she_her they_them he_they she_they any].freeze
   HANDLE_FORMAT = /\A[a-z0-9-]{3,30}\z/
   AVATAR_TYPES = %w[image/jpeg image/png image/webp].freeze

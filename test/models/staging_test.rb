@@ -23,7 +23,7 @@ class StagingTest < ActiveSupport::TestCase
     with_env("STAGING_PASSWORD" => nil) { assert_equal "", Staging.password }
   end
 
-  # The Stream Kit shows as available soon there too, until its release (owner, 2026-12-25).
+  # The Stream Kit shows as available soon there too, until its release (2026-12-25).
   test "staging turns every module on, but the Stream Kit's release" do
     with_env("GS_STAGING" => "1") do
       Features.settings = nil

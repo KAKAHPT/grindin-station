@@ -7,7 +7,7 @@ module Rankings
   # filters (D6): a filtered leaderboard lists the season rating of the players with a matching contribution.
   # Ratings are kept per play pool (M15 D6): the leaderboard always shows one (multiplayer unless another is asked
   # for); the points and teams tabs default to every format.
-  # Only players with an account are listed (owner's decision, 2026-11-25): a player added by name is a new player
+  # Only players with an account are listed (2026-11-25): a player added by name is a new player
   # in each event, so their points never add up. They still count as opponents in the stored ratings.
   class Board # rubocop:disable Metrics/ClassLength -- filters, options and three tables of one page
     LEADERBOARD_PLAY = "multiplayer"
@@ -22,7 +22,7 @@ module Rankings
     PointsRow = Data.define(:player, :user, :points, :events, :wins, :top_cuts, :conversion, :best)
     EloRow = Data.define(:player, :user, :rating, :change, :peak, :games, :win_pct, :provisional)
     TeamRow = Data.define(:team, :points, :avg_rating, :players, :events, :wins, :top_cuts)
-    # The viewer's own place (owner, 2026-12-10): place out of total and the top share in whole percent (rounded up).
+    # The viewer's own place (2026-12-10): place out of total and the top share in whole percent (rounded up).
     Standing = Data.define(:row, :position, :total, :top)
 
     # The player's best finish: the lowest final position among the matching events. A derived table with one row

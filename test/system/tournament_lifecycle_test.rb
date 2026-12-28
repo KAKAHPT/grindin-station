@@ -111,7 +111,7 @@ class TournamentLifecycleTest < ApplicationSystemTestCase
     visit tournament_path(tournament)
     assert_current_path play_event_path(tournament.slug)
 
-    # No deck on the sign-up: it is given on the You card once registered (owner, 2026-12-10).
+    # No deck on the sign-up: it is given on the You card once registered (2026-12-10).
     assert_no_field "Your decklist"
     find_field(name: "event_participant[accepted_terms]").set(true)
     click_button "Register"

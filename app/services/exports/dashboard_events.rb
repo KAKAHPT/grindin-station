@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Exports
-  # The Organizer mode dashboard's Export (owner, 2026-12-16): one line per event the viewer runs or works, as the
+  # The Organizer mode dashboard's Export (2026-12-16): one line per event the viewer runs or works, as the
   # table shows it: name, kind, start and end (blank while the date is to be announced), place, players entered, the
   # player limit, waiting, state, and the time zone of its start and end. No e-mail.
   class DashboardEvents

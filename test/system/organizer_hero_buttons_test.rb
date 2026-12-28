@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# The buttons on an Organizer mode tournament's and league's banner (owner, 2026-12-13): one Actions button that opens
+# The buttons on an Organizer mode tournament's and league's banner (2026-12-13): one Actions button that opens
 # the options (his pick of "the step and the three dots", but with a button that says Actions): the next step first,
 # then View public page and Open clock, each with its symbol, nothing white. The menu closes on a tap outside,
-# Escape or a pick. The tournament's banner has no figures (owner, 2026-12-24): they stand under it, on the Overview.
+# Escape or a pick. The tournament's banner has no figures (2026-12-24): they stand under it, on the Overview.
 class OrganizerHeroButtonsTest < ApplicationSystemTestCase
   MENU_LOOK = <<~JS
     ((hero) => {

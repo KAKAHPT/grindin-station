@@ -17,7 +17,7 @@ class PublicListsTest < ActionDispatch::IntegrationTest
     assert_select "[data-upcoming-event=?] a[data-ticket-hit][href=?]", league.slug, league_path(league.slug)
     assert_select "[data-upcoming-event] a[data-register]", count: 0
     assert_select "[data-list-filter] a.seg-on", text: "Upcoming"
-    # The head: the title and the switch, no banner of cards (owner, 2026-12-27).
+    # The head: the title and the switch, no banner of cards (2026-12-27).
     assert_select "header[data-list-header] h1", text: "Events"
     assert_select "[data-list-header] [data-list-filter]"
     assert_select "[data-list-header] img", 0
@@ -98,7 +98,7 @@ class PublicListsTest < ActionDispatch::IntegrationTest
   end
 
   # Every page ends with the full site footer (issue #262), not a short line of its own; Organizer mode too since
-  # 2026-12-05 (owner: it had no footer).
+  # 2026-12-05 (it had no footer).
   test "the profile, the account page, the lists and Organizer mode end with the full site footer" do
     post session_path, params: { session: { email_address: users(:organizer_user).email_address,
                                             password: "password123" } }
@@ -121,7 +121,7 @@ class PublicListsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "header[data-list-header] h1", text: "Circuits"
-    assert_select "[data-list-header] p", 0 # only the title (owner, 2026-12-25)
+    assert_select "[data-list-header] p", 0 # only the title (2026-12-25)
     assert_select "[data-list-header] [data-list-filter]", 0
   end
 end

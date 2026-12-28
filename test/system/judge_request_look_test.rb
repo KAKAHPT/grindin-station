@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The judge request in the new look (owner on staging, 2026-12-16: the form where people ask to be a judge must wear
+# The judge request in the new look (the form where people ask to be a judge must wear
 # the new colours and layout too). The form is a page like the account (no pop-up frame with an empty band around
 # it), the same with its errors; the account's Judge card says where the request stands in a coloured word: waiting
 # in amber, not approved in red, a judge's verified date in green.

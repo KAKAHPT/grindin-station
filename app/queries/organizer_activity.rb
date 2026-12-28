@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# What happened in the events someone runs or works, over the last day (owner, 2026-12-13, Organizer mode's
+# What happened in the events someone runs or works, over the last day (Organizer mode's
 # dashboard): registrations, the waiting list, drops (one line per event with the count and the latest time), rounds
 # started and closed, tables reported per round; newest first, SHOWN at most. Read only,
 # from the events' own rows: nothing is stored for it. A league's games are its one game round, so its rounds are not

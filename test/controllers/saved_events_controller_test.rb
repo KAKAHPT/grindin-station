@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-09: a save button on events; saved ones go to the Saved tab of /my-events.
+# A save button on events; saved ones go to the Saved tab of /my-events.
 class SavedEventsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @user = users(:player_one)

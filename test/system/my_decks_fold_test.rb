@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-10: on My decks a ready deck's buttons (View cards, Refresh, Open on Moxfield, Remove) fold behind a
+# On My decks a ready deck's buttons (View cards, Refresh, Open on Moxfield, Remove) fold behind a
 # + beside its name, as the + elsewhere; the + turns into a - while they show. A deck that failed keeps its
 # buttons in sight: it needs one.
 class MyDecksFoldTest < ApplicationSystemTestCase

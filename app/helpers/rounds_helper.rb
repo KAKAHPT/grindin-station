@@ -5,7 +5,7 @@ module RoundsHelper
 
   # Initial text of a round clock, so it is never blank before the JS takes over (controllers/clock_face.js draws the
   # same): mm:ss remaining of the round's length in seconds, then "Extra time 04:59" while a table has some (extra,
-  # in seconds) and "Overtime 00:01" counting up (owner, 2026-12-28: only a sign, nothing stops). An untimed round
+  # in seconds) and "Overtime 00:01" counting up (only a sign, nothing stops). An untimed round
   # (nil seconds) shows the time played.
   def clock_text(started_at, seconds, extra: 0)
     phase, shown = clock_phase(started_at, seconds, extra: extra)

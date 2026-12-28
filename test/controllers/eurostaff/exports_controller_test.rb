@@ -4,7 +4,7 @@ require "test_helper"
 require "csv"
 
 module Eurostaff
-  # Owner, 2026-12-11: export the qualified players and the tickets as CSV, each TO within their own reach.
+  # Export the qualified players and the tickets as CSV, each TO within their own reach.
   class ExportsControllerTest < ActionDispatch::IntegrationTest
     include EuroTickets
 

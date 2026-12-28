@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The viewer's menu and the bell's pop-up never show together (owner, 2026-12-05): on an iPhone a tap on the picture
+# The viewer's menu and the bell's pop-up never show together (2026-12-05): on an iPhone a tap on the picture
 # focuses it (its menu opens on focus) and a tap on the bell leaves that focus in place, so both stayed open. Opening
 # the notifications closes the menu; opening the menu closes the notifications.
 class TopbarOnePopupTest < ApplicationSystemTestCase

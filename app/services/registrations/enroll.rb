@@ -42,14 +42,14 @@ module Registrations
     private_class_method :guard!
 
     # Self-registration only while the organizer keeps it open (closing registrations must stick) and, with an
-    # opening time, from that time on (owner, 2026-12-17).
+    # opening time, from that time on (2026-12-17).
     def self.guard_open!(event)
       raise NotYetOpen if event.registration_waiting?
       raise Closed unless event.accepts_registrations?
     end
     private_class_method :guard_open!
 
-    # A judge never plays the event they judge (owner, 2026-12-09).
+    # A judge never plays the event they judge (2026-12-09).
     def self.judge_of?(event, player) = EventStaff.judges.exists?(event: event, user_id: player.user_id)
     private_class_method :judge_of?
   end

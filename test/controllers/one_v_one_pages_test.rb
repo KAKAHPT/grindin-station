@@ -88,7 +88,7 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
 
     get organizer_tournament_event_participants_path(@t)
     assert_response :success
-    # The organizer roster keeps the movement arrows; the public standings do not (owner, 2026-12-05).
+    # The organizer roster keeps the movement arrows; the public standings do not (2026-12-05).
     assert_equal(ONE_V_ONE_COLUMNS.dup.insert(1, "Movement since the last round"),
                  css_select("thead th").map { |th| th.text.strip })
     assert_select "tbody span[role=img]", 0

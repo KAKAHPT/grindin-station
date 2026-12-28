@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Inside an event, in Organizer mode (owner, 2026-12-23): the Overview has no boxes at all, and the roster's figures,
+# Inside an event, in Organizer mode (2026-12-23): the Overview has no boxes at all, and the roster's figures,
 # search and buttons stand on the page, over the only box left, the table's. On a phone nothing passes the edge.
 class OrganizerEventNoBoxesTest < ApplicationSystemTestCase
   SCREENS = [[390, 844], [360, 740], [768, 1024], [1280, 900]].freeze
@@ -51,7 +51,7 @@ class OrganizerEventNoBoxesTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-24: the banner's text stood 16 px to the right of the page's.
+  # The banner's text stood 16 px to the right of the page's.
   test "on a computer the banner's text and the page under it start on one line" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     visit organizer_tournament_path(@event)

@@ -1,8 +1,7 @@
 <%# The decklist part of a /my-events ticket: the box to give or change the deck, saved on the tournament entry or on
-    the league registration. A submitted deck folds into one line with a + that turns into a - when open (owner,
-    2026-12-09 on phones: the open box made the tickets hard to tell apart; 2026-12-10 on computers too). With always
+    the league registration. A submitted deck folds into one line with a + that turns into a - when open (2026-12-09 on phones: the open box made the tickets hard to tell apart; 2026-12-10 on computers too). With always
     (a running league's live card, every screen) the line is always there, "Decklist (optional)" without a deck: a
-    league never asks for one (owner, 2026-12-09). CSS only
+    league never asks for one (2026-12-09). CSS only
     (the checkbox). Locals: event, participant; optional always. %>
 <% always = local_assigns.fetch(:always, false) %>
 <% submitted = participant.decklist.present? %>
@@ -16,7 +15,7 @@
                 method: :patch, data: { my_decklist_form: true }, class: "flex flex-col gap-1.5 #{'me-deck-body' if folded}" do |f| %>
     <%= hidden_field_tag :from, "my_events", id: nil %>
     <% if Moxfield.enabled? %>
-      <%# The deck box has its own title (Your deck): no second "Add decklist" over it (owner, 2026-12-09). %>
+      <%# The deck box has its own title (Your deck): no second "Add decklist" over it (2026-12-09). %>
       <%= render "decks/picker", form: f, participant: participant, event: event, compact: true %>
       <%= f.button t("play.events.save"), class: button_classes(:primary, "self-center", size: :sm) %>
     <% else %>

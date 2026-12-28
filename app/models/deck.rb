@@ -12,7 +12,7 @@ class Deck < ApplicationRecord
   STUCK_AFTER = 10.minutes
   # New imports a player may start in a minute (My decks and registration boxes alike).
   IMPORTS_PER_MINUTE = 10
-  # Decks a player may have waiting for Moxfield at once, so nobody fills the site's one queue (owner, 2026-12-09).
+  # Decks a player may have waiting for Moxfield at once, so nobody fills the site's one queue (2026-12-09).
   MAX_WAITING = 3
 
   belongs_to :user

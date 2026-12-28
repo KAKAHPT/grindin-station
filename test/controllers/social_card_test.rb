@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The card a pasted link turns into on Discord, WhatsApp and the social networks (owner, 2026-12-21: a league's link
+# The card a pasted link turns into on Discord, WhatsApp and the social networks (a league's link
 # showed no picture). Every page has one; an event's page shows its own banner, name and "date · place · format", a
 # circuit's its banner, and anything without a picture the site's own (og.jpg).
 class SocialCardTest < ActionDispatch::IntegrationTest

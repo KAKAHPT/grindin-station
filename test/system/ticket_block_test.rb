@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 class TicketBlockTest < ApplicationSystemTestCase
-  # Owner, 2026-12-13: the organizer, the city and the date read as one block (their symbols on one left edge, evenly
+  # The organizer, the city and the date read as one block (their symbols on one left edge, evenly
   # spaced); the players end the date's line. Since 2026-12-23 the save mark is on the cover, left of share: the bare
   # bookmark, no ring; and the players' number is about as large as the limit after it, bold and white.
   test "organizer, city and date are one block; the players end the date's line; the bare bookmark is beside share" do
@@ -34,7 +34,7 @@ class TicketBlockTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1280, 960)
   end
 
-  # Owner, 2026-12-23: share lost its circle, so both are the symbol alone, the same size and a little see-through.
+  # Share lost its circle, so both are the symbol alone, the same size and a little see-through.
   test "save and share on the cover are the same kind of bare symbol" do
     visit events_path(view: "grid")
     assert_selector ".lp-evr-cov .share-btn"
@@ -46,7 +46,7 @@ class TicketBlockTest < ApplicationSystemTestCase
     assert_equal [["rgba(0, 0, 0, 0)", "0px", "rgba(255, 255, 255, 0.72)", 20]], looks.uniq
   end
 
-  # Owner, 2026-12-13: the open registration in gold; the viewer's Registered, amber then, in
+  # The open registration in gold; the viewer's Registered, amber then, in
   # the green of a circuit's Running since 2026-12-23.
   test "an open registration reads in gold and Registered in light green on the ticket" do
     open_event = events(:medium_tournament) # registration open

@@ -18,7 +18,7 @@ module Posts
     def self.pause! = SiteSetting.set(PAUSE_KEY, true)
     def self.resume! = SiteSetting.set(PAUSE_KEY, false)
 
-    # Whether people may write on the feed (owner, 2026-12-12): off until an admin turns it on, and while off nobody
+    # Whether people may write on the feed (2026-12-12): off until an admin turns it on, and while off nobody
     # posts, organizers and admins included; the automatic result posts go on.
     def self.posting? = SiteSetting.on?(POSTING_KEY)
     def self.allow_posting! = SiteSetting.set(POSTING_KEY, true)

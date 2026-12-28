@@ -1,7 +1,7 @@
 <%# A modal-style page (sign in, sign up, new/edit forms) opened as a full page: the modal card inside the application layout. %>
 <% content_for :page_content do %>
   <div class="col-span-full mx-auto w-full max-w-xl py-8 font-body text-ink">
-    <%# The same marks as the modal layout, so a form opened as a page wears the pop-ups' greys (owner, 2026-12-07). %>
+    <%# The same marks as the modal layout, so a form opened as a page wears the pop-ups' greys (2026-12-07). %>
     <%# A form that asks for the event forms' glass (content_for :event_form, e.g. the circuit's) wears it here too. %>
     <%= tag.div class: "bg-surface border border-line rounded-2xl shadow-card overflow-hidden",
                 data: { modal_card: true, event_form: content_for?(:event_form) || nil } do %>

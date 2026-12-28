@@ -16,7 +16,7 @@ module Profiles
       assert_equal 67, summary.conversion_rate
     end
 
-    # The profile's three figures (owner, 2026-12-27): a final is a cut that reached the last table, first to fourth in
+    # The profile's three figures (2026-12-27): a final is a cut that reached the last table, first to fourth in
     # tables of four and the last two in 1v1; a win from the cut is one of them.
     test "finals: the cuts that ended in the top 4, or in the top 2 of a 1v1" do
       duel = Struct.new(:one_v_one?).new(true)
@@ -54,7 +54,7 @@ module Profiles
                    Summary.call(rows).commanders
     end
 
-    # The profile's commanders show each one's win rate (owner, 2026-12-16): its games won over its games played.
+    # The profile's commanders show each one's win rate (2026-12-16): its games won over its games played.
     test "commander win rates: wins over games of the events played with it, nil without a game" do
       rows = [row(commander: "Kinnan", wins: 2, losses: 1), row(commander: "Kinnan", wins: 0, losses: 3, draws: 1),
               row(commander: "Tymna", wins: 0, losses: 0, draws: 0), row(wins: 5, losses: 0)]

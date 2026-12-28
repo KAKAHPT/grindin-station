@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Featured needs a site admin (owner, 2026-12-11): the organizer's tick is a request; the event joins the Featured
+# Featured needs a site admin (2026-12-11): the organizer's tick is a request; the event joins the Featured
 # strip only once an admin approves it.
 class FeaturedApprovalTest < ActionDispatch::IntegrationTest
   setup do

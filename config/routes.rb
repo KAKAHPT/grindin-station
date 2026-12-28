@@ -81,7 +81,7 @@ Rails.application.routes.draw do
     resources :team_memberships, only: %i[create update destroy]
   end
   delete "/account/identities/:id" => "accounts#unlink_identity", as: :unlink_identity
-  # cedhpt.com link (owner, 2026-12-11): confirm page, confirm, unlink from /account (see CedhptLink).
+  # cedhpt.com link (2026-12-11): confirm page, confirm, unlink from /account (see CedhptLink).
   get "/link/cedhpt", to: "cedhpt_links#show", as: :cedhpt_link
   post "/link/cedhpt", to: "cedhpt_links#create"
   delete "/account/cedhpt_link", to: "cedhpt_links#destroy", as: :account_cedhpt_link
@@ -158,7 +158,7 @@ Rails.application.routes.draw do
     end
   end
 
-  # The share dialog's QR code of a page of this site (owner, 2026-12-11).
+  # The share dialog's QR code of a page of this site (2026-12-11).
   get "/share/qr", to: "share_qr#show", as: :share_qr
   get "/t/:slug", to: "play/events#show", as: :play_event
   get "/t/:slug/calendar.ics", to: "event_calendars#tournament", as: :play_calendar, format: false
@@ -233,7 +233,7 @@ Rails.application.routes.draw do
 
   get "/events/upcoming", to: "events#upcoming", as: :upcoming_events
   resources :events, only: %i[index] do
-    # Saved events (owner, 2026-12-09): POST saves, DELETE unsaves.
+    # Saved events (2026-12-09): POST saves, DELETE unsaves.
     resource :save, only: %i[create destroy], controller: "saved_events"
   end
   get "/my-events", to: "my_events#index", as: :my_events
@@ -501,7 +501,7 @@ Rails.application.routes.draw do
         resources :messages, only: :create, controller: "event_messages"
         resources :decklists, only: :show
         resources :collaborations, only: %i[create destroy], controller: "event_collaborations"
-        # A player's sheet on the Players tab and their suspension from tables (owner, 2026-12-21).
+        # A player's sheet on the Players tab and their suspension from tables (2026-12-21).
         resources :players, only: :show, controller: "league_players" do
           patch :suspension, to: "league_players#suspend"
           delete :suspension, to: "league_players#lift"
@@ -555,7 +555,7 @@ Rails.application.routes.draw do
         # Add existing event (create) and Remove from circuit (destroy): the organizer's own events.
         resources :events, only: %i[create destroy], controller: "circuit_events"
         resources :tournaments, only: %i[new create]
-        # The circuit's final (owner, 2026-12-17): Invite N, Take out a player (player_id), Put back.
+        # The circuit's final (2026-12-17): Invite N, Take out a player (player_id), Put back.
         post "final/invitations", to: "circuit_finals#invite", as: :final_invitations
         post "final/removals", to: "circuit_finals#remove", as: :final_removals
         delete "final/removals/:player_id", to: "circuit_finals#put_back", as: :final_removal

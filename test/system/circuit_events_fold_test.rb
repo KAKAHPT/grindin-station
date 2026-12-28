@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: the circuit page's events hide behind See all events on phones and computers; the top bar's
+# The circuit page's events hide behind See all events on phones and computers; the top bar's
 # Sign in is white with black text on a phone.
 class CircuitEventsFoldTest < ApplicationSystemTestCase
   setup do

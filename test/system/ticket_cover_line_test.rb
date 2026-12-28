@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: a very thin grey line runs round the top of an event ticket, the part with the banner (top and
+# A very thin grey line runs round the top of an event ticket, the part with the banner (top and
 # sides, not under it), to lift it a little; phones and computers alike.
 class TicketCoverLineTest < ApplicationSystemTestCase
   test "the banner part of a ticket has a thin grey line on top and at the sides, none below" do

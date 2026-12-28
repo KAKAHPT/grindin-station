@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The organizers line on the public circuit page (owner, 2026-12-20): above the circuit's info, the host's and the
+# The organizers line on the public circuit page (2026-12-20): above the circuit's info, the host's and the
 # partners' logos with See all, which opens each one beside its role, name and profile link. No partner, no line.
 class CircuitPartnersTest < ActionDispatch::IntegrationTest
   setup do

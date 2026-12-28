@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode's entrance (owner, 2026-12-16 and 2026-12-23): Create and the view switch, the counts, the notices
+  # Organizer mode's entrance (2026-12-16 and 2026-12-23): Create and the view switch, the counts, the notices
   # bar, the events still to come in one compact table (the next five, then See all; each row to its own organizer
   # page, the next step in its ⋯ menu), the finished ones behind Archived, and the circuits.
   class DashboardTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength

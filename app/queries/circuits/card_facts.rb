@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Circuits
-  # What a circuit card shows besides its counts (owner's option B, 2026-12-17), for a whole list of circuits over the
+  # What a circuit card shows besides its counts (2026-12-17), for a whole list of circuits over the
   # events that list shows: the state from the period (upcoming, running, over), the first of the standings, the next
   # event still to play and the Road to Euro tickets of the circuit's listed qualifiers; for a circuit ending in a
   # final (2026-12-17) the final when listed and its winner once played. Four queries for the list, two more only when

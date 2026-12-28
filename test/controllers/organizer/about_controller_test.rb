@@ -69,7 +69,7 @@ module Organizer
       assert_not_equal 200, response.status
     end
 
-    # Owner, 2026-12-11: listed by default; the organizer chooses to hide from the organizers list.
+    # Listed by default; the organizer chooses to hide from the organizers list.
     test "the form has the list choice, ticked by default; unticking hides the organizer, ticking lists again" do
       get edit_organizer_about_path
       assert_select "input[type=checkbox][name='event_organizer[listed]'][checked]"

@@ -39,7 +39,7 @@ module Play
       assert_select "[data-standings-no-match]"
     end
 
-    # The row is lighter; no "You" chip since 2026-12-14 (owner: it only took the name's room).
+    # The row is lighter; no "You" chip since 2026-12-14 (it only took the name's room).
     test "a signed-in player's row is highlighted, without a You chip; there are no seats" do
       me = @tournament.event_participants.order(:created_at).first
       me.player.user.update!(password: "password123")
@@ -117,7 +117,7 @@ module Play
         end
       end
 
-      # The public table is Rank, Player, Pts, Win %, ... (owner, 2026-12-05): no movement column.
+      # The public table is Rank, Player, Pts, Win %, ... (2026-12-05): no movement column.
       get play_standings_path(@tournament.slug)
       assert_select "[data-movement]", count: 0
       get tournament_event_participants_path(@tournament), headers: { "Turbo-Frame" => "modal" }
@@ -142,7 +142,7 @@ module Play
       assert_select "[role=tooltip]", text: I18n.t("standings.help.beaten"), count: 0
       assert_select "[role=tooltip]", text: I18n.t("standings.help.unique"), count: 0
       assert_select "thead th", text: /\A\s*OWP\s*\z/
-      # No W-L-D column in a multiplayer table (owner, 2026-12-05): Pts, Win %, OWP and the phone's "+" (no movement
+      # No W-L-D column in a multiplayer table (2026-12-05): Pts, Win %, OWP and the phone's "+" (no movement
       # cell while no row has moved).
       assert_select "thead th", text: /\A\s*#{I18n.t('standings.columns.wld')}\s*\z/, count: 0
       assert_select "#tooltip-wld", count: 0

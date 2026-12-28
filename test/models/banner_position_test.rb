@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Where the banner sits on the profile (owner, 2026-12-27): what the browser sends is checked, a place belongs to one
+# Where the banner sits on the profile (2026-12-27): what the browser sends is checked, a place belongs to one
 # picture, and a screen nobody set has none.
 class BannerPositionTest < ActiveSupport::TestCase
   PLACE = { "ratio" => 1.7778, "wide" => { "x" => 0.5, "y" => 0.61, "zoom" => 1 } }.freeze

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-21: in the /events List the rows sat inside one big box. Now each row is its own small box
+# In the /events List the rows sat inside one big box. Now each row is its own small box
 # with room between them, and a Road to Euro qualifier's row shows the Euro mark: in its cover's top-left corner on a
 # phone, as the ticket does, and beside the event's name on a computer.
 class EventsListBoxesTest < ApplicationSystemTestCase
@@ -46,7 +46,7 @@ class EventsListBoxesTest < ApplicationSystemTestCase
       assert_not_includes ["rgba(0, 0, 0, 0)", "transparent"], look["rowGround"]
       assert_operator look["gap"], :>=, 8
       assert_equal 1, look["marksSeen"], look.inspect
-      # A phone: in the cover's top-left corner; a computer: beside the name, level with it (owner, the same evening:
+      # A phone: in the cover's top-left corner; a computer: beside the name, level with it (the same evening:
       # on the small cover it could hardly be seen).
       assert look[width < 900 ? "markInCorner" : "markByName"], look.inspect
     end

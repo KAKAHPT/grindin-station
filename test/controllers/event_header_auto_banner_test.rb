@@ -3,7 +3,7 @@
 require "test_helper"
 
 # An event without a cover shows the banner the site draws (the mosaic of card arts), never one lone stock art:
-# on its page's header and in the Featured strip (owner, 2026-12-11).
+# on its page's header and in the Featured strip (2026-12-11).
 class EventHeaderAutoBannerTest < ActionDispatch::IntegrationTest
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),

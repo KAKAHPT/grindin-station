@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# An event ticket looks the same wherever it is (owner, 2026-12-23: a circuit's events still had the old lighter grey
+# An event ticket looks the same wherever it is (a circuit's events still had the old lighter grey
 # and larger tickets), with the smaller text picked the same day.
 class TicketsSameEverywhereTest < ApplicationSystemTestCase
   LOOK = <<~JS
@@ -37,7 +37,7 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
       looks = places(width).index_with { |place| look(place) }
       widths = looks.transform_values { |seen| seen.delete("width") }
       assert_operator widths.values.minmax.reduce(:-).abs, :<=, 30, widths.inspect
-      # Only the organizer's own page leaves their name out of the ticket (owner, 2026-12-27).
+      # Only the organizer's own page leaves their name out of the ticket (2026-12-27).
       own = looks[own_page]
       own["text"][2] = TEXT[2] if own && own["text"][2].nil?
       expected = looks.values.first
@@ -46,7 +46,7 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
     end
   end
 
-  test "the name, its line, the organizer, the city and the date start on one line (owner, 2026-12-24)" do
+  test "the name, its line, the organizer, the city and the date start on one line" do
     use_phone_viewport
     sign_in_as @player
     lines = [".lp-evr-t", ".lp-evr-m", ".lp-evr-org", "[data-ticket-city]", "[data-ticket-date]"]

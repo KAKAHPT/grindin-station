@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  # The holders card on a Road to Euro qualifier's Settings tab (owner, 2026-12-16): the event's organizers pick who
+  # The holders card on a Road to Euro qualifier's Settings tab (2026-12-16): the event's organizers pick who
   # got each ticket. Behind the road module (route constraint).
   class RoadTicketsController < OrganizerController
     allow_roles :organizer

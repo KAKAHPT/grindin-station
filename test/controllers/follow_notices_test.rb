@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Following an organizer, as the person sees it (owner, 2026-12-22): what the button promises and the notices.
+# Following an organizer, as the person sees it (2026-12-22): what the button promises and the notices.
 class FollowNoticesTest < ActionDispatch::IntegrationTest
   include Collaborators
 

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# What happened's short time (owner's dashboard, 2026-12-13): "less than a minute ago" squeezed the line on a phone.
+# What happened's short time: "less than a minute ago" squeezed the line on a phone.
 class ActivityAgoTest < ActionView::TestCase
   include OrganizerDashboardHelper
 

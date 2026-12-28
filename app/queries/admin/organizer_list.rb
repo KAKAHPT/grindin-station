@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  # The organizers of /admin/organizers with what tells who uses the account (owner, 2026-12-26): their events, the last
+  # The organizers of /admin/organizers with what tells who uses the account (2026-12-26): their events, the last
   # one, the last sign-in, and what they wrote when they asked. A few queries for the whole page. show: "active" (with
   # access), "no_events" (with access, and no event of their own or organized with another), "removed".
   class OrganizerList

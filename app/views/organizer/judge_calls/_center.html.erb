@@ -11,7 +11,7 @@
 <div class="col-span-full grid grid-cols-1 gap-4" data-judge-center>
   <%# A table on extra time whose time is up: a red note here, the moment it happens, as wide as a table card.
       Its × closes it in this browser until the table gets more time (the key carries the end time). Over
-      everything on wide screens, so the three titles keep one height (owner, 2026-12-24); on phones under the buttons. %>
+      everything on wide screens, so the three titles keep one height (2026-12-24); on phones under the buttons. %>
   <% timed = on ? extra_pods.filter_map { |pod| [pod, desk.ends_at(pod)] if desk.ends_at(pod) } : [] %>
   <% if timed.any? %>
     <div class="grid gap-x-3 sm:grid-cols-2 xl:grid-cols-3" data-judge-time-ups>
@@ -30,8 +30,7 @@
 
   <div class="relative gap-4 max-lg:contents lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
   <div class="grid gap-4 min-w-0 max-lg:contents">
-    <%# The buttons together at the left, the search at the right end of the same line on wide screens (owner,
-        2026-12-24). %>
+    <%# The buttons together at the left, the search at the right end of the same line on wide screens (2026-12-24). %>
     <div class="flex flex-wrap gap-2 max-lg:-order-1" data-judge-message>
       <%# A table that called without pressing the button: a judge opens the call here. %>
       <% if on && pods.any? %>
@@ -63,7 +62,7 @@
       </p>
     <% end %>
 
-    <%# Waiting and A judge is there side by side from lg up (owner, 2026-12-13: no wide empty middle), each a
+    <%# Waiting and A judge is there side by side from lg up (no wide empty middle), each a
         column of calls; with nobody at a table that column says so, on computers only. %>
     <div class="grid gap-4 lg:grid-cols-2 lg:items-start" data-judge-calls>
     <section class="min-w-0" data-judge-waiting>
@@ -72,7 +71,7 @@
         <% if waiting.any? %><span class="tabular text-danger" data-judge-waiting-count><%= waiting.size %></span><% end %>
       </h2>
       <%# grid-cols-1: one column as wide as the screen. An automatic column grew to a card's longest line (a long
-          commander) and ran past an iPhone's edge (owner, 2026-12-14). %>
+          commander) and ran past an iPhone's edge (2026-12-14). %>
       <% if waiting.any? %>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <% waiting.each.with_index(1) do |call, position| %>
@@ -162,7 +161,7 @@
 
   <section class="min-w-0 lg:col-start-1 lg:row-start-2" data-judge-tables data-controller="pod-filter" data-pod-filter-cards-value="[data-judge-table]">
     <% if on && pods.any? %>
-      <%# Search a player's name or a table number: only the matching tables stay (owner, 2026-12-05). From
+      <%# Search a player's name or a table number: only the matching tables stay (2026-12-05). From
           xl up it stands on the buttons' line, at the end of the tables' column (17rem + the gap from the edge). %>
       <label class="mb-3 flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3 text-muted sm:w-80 xl:absolute xl:end-72 xl:top-0 xl:mb-0 xl:h-8">
         <svg aria-hidden="true" class="size-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -172,7 +171,7 @@
                data-judge-search data-pod-filter-target="input" data-action="input->pod-filter#filter">
       </label>
       <h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= league ? t("organizer.judge_calls.tables_in_play") : t("organizer.judge_calls.tables", number: pods.first.round.number) %></h2>
-      <%# As many columns as fit, never an empty column (owner, 2026-12-13). %>
+      <%# As many columns as fit, never an empty column (2026-12-13). %>
       <div class="grid gap-3 jt-grid" data-judge-table-grid>
         <% pods.each do |pod| %>
           <%# Ids keep each card (and an open ⋯ menu in it) with its own table when a live refresh moves the grid. %>

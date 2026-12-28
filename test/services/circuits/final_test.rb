@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# What the organizer does with a circuit's final (owner, 2026-12-17): invite the seats, take a player out, put them
+# What the organizer does with a circuit's final (2026-12-17): invite the seats, take a player out, put them
 # back. Everything sent is an ordinary invitation of the final tournament.
 module Circuits
   class FinalTest < ActiveSupport::TestCase

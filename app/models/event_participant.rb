@@ -40,7 +40,7 @@ class EventParticipant < ApplicationRecord
   scope :playing, -> { where(dropped: false) }
   # Playing and holding a place: counted against the cap and paired.
   scope :enrolled, -> { playing.where(waitlisted: false) }
-  # The players an event has, for every page that says how many (owner, 2026-12-22): never the waiting list, nor a
+  # The players an event has, for every page that says how many (2026-12-22): never the waiting list, nor a
   # no-show; whoever played and dropped counts again once the event is finished (they have a final place).
   scope :counted, lambda {
     where(waitlisted: false)
@@ -67,7 +67,7 @@ class EventParticipant < ApplicationRecord
   attribute :accepted_terms, :boolean, default: false
   validates :player_id, uniqueness: { scope: :event_id, message: :taken_in_event }, allow_nil: true
   validates :drop_reason, inclusion: { in: DROP_REASONS }, allow_nil: true
-  # A decklist is a Moxfield deck link, nothing else (owner, 2026-12-06); checked only when it changes, so entries
+  # A decklist is a Moxfield deck link, nothing else (2026-12-06); checked only when it changes, so entries
   # from before the rule (other sites, commander names) keep working. Stored as https:// and the deck's own
   # address, without what a shared link carries after it.
   MOXFIELD_DECK = %r{\A(?:https?://)?((?:www\.)?moxfield\.com/decks/[A-Za-z0-9_-]{1,64})/?(?:\?\S*)?\z}i
@@ -102,7 +102,7 @@ class EventParticipant < ApplicationRecord
   end
 
   validate :guest_name_free, on: :create
-  # A judge never plays the event they judge (owner, 2026-12-09); checked when the entry is made, so an old overlap
+  # A judge never plays the event they judge (2026-12-09); checked when the entry is made, so an old overlap
   # never blocks a running event.
   validate :not_judging_this_event, on: :create
 
@@ -157,16 +157,16 @@ class EventParticipant < ApplicationRecord
   # { event id => its players } (#counted) for a list of events, in one query.
   def self.counts(event_ids) = counted.where(event_id: event_ids).group(:event_id).count
 
-  # Kept from opening or joining league tables until suspended_until (Leagues::Suspend, owner 2026-12-21).
+  # Kept from opening or joining league tables until suspended_until (Leagues::Suspend).
   def suspended?(at = Time.current)
     suspended_until.present? && suspended_until > at
   end
 
-  # The event requires a decklist and this entry has none yet: check-in waits for it (owner, 2026-12-10; it was
+  # The event requires a decklist and this entry has none yet: check-in waits for it (it was
   # asked for at registration, before the deck box moved after it).
   def check_in_needs_deck? = event.decklist_required && decklist.blank?
 
-  # Check-in is open in this tournament and the player has not checked in (the check-in prompt, owner 2026-12-13).
+  # Check-in is open in this tournament and the player has not checked in (the check-in prompt).
   def check_in_waiting?(on = event) = on.is_a?(Tournament) && enrolled? && !checked_in? && on.check_in_open?
 
   # Ids of those entries knocked out (a standing Eliminated), in one query.
@@ -180,7 +180,7 @@ class EventParticipant < ApplicationRecord
     all_results.exists?(type: "Eliminated", superseded_by_id: nil)
   end
 
-  # "My table" is for a player still in a running event (owner, 2026-12-10): not on the waiting list, not dropped,
+  # "My table" is for a player still in a running event (2026-12-10): not on the waiting list, not dropped,
   # not knocked out, and the event not finished. The button shows only then, and only then does the page open.
   # In the cut a reported winner knocks the others out at once: until their table's round closes the page stays open, or
   # nobody could contest the result or call a judge there.

@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# A game loss shows by itself on every open page, and it never takes away what someone else is doing there (owner,
-# 2026-12-13: many people work at once; nobody loses a pop-up, a text or anything else). Several browsers at once: a
+# A game loss shows by itself on every open page, and it never takes away what someone else is doing there (many people
+# work at once; nobody loses a pop-up, a text or anything else). Several browsers at once: a
 # judge with a note half written and minutes typed, a player half way through contesting a result, an organizer who
 # picked a winner, a visitor searching the pairings. Another judge gives the game loss.
 class PenaltyBarLiveTest < ApplicationSystemTestCase

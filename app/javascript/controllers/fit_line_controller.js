@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // A heading kept on one line by CSS (white-space: nowrap) shrinks its font, half a pixel at a time, until it fits its
-// box (owner, 2026-12-07: a circuit's name on a phone); a name too long even at the smallest size wraps instead,
+// box (a circuit's name on a phone); a name too long even at the smallest size wraps instead,
 // inside a word when the word alone is too wide. It refits when the box's width changes and once the fonts load.
 export default class extends Controller {
   static values = { min: { type: Number, default: 14 } }

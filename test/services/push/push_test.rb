@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Phone notices (Web Push, owner 2026-12-22): the message, who signs it and where it may go.
+# Phone notices (Web Push): the message, who signs it and where it may go.
 class PushTest < ActiveSupport::TestCase
   include PushDevices
   include ActiveJob::TestHelper

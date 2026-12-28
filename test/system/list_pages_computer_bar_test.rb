@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-15 (option B on the other pages): on a computer (1280 px and up) My events, Circuits, Organizers,
+# On a computer (1280 px and up) My events, Circuits, Organizers,
 # Rankings and Metagame hold their filter bar under the top bar, in glass while held, with no title above it;
 # Organizers' country and Metagame's country and size go into the Filters drawer. Phones and tablets have the title.
 class ListPagesComputerBarTest < ApplicationSystemTestCase

@@ -2,13 +2,13 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: on a computer the event page's boxes read clearly (light fields with dark text in the You box,
+# On a computer the event page's boxes read clearly (light fields with dark text in the You box,
 # a dark Organizer box, white About and Registration texts) and the sign-in pages' fields are white with black text.
 class EventPageComputerTonesTest < ApplicationSystemTestCase
   WHITE = "rgb(255, 255, 255)"
 
-  # Owner, 2026-12-07: on a computer too the You box's fields are light, almost white, with dark text and hint, and the
-  # Organizer box is dark with white texts. New look (owner's pick C for decklists, 2026-12-12): the You box's fields
+  # On a computer too the You box's fields are light, almost white, with dark text and hint, and the
+  # Organizer box is dark with white texts. New look: the You box's fields
   # are dark (white 0.06) with white letters and a light grey hint.
   test "on a computer the You box's fields are dark with white text and the Organizer box is dark" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -31,7 +31,7 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
     assert_equal WHITE, colour_of("[data-event-organizer-card] [data-event-circuit]")
   end
 
-  # Owner, 2026-12-08: the staff's Manage button under the You box is white with dark text (the ghost one vanished).
+  # The staff's Manage button under the You box is white with dark text (the ghost one vanished).
   test "on a phone the organizer's Manage button is white with dark text" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)
@@ -49,8 +49,8 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
     assert fg.scan(/\d+/).first(3).map(&:to_i).all? { |c| c < 60 }, "Manage's text is not dark: #{fg}"
   end
 
-  # Owner, 2026-12-07: the sign-in card's fields white with black text (they were grey on grey). Owner on a phone,
-  # 2026-12-21: now the Account page's dark glass fields with white letters (AuthGlassTest).
+  # The sign-in card's fields white with black text (they were grey on grey). Now the Account page's dark glass fields
+  # with white letters (AuthGlassTest).
   test "the sign-in, sign-up and forgot password fields are dark glass with white letters" do
     [new_session_path, new_registration_path, new_password_path].each do |path|
       visit path
@@ -61,7 +61,7 @@ class EventPageComputerTonesTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner, 2026-12-07: on a computer the About and Registration texts are white, About's labels and the count bold.
+  # On a computer the About and Registration texts are white, About's labels and the count bold.
   test "on a computer the About and Registration texts are white, the labels and the count bold" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)

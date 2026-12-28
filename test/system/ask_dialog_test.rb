@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The site's own question in place of the browser's (owner, 2026-12-25; app/javascript/ask.js), and the one switch.
+# The site's own question in place of the browser's (app/javascript/ask.js), and the one switch.
 class AskDialogTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  # Organizer mode → API (owner, 2026-12-26): the box to paste on their own site, with no key; and their key: asking for
+  # Organizer mode → API (2026-12-26): the box to paste on their own site, with no key; and their key: asking for
   # it (by e-mail, or here while Admin → API lets them), making it once access was given, and changing it.
   class ApiKeysController < OrganizerController
     include ShownOnce

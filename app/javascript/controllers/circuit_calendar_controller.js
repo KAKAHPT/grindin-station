@@ -1,4 +1,4 @@
-// List · Calendar in a circuit's Next events (owner, 2026-12-20): the buttons show one or the other, ‹ › move
+// List · Calendar in a circuit's Next events (2026-12-20): the buttons show one or the other, ‹ › move
 // between the calendar's months (all drawn by the server, one shown at a time).
 import { Controller } from "@hotwired/stimulus"
 

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# A circuit that ends in a final tournament (owner, 2026-12-17): the setting, its checks and what it keeps apart.
+# A circuit that ends in a final tournament (2026-12-17): the setting, its checks and what it keeps apart.
 class CircuitFinalTest < ActiveSupport::TestCase
   setup do
     @organizer = event_organizers(:standard_organizer)

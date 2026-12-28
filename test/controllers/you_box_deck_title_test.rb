@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-09, in Chrome: the You box showed "Your decklist" and, right under it, the deck box's "Your deck".
+# The You box showed "Your decklist" and, right under it, the deck box's "Your deck".
 # With the Moxfield import on, only the deck box's title stays.
 class YouBoxDeckTitleTest < ActionDispatch::IntegrationTest
   setup do
@@ -30,7 +30,7 @@ class YouBoxDeckTitleTest < ActionDispatch::IntegrationTest
     assert_select "[data-you] label", text: I18n.t("play.events.your_decklist"), count: 1
   end
 
-  # Owner, 2026-12-09: a green "Decklist submitted" beside "Registered" once the decklist is saved.
+  # A green "Decklist submitted" beside "Registered" once the decklist is saved.
   test "the You box says the decklist was submitted only once there is one" do
     get play_event_path(@event.slug)
     assert_select "[data-you] [data-decklist-submitted]", count: 0

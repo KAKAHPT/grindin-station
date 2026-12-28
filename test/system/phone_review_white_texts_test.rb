@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07 (second phone review): no grey letters on grey boxes. Form labels and help lines, the Judge
+# No grey letters on grey boxes. Form labels and help lines, the Judge
 # Center, the featured boxes and filter bars on Events, the event's You box and a player's path are white; dates sit
 # in the middle of their field; on a phone a field's text is 16 px (the iPhone's zoom is stopped by its viewport, see
 # test/integration/iphone_no_zoom_test.rb).
@@ -71,7 +71,7 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     visit play_event_path(event.slug)
 
     assert_equal WHITE, colour_of("[data-you] label.text-muted")
-    # Drop is the dark glass of the ways out (owner, 2026-12-12), not the hard red.
+    # Drop is the dark glass of the ways out (2026-12-12), not the hard red.
     assert_equal "rgba(255, 255, 255, 0.06)",
                  page.evaluate_script("getComputedStyle(document.querySelector('.you-drop')).backgroundColor")
   end

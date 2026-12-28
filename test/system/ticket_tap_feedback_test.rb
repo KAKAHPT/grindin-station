@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13: on a phone, after a tap on a ticket nothing showed that the tap was taken while the event page
+# On a phone, after a tap on a ticket nothing showed that the tap was taken while the event page
 # loaded. A finished tap (a click, never a press that turns into a slide) grows the ticket a hair and rings it in
 # faint light until the next page shows; very subtle, only to be felt. The press itself still leaves it still
 # (2026-12-07, the groups slide sideways).

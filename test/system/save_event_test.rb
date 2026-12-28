@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-09: saving from an event ticket stays on the page. The button is on the cover, left of share
+# Saving from an event ticket stays on the page. The button is on the cover, left of share
 # (2026-12-23; it ended the foot's last line before).
 class SaveEventTest < ApplicationSystemTestCase
   test "saving from a ticket presses the button in place" do

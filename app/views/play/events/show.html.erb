@@ -1,7 +1,8 @@
 <% event = current_event %>
 <% participant = current_participant if current_participant&.playing? %>
 <% content_for :wide_main, "1" %>
-<%# Check in, the decklist's Save and Drop come back to this page refreshed in place, the page where it was (owner, 2026-12-13: they showed it
+<%# Check in, the decklist's Save and Drop come back to this page refreshed in place, the page where it was (they
+    showed it
     from the top). %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%# A registered player's page opened during registration follows too: it said "Registration open" with the round running. %>
@@ -9,7 +10,7 @@
 <% content_for :head, event_structured_data(event) %>
 <%= render "play/shared/header", section: :event, players: @enrolled_count %>
 
-<%# From md up About on the left and, on the right, the registration first, then the Organizer (owner, 2026-12-24: the
+<%# From md up About on the left and, on the right, the registration first, then the Organizer (the
     organizer was first since 2026-12-13); once registered the You card stays under the Organizer. On a phone
     the side column is no box of its own (`contents`): the registration or the You card, then About, the Organizer
     last (for a registered player too since 2026-12-25). %>
@@ -25,7 +26,7 @@
       <%= render "play/events/you", event: event, participant: participant, locked: @decklist_locked %>
     <% end %>
     <% if @staff_role %>
-      <%# White with dark text, like Register (owner, 2026-12-08: the ghost button could hardly be seen). %>
+      <%# White with dark text, like Register (the ghost button could hardly be seen). %>
       <%= link_to t("play.events.manage"), organizer_tournament_path(event, locale: params[:locale]), class: button_classes(:primary, "w-full", size: :sm), data: { manage_event: true } %>
     <% end %>
   </div>

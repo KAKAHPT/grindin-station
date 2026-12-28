@@ -2,9 +2,9 @@
 
 require "application_system_test_case"
 
-# Back to the top on the pairings and the standings (owner, 2026-12-13): hidden at the top of the page, shown once the
-# page is scrolled down more than a screen, a tap takes the page back to the top of the list being read (owner, later
-# that day: not the page's top): the pairings' round and search line, the standings' search, just under the bars that
+# Back to the top on the pairings and the standings (2026-12-13): hidden at the top of the page, shown once the
+# page is scrolled down more than a screen, a tap takes the page back to the top of the list being read (not the page's
+# top): the pairings' round and search line, the standings' search, just under the bars that
 # stay on screen. Other event pages have none.
 class ToTopTest < ApplicationSystemTestCase
   SPOT = <<~JS
@@ -32,7 +32,7 @@ class ToTopTest < ApplicationSystemTestCase
     assert_selector "button[data-to-top][data-shown]"
     sleep 0.3 # the fade in ends
     assert_equal "1", style("opacity")
-    # Owner's option A (2026-12-13): dark see-through glass, a fine light edge, rounded corners.
+    # Dark see-through glass, a fine light edge, rounded corners.
     assert_equal "rgba(18, 21, 25, 0.55)", style("backgroundColor")
     assert_equal "rgba(255, 255, 255, 0.14)", style("borderTopColor")
     assert_equal "14px", style("borderTopLeftRadius")

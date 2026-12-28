@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner, 2026-12-27: the organizer guide (PDF) is downloaded from Organizer mode: a button beside Create on the
+  # The organizer guide (PDF) is downloaded from Organizer mode: a button beside Create on the
   # dashboard and a line in the menu, in the reader's language.
   class OrganizerGuideTest < ActionDispatch::IntegrationTest
     def sign_in(user)

@@ -153,7 +153,7 @@ module Organizer
       assert_equal I18n.t("flash.alert.registration_closed"), flash[:alert]
     end
 
-    # Owner, 2026-12-09: several waiting players move into the bracket at once, first in line first.
+    # Several waiting players move into the bracket at once, first in line first.
     test "an organizer adds the first N of the waiting list at once" do
       waiting = @tournament.event_participants.order(:id).last(3)
       waiting.each.with_index(1) { |entry, position| entry.update!(waitlisted: true, waitlist_position: position) }
@@ -183,7 +183,7 @@ module Organizer
       assert(waiting.none? { |entry| entry.reload.waitlisted? })
     end
 
-    # Owner, 2026-12-10: the player limit never stops the organizer; they may add more than it allows.
+    # The player limit never stops the organizer; they may add more than it allows.
     test "adding the first N may go past the player limit" do
       waiting = @tournament.event_participants.order(:id).last(2)
       waiting.each.with_index(1) { |entry, position| entry.update!(waitlisted: true, waitlist_position: position) }

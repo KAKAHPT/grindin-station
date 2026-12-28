@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The Judge Center's tables wear the public pairings' look (owner, 2026-12-05; new look 2026-12-12): the pods'
+# The Judge Center's tables wear the public pairings' look (new look 2026-12-12): the pods'
 # graphite card, a thin line under the head, no stripes; the search is the organizer fields' dark glass (2026-12-13).
 class JudgeCenterToneTest < ApplicationSystemTestCase
   test "the tables and the search are as light as the pairings" do

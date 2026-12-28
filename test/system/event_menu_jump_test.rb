@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-13: a page picked from the event's menus (the Menu bar's drawer or the top bar's "This
+# A page picked from the event's menus (the Menu bar's drawer or the top bar's "This
 # event") opens with the banner out of sight, the page starting at the Menu bar held under the top bar (the menu,
 # the page's name, the player's chip), whatever the page and however short it is. Not the event's own page (the
 # tournament's Event, the league's About): it holds the registration, the decklist and check-in, so it opens at the
@@ -10,7 +10,7 @@ require "application_system_test_case"
 class EventMenuJumpTest < ApplicationSystemTestCase
   TOPBAR = 57
   # The held bar sits this far under the top bar's edge, so the player's picture rising out of it stays whole
-  # (owner, 2026-12-15: where his screenshot had it).
+  # (where his screenshot had it).
   HELD = 18
 
   setup do

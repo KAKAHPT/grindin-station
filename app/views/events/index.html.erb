@@ -8,14 +8,14 @@
 
 <%= render "featured", events: @featured, enrolled: @enrolled %>
 
-<%# Computers (1280 px and up; owner's pick A, 2026-12-15): the banner gives way, a line invites people to organize,
+<%# Computers (1280 px and up): the banner gives way, a line invites people to organize,
     then the filters as a bar held under the top bar (glass only while held), above the featured strip (CSS order). %>
 <%= render "organizer_invite" %>
-<%# On a phone it is held there too, and Upcoming · Past and Grid · List open with the filters (owner, 2026-12-22). %>
+<%# On a phone it is held there too, and Upcoming · Past and Grid · List open with the filters (2026-12-22). %>
 <div class="col-span-full desk-bar phone-bar" data-controller="stuck results-start" data-desk-bar
      data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
   <%# From sm up the search, Filters and the Grid · List switch share one row; on a phone Upcoming · Past (Upcoming
-      unless one picks Past, and then a chip says so) and Grid · List are in the Filters drawer (owner, 2026-12-22). %>
+      unless one picks Past, and then a chip says so) and Grid · List are in the Filters drawer (2026-12-22). %>
   <% whens = [[t("lists.upcoming"), events_path(**base, filter: nil, **query), !@past], [t("lists.past"), events_path(**base, filter: "past", **query), @past]] %>
   <% views = EventsController::VIEWS.map do |view|
        [t("events.view.#{view}"), events_path(**base, **query, page: params[:page].presence, view: view), view == @view]

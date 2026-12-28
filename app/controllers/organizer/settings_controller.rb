@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  # Organizer mode → Settings (owner, 2026-12-10): the person's own choices for Organizer mode. For now the alerts on
+  # Organizer mode → Settings (2026-12-10): the person's own choices for Organizer mode. For now the alerts on
   # top of the dashboard: on or off, and a tick per kind (the bell keeps its notices either way).
   class SettingsController < OrganizerController
     public_actions :show, :update

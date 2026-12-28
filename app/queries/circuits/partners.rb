@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Circuits
-  # Who organizes a circuit (owner, 2026-12-20): its host (the circuit's organizer) first, then its partners: every
+  # Who organizes a circuit (2026-12-20): its host (the circuit's organizer) first, then its partners: every
   # approved organizer account (not suspended, its person not removed) that owns one of the given events, is on
   # one's Staff with the organizer role or accepted to organize one with its owner (EventCollaboration). A person on
   # the Staff without an organizer account, judges, scorekeepers and casters never count. Partners come by their

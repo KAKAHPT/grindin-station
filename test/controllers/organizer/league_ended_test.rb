@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # A league whose end date has passed (owner on staging, 2026-12-13): he started one after its end, it showed
+  # A league whose end date has passed (2026-12-13): he started one after its end, it showed
   # "In play" and nobody could open a table. Starting it is refused with the reason, the banner says why no table
   # opens and links to Edit, and closing it is always possible.
   class LeagueEndedTest < ActionDispatch::IntegrationTest

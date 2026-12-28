@@ -74,7 +74,7 @@ class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest # rubocop:disa
     assert_equal I18n.t("discord.register.waitlisted.title", position: 1), embed(reply)["title"]
   end
 
-  # Registration opens at a set time (owner, 2026-12-17): /register says it is not open yet, then works at that time.
+  # Registration opens at a set time (2026-12-17): /register says it is not open yet, then works at that time.
   test "/register before the league's opening time is refused, then accepted at it" do
     opens = 2.days.from_now.change(sec: 0)
     @league.update!(registration_opens_at: opens)

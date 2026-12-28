@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Following an organizer works with the Social feed off, as on the real site (owner, 2026-12-22): it is what brings
+# Following an organizer works with the Social feed off, as on the real site (2026-12-22): it is what brings
 # their new events to the bell. Following a player only serves the feed, so it stays with it.
 class FollowWithoutFeedTest < ActionDispatch::IntegrationTest
   setup do

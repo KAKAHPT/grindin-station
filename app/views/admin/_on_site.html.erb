@@ -1,4 +1,4 @@
 <%# On or off the public site (Events::OnSite), a switch: at one press, no question first, since a browser that keeps its
-    question from showing left the button doing nothing (owner, 2026-12-25). Locals: name, on, path (a lambda: "on" or
+    question from showing left the button doing nothing (2026-12-25). Locals: name, on, path (a lambda: "on" or
     "off" → the address). %>
 <%= switch_button on, path.(on ? "off" : "on"), label: "#{t("admin.on_site.title")}: #{name}", data: { on_site: on ? "on" : "off" } %>

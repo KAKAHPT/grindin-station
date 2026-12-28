@@ -3,7 +3,7 @@
 module Discord
   module Commands
     # /judge: a judge called to the asker's table in play, as the league page's Call a judge (JudgeCalls::Open, one
-    # open call per table). The channel is told (owner's pick A): the staff role and the four players are mentioned,
+    # open call per table). The channel is told: the staff role and the four players are mentioned,
     # with Open Judge Center for the staff. A second call while one is open answers privately.
     module Judge
       def self.call(context)

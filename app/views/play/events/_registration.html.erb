@@ -1,7 +1,6 @@
-<%# Registration card for anyone not in the event: the count and the price in one line (owner, 2026-12-24; no names),
+<%# Registration card for anyone not in the event: the count and the price in one line (no names),
     the Euro tickets it gives, then sign in, the enrol form (Join waiting list once the event is full and keeps a
-    waiting list; none when it is full without one) or why registration is not open, or when it opens (owner,
-    2026-12-17). The form has no deck box: the deck is given once registered (You card). %>
+    waiting list; none when it is full without one) or why registration is not open, or when it opens (2026-12-17). The form has no deck box: the deck is given once registered (You card). %>
 <%# Others already waiting take a free place before a newcomer (Registrations::Enroll). %>
 <% over = event.registration_over? %>
 <% open = event.registration_open? && !over %>
@@ -47,7 +46,7 @@
         <% if event.invitation_only %><p data-invited class="text-[13px] text-accent"><%= t("invitations.you_are_invited") %></p><% end %>
         <%= form_with model: EventParticipant.new, url: tournament_event_participants_path(event, locale: params[:locale]),
                       class: "flex flex-col gap-3" do |f| %>
-          <%# No deck box before registering (owner, 2026-12-10): it shows on the You card once the player is in. %>
+          <%# No deck box before registering (2026-12-10): it shows on the You card once the player is in. %>
           <% if event.decklist_required %><p data-decklist-later class="text-[12px] text-muted"><%= t("play.events.decklist_after_required") %></p><% end %>
           <%= render "shared/accept_rules", form: f, event: event, rules_link: "#event-rules", box: "text-[13px]" %>
           <% if may_be_streamed?(event) %><p data-may-be-streamed class="text-[12px] text-muted"><%= t("stream_kit.streamed_notice") %></p><% end %>

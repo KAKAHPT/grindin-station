@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner, 2026-12-06: organizers and judges open a player's decklist while the tournament runs, from the roster and
+  # Organizers and judges open a player's decklist while the tournament runs, from the roster and
   # from the Judge Center's tables.
   class DecklistLinksTest < ActionDispatch::IntegrationTest
     setup do

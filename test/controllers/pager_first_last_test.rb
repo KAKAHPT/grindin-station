@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-06: with many players, going back to the start of the standings took one tap on Previous per page.
+# With many players, going back to the start of the standings took one tap on Previous per page.
 # The pager (app/views/kaminari, shared by every paginated list) also jumps straight to the first and the last page.
 class PagerFirstLastTest < ActionDispatch::IntegrationTest
   setup do

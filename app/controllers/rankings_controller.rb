@@ -6,7 +6,7 @@
 class RankingsController < ApplicationController
   allow_unauthenticated_access
 
-  # The Elo leaderboard comes first and opens by default (owner, 2026-12-10).
+  # The Elo leaderboard comes first and opens by default (2026-12-10).
   BOARDS = { "elo" => :elo, "points" => :points, "teams" => :teams_board }.freeze
   TABS = BOARDS.keys.freeze
   LIMIT = 20

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The search box of every filter bar shows only "Search" (owner, 2026-12-06): the longer hints ("Search an event or
+# The search box of every filter bar shows only "Search" (2026-12-06): the longer hints ("Search an event or
 # address…") were cut off on a phone. The longer hint stays as the box's accessible name.
 class FilterSearchPlaceholderTest < ActionDispatch::IntegrationTest
   {

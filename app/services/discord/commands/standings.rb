@@ -3,7 +3,7 @@
 module Discord
   module Commands
     # /standings: the league's top 16 in the site's own order (League#standings_order), and the asker's place under
-    # a rule when they are further down, as one coloured code block (owner's pick B): places 1 to 3 gold, scores
+    # a rule when they are further down, as one coloured code block: places 1 to 3 gold, scores
     # cyan, records grey, the asker's line green. Discord on phones shows it without colours. Only the asker sees it.
     module Standings
       TOP = 16

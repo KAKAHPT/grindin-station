@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner on a phone, 2026-12-21: Sign in and the pages like it (Sign up, Forgot password, the new password, Resend the
+# Sign in and the pages like it (Sign up, Forgot password, the new password, Resend the
 # confirmation e-mail) were still the old light grey card with almost white fields. They wear the Account page's
 # glass: a dark glass card with a hairline, dark glass fields with white letters, the provider buttons glass with
 # Google's and Discord's marks before the words; the main button stays white.

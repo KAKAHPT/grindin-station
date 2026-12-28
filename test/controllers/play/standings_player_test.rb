@@ -15,7 +15,7 @@ module Play
       @winner, @loser = pod.seatings.order(:order).first(2).map(&:event_participant)
     end
 
-    # Owner, 2026-12-05: as in the leagues, a name opens the player's path while the event runs too: the closed
+    # As in the leagues, a name opens the player's path while the event runs too: the closed
     # rounds, the round being played (Playing) and the player's place right now.
     test "while the event runs, a name opens the path with the round being played and the current place" do
       live = @tournament.rounds.create!(type: SwissRound, number: 2)

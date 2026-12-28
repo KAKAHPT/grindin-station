@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The static error pages (public/*.html) wear the site's own look (owner, 2026-12-09: the 404 still had the old
+# The static error pages (public/*.html) wear the site's own look (the 404 still had the old
 # turquoise and near-black colours): the page ground, the sign-in card's dark glass, a white button, the G tile without
 # the icon's black square, no accent colour.
 class ErrorPagesLookTest < ActiveSupport::TestCase

@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # Open clock (organizer tabs) opens the TV screen in its own window. On an iPhone that window is a Safari tab, and a
-# second tap loaded the screen again in the old tab behind the page, so nothing seemed to open (owner, 2026-12-06).
+# second tap loaded the screen again in the old tab behind the page, so nothing seemed to open (2026-12-06).
 # On a touch screen every tap closes the clock tab it opened before and opens a fresh one in front; with a mouse the
 # named window is reused (it may sit on the TV) and brought to the front.
 class OpenClockTest < ApplicationSystemTestCase
@@ -60,7 +60,7 @@ class OpenClockTest < ApplicationSystemTestCase
     JS
   end
 
-  # Open clock lives in the banner's Actions menu (owner, 2026-12-13), which closes once the clock is picked.
+  # Open clock lives in the banner's Actions menu (2026-12-13), which closes once the clock is picked.
   def tap_open_clock
     find("[data-hero-menu] summary").click
     find("[data-open-clock]", visible: :visible, match: :first).click

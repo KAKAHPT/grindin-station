@@ -10,7 +10,7 @@
             [number_with_precision(player.league_score, precision: 0, delimiter: " "), t("lists.columns.score")],
             ["#{wins}-#{losses}-#{draws}", t("play.path.stats.record")]] %>
 <% tiles << ["#{(wins * 100.0 / played).round}%", t("play.path.stats.win_rate")] if played.positive? %>
-<%# The latest game first; a long path scrolls inside its own box, the numbers staying above (owner, 2026-12-05). %>
+<%# The latest game first; a long path scrolls inside its own box, the numbers staying above (2026-12-05). %>
 <%= render "play/standings/path", player: player, steps: steps.reverse, tiles: tiles, scroll: true,
            head: local_assigns.fetch(:head, true),
            deck: (player if local_assigns.fetch(:head, true) && player.decklist_public?),

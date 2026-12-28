@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// /events, featured row on a computer (owner, 2026-12-07): tilted boxes. While they all fit the row they stand still,
+// /events, featured row on a computer (2026-12-07): tilted boxes. While they all fit the row they stand still,
 // spaced out (CSS, --n), and every interval the next one faces the visitor for a moment (.on), then turns back. When
 // they no longer fit, the row is doubled (copies hidden from readers and the keyboard) and passes slowly from right
 // to left (CSS animation, --dur), waiting while the mouse is on it. A box under the mouse faces the visitor (CSS).
@@ -52,7 +52,7 @@ export default class extends Controller {
       this.facing = setTimeout(() => card.classList.remove("on"), FACING_MS);
     };
     // The first box turns after one interval, not at once: the row first shows still, every box in its place
-    // (owner, 2026-12-15).
+    // (2026-12-15).
     this.timer = setInterval(step, this.intervalValue);
   }
 

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# The cards behind the Home's logo (owner, 2026-12-23) are light at the top: a corner without cards, or a jump when the
+# The cards behind the Home's logo (2026-12-23) are light at the top: a corner without cards, or a jump when the
 # drift starts over, would show there.
 class HomeCardWallTest < ApplicationSystemTestCase
   CARDS_AT_THE_TOP = <<~JS

@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Public standings on a phone (owner, 2026-12-14): no "You" chip (it only took the name's room; the row's own light
+# Public standings on a phone (2026-12-14): no "You" chip (it only took the name's room; the row's own light
 # still marks the viewer), the decklist in its own column beside the "+", and once the tournament has finished the
 # row is the place, the player, Pts, the decklist and the "+", with Win % inside the "+".
 class StandingsFinishedPhoneTest < ApplicationSystemTestCase
@@ -86,7 +86,7 @@ class StandingsFinishedPhoneTest < ApplicationSystemTestCase
 
   def visible_heads = page.evaluate_script(HEADS)
 
-  # Owner on a phone, 2026-12-15: with no round clock beside it (the tournament over), the search stopped short of the
+  # With no round clock beside it (the tournament over), the search stopped short of the
   # standings card's right edge; it takes the whole width.
   test "finished: the search runs the whole width of the standings" do
     @tournament.update!(state: :finished)

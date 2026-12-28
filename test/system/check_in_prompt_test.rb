@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13: the check-in asks at the top of the event as soon as the player opens it, and once checked in
+# The check-in asks at the top of the event as soon as the player opens it, and once checked in
 # "Checked in" is the same soft green as "Registered" and "Decklist submitted" (words without boxes since 2026-12-24).
 class CheckInPromptSystemTest < ApplicationSystemTestCase
   setup do
@@ -35,7 +35,7 @@ class CheckInPromptSystemTest < ApplicationSystemTestCase
     assert_equal look("[data-you-state]"), look("[data-checked-in]")
   end
 
-  # Owner, 2026-12-10: Check in at the right end of the states' row; the words break first on a narrow phone.
+  # Check in at the right end of the states' row; the words break first on a narrow phone.
   test "Check in stays at the right of the states, on one row, on a phone and a computer" do
     @me.update!(decklist: "https://moxfield.com/decks/abc123")
     sign_in_as @me.player.user

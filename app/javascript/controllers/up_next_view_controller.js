@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Up next on Organizer mode's dashboard (owner's option A, 2026-12-15): List · Calendar · Week. The pick shows its
+// Up next on Organizer mode's dashboard (2026-12-15): List · Calendar · Week. The pick shows its
 // panel and is kept on this device. The Calendar opens on this month (data-current), moves month by month, and a tap
 // on a day with events shows only that day's lines; a second tap on it shows the whole month again.
 const KEY = "grindin:up-next-view";

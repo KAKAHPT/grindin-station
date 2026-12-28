@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner, 2026-12-09: on the day, the staff must see who paid the league's entry and mark it, as on a tournament's
+  # On the day, the staff must see who paid the league's entry and mark it, as on a tournament's
   # roster. Only when the league has a price.
   class LeaguePaidTest < ActionDispatch::IntegrationTest
     setup do

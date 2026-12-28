@@ -2,8 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 
 // Event tickets lean slightly towards the mouse while it is over them (a few degrees, lifted a little) and settle
 // back when it leaves. Only with a mouse; never for touch or with reduced motion.
-// On a touch screen a ticket stays still (owner, 2026-12-07: the groups slide sideways there).
-// Owner, 2026-12-10: it leaned too much and away from the mouse, as if running from it; now at most 1.5° up or down
+// On a touch screen a ticket stays still (the groups slide sideways there).
+// It leaned too much and away from the mouse, as if running from it; now at most 1.5° up or down
 // and 2° sideways, and the side under the mouse comes forward.
 export default class extends Controller {
   static MAX_X = 3

@@ -54,7 +54,7 @@ class EventParticipantsStandingsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Owner on the list, 2026-12-23: a bubble in the middle of the row said the name that is already there.
+  # A bubble in the middle of the row said the name that is already there.
   test "a player's name has no bubble; only a cut name says itself whole" do
     long, short = @tournament.event_participants.order(:id).first(2)
     name = "Maximiliano Bartolomeu de Vasconcelos"

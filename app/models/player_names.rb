@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# How an event names its players (owner, 2026-12-22; `events.player_names`): the account's name (default), the
+# How an event names its players (`events.player_names`): the account's name (default), the
 # Discord username, or both ("Name / username"). A player without Discord keeps the name. The event's mode and its
 # players' Discord names are read once per event per request (`Current.player_names`), so a page of rows costs two
 # queries at most, none with Name.

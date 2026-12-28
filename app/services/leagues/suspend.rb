@@ -2,7 +2,7 @@
 
 module Leagues
   # The organizer or a judge suspends a league player from opening or joining tables until a time, with a reason the
-  # player sees (owner on a phone, 2026-12-21). Games already played, or the table they sit at, stay; it ends by
+  # player sees (2026-12-21). Games already played, or the table they sit at, stay; it ends by
   # itself at that time (EventParticipant#suspended?) or by Lift. Audited and told to the player under the bell.
   class Suspend
     class Refused < StandardError; end

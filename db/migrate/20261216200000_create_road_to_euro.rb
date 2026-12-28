@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Road to the cEDH European Championship (owner, 2026-12-16): an organizer marks a cEDH tournament as a qualifier
+# Road to the cEDH European Championship (2026-12-16): an organizer marks a cEDH tournament as a qualifier
 # with its number of tickets and, after the end, who holds them; Grindin gives the empty ones after seven days.
 class CreateRoadToEuro < ActiveRecord::Migration[8.1]
   def change # rubocop:disable Metrics/MethodLength -- six columns and a table

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# /metagame (owner, 2026-12-11): the site's metagame, from every finished cEDH tournament; a module.
+# /metagame (2026-12-11): the site's metagame, from every finished cEDH tournament; a module.
 class SiteMetagameControllerTest < ActionDispatch::IntegrationTest
   include MetagameWorld
 

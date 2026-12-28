@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The site's own fonts (owner, 2026-12-17): Sora and Manrope come from this site, never from Google Fonts. Before, a
+# The site's own fonts (2026-12-17): Sora and Manrope come from this site, never from Google Fonts. Before, a
 # visit made every browser connect to Google, and on the tournament pages the Google stylesheet went into the head
 # again at every tab (its print-media swap changed the tag, so Turbo took it for a new stylesheet each time).
 class SelfHostedFontsTest < ActionDispatch::IntegrationTest
@@ -90,7 +90,7 @@ class SelfHostedFontsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Every file kept in git under public/ is served as it is (owner, 2026-12-18: the old design mockups that still
+  # Every file kept in git under public/ is served as it is (the old design mockups that still
   # called Google were taken off). Only what git keeps: mockups on someone's own computer are not the site.
   test "no file the site serves from public/ calls Google Fonts" do
     served = IO.popen(%w[git ls-files -z public], chdir: Rails.root, &:read).split("\0")

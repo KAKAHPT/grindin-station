@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# An event's own address (owner, 2026-12-21): made from the name, or chosen by the organizer; every address it had
+# An event's own address (2026-12-21): made from the name, or chosen by the organizer; every address it had
 # keeps leading to it, so a link already shared never breaks.
 class EventLinkTest < ActiveSupport::TestCase
   setup do

@@ -28,7 +28,7 @@
   <% listed = @event_participants - waiting %>
   <% filter_link = ->(status) { [:organizer, @event, :event_participants, { layout: "application", status: (status unless params[:status] == status), query: params[:query] }] } %>
   <div class="col-span-full rt" data-roster-tools>
-    <%# The figures, the search and the buttons stand on the page, over the table's box (owner, 2026-12-23). Each figure
+    <%# The figures, the search and the buttons stand on the page, over the table's box (2026-12-23). Each figure
         is a filter: tap one to list only those players (gold, with a line under it), tap it again for everyone. %>
     <span class="sr-only"><%= t("organizer.roster.filter") %></span>
     <%# The count's colour says what it counts: green for who is in, a light red for what is missing, a darker red for drops. %>

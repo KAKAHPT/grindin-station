@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# What can be done with a player is behind one ⋯ per row (owner, 2026-12-25), with the site's own question
+# What can be done with a player is behind one ⋯ per row (2026-12-25), with the site's own question
 # before a drop.
 class RosterRowMenuTest < ApplicationSystemTestCase
   setup do

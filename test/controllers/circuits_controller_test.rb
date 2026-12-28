@@ -28,7 +28,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_includes response.body, "Open One"
     assert_not_includes response.body, "Draft One"
     assert_select "[data-circuit-season]", text: /0\s*of 1 events played/
-    # Owner, 2026-12-24: the event to come is in the banner, the strip and Next events, so About does not repeat it.
+    # The event to come is in the banner, the strip and Next events, so About does not repeat it.
     assert_select "[data-circuit-next]", 0
   end
 
@@ -48,7 +48,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     get circuit_path(@circuit)
 
-    # Owner, 2026-12-27: every tier side by side in one table, no cards that turn by themselves.
+    # Every tier side by side in one table, no cards that turn by themselves.
     assert_equal ["Players", "Bronze up to 24", "Silver 25 to 39", "Gold 40 or more"], tier_table_row("thead tr")
     rows = (1..3).map { |row| tier_table_row("tbody tr:nth-child(#{row})") }
     assert_equal [["1st", "1000", "1000", "1000"], ["2nd–4th", "50", "100", "200"],
@@ -64,7 +64,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-standings] tbody tr[data-leader]", 1
     assert_select "[data-circuit-standings] tbody tr:first-child [data-standing-gap]", text: "Leader"
     assert_select "[data-circuit-standings] tbody tr:nth-child(2) [data-standing-gap]", text: "−0"
-    assert_select "[data-circuit-standings] [data-standings-live]", 0, "no blinking dot (owner, 2026-12-20)"
+    assert_select "[data-circuit-standings] [data-standings-live]", 0, "no blinking dot"
   end
 
   test "a circuit with the same points for every event has one column and no sizes" do
@@ -91,7 +91,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-season] .cx-ticks u.on", 1
     assert_select "[data-circuit-next-events] [data-circuit-see-all][for=circuit_all_events]",
                   text: "See all events (2)"
-    # Owner, 2026-12-15: the Next events box has See all events at its foot; the button under it said the same.
+    # The Next events box has See all events at its foot; the button under it said the same.
     assert_select "[data-circuit-all-events-toggle]", 0
   end
 
@@ -121,7 +121,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-circuit-points] .cx-sub", text: "What counts"
     assert_select "[data-circuit-strip] [data-circuit-tiers] .cx-cap", text: "How points are given"
     assert_select "[data-circuit-next-events] a[data-next-event]", 1
-    # One event keeps one row; the rest of the box says there are no more (owner, 2026-12-07).
+    # One event keeps one row; the rest of the box says there are no more (2026-12-07).
     assert_select "[data-circuit-next-events] [data-no-more-events]", text: "No more events"
     assert_select "[data-circuit-next-events] a[data-next-event=open-one][href=?]", play_event_path("open-one")
   end
@@ -298,7 +298,7 @@ class CircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   def assert_order(*circuits)
     assert_equal circuits.map(&:id), circuit_ids_in_page & circuits.map(&:id)
   end
-  # Owner on the real site, 2026-12-11: the organizer's logo was missing inside the circuit (initials only).
+  # The organizer's logo was missing inside the circuit (initials only).
   test "the organizer line shows the organizer's logo, or their initials without one" do
     get circuit_path(@circuit)
     assert_select "[data-circuit-organizer] img", 0

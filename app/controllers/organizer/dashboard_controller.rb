@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Organizer
-  # Organizer mode's entrance (owner, 2026-12-16 and 2026-12-23): Create and List · Calendar · Week, the counts, one bar
+  # Organizer mode's entrance (2026-12-16 and 2026-12-23): Create and List · Calendar · Week, the counts, one bar
   # with two halves (Needs you · What happened, each opening its list under it), then the events still to come in one
   # compact table (the next five, See all for the rest; search, State, Type, Date, Archived, Export, Columns; rows on a
   # phone), the finished ones behind Archived, and the organizer's circuits.

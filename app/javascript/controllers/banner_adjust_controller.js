@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Adjust banner, on the account (owner, 2026-12-27). A chosen picture opens the window at once, the banner already there
+// Adjust banner, on the account (2026-12-27). A chosen picture opens the window at once, the banner already there
 // with its button. The window shows the top of the profile as a phone or a computer draws it; the picture is dragged, or
 // moved with the arrow keys, and zoomed. The sums are the CSS's (pp-crop in application.css, BannerPosition): the
 // picture covers the box, times the zoom; x is the share of what hangs over the sides, y the point of the picture on the

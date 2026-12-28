@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Circuit page, How points are given (owner, 2026-12-27): Bronze, Silver and Gold side by side in one table, still, in
+# Circuit page, How points are given (2026-12-27): Bronze, Silver and Gold side by side in one table, still, in
 # the banner's bottom right corner on a computer and under the next event on a phone; the rest of the page as it was.
 class CircuitPointsTableTest < ApplicationSystemTestCase
   LOCALES = %w[en pt es].freeze
@@ -59,7 +59,7 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
     end
   end
 
-  # Owner on the real site, 2026-12-27: a name of three lines cut the town under it.
+  # A name of three lines cut the town under it.
   test "on a phone a long name in Next events does not cut the line under it" do
     use_phone_viewport(width: 360)
     visit circuit_path(@circuit)

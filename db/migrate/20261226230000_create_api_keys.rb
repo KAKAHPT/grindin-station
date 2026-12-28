@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The keys of the API (owner, 2026-12-26): who reads Grindin Station from their own site, until when and how much; and
+# The keys of the API (2026-12-26): who reads Grindin Station from their own site, until when and how much; and
 # an organizer's request for one.
 class CreateApiKeys < ActiveRecord::Migration[8.1]
   def change # rubocop:disable Metrics/MethodLength -- two tables and a request

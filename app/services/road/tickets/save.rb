@@ -2,7 +2,7 @@
 
 module Road
   module Tickets
-    # The organizers' pick of who holds each ticket of a qualifier (holders card, owner 2026-12-16). holders is
+    # The organizers' pick of who holds each ticket of a qualifier (holders card). holders is
     # { "1" => participant id or blank, … }; a blank number stays empty. Under the event's lock it takes away and adds
     # only the tickets that change: a ticket kept on the same player stays as it was (who gave it, Grindin's automatic
     # pick included, and its date). Audited. seen is the card's mark of Grindin's pick when the page was drawn

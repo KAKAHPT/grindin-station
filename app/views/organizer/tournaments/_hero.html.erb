@@ -1,6 +1,6 @@
-<%# The organizer's tournament as a banner (owner, 2026-12-08, like the circuit page and the league
+<%# The organizer's tournament as a banner (like the circuit page and the league
     desk): the cover or the automatic banner fading into the page, the name, where it stands, the next step, View public
-    page and Open clock, then the when/where line. No figures (owner, 2026-12-24): the Overview has them all. Locals:
+    page and Open clock, then the when/where line. No figures (2026-12-24): the Overview has them all. Locals:
     tournament, actions. %>
 <section class="col-span-full co-hero" data-tournament-hero="<%= tournament.state %>">
   <div class="co-hero-art"><%= tournament.cover.attached? ? ticket_cover(tournament) : auto_banner(tournament) %></div>

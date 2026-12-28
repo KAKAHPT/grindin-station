@@ -62,7 +62,7 @@
       </div>
     <% elsif show_results %>
       <div data-pod-result-target="confirm" class="grid grid-cols-[1fr_auto] gap-2" hidden>
-        <%# Confirm names the pick: "Confirm: Ana wins" (owner's option A, 2026-12-14). %>
+        <%# Confirm names the pick: "Confirm: Ana wins" (2026-12-14). %>
         <button type="button" data-action="pod-result#confirm" class="<%= button_classes(:primary, "w-full min-w-0", size: :sm) %>">
           <span class="truncate" data-pod-result-target="confirmLabel"><%= t("rounds.confirm_pick") %></span>
         </button>

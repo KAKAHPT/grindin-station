@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The dashboard table's short dates (owner, 2026-12-23): no year while the day can only be one, Today by name.
+# The dashboard table's short dates (2026-12-23): no year while the day can only be one, Today by name.
 class OrganizerDashboardTableHelperTest < ActionView::TestCase
   setup { travel_to Time.zone.local(2026, 12, 23, 9) }
 

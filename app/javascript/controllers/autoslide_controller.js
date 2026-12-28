@@ -3,8 +3,8 @@ import { Controller } from "@hotwired/stimulus";
 // /events, featured strip on a phone: the boxes sit in one row, one at a time, that the visitor swipes sideways; it
 // moves on to the next one by itself every interval (10 s), back to the first after the last. A touch restarts the
 // wait. Nothing moves where the row does not overflow (computers) or for a visitor who asked for reduced motion.
-// auto: false (the /events groups of tickets and circuits, owner 2026-12-13): the row never moves by itself; the
-// controller only keeps See all (no dots since 2026-12-21, owner).
+// auto: false (the /events groups of tickets and circuits): the row never moves by itself; the
+// controller only keeps See all (no dots since 2026-12-21).
 export default class extends Controller {
   static targets = ["track"];
   static values = { interval: { type: Number, default: 10000 }, auto: { type: Boolean, default: true } };

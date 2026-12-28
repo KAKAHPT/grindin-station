@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-08: /events ends with the circuits, after Leagues: the circuits of the events the page lists, as
+# /events ends with the circuits, after Leagues: the circuits of the events the page lists, as
 # the /circuits cards, with a link to every circuit.
 class EventsCircuitsTest < ActionDispatch::IntegrationTest
   setup do
@@ -46,7 +46,7 @@ class EventsCircuitsTest < ActionDispatch::IntegrationTest
     get events_path
     assert_select "[data-events-circuits].ev-slide[data-controller~=autoslide]" do
       assert_select "[data-autoslide-target=track] a.circuit-card", count: 2
-      # Owner on a phone, 2026-12-21: no dots and no See all under the row; the title's All circuits link stays.
+      # No dots and no See all under the row; the title's All circuits link stays.
       assert_select "[data-slide-dots], [data-slide-toggle]", count: 0
     end
   end

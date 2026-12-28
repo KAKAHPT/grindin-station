@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Admin area (owner, 2026-12-06; option A, 2026-12-16): on a computer the pages are a glass menu at the side, in
+# Admin area (option A, 2026-12-16): on a computer the pages are a glass menu at the side, in
 # groups, that follows the page down; from 640 px to 1023 px a glass strip of tabs; on a phone one button that opens
 # them as a menu, in the same groups. The page has no box; its cards are glass with a white title over a hairline
 # (no band), tables with faint stripes and white writing.

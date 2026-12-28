@@ -98,7 +98,7 @@ class CloseRoundAndCutTest < ApplicationSystemTestCase
     assert_selector "[data-flash=notice]", text: I18n.t("flash.notice.result_submitted"), wait: 0
   end
 
-  # Owner, 2026-12-06: "Result submitted successfully" stayed too long over the tables. Four seconds in the corner since
+  # "Result submitted successfully" stayed too long over the tables. Four seconds in the corner since
   # 2026-12-24.
   test "the result notice leaves after about four seconds" do
     sign_in_as(users(:organizer_user))

@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-09: whoever is refused by a Moxfield limit 3 times in 10 minutes cannot add or refresh decks for
+# Whoever is refused by a Moxfield limit 3 times in 10 minutes cannot add or refresh decks for
 # 15 minutes, and the block is audited.
 module Moxfield
   class GuardTest < ActiveSupport::TestCase

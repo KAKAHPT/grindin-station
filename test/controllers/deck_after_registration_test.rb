@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-10: the deck box shows only once the player is in the event. Someone not registered sees Register
+# The deck box shows only once the player is in the event. Someone not registered sees Register
 # (or Join waiting list) and nothing about decks; someone on the waiting list neither; once enrolled (also when taken
 # off the waiting list) the You card and the /my-events ticket offer it. An event that requires a decklist asks for
 # it before check-in, no longer at registration.

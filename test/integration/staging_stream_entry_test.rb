@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# OBS has nowhere to type the password (owner, 2026-12-24): the addresses the site gives it carry an entry.
+# OBS has nowhere to type the password (2026-12-24): the addresses the site gives it carry an entry.
 class StagingStreamEntryTest < ActiveSupport::TestCase
   setup do
     @previous = %w[GS_STAGING STAGING_PASSWORD].index_with { |key| ENV.fetch(key, nil) }

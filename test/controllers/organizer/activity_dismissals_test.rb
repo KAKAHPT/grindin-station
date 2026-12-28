@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # What happened on the dashboard can be cleared like Needs you (owner, 2026-12-13): an X on each line and Dismiss
+  # What happened on the dashboard can be cleared like Needs you (2026-12-13): an X on each line and Dismiss
   # all. A line comes back when something new happens in it.
   class ActivityDismissalsTest < ActionDispatch::IntegrationTest
     setup do
@@ -13,7 +13,7 @@ module Organizer
       post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
     end
 
-    test "each line has its X, and Dismiss all is the foot of What happened's list (owner, 2026-12-16)" do
+    test "each line has its X, and Dismiss all is the foot of What happened's list" do
       get organizer_root_path
 
       line =

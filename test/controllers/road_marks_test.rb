@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The Road to Euro's mark where people already look (owner, 2026-12-16; spec "Elsewhere on the site"): the logo and
+# The Road to Euro's mark where people already look (spec "Elsewhere on the site"): the logo and
 # ×N in a listed qualifier's ticket date, a card at the top of its own page's side column, and a stat first in its
 # organizer's figures. Nothing for a tournament that is not a listed qualifier, nor with the module off.
 class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
@@ -47,7 +47,7 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
   end
 
   def assert_mark_reads(mark, count)
-    # The logo beside ×N in one capsule (owner's option C, 2026-12-17): 22 px wide, its height kept.
+    # The logo beside ×N in one capsule (2026-12-17): 22 px wide, its height kept.
     assert_equal 1, mark.css("img[width='22'][height='23'][alt='']").size
     assert_equal "×#{count}", mark.at_css("b").text
     assert_equal "#{count} tickets for the cEDH European Championship", mark.at_css(".sr-only").text
@@ -87,7 +87,7 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     assert_select ".rd-x", count: 0
   end
 
-  # Owner, 2026-12-24: one line in the registration card, without the logo (a card of its own before).
+  # One line in the registration card, without the logo (a card of its own before).
   test "before the end the registration card says how many tickets it gives, in one line" do
     get play_event_path(@qualifier.slug)
     assert_select "[data-registration] [data-road-event]", count: 1 do
@@ -162,7 +162,7 @@ class RoadMarksTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/
     assert_select "[data-road-event]", count: 0
   end
 
-  # Owner, 2026-12-27: in words, and nothing about given or still to give while that is zero.
+  # In words, and nothing about given or still to give while that is zero.
   test "the organizer's page says their Euro tickets, given and still to give" do
     get organizer_profile_path(@organizer.user.handle)
     assert_select "[data-organizer-header] [data-stat=euro]", count: 1 do

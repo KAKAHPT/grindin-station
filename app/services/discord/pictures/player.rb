@@ -2,7 +2,7 @@
 
 module Discord
   module Pictures
-    # A player's place in a league as a picture, for /me (the owner's pick C): place of how many, points, record,
+    # A player's place in a league as a picture, for /me: place of how many, points, record,
     # win rate and games, the score over the league, how far the last place of the cut is, and the games the cut
     # still needs. The same standings as the league page. Public names only. In the current locale.
     class Player

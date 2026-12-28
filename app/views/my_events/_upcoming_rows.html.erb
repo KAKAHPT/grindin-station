@@ -1,6 +1,6 @@
-<%# The viewer's upcoming events, one row each, like the /events list rows (owner's pick A, 2026-12-14): the cover,
+<%# The viewer's upcoming events, one row each, like the /events list rows (2026-12-14): the cover,
     the viewer's state over the name (my_row_states), the date, the players large with a bar, the buttons and a white
-    arrow. The whole row opens the event (owner, 2026-12-24: a link laid over it, [data-row-hit]; View event gave way
+    arrow. The whole row opens the event (a link laid over it, [data-row-hit]; View event gave way
     to the arrow); the buttons and the bookmark keep their own clicks. On a phone the date and the players go under the
     cover and the buttons in one row. Locals: events, rows ("upcoming", or "saved" for the Saved tab, where the viewer
     is not registered, so the row has no buttons). %>
@@ -13,7 +13,7 @@
       <%= tag.span class: "me-th", style: my_cover_style(event, size: 480), "aria-hidden": true %>
       <div class="me-name">
         <%= my_row_states(event, participant) %>
-        <%# Computers: a Saved row's bookmark follows the name (owner, 2026-12-15); phones keep it over the arrow. %>
+        <%# Computers: a Saved row's bookmark follows the name (2026-12-15); phones keep it over the arrow. %>
         <h3><%= link_to event.name, href %><% if saved %><span class="save-at-name"><%= save_button(event) %></span><% end %></h3>
         <%= my_row_place(event) %>
       </div>

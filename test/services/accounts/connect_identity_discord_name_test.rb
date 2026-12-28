@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Every Discord sign-in or link keeps the Discord username current (player names, owner 2026-12-22).
+# Every Discord sign-in or link keeps the Discord username current (player names).
 module Accounts
   class ConnectIdentityDiscordNameTest < ActiveSupport::TestCase
     def discord_auth(verified:)

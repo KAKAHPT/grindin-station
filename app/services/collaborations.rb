@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Organizations organizing an event together (owner, 2026-12-21): Invite, Answer, End. Each refusal raises Refused
+# Organizations organizing an event together (2026-12-21): Invite, Answer, End. Each refusal raises Refused
 # with a key read from organizer.collaborations.refused.<key>.
 module Collaborations
   class Refused < StandardError; end

@@ -47,7 +47,7 @@ class LeagueOpenTablesTest < ApplicationSystemTestCase
       find("[data-tabs-drawer-open]").click # on a phone the tabs are a menu from the left
       within(".tabs-drawer") { click_link I18n.t("leagues.tabs.standings") }
       assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
-      # On a phone the player's place and record are the Menu bar's chip (owner, 2026-12-12).
+      # On a phone the player's place and record are the Menu bar's chip (2026-12-12).
       assert_selector "[data-viewer-chip] [data-viewer-record]", exact_text: "1-0-0"
       assert_fits_the_phone
     end
@@ -76,7 +76,7 @@ class LeagueOpenTablesTest < ApplicationSystemTestCase
     assert(table.pod.results.merge(Result.current).all?(Draw))
   end
 
-  # Owner, 2026-12-05: "I won" and "It was a draw" are the same size, side by side, with room between them so a
+  # "I won" and "It was a draw" are the same size, side by side, with room between them so a
   # player does not tap the wrong one.
   test "the two report buttons are the same size and kept apart" do
     table = Leagues::Tables::Open.call(league: @league, participant: @players[0])

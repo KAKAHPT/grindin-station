@@ -1,5 +1,5 @@
 <%# Google / Discord below the e-mail form; hidden when the provider's env vars are unset. Each button starts with the
-    provider's mark (owner on a phone, 2026-12-21): Google's own four-colour G, Discord's mark in white. %>
+    provider's mark (2026-12-21): Google's own four-colour G, Discord's mark in white. %>
 <% providers = { google_oauth2: ["auth.continue_with_google", "google-g"], discord: ["auth.continue_with_discord", "discord"] }.select { |provider, _| oauth_enabled?(provider) } %>
 <% if providers.any? %>
   <div class="auth-or"><%= t("auth.or") %></div>

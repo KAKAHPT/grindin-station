@@ -6,7 +6,7 @@
   <div class="flex flex-wrap items-center gap-2 px-3.5 py-2 border-b border-line">
     <h2 class="font-display text-[13px] font-semibold text-ink"><%= t("organizer.roster.waitlist.title") %></h2>
     <span class="text-[12px] text-muted"><%= t("organizer.roster.waitlist.count", count: waiting.size) %></span>
-    <%# Several at once (owner, 2026-12-09): the first N in line; N starts at the free places, or everyone waiting. %>
+    <%# Several at once (2026-12-09): the first N in line; N starts at the free places, or everyone waiting. %>
     <% if can_act && !event.points_locked? && waiting.size > 1 %>
       <% limit = event.maximum_participants %>
       <% free = limit.to_f.finite? ? limit.to_i - event.event_participants.enrolled.count : waiting.size %>

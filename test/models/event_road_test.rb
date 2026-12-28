@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Road to the cEDH European Championship (owner, 2026-12-16): an organizer marks a cEDH tournament as a qualifier
+# Road to the cEDH European Championship (2026-12-16): an organizer marks a cEDH tournament as a qualifier
 # with a number of tickets.
 class EventRoadTest < ActiveSupport::TestCase
   setup do

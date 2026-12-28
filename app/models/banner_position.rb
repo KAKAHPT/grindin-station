@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Where the banner sits on the top of the profile (owner, 2026-12-27), as the person left it in Adjust banner: the
+# Where the banner sits on the top of the profile (2026-12-27), as the person left it in Adjust banner: the
 # picture's ratio (width by height) and, for each screen that was set, a point and a zoom. "wide" is every screen from
 # 640 px up, "phone" the ones under it. y (0 to 1) is the point of the picture that sits on a line just above the name,
 # so words left above the name stay there on every width; x is the share of what hangs over the sides. The CSS does the

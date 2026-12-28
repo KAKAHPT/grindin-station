@@ -19,7 +19,7 @@ class Circuit < ApplicationRecord
   has_many :circuit_standings, dependent: :destroy
   has_many :circuit_requests, dependent: :destroy
   belongs_to :event_organizer
-  # How the circuit ends (owner, 2026-12-17): the first of the standings is champion, or the top final_spots of the
+  # How the circuit ends (2026-12-17): the first of the standings is champion, or the top final_spots of the
   # standings are invited to a final tournament whose winner is champion. The final is linked, never a circuit event.
   ENDINGS = %w[standings final].freeze
   FINAL_SPOTS = (1..512)

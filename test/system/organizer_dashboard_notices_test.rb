@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# The notices are one bar with two halves (owner, 2026-12-16): Needs you's count red, What happened's yellow, neither
-# in a circle, and opened, the lines stand loose on the page, with no box each (owner, 2026-12-23). A half with nothing
+# The notices are one bar with two halves (2026-12-16): Needs you's count red, What happened's yellow, neither
+# in a circle, and opened, the lines stand loose on the page, with no box each (2026-12-23). A half with nothing
 # to tell is hidden, and the whole bar when both are (no "Nothing waiting" lines).
 class OrganizerDashboardNoticesTest < ApplicationSystemTestCase
   LINES = <<~JS

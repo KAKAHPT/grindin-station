@@ -4,7 +4,7 @@ require "test_helper"
 
 module Road
   module Tickets
-    # Nobody picked in 7 days: Grindin gives the empty tickets by the final standings (owner, 2026-12-16).
+    # Nobody picked in 7 days: Grindin gives the empty tickets by the final standings (2026-12-16).
     class AutoGiveTest < ActiveSupport::TestCase
       setup do
         @event = qualifier(players: 8, tickets: 2)

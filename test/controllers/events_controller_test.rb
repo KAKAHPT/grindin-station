@@ -231,7 +231,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_empty listed[0] & listed[1]
   end
 
-  # Owner, 2026-12-22: with a whole season listed, Upcoming events took everything and Tournaments had little.
+  # With a whole season listed, Upcoming events took everything and Tournaments had little.
   test "Upcoming events reach 60 days ahead; a later event is under Tournaments" do
     near = upcoming("Near Cup", start: 59.days.from_now)
     far = upcoming("Far Cup", start: 61.days.from_now)
@@ -247,7 +247,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "body", /starting in the next 60 days/
   end
 
-  # Owner, 2026-12-21 (after 2026-12-15): a league among the Upcoming events is not repeated under Leagues either.
+  # A league among the Upcoming events is not repeated under Leagues either.
   test "a league among the Upcoming events is not listed again under Leagues, and counted once" do
     league = League.create!(name: "Soon league", event_organizer: @organizer, state: :registration_open,
                             start_time: 1.minute.from_now, end_time: 30.days.from_now)
@@ -260,7 +260,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "form[data-filter-bar]", text: /#{I18n.t('lists.events_count', count: shown.uniq.size)}/
   end
 
-  # Owner, 2026-12-21 (again, after 2026-12-16): a tournament among the Upcoming events is not repeated under
+  # A tournament among the Upcoming events is not repeated under
   # Tournaments; with every ECL and Nationals event listed, repeats make no sense.
   test "a tournament among the Upcoming events is not listed again under Tournaments, and counted once" do
     cup = upcoming("Soon Cup", from_now: 2.minutes)
@@ -290,7 +290,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_not_listed league
   end
 
-  # Only the picture: the name is written on the ticket under it (owner, 2026-12-17: the name in tiles took room and
+  # Only the picture: the name is written on the ticket under it (the name in tiles took room and
   # made the ticket uglier).
   test "an event without a cover gets the automatic banner: card arts only, no name over them" do
     event = upcoming("Campeonato Nacional de Commander Portugal 2027")
@@ -301,7 +301,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
       assert_select ".lp-evr-flaps", count: 0
       assert_select "*", text: /CAMPEONATO/, count: 0
       assert_select ".lp-evr-auto-art img", count: 12
-      # Loaded with the page and decoded off the main thread (owner, 2026-12-13: lazy arts loaded in the middle of a
+      # Loaded with the page and decoded off the main thread (lazy arts loaded in the middle of a
       # swipe on a phone and the row stuttered); the same 48 small files serve every banner.
       assert_select ".lp-evr-auto-art img[loading=lazy]", count: 0
       assert_select ".lp-evr-auto-art img[decoding=async]", count: 12

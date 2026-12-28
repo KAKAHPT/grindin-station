@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# The event ticket, owner's option C1 (2026-12-13): no View event or Register; a tap anywhere on the ticket opens the
+# The event ticket: no View event or Register; a tap anywhere on the ticket opens the
 # event, while its share and save buttons keep their own taps. The foot has no line above it and no ground of its own:
 # the city in bold white letters with the date under it, the players at the right, the save button on the cover.
-# A long city is cut short and a large count keeps its room, so nothing breaks (owner, same day).
+# A long city is cut short and a large count keeps its room, so nothing breaks (same day).
 class TicketButtonsTest < ApplicationSystemTestCase
   # Inside the ticket, the city cut short, the date clear of the count, the name inside the cover.
   FIT = <<~JS

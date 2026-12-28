@@ -14,7 +14,7 @@ module Play
       @waiting = Array.new(2) { |i| waitlist!(i + 1) }
     end
 
-    # Owner, 2026-12-24: the registration first (the organizer was, since 2026-12-13); the circuit's line only when
+    # The registration first (the organizer was, since 2026-12-13); the circuit's line only when
     # there is one.
     test "the registration sits above the organizer card, which names the circuit when there is one" do
       get play_event_path(@tournament.slug)
@@ -67,7 +67,7 @@ module Play
       assert_not_predicate @tournament, :free?
     end
 
-    # Owner, 2026-12-24: the price sits by the button; who has no button to press (registered, or registration closed)
+    # The price sits by the button; who has no button to press (registered, or registration closed)
     # reads it in About.
     test "About says the price only when the registration line does not" do
       @tournament.update!(state: :registration_closed)

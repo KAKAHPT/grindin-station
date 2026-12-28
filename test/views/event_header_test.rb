@@ -13,7 +13,7 @@ class EventHeaderTest < ActionView::TestCase
     render "shared/event_header", event: @event, state: "Draft", title: "Demo Cup",
                                   line: "4 Nov 2026 · Lisboa", actions: tag.a("View public page", href: "#")
 
-    assert_select ".evhead svg.gsm", count: 0 # the top bar has it (owner, 2026-12-23)
+    assert_select ".evhead svg.gsm", count: 0 # the top bar has it (2026-12-23)
     assert_select ".evhead-bg [data-auto-banner] img", count: AutoBannerHelper::ARTS # the ticket's automatic banner
     assert_select ".evhead-ban", count: 0
     assert_select ".evhead-shade"

@@ -59,7 +59,7 @@ class BackupScriptTest < ActiveSupport::TestCase
     end
   end
 
-  # Owner, 2026-12-09: the server's backups hold the uploaded images too, not only the database.
+  # The server's backups hold the uploaded images too, not only the database.
   test "the uploaded images are archived beside the dumps, owner-only" do
     Dir.mktmpdir do |dir|
       storage = File.join(dir, "volume")

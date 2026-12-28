@@ -1,4 +1,4 @@
-<%# Registration open with an opening time still to come (owner, 2026-12-17): the time where Register goes, and the
+<%# Registration open with an opening time still to come (2026-12-17): the time where Register goes, and the
     page reloads itself at that moment (opens_at_controller.js) so Register appears. Locals: event. %>
 <% at = event.registration_opens_at %>
 <%= tag.p t("play.events.registration_opens", day: l(at, format: "%-d %b"), time: event_time(event, at, "%H:%M")),

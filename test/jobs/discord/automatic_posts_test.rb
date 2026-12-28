@@ -33,7 +33,7 @@ class DiscordAutomaticPostsTest < ActiveJob::TestCase
     assert_equal 1, posts_with("```ansi").size
   end
 
-  # Owner, 2026-12-23: the bot always speaks English, also for a league that had picked another language before.
+  # The bot always speaks English, also for a league that had picked another language before.
   test "the channel's messages are in English whatever the league had picked" do
     @league.discord_link.update_columns(language: "pt") # rubocop:disable Rails/SkipsModelValidations
     I18n.with_locale(:pt) do

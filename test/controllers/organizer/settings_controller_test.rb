@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode → Settings (owner, 2026-12-10): for now one switch, the alerts on top of the dashboard.
+  # Organizer mode → Settings (2026-12-10): for now one switch, the alerts on top of the dashboard.
   class SettingsControllerTest < ActionDispatch::IntegrationTest
     setup do
       @user = users(:organizer_user)

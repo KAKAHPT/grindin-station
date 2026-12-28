@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The top bar's menu is the site's menu everywhere (owner, 2026-12-13, going back on "A + C"): inside a tournament or
+# The top bar's menu is the site's menu everywhere (going back on "A + C"): inside a tournament or
 # a league the event's pages are only in the event's own Menu bar, never mixed into the top bar's drawer.
 class EventMenuInTopbarTest < ActionDispatch::IntegrationTest
   test "a tournament's pages keep the plain site menu" do

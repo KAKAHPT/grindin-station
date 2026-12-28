@@ -16,7 +16,7 @@ class RobotsController < ApplicationController
   end
 
   # /llms.txt (llmstxt.org): what Grindin Station is, in plain words, for AI assistants and answer engines, with the
-  # pages worth reading. Names the product in full and its other spellings (owner, 2026-12-21: people type "Grinding
+  # pages worth reading. Names the product in full and its other spellings (people type "Grinding
   # Station", which is also a Magic card). Pages of paused modules are left out.
   def llms
     expires_in 1.day, public: true

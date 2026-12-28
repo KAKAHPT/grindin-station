@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13: "see what actions there are during the events that have this behaviour". An action that comes
+# "see what actions there are during the events that have this behaviour". An action that comes
 # back to the same page (My table's I won and Call a judge, the event page's Check in, the league's decklist Save and
 # Leave) loaded the page again and showed it from the top; the league page also went back to its top for everyone
 # whenever someone opened or joined a table (a live refresh). They are refreshed in place now and keep the place.

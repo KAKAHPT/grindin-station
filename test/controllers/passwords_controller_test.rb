@@ -3,7 +3,7 @@
 require "test_helper"
 
 class PasswordsControllerTest < ActionDispatch::IntegrationTest
-  # Owner, 2026-12-06: locked out of the test site, which sends no mail. There the reset opens at once.
+  # Locked out of the test site, which sends no mail. There the reset opens at once.
   test "on the test site a reset request opens the new password page, since no mail is sent" do
     on_staging do
       assert_no_enqueued_emails do

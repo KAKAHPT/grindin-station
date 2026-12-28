@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Events
-  # Featured needs a site admin (owner, 2026-12-11). The organizer's tick is a request: it is audited and the site
+  # Featured needs a site admin (2026-12-11). The organizer's tick is a request: it is audited and the site
   # admins hear of it under the bell; one of them approves it on Admin → Events (Admin::EventsController#featured).
   module FeaturedRequest
     extend self

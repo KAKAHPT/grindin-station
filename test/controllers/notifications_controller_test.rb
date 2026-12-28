@@ -28,7 +28,7 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
                   text: /A judge was called/
   end
 
-  test "the notifications are one box with the title (owner's option B, 2026-12-13)" do
+  test "the notifications are one box with the title" do
     sign_in(users(:player_one))
 
     get notifications_path

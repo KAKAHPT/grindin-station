@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Owner, 2026-12-06: a decklist is always a Moxfield link; the commander is picked from the official list.
+# A decklist is always a Moxfield link; the commander is picked from the official list.
 class EventParticipantDecklistTest < ActiveSupport::TestCase
   setup do
     @participant = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),

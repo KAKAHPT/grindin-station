@@ -397,7 +397,7 @@ module Organizer
       assert_select "[data-format-fields-target=byeHelp][hidden]"
     end
 
-    # Owner, 2026-12-24: a new event says only what nobody could guess; the rest shows once there is something to lose.
+    # A new event says only what nobody could guess; the rest shows once there is something to lose.
     test "the link's and the time zone's help differ between a new and a saved event" do
       get new_organizer_tournament_path
       assert_select "[data-event-link] .form-help", text: /Empty: made from the name\.\z/

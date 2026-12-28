@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-15 (look A): on a computer the top bar is a clearer glass with no grey line under it, and the
+# On a computer the top bar is a clearer glass with no grey line under it, and the
 # languages are a menu beside the viewer's picture in the site's glass menu look. Phones and tablets keep the bar and
 # the EN / PT / ES row in the drawer exactly as they were.
 class TopbarGlassLangMenuTest < ApplicationSystemTestCase

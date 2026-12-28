@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-07: on a computer the text of an event ticket was too dark a grey; it takes the phone's tones: the
+# On a computer the text of an event ticket was too dark a grey; it takes the phone's tones: the
 # line under the name almost white, the organizer and the registered count white.
 class TicketTextToneTest < ApplicationSystemTestCase
   test "on a computer a ticket's text has the same tones as on a phone" do

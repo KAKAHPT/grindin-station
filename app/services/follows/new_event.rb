@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Follows
-  # Tells the people who follow an organizer about a new event, under the bell (owner, 2026-12-22): once per person
+  # Tells the people who follow an organizer about a new event, under the bell (2026-12-22): once per person
   # and event, never the people who organize it, work on it or are in it. Called from Follows::NewEventJob only.
   module NewEvent
     OPENED = "followed_event"

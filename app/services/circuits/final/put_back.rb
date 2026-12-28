@@ -2,7 +2,7 @@
 
 module Circuits
   module Final
-    # Put back (owner, 2026-12-17): a taken-out player is in the final's list again, at their place in the standings.
+    # Put back (2026-12-17): a taken-out player is in the final's list again, at their place in the standings.
     class PutBack
       def self.call(circuit, player, by:)
         deleted = CircuitFinalRemoval.where(circuit: circuit, player: player).delete_all

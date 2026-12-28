@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A circuit may end in a final tournament (owner, 2026-12-17): how it ends, the final and its number of places; the
+# A circuit may end in a final tournament (2026-12-17): how it ends, the final and its number of places; the
 # players the organizer took out of the final's list; an invited player's "I can't go".
 class AddCircuitFinal < ActiveRecord::Migration[8.1]
   def change # rubocop:disable Metrics/MethodLength -- one line per column

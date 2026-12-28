@@ -17,7 +17,7 @@ class CircuitsHelperTest < ActionView::TestCase
     I18n.with_locale(:pt) { assert_equal "até 24", circuit_tiers(rules).first[:size] }
   end
 
-  # Owner, 2026-12-07: a fifth tier is Diamond, a colour of its own, not a second Platinum.
+  # A fifth tier is Diamond, a colour of its own, not a second Platinum.
   test "five tiers get five tones, the fifth Diamond" do
     tiers =
       [1, 25, 40, 64, 100].each_with_index.map do |min, index|

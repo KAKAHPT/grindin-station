@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Who organizes a circuit (owner, 2026-12-20): its host, then every approved organizer account that owns one of its
+# Who organizes a circuit (2026-12-20): its host, then every approved organizer account that owns one of its
 # listed events or is on one's Staff as an organizer. Plain staff users, judges, scorekeepers and casters never count.
 module Circuits
   class PartnersTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength

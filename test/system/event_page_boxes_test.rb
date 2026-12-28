@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# Public event page (owner, 2026-12-05): the About box and its text a step lighter, like the league page's boxes, under
+# Public event page (2026-12-05): the About box and its text a step lighter, like the league page's boxes, under
 # a dark title band; "Waiting for pairings", the standings' rows and the pairings' pods lighter too (the pods with a
 # thin light edge); on a short page the footer sits at the bottom of the screen.
-# New look (owner's pick B, 2026-12-12): the About and waiting boxes are lined glass boxes (rgb(28 32 37 / 0.8), a 1 px
+# New look (2026-12-12): the About and waiting boxes are lined glass boxes (rgb(28 32 37 / 0.8), a 1 px
 # white 0.10 edge) and the About's text is white.
 class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include SeenColour
@@ -29,7 +29,7 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal 765, text, "the text below is white"
   end
 
-  # Owner on a phone, 2026-12-21: "Waiting for pairings" floats on the background, no box (data-empty-note).
+  # "Waiting for pairings" floats on the background, no box (data-empty-note).
   test "waiting for pairings has no box and the footer sits at the bottom of a short page" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                          state: :registration_open)
@@ -46,7 +46,7 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_footer_at_the_bottom
   end
 
-  # Owner, 2026-12-08: on a computer Pairings showed "Waiting for pairings" across the whole page, My table in a narrow
+  # On a computer Pairings showed "Waiting for pairings" across the whole page, My table in a narrow
   # column in the middle; Pairings now has the same column.
   test "on a computer waiting for pairings sits in a narrow centred column, as on My table" do
     tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -63,7 +63,7 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_in_delta left, right, 2, "the box is centred"
   end
 
-  # New look, option 3 "thin lines" (owner, 2026-12-12): no stripes, a thin light line between the rows.
+  # New look, option 3 "thin lines" (2026-12-12): no stripes, a thin light line between the rows.
   test "the standings rows are thin lines, as the league standings" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
@@ -77,7 +77,7 @@ class EventPageBoxesTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal "rgba(255, 255, 255, 0.08)", line
   end
 
-  # Owner, 2026-12-09: the rows keep their colour under the pointer.
+  # The rows keep their colour under the pointer.
   test "the standings rows do not change colour under the pointer" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)

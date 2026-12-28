@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Discord
-  # The one message a league table has in its channel (owner's look, 2026-12-14), as Discord's message JSON:
+  # The one message a league table has in its channel (2026-12-14), as Discord's message JSON:
   # waiting "Table of Rui · 2/4" with Join · Leave; the pod closed with the four in seat order, mentioned once, and
   # I won · Draw (plus the game's link when there is one); the game finished "Rui won · +300 points" with every
   # player's change; closed, expired or cancelled with no buttons. Names are escaped and nothing pings but the pod's

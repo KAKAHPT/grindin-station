@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Owner, 2026-12-13: My round's Road so far still showed the old cards (a coloured card per game on a timeline) while
+# My round's Road so far still showed the old cards (a coloured card per game on a timeline) while
 # the Player path dialog had moved to the new look's table (option D): the four figures between two lines, then the
 # games as rows of one glass box divided by thin lines, the result as a coloured word, the texts white. The Road so far
 # is the same path, so it wears the same look, on computers and phones.
@@ -59,7 +59,7 @@ class RoadSoFarLookTest < ApplicationSystemTestCase
     expected = { "stepGround" => "rgba(0, 0, 0, 0)", "stepShadow" => "none", "divider" => "none", "dots" => 0,
                  "list" => "rgba(40, 45, 51, 0.84)", "win" => "rgb(127, 217, 164)", "with" => "rgb(255, 255, 255)" }
     # A game is a row (no card ground, no shadow), no timeline dots, the games in one glass box, the result as a
-    # coloured word, the texts white; since 2026-12-21 (owner on a phone) no lines between the games here.
+    # coloured word, the texts white; since 2026-12-21 no lines between the games here.
     assert_equal expected, page.evaluate_script(LOOK).except("steps")
   end
 end

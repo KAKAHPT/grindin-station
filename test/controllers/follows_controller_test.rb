@@ -78,7 +78,7 @@ class FollowsControllerTest < ActionDispatch::IntegrationTest
                   new_session_path(return_to: profile_path("ana-grind"))
   end
 
-  # Owner, 2026-12-08, on staging: Follow / Unfollow on an organizer's page did nothing when the organizer's player
+  # Follow / Unfollow on an organizer's page did nothing when the organizer's player
   # profile was not public (the request answered 404). An organizer's page is public, so following them always works.
   test "an organizer is followed and unfollowed from their page even when their profile is not public" do
     @organizer.update!(visibility: "private")

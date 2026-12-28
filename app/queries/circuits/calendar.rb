@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Circuits
-  # The circuit page's calendar (owner, 2026-12-20), from the events the page already lists: the months of
+  # The circuit page's calendar (2026-12-20), from the events the page already lists: the months of
   # the Calendar view in Next events. Reads no database.
   class Calendar
     def initialize(events, today: Date.current)

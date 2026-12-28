@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Organizer mode on a phone (owner, 2026-12-05): an event's tabs fold into one button with the open tab's name that
+# Organizer mode on a phone (2026-12-05): an event's tabs fold into one button with the open tab's name that
 # opens them as a short menu under it, as on the public event pages and the leagues; wide screens keep the tabs.
 class OrganizerTabsDrawerTest < ApplicationSystemTestCase
   setup do
@@ -33,7 +33,7 @@ class OrganizerTabsDrawerTest < ApplicationSystemTestCase
     assert_no_selector "nav.tabs a", visible: :visible
   end
 
-  # Owner, 2026-12-09 (staging, a league in Organizer mode): with the menu open and the page scrolled down to the
+  # With the menu open and the page scrolled down to the
   # footer, the menu was cut off half way. Since 2026-12-15 (option E1) the menu hangs from the held bar and the page
   # behind it does not scroll while it is open, so it stays whole on the screen under the bar, unclipped.
   test "on a phone the open menu stays whole under its bar and the page behind does not scroll" do

@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// /my-events grid (owner, 2026-12-10): opening one ticket's decklist (the + of shared/_ticket_deck) grows only that
+// /my-events grid (2026-12-10): opening one ticket's decklist (the + of shared/_ticket_deck) grows only that
 // ticket. A grid row stretches every ticket to its tallest one, so while a deck is open the other tickets keep the
 // height they had with every deck closed (measured then) and stop stretching; all closed, the row is left alone.
 export default class extends Controller {
