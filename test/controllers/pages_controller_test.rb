@@ -114,7 +114,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   end
 
   # What is said is what the code does: ties of seats are drawn (Tournaments::SeatAssigner), never by points, and
-  # meeting again cannot always be avoided. Only tournaments: a league says its own rule on its page (owner, 2026-12-28).
+  # meeting again cannot always be avoided. Only tournaments: a league's rule is on its own page (owner, 2026-12-28).
   test "how a tournament's pairings and seats work, in the three languages, with nothing about leagues" do
     { "en" => "one is drawn", "pt" => "sorteia-se uma", "es" => "se sortea uno" }.each do |locale, drawn|
       get fairness_path(locale: locale)
