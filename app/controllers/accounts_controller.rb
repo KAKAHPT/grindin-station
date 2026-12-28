@@ -111,6 +111,7 @@ class AccountsController < ApplicationController
                          :share_decklists, :feed_scope,
                          :avatar, :judge_public, :judge_available,
                          :banner, :password, :password_confirmation, { player_attributes: [:wizards_email] }])
+      .tap { |user| user[:handle] = User.tidy_handle(user[:handle]) if user.key?(:handle) }
   end
 
   # The user typed the locale's delete word ("delete" / "eliminar").

@@ -63,7 +63,7 @@
         <% end %>
         <div class="<%= field %>">
           <%= f.label :handle %>
-          <%= f.text_field :handle, required: true, pattern: "[a-z0-9\\-]{3,30}", class: input %>
+          <%= f.text_field :handle, required: true, autocapitalize: "none", spellcheck: false, class: input %>
           <p class="<%= hint %>"><%= t(".handle_hint") %></p>
         </div>
         <div class="grid sm:grid-cols-2 gap-4">
@@ -196,7 +196,7 @@
             <% end %>
           </span>
           <%= button_to t(".unlink"), account_cedhpt_link_path(locale: params[:locale]), method: :delete,
-                        class: small_button_classes(:secondary), data: { cedhpt_unlink: true } %>
+                        class: small_button_classes(:secondary), data: { cedhpt_unlink: true }, form: { data: { turbo_confirm: t(".unlink_cedhpt_confirm") } } %>
         </div>
         <p class="<%= hint %>"><%= t(".cedhpt_linked_hint") %></p>
       <% else %>

@@ -6,7 +6,8 @@
   <td><%= infraction&.pod&.number || '-' %></td>
   <td><%= infraction.description %></td>
   <td>
-    <%= button_to [:organizer, @event_participant.event, @event_participant, infraction], method: :delete, class: small_button_classes(:danger) do %>
+    <%= button_to [:organizer, @event_participant.event, @event_participant, infraction], method: :delete, class: small_button_classes(:danger),
+                  form: { data: { turbo_confirm: t("organizer.judge_tools.penalties.take_back_confirm", penalty: infraction_word(:penalties, infraction.penalty), name: @event_participant.name) } } do %>
       <%= icon("trash") %>
       <%= t("organizer.infractions.delete") %>
     <% end %>

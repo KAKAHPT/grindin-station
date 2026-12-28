@@ -197,7 +197,7 @@ class League < Event # rubocop:disable Metrics/ClassLength
   # Another way exists only for an online league, and Discord without the bot module too: a league played in person
   # registers on the site then, and has no server invite of its own (the form's hidden field is not kept).
   def settle_registration
-    self.discord_invite_url = (discord_invite_url.to_s.strip.presence if online?)
+    self.discord_invite_url = (WebAddress.discord(discord_invite_url) if online?)
     return if online?
 
     self.registration_mode = "site" if registration_mode == "other" ||

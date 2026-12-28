@@ -13,7 +13,8 @@ class Announcement < ApplicationRecord
 
   belongs_to :sent_by, class_name: "User", optional: true
 
-  normalizes :body_en, :body_pt, :body_es, :link, with: ->(text) { text.squish.presence }
+  normalizes :body_en, :body_pt, :body_es, with: ->(text) { text.squish.presence }
+  normalizes :link, with: ->(link) { WebAddress.tidy(link) }
 
   validates :place, inclusion: { in: PLACES }
   validates :audience, inclusion: { in: AUDIENCES }

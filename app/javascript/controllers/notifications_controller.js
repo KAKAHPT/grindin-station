@@ -48,6 +48,49 @@ export default class extends Controller {
     (next || this.panelTarget).focus({ preventScroll: true });
   }
 
+  // A dismissed card fades and the ones under it move up; the answer, which draws the list anew, waits for that
+  // (owner, 2026-12-28). A list drawn meanwhile leaves out the cards still on their way.
+  leave({ target }) {
+    const card = target.closest("[data-popover-notification]");
+    if (!card) return;
+    this.leaving ||= new Map();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.leaving.set(card.id, still ? { over: Promise.resolve() } : this.shut(card));
+  }
+
+  shut(card) {
+    const { height, paddingTop, paddingBottom } = getComputedStyle(card);
+    const gap = getComputedStyle(card.parentElement).rowGap;
+    Object.assign(card.style, { overflow: "hidden", minHeight: "0" });
+    const fade = card.animate({ opacity: [1, 0] }, { duration: 150, easing: "ease-out", fill: "forwards" });
+    const move = card.animate({ height: [height, "0px"], paddingTop: [paddingTop, "0px"], paddingBottom: [paddingBottom, "0px"],
+      borderWidth: ["1px", "0px"], marginBottom: ["0px", `-${gap}`] }, { delay: 120, duration: 200, easing: "ease-out", fill: "forwards" });
+    return { over: move.finished.catch(() => {}), back: () => { fade.cancel(); move.cancel(); Object.assign(card.style, { overflow: "", minHeight: "" }); } };
+  }
+
+  // Not sent: the card comes back. Cut by the next dismissal, it may have arrived: that one's answer says.
+  left({ target, detail }) {
+    const id = target.closest("[data-popover-notification]")?.id;
+    if (detail.success || !this.leaving?.has(id)) return;
+    if (detail.success === false) this.leaving.get(id).back?.();
+    this.leaving.delete(id);
+  }
+
+  draw(event) {
+    if (event.target.target !== "notifications_popover" || !this.leaving?.size) return;
+    const { render } = event.detail, over = [...this.leaving.values()].map((card) => card.over);
+    event.detail.render = async (stream) => {
+      await Promise.all(over);
+      const focused = document.activeElement?.id;
+      await render(stream);
+      if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+      this.leaving.forEach((_, id) => {
+        const card = document.getElementById(id);
+        card ? card.style.display = "none" : this.leaving.delete(id);
+      });
+    };
+  }
+
   // A new list (the fresh rows, the answer to a dismiss) stays scrolled where the old one was.
   listTargetConnected(list) {
     list.scrollTop = this.listTop || 0;

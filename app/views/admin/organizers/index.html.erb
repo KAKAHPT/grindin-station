@@ -37,7 +37,7 @@
                 <% if signup.approvable?(account) %>
                   <%= button_to t("admin.organizers.approve"), approve_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:light, size: :sm) %>
                 <% end %>
-                <%= button_to t("admin.organizers.decline"), decline_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:secondary, size: :sm) %>
+                <%= button_to t("admin.organizers.decline"), decline_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:secondary, size: :sm), form: { data: { turbo_confirm: t("admin.organizers.decline_confirm", name: signup.name) } } %>
               </div>
             <% elsif signup.approved_at %>
               <%= tag.span t("admin.organizers.approved_on", date: l(signup.approved_at.to_date)), class: "whitespace-nowrap text-muted tabular" %>

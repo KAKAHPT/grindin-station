@@ -87,9 +87,7 @@ class EventOrganizer < ApplicationRecord
   validates :location, length: { maximum: 80 }
   validate :links_are_urls
   normalizes :links, with: lambda { |links|
-    links.to_h.slice(*LINKS).transform_values { |url|
-      url.to_s.strip
-    }.compact_blank
+    links.to_h.slice(*LINKS).transform_values { |url| WebAddress.tidy(url) }.compact_blank
   }
 
   # [[key, url]] of the links set, in LINKS order.

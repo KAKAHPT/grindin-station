@@ -18,7 +18,8 @@ class AnnouncementTest < ActiveSupport::TestCase
 
   test "the link is a full web address" do
     assert_not_predicate build(link: "javascript:alert(1)"), :valid?
-    assert_not_predicate build(link: "grindinstation.gg"), :valid?
+    assert_not_predicate build(link: "grindinstation"), :valid?
+    assert_equal "https://grindinstation.gg", build(link: "grindinstation.gg").tap(&:valid?).link
     assert_predicate build(link: "https://grindinstation.gg/leagues"), :valid?
   end
 

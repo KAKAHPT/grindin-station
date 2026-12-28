@@ -17,6 +17,7 @@ class LeagueDiscordLink < ApplicationRecord
   validates :guild_id, format: { with: SNOWFLAKE }
   validates :channel_id, :staff_role_id, format: { with: SNOWFLAKE }, allow_nil: true
   validates :standings_post, inclusion: { in: STANDINGS_POSTS }
+  normalizes :invite_url, with: ->(url) { WebAddress.discord(url) }
   validates :invite_url, format: { with: INVITE }, allow_blank: true
   validate :player_roles_given, if: :channel_id?
   validate :player_role_ids_are_ids

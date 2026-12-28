@@ -40,7 +40,8 @@
           <%= button_to t("play.events.accept_place"), accept_invite_tournament_event_participants_path(event, locale: params[:locale]),
                         method: :patch, class: button_classes(:primary, size: :sm), data: { accept_place: true } %>
           <%= button_to t("play.events.decline_place"), decline_invite_tournament_event_participants_path(event, locale: params[:locale]),
-                        method: :patch, class: button_classes(:ghost, size: :sm), data: { decline_place: true } %>
+                        method: :patch, class: button_classes(:ghost, size: :sm), data: { decline_place: true },
+                        form: { data: { turbo_confirm: t("play.events.decline_place_confirm") } } %>
         </div>
       </div>
     <% end %>

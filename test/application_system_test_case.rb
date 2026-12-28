@@ -80,8 +80,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   def answer_ask(answer, text)
     yield
     # The window hangs from <html>, outside whatever part of the page the test is working in.
-    page.document.find("dialog[data-ask]", text: text).find("[data-ask-#{answer}]").click
+    button = page.document.find("dialog[data-ask]", text: text).find("[data-ask-#{answer}]")
+    button[:class].include?("ask-hold") ? hold(button) : button.click
     page.document.assert_no_selector("dialog[data-ask]")
+  end
+
+  # A yes that is held down until it fills (data-ask-hold).
+  def hold(button, seconds: 1.7)
+    page.driver.browser.action.click_and_hold(button.native).perform
+    sleep seconds
+    page.driver.browser.action.release.perform
   end
 
   # Waits for the sign-in redirect so the next visit does not race the session cookie.

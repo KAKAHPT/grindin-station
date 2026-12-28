@@ -11,6 +11,13 @@ class UserHandleTest < ActiveSupport::TestCase
     assert_equal "fabio-batista", create_user("Fábio Batista", "fabio@example.com").handle
   end
 
+  test "a handle typed by hand is put right; one that is right stays" do
+    assert_equal "joao-silva", User.tidy_handle("@João Silva")
+    assert_equal "joao-silva", User.tidy_handle("Joao_Silva ")
+    assert_equal "-kk--1", User.tidy_handle("-kk--1")
+    assert_equal "日本", User.tidy_handle("日本")
+  end
+
   test "colliding handles get a numeric suffix" do
     create_user("Fábio Batista", "fabio1@example.com")
 
