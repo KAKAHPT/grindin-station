@@ -80,7 +80,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get account_path
 
     assert_select "input[name='user[player_attributes][wizards_email]']"
-    assert_select "p", text: /report your results to Wizards EventLink/
+    assert_select "p", text: /For EventLink/
   end
 
   test "saves the Wizards e-mail on the player, normalised" do
@@ -104,10 +104,10 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_not_equal "é!", @user.reload.handle
   end
 
-  test "every account uploads a banner: a player's help text names the profile only, an organizer's the page too" do
+  test "every account uploads a banner; an organizer reads that it is on their page too" do
     get account_path
     assert_select "[data-banner-field] input[type=file][name='user[banner]']"
-    assert_select "[data-banner-field] p", text: I18n.t("accounts.show.banner_hint_player")
+    assert_select "[data-banner-field] .form-help", 0
     EventOrganizer.create!(user: @user)
     get account_path
     assert_select "[data-banner-field] p", text: I18n.t("accounts.show.banner_hint")

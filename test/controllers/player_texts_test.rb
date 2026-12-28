@@ -58,11 +58,23 @@ class PlayerTextsTest < ActionDispatch::IntegrationTest
     assert_select "[data-account-discord] [data-discord-names-hint]", 1
   end
 
-  test "a linked cedhpt.com profile still says that results show there" do
+  test "a linked cedhpt.com profile says so once" do
     nonce = "a" * 64
     CedhptLink.confirm!(user: @user, nonce: nonce, name: "Kaka")
     CedhptLink.claim!(nonce)
     get account_path
-    assert_select "[data-account-cedhpt] .form-help", text: "Your results show on your cedhpt.com profile."
+    assert_select "[data-account-cedhpt] span", text: "Linked to cedhpt.com"
+    assert_select "[data-account-cedhpt] .form-help", 0
+  end
+
+  test "on the account a field has a line of help only for what its name does not say" do
+    %w[en pt es].each do |locale|
+      get account_path(locale: locale)
+      assert_select "[data-share-decklists] .form-help", 0
+      assert_select ".switch-row .form-help", 0
+      assert_select "[data-account] .form-help" do |helps|
+        helps.each { |help| assert_operator help.text.split.size, :<=, 15, "#{locale}: #{help.text}" }
+      end
+    end
   end
 end

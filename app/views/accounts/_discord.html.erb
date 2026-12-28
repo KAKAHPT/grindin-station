@@ -15,7 +15,6 @@
         <p class="<%= hint %>" data-discord-only-sign-in><%= t(".only_sign_in") %></p>
       <% end %>
     <% else %>
-      <p class="font-display text-lg font-bold text-ink" data-discord-state><%= t(".not_connected") %></p>
       <p class="<%= hint %>"><%= t(".not_connected_hint") %></p>
       <%= button_to t(".connect"), "/auth/discord", method: :post, data: { turbo: false },
                     form: { data: { link_discord: true } }, class: small_button_classes(:primary) %>

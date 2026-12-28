@@ -1,5 +1,5 @@
-<%# Account (spec §4): glass boxes and dark glass fields since 2026-12-15 (CSS [data-account] at the end of
-    application.css). %>
+<%# Account: glass boxes and dark glass fields (CSS [data-account] at the end of application.css). A line of help
+    stays only for what the field's own name does not say. %>
 <% input = "field-input" %>
 <% field = "field" %>
 <% hint = "form-help" %>
@@ -33,7 +33,6 @@
           <div class="w-full sm:flex-1 <%= field %>">
             <%= f.label :avatar %>
             <%= render "shared/file_field", max_bytes: User::AVATAR_MAX_SIZE, input: f.file_field(:avatar, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %>
-            <p class="<%= hint %>"><%= t(".avatar_hint") %></p>
           </div>
         </div>
 
@@ -84,16 +83,15 @@
           </div>
         </div>
         <%# A public profile can keep its results and events to itself (2026-12-06); shown by default. %>
-        <%= switch_row f.check_box(:show_results, class: "switch"), t(".show_results"), help: t(".show_results_hint"), bold: true %>
+        <%= switch_row f.check_box(:show_results, class: "switch"), t(".show_results"), bold: true %>
         <%# Moxfield decks (2026-12-09): the registered list goes public when the event ends, unless turned off. %>
         <div id="decklists" data-share-decklists>
-          <%= switch_row f.check_box(:share_decklists, class: "switch"), t(".share_decklists"), help: t(".share_decklists_hint"), bold: true %>
+          <%= switch_row f.check_box(:share_decklists, class: "switch"), t(".share_decklists"), bold: true %>
         </div>
         <% if Features.on?(:feed) %>
           <div class="<%= field %>">
             <%= f.label :feed_scope %>
             <%= f.select :feed_scope, User::FEED_SCOPES.map { |v| [ t(".feed_scope.#{v}"), v ] }, {}, class: input %>
-            <p class="<%= hint %>"><%= t(".feed_scope_hint") %></p>
           </div>
         <% end %>
         <div class="<%= field %>">
@@ -109,7 +107,7 @@
       <h2 class="card-title"><%= t(".password") %></h2>
       <div class="p-4 space-y-4">
         <% unless @user.password_set %>
-          <p class="<%= hint %>"><%= oauth_t("accounts.show.password_not_set") %></p>
+          <p class="<%= hint %>"><%= t(".password_not_set") %></p>
         <% end %>
         <% if @user.password_set %>
           <div class="<%= field %>">
@@ -199,7 +197,6 @@
           <%= button_to t(".unlink"), account_cedhpt_link_path(locale: params[:locale]), method: :delete,
                         class: small_button_classes(:secondary), data: { cedhpt_unlink: true }, form: { data: { turbo_confirm: t(".unlink_cedhpt_confirm") } } %>
         </div>
-        <p class="<%= hint %>"><%= t(".cedhpt_linked_hint") %></p>
       <% else %>
         <p class="<%= hint %>"><%= t(".cedhpt_hint") %></p>
         <%= link_to t(".cedhpt_open"), "https://cedhpt.com/profile/", target: "_blank", rel: "noopener",

@@ -16,8 +16,8 @@
           <p class="jr-state jr-state-ok" data-judge-state-word="judge"><%= t("accounts.show.judge.verified", date: l(user.judge_verified_at.to_date, format: :long)) %></p>
         <% end %>
       </div>
-      <%= switch_row form.check_box(:judge_public, class: "switch"), t("accounts.show.judge.public"), help: t("accounts.show.judge.public_hint") %>
-      <%= switch_row form.check_box(:judge_available, class: "switch"), t("accounts.show.judge.available"), help: t("accounts.show.judge.available_hint") %>
+      <%= switch_row form.check_box(:judge_public, class: "switch"), t("accounts.show.judge.public") %>
+      <%= switch_row form.check_box(:judge_available, class: "switch"), t("accounts.show.judge.available") %>
     <% end %>
 
     <% if pending %>

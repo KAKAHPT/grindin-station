@@ -5,12 +5,12 @@
      pages.map do |page|
        { label: page[:label], path: page[:path], active: page[:active], icon: page[:icon],
          group: (t("admin.nav.groups.#{group}") if group), badge: page[:badge],
-         badge_class: ("admin-badge admin-badge-#{page[:badge_kind]}" if page[:badge]),
+         badge_class: (["admin-badge", ("admin-badge-errors" if page[:badge_kind] == :errors)] if page[:badge]),
          badge_data: ({ admin_badge: page[:badge_kind] } if page[:badge]) }
      end
    end %>
 <% waiting = admin_waiting.total %>
 <div class="pt-2" data-admin-tabs>
   <%= render "shared/tabs", pages: true, drawer: true, drawer_title: t("admin.title"), tabs: tabs,
-                            drawer_trailing: (tag.span(waiting, class: "admin-badge admin-badge-total tabular", data: { admin_waiting_badge: true }) if waiting.positive?) %>
+                            drawer_trailing: (tag.span(waiting, class: "admin-badge tabular", data: { admin_waiting_badge: true }) if waiting.positive?) %>
 </div>

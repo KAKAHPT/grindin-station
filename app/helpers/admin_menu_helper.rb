@@ -3,13 +3,13 @@
 # The admin pages in their groups, with what waits beside each (2026-12-16): the side menu
 # (admin/_sidebar), the tabs and the phone menu (admin/_nav).
 module AdminMenuHelper
-  # Which waiting kinds each page answers (the Overview's rows): their count shows beside it, in the first's colour.
+  # Which waiting kinds each page answers (the Overview's rows): their count shows beside it.
   ADMIN_MENU_WAITING = { organizers: :organizers, judges: :judges, events: :featured, feed: :posts, euro: :euro,
                          stream_kit: %i[stream_kit stream_kit_requests], api: :api_requests }.freeze
 
   # [[group, [page, …]], …], the first group (Overview) without a name. A page is
   # { key:, label:, path:, icon:, active:, badge:, badge_kind: }; badge is what waits there (nil when nothing),
-  # badge_kind the colour it wears: the Overview's waiting kinds, :total, :errors.
+  # badge_kind what it counts: the Overview's waiting kinds, :total, :errors.
   def admin_menu
     @admin_menu ||=
       admin_menu_groups.map do |group, pages|

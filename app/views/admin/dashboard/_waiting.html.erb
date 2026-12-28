@@ -8,7 +8,6 @@
     <ul class="aw-list">
       <% waiting.rows.each do |row| %>
         <li class="aw-row" data-waiting-row="<%= row.kind %>">
-          <span class="aw-dot aw-dot-<%= row.kind %>" aria-hidden="true"></span>
           <b class="aw-count tabular" data-waiting-count><%= row.number %></b>
           <div class="aw-what">
             <b><%= t("admin.overview.waiting.kinds.#{row.kind}", count: row.number) %></b>

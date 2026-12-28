@@ -1,5 +1,5 @@
 <%# Admin's side menu on a computer, 1024 px and up (2026-12-16): Organizer mode's glass panel,
-    the pages in groups (AdminHelper#admin_menu), what waits beside its page in the Overview dots' colour. It follows
+    the pages in groups (AdminHelper#admin_menu), how much waits beside its page as a bare number. It follows
     the page down (sticky, application.css). Narrower screens get the same pages from admin/_nav. %>
 <nav class="admin-side" data-admin-sidebar aria-label="<%= t("admin.title") %>">
   <div class="admin-side-who">
@@ -12,7 +12,7 @@
       <% pages.each do |page| %>
         <%= link_to page[:path], class: ("on" if page[:active]), "aria-current": ("page" if page[:active]) do %>
           <%= icon(page[:icon]) %><span><%= page[:label] %></span>
-          <% if page[:badge] %><%= tag.em page[:badge], class: "admin-badge admin-badge-#{page[:badge_kind]} tabular", data: { admin_badge: page[:badge_kind] } %><% end %>
+          <% if page[:badge] %><%= tag.em page[:badge], class: ["admin-badge tabular", ("admin-badge-errors" if page[:badge_kind] == :errors)], data: { admin_badge: page[:badge_kind] } %><% end %>
         <% end %>
       <% end %>
     <% end %>

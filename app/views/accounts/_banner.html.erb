@@ -12,7 +12,7 @@
     <%= f.label :banner %>
     <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input", data: { banner_adjust_target: "input" }) %>
   <% end %>
-  <p class="form-help"><%= t(user.event_organizer ? "accounts.show.banner_hint" : "accounts.show.banner_hint_player") %></p>
+  <% if user.event_organizer %><p class="form-help"><%= t("accounts.show.banner_hint") %></p><% end %>
   <% if shown %>
     <button type="button" id="adjust_banner" class="<%= small_button_classes(:secondary) %> mt-2.5 w-max justify-self-start" data-adjust-banner data-action="banner-adjust#adjust"><%= t("accounts.banner.title") %></button>
   <% end %>

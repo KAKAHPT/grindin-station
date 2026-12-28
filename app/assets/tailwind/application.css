@@ -5717,31 +5717,19 @@ body:has(.fr-wrap) {
 .admin-side a.on { background: rgb(255 255 255 / 0.07); color: #fff; }
 .admin-side a.on svg { color: #e9d58c; }
 
-/* What waits beside its page, in the colour of the Overview's dots; errors a red count; the total white (orange
-   beside the phone's menu button). */
+/* What waits beside its page: the number alone, orange; errors red. */
 .admin-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #f0f2f5;
-  color: #1b1e22;
-  font: 700 12px/1 var(--font-display);
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: #fb923c;
+  font: 700 14px/20px var(--font-display);
   font-style: normal;
 }
-.admin-badge-organizers { background: #fb923c; }
-.admin-badge-judges { background: #60a5fa; }
-.admin-badge-featured { background: #e9d58c; }
-.admin-badge-posts { background: #f87171; }
-.admin-badge-euro { background: #4ade80; }
-.admin-badge-stream_kit { background: #c084fc; }
-.admin-badge-api_requests { background: #5eead4; }
-.admin-badge-errors { min-width: 0; padding: 0; background: none; color: var(--adm-red); }
-.tabs-drawer-bar .admin-badge-total { background: #fb923c; }
+.admin-badge-errors { color: var(--adm-red); }
+.tabs-drawer-bar [data-admin-waiting-badge] { margin-right: 10px; }
 .tabs-drawer-links .admin-badge { margin-left: auto; }
 
 /* The phone menu's group names (Requests, Site, System). */
@@ -8836,14 +8824,7 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .aw-list { margin: 0; padding: 0; list-style: none; }
 .aw-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid rgb(255 255 255 / 0.08); color: #fff; }
 .aw-row:first-child { border-top: 0; }
-.aw-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; }
-.aw-dot-organizers { background: #fb923c; }
-.aw-dot-judges { background: #60a5fa; }
-.aw-dot-featured { background: #e9d58c; }
-.aw-dot-posts { background: #f87171; }
-.aw-dot-euro { background: #4ade80; }
-.aw-dot-api_requests { background: #5eead4; }
-.aw-count { flex: none; min-width: 30px; font: 800 24px var(--font-display); text-align: right; }
+.aw-count { flex: none; min-width: 30px; font: 800 24px var(--font-display); }
 .aw-what { flex: 1; min-width: 0; font-size: 13px; }
 .aw-what b { display: block; font: 700 14px var(--font-display); }
 .aw-what span { display: block; overflow: hidden; color: #e3e6ea; text-overflow: ellipsis; white-space: nowrap; }
@@ -8851,8 +8832,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .aw-go { flex: none; }
 @media (max-width: 639.98px) {
   .aw-row { flex-wrap: wrap; gap: 4px 10px; padding: 11px 12px; }
-  .aw-what { flex-basis: calc(100% - 64px); }
-  .aw-since { margin-left: 62px; }
+  .aw-what { flex-basis: calc(100% - 44px); }
+  .aw-since { margin-left: 40px; }
   .aw-go { margin-left: auto; }
 }
 .aw-x-form { display: contents; }
@@ -9052,8 +9033,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 
 /* Eurostaff: "Give country TO" beside a country that has none (Tickets, Overview). */
 .eo-btn-s { height: 24px; margin-left: 8px; padding: 0 9px; font-size: 12px; vertical-align: middle; }
-.aw-dot-euro_articles { background: #a3e635; }
-.aw-dot-stream_kit, .aw-dot-stream_kit_requests { background: #c084fc; }
 .eu-state[data-tone="off"] { color: #dfe3e8; }
 .es-art-wait { margin: 0 0 12px; color: #fcd34d; font-weight: 600; }
 

@@ -10,11 +10,11 @@ class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
   end
 
-  test "not connected: Not connected and Connect Discord on the existing sign-in" do
+  test "not connected: Connect Discord on the existing sign-in, and no word beside it" do
     discord_on { get account_path }
 
     assert_select "section[data-account-discord]" do
-      assert_select "[data-discord-state]", text: "Not connected"
+      assert_select "p", text: "Not connected", count: 0
       assert_select "form[action='/auth/discord'][method=post][data-link-discord] button", text: "Connect Discord"
       assert_select "[data-discord-linked]", count: 0
     end

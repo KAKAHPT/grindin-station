@@ -23,6 +23,11 @@ class AdminLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     assert_no_selector "[data-admin-sidebar]", visible: :visible
     assert_selector "[data-tabs-drawer-here]", text: I18n.t("admin.nav.overview")
     assert_selector ".tabs-drawer-bar [data-admin-waiting-badge]", text: "1"
+    badge = page.evaluate_script(<<~JS)
+      (() => { const style = getComputedStyle(document.querySelector("[data-admin-waiting-badge]"));
+               return [style.backgroundColor, style.color]; })()
+    JS
+    assert_equal ["rgba(0, 0, 0, 0)", "rgb(251, 146, 60)"], badge, "the number alone, with no circle"
     assert_equal 0, boxes_off_screen, "a waiting name never pushes the page past the screen"
 
     find("[data-tabs-drawer-open]").click
