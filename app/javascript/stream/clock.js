@@ -31,8 +31,8 @@ export const reading = (clock) => {
   if (clock.kind === "up") return { time: minutes(serverNow() - clock.started_at, true) }
   const left = clock.ends_at - serverNow(), extra = clock.extra || 0
   if (left > extra) return { time: minutes(left - extra) }
-  if (left > 0) return { word: "extra_time", time: minutes(left) }
-  return left > -1000 ? { time: minutes(0) } : { word: "overtime", time: minutes(Math.floor(Math.min(-left, 5_999_000) / 1000) * 1000) }
+  if (left > -1000) return extra ? { word: "extra_time", time: minutes(left) } : { time: minutes(0) }
+  return { word: "overtime", time: minutes(Math.floor(Math.min(-left, 5_999_000) / 1000) * 1000) }
 }
 
 // A countdown of the Starting and Break screens: {ends_at} running, {left} stopped, {} not set.

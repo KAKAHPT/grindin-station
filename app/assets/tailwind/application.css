@@ -10193,13 +10193,18 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 /* Once the time is up a clock says which time it shows (RoundsHelper#clock_text): the table's extra time, then
    Overtime (owner, 2026-12-28). The word is smaller, before the time; over it beside a phone's search, on the
    organizer's clock filling the screen and on the TV. */
-.clk { white-space: nowrap; }
+.clk { white-space: nowrap; pointer-events: none; } /* drawn anew every second: a press stays the button's */
 .clk-extra { color: var(--color-warn); }
 .clk-over { color: var(--color-danger); }
 .clk-word { font-size: 0.72em; font-weight: 600; letter-spacing: 0; }
 .sc-clock-word.clk-over { font-size: 44px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--color-danger); }
 [data-round-clock="search"] .clk { display: block; text-align: end; }
 [data-round-clock="search"] .clk-word { display: block; margin-bottom: 2px; font-family: var(--font-body); font-size: 12px; line-height: 1.1; }
+[data-upright="true"] .sc-clock-word.clk-over { font-size: 28px; line-height: 1; } /* its card has no room to spare */
+@media (max-width: 639.98px) {
+  .ob-clock:not(.fixed) .clk { display: grid; justify-items: center; line-height: 1; }
+  .ob-clock:not(.fixed) .clk-word { font-size: 11px; line-height: 1.1; }
+}
 .ob-clock.fixed .clk { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
 .ob-clock.fixed .clk-word { font-size: 0.3em; }
 @media (max-width: 639.98px) {
@@ -13218,11 +13223,13 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
   details[open] > :is(.hero-menu-panel, .round-menu-panel, .odt-menu-panel) { transform-origin: 0 0; animation: menu-in 0.15s ease-out; }
   details[open] > .odt-menu-panel:is(.odt-menu-end *) { transform-origin: 100% 0; }
   .odt-create[data-create-menu][open] > .hero-menu-panel { transform-origin: 100% 0; }
+  .topbar-langmenu[open] > .topbar-langmenu-list { transform-origin: 100% 0; animation: menu-in 0.15s ease-out; }
 }
 @media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
   .seat-menu[open] > .seat-menu-panel { transform-origin: 100% 0; animation: menu-in 0.15s ease-out; }
   .seat-menu[open][data-up] > .seat-menu-panel { transform-origin: 100% 100%; }
+  .topbar-me-card { transform-origin: 100% 0; animation: menu-in 0.15s ease-out; }
 }
 
 /* The second password differs from the first (same_password_controller). */
-[data-same-password-target="again"][aria-invalid="true"] { border-color: var(--color-danger) !important; }
+html body [data-auth-card] .field-input[data-same-password-target="again"][aria-invalid="true"] { border-color: var(--color-danger) !important; }

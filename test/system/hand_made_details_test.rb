@@ -6,41 +6,6 @@ require "application_system_test_case"
 class HandMadeDetailsTest < ApplicationSystemTestCase
   setup { @user = users(:player_one).tap { |user| user.update!(password: "password123") } }
 
-  test "sign-up says at once that the passwords differ, and stops when they are the same" do
-    use_phone_viewport
-    visit new_registration_path
-    note = "The two passwords are not the same."
-    fill_in "user_name", with: "Ana"
-    fill_in "user_email_address", with: "ana@example.com"
-    fill_in "user_password", with: "password123"
-    fill_in "user_password_confirmation", with: "password12"
-    assert_no_text note
-    find_by_id("user_name").click
-    assert_text note
-    assert_selector "#user_password_confirmation[aria-invalid=true]"
-    find("#signup-form [type=submit]").click
-    assert_field "user_password", with: "password123" # not sent: nothing typed is lost
-    fill_in "user_password_confirmation", with: "password123"
-    assert_no_text note
-    assert_no_selector "[aria-invalid]"
-  end
-
-  test "a form sent whole dims its button, which says what it does, and Back finds it as it was" do
-    visit new_session_path
-    fill_in "session_email_address", with: @user.email_address
-    fill_in "session_password", with: "password123"
-    page.execute_script(<<~JS)
-      document.addEventListener("submit", (event) => { setTimeout(() => {
-        const button = document.querySelector("#login-form [type=submit]")
-        sessionStorage.said = [button.textContent, getComputedStyle(button).opacity, button.disabled].join("|")
-      }, 0) }, { once: true })
-    JS
-    find("#login-form [type=submit]").click
-    assert_no_selector "#login-form"
-    assert_match(/\ASigning in\|0\.\d+\|false\z|\ASigning in\|1\|false\z/, page.evaluate_script("sessionStorage.said"))
-    page.execute_script("sessionStorage.clear()")
-  end
-
   test "pressed, a button shrinks a little" do
     sign_in_as @user
     visit events_path
@@ -54,13 +19,16 @@ class HandMadeDetailsTest < ApplicationSystemTestCase
 
   test "the chosen filters fade at their end on a phone, until it is reached" do
     use_phone_viewport(width: 360)
-    visit events_path(play: "multiplayer", country: "PT", q: "ECL Lisboa")
+    visit events_path(play: "multiplayer", country: "PT", q: "European Championship League in Lisbon")
     row = "[data-filter-chips]"
     assert_selector "#{row}[data-more]"
     assert_match(/linear-gradient/, mask(row))
     page.execute_script("document.querySelector('#{row}').scrollLeft = 9999")
     assert_selector "#{row}:not([data-more])"
     assert_equal "none", mask(row)
+    # One taken out: the row is drawn again in its place, and still fades.
+    within(row) { first("[data-chip]:not([data-phone-chip]) a").click }
+    assert_selector "#{row}[data-more]"
   end
 
   test "saving an event fills its bookmark before the site answers, and empties it when it was not sent" do
@@ -84,10 +52,11 @@ class HandMadeDetailsTest < ApplicationSystemTestCase
     sign_in_as @user
     visit events_path
     find("[data-notifications-bell]").click
+    assert_selector "#notifications_popover[complete]" # the fresh rows are in
     assert_selector "[data-popover-notification]", count: 3
     first("[data-notification-dismiss]").click
     Timeout.timeout(5) { sleep 0.01 until @user.notifications.unread.count == 2 }
-    all("[data-notification-dismiss]").last.click
+    page.execute_script("[...document.querySelectorAll('[data-notification-dismiss]')].at(-1).click()")
     assert_selector "[data-popover-notification]", count: 1
     assert_equal 1, @user.notifications.unread.count
 

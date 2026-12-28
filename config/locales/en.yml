@@ -1855,8 +1855,8 @@ en:
       cancel_event: "Cancel event"
       cancel_confirm:
         zero: "Cancel %{name}? The event leaves the site. This cannot be undone."
-        one: "Cancel %{name}? The player registered is told and the event leaves the site. This cannot be undone."
-        other: "Cancel %{name}? The %{count} players registered are told and the event leaves the site. This cannot be undone."
+        one: "Cancel %{name}? The registered player with an account is told and the event leaves the site. This cannot be undone."
+        other: "Cancel %{name}? The %{count} registered players with an account are told and the event leaves the site. This cannot be undone."
       cancel_hold: "Hold to cancel"
       featured_waiting: "Waiting for a site admin's approval."
       featured_live: "Approved: the event is featured."

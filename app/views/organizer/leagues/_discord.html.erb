@@ -60,7 +60,7 @@
             <%= f.url_field :invite_url, placeholder: "https://discord.gg/…", maxlength: 120, type: "text", inputmode: "url", autocapitalize: "none", class: "field-input" %>
             <small class="text-[12px] text-muted"><%= t("league_discord.invite_url_hint") %></small>
           </div>
-          <%= f.submit t("league_discord.save"), class: button_classes(:primary, "justify-self-start") %>
+          <%= f.submit t("league_discord.save"), class: button_classes(:primary, "justify-self-start"), data: { sending: t("helpers.saving") } %>
         <% end %>
       <% else %>
         <p class="rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[13px] text-danger" role="alert" data-discord-unreachable><%= t("league_discord.unreachable") %></p>

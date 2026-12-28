@@ -115,7 +115,7 @@
             <%= switch_row f.check_box(name, { checked: @look.show?(word), class: "switch" }, "1", "0"), t("stream_kit.dock.brand.#{word}") %>
           <% end %>
         </div>
-        <div class="mt-5"><%= f.submit t("stream_kit.dock.save"), name: nil, class: button_classes(:primary) %></div>
+        <div class="mt-5"><%= f.submit t("stream_kit.dock.save"), name: nil, class: button_classes(:primary), data: { sending: t("helpers.saving") } %></div>
       <% end %>
 
       <%= turbo_frame_tag "stream_kit_sponsors", data: { action: "turbo:frame-load->stream-kit-page#drawAgain" } do %>

@@ -19,6 +19,7 @@ class WebAddressTest < ActiveSupport::TestCase
     ["discord.gg/abc-12", "http://discord.gg/abc-12", "https://www.discord.gg/abc-12/"].each do |typed|
       assert_equal "https://discord.gg/abc-12", WebAddress.discord(typed)
     end
+    assert_equal "https://discord.gg/AbC", WebAddress.discord("Discord.gg/AbC")
     assert_equal "https://discord.com/invite/abc", WebAddress.discord("discord.com/invite/abc")
     assert_nil WebAddress.discord(" ")
   end

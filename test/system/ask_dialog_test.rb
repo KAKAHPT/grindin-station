@@ -16,7 +16,7 @@ class AskDialogTest < ApplicationSystemTestCase
     click_button "Cancel event"
     dialog = page.document.find("dialog[data-ask]")
     assert_equal ["Go back", "Hold to cancel"], dialog.all("button").map(&:text)
-    assert_text "Cancel #{@tournament.name}? The 4 players registered are told"
+    assert_text "Cancel #{@tournament.name}? The 4 registered players with an account are told"
     assert_operator page.evaluate_script("arguments[0].getBoundingClientRect().right", dialog), :<=, 390
     dialog.send_keys(:escape)
     assert_no_selector "dialog[data-ask]"

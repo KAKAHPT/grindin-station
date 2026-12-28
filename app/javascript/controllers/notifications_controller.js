@@ -69,10 +69,14 @@ export default class extends Controller {
   }
 
   // Not sent: the card comes back. Cut by the next dismissal, it may have arrived: that one's answer says.
-  left({ target, detail }) {
-    const id = target.closest("[data-popover-notification]")?.id;
+  // The form may be gone from the page by then, with the list drawn anew meanwhile.
+  left({ detail }) {
+    const id = detail.formSubmission.formElement.closest("[data-popover-notification]")?.id;
     if (detail.success || !this.leaving?.has(id)) return;
-    if (detail.success === false) this.leaving.get(id).back?.();
+    if (detail.success === false) {
+      this.leaving.get(id).back?.();
+      document.getElementById(id)?.style.removeProperty("display");
+    }
     this.leaving.delete(id);
   }
 

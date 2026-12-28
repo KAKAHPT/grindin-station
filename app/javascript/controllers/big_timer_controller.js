@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 import { digits, drawFace, faceOf } from "controllers/clock_face";
 
-// Big-screen countdown: computed from the client clock; once time is up it says Overtime and counts up. On the TV
+// Big-screen countdown and a league table's clock: computed from the client clock; once time is up, the table's extra time
+// if it has some, then Overtime, counting up. On the TV
 // screen the time and the line under it are apart (targets): the line says which of the two it is.
 export default class extends Controller {
-  static values = { startedAt: String, minutes: Number, roundLabel: String, extraLabel: String, overLabel: String };
+  static values = { startedAt: String, minutes: Number, extra: Number, roundLabel: String, extraLabel: String, overLabel: String };
   static targets = ["time", "word"];
 
   connect() {
@@ -19,8 +20,8 @@ export default class extends Controller {
 
   tick() {
     const elapsed = Math.floor((Date.now() - this.startedAtMs) / 1000);
-    const face = faceOf(this.minutesValue * 60 - elapsed);
-    if (!this.hasTimeTarget) return drawFace(this.element, face, { over: this.overLabelValue });
+    const face = faceOf(this.minutesValue * 60 - elapsed, this.extraValue);
+    if (!this.hasTimeTarget) return drawFace(this.element, face, { extra: this.extraLabelValue, over: this.overLabelValue });
     const over = face.phase === "over";
     this.timeTarget.textContent = digits(face.seconds);
     this.wordTarget.textContent = over ? this.overLabelValue : this.roundLabelValue;

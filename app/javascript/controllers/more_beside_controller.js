@@ -6,10 +6,14 @@ export default class extends Controller {
   connect() {
     this.sized = new ResizeObserver(() => this.look());
     this.sized.observe(this.element);
+    // A filter taken out redraws the row in place, without the mark.
+    this.redrawn = () => this.look();
+    document.addEventListener("turbo:morph", this.redrawn);
   }
 
   disconnect() {
     this.sized.disconnect();
+    document.removeEventListener("turbo:morph", this.redrawn);
   }
 
   look() {

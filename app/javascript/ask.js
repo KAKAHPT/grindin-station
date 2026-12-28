@@ -20,6 +20,8 @@ const held = (button, done) => {
   button.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     stop();
+    // A finger belongs to the button it pressed until it is lifted: let go, sliding off it empties the button too.
+    if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
     button.setAttribute("data-held", "");
     timer = setTimeout(() => { stop(); done(); }, HOLD);
   });

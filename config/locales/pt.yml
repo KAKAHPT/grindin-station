@@ -1855,8 +1855,8 @@ pt:
       cancel_event: "Cancelar evento"
       cancel_confirm:
         zero: "Cancelar %{name}? O evento sai do site. Não pode ser desfeito."
-        one: "Cancelar %{name}? O jogador inscrito é avisado e o evento sai do site. Não pode ser desfeito."
-        other: "Cancelar %{name}? Os %{count} jogadores inscritos são avisados e o evento sai do site. Não pode ser desfeito."
+        one: "Cancelar %{name}? O jogador inscrito com conta é avisado e o evento sai do site. Não pode ser desfeito."
+        other: "Cancelar %{name}? Os %{count} jogadores inscritos com conta são avisados e o evento sai do site. Não pode ser desfeito."
       cancel_hold: "Segura para cancelar"
       featured_waiting: "À espera da aprovação de um administrador do site."
       featured_live: "Aprovado: o evento está em destaque."

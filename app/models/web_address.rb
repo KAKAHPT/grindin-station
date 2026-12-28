@@ -12,8 +12,9 @@ module WebAddress
     BARE.match?(text) ? "https://#{text}" : text.presence
   end
 
-  # A Discord invite: "discord.gg/abc", "http://www.discord.gg/abc/" and https://discord.gg/abc are the same.
+  # A Discord invite: "Discord.gg/abc", "http://www.discord.gg/abc/" and https://discord.gg/abc are the same.
   def discord(text)
-    tidy(text)&.sub(%r{\Ahttps?://(www\.)?(?=discord\.)}i, "https://")&.delete_suffix("/")
+    tidy(text)&.sub(%r{\Ahttps?://(?:www\.)?(discord\.[a-z]+(?:/invite)?)(?=/)}i) { "https://#{Regexp.last_match(1).downcase}" }
+      &.delete_suffix("/")
   end
 end

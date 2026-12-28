@@ -7,7 +7,7 @@
   <%= f.password_field_with_label :password_confirmation, data: same_password_field(:again), "aria-describedby": "passwords-differ", required: true, autocomplete: "new-password",
                                   placeholder: t("auth.placeholders.repeat_password"), minlength: 8, maxlength: 72,
                                   label: { text: t("accounts.confirm_new_password"), mark: false } %>
-  <p id="passwords-differ" class="-mt-2 mb-4 text-[13px] text-danger" role="alert" data-same-password-target="note" hidden><%= t("auth.passwords_differ") %></p>
+  <div id="passwords-differ" class="-mt-2 mb-4 text-[13px] text-danger" role="alert" data-same-password-target="note" hidden><%= t("auth.passwords_differ") %></div>
   <%= f.submit t("auth.save_password"), class: button_classes(:primary, "w-full"), data: { sending: t("helpers.saving") } %>
 <% end %>
 

@@ -1855,8 +1855,8 @@ es:
       cancel_event: "Cancelar evento"
       cancel_confirm:
         zero: "¿Cancelar %{name}? El evento sale de la web. No se puede deshacer."
-        one: "¿Cancelar %{name}? Se avisa al jugador inscrito y el evento sale de la web. No se puede deshacer."
-        other: "¿Cancelar %{name}? Se avisa a los %{count} jugadores inscritos y el evento sale de la web. No se puede deshacer."
+        one: "¿Cancelar %{name}? Se avisa al jugador inscrito con cuenta y el evento sale de la web. No se puede deshacer."
+        other: "¿Cancelar %{name}? Se avisa a los %{count} jugadores inscritos con cuenta y el evento sale de la web. No se puede deshacer."
       cancel_hold: "Mantén pulsado para cancelar"
       featured_waiting: "A la espera de la aprobación de un administrador del sitio."
       featured_live: "Aprobado: el evento está en destacados."

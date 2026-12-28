@@ -266,7 +266,8 @@ document.addEventListener("turbo:submit-start", ({ target }) => {
   pressSaves(target, target.dataset.wasPressed !== "true");
 });
 document.addEventListener("turbo:submit-end", ({ target, detail }) => {
-  if (target.dataset.wasPressed && !detail.success) pressSaves(target, target.dataset.wasPressed === "true");
+  // Cut by the next save, it has most likely arrived: only one that failed goes back.
+  if (target.dataset.wasPressed && detail.success === false) pressSaves(target, target.dataset.wasPressed === "true");
 });
 // A button pressed without network (venue Wi-Fi) says it was not sent; before, nothing happened.
 document.addEventListener("turbo:fetch-request-error", (event) => {
@@ -327,18 +328,19 @@ const SENT_FOR = 20000;
 // network it looked broken (owner, 2026-12-28).
 const working = new Map();
 const sending = (button) => {
-  if (!button?.matches("button")) return;
-  working.set(button, [...button.childNodes]);
+  if (!button) return;
+  const field = button.matches("input");
+  working.set(button, field ? button.value : [...button.childNodes]);
   button.setAttribute("data-sending-now", "");
   if (!button.dataset.sending) return;
   button.style.minWidth = `${button.offsetWidth}px`;
-  button.textContent = button.dataset.sending;
+  field ? button.value = button.dataset.sending : button.textContent = button.dataset.sending;
 };
 const stopSending = () => {
   working.forEach((words, button) => {
     button.removeAttribute("data-sending-now");
     button.style.minWidth = "";
-    button.replaceChildren(...words);
+    button.matches("input") ? button.value = words : button.replaceChildren(...words);
   });
   working.clear();
 };

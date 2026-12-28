@@ -80,6 +80,18 @@ class RoundClockTest < ApplicationSystemTestCase
     end
   end
 
+  test "Overtime leaves the round's name whole in the organizer's bar on a narrow phone" do
+    @round.update!(started_at: 3.hours.ago)
+    @tournament.event_organizer.user.update!(password: "password123")
+    use_phone_viewport(width: 320)
+    sign_in_as(@tournament.event_organizer.user)
+    visit organizer_tournament_round_path(@tournament, @round)
+    assert_selector ".ob-clock .clk-over", text: /\AOvertime\s+\d\d:\d\d\z/
+    name = find(".round-menu-btn .truncate")
+    page.execute_script("arguments[0].textContent = 'Quartos de final'", name)
+    assert page.evaluate_script("arguments[0].scrollWidth <= arguments[0].clientWidth", name)
+  end
+
   private
 
   def rect(node) = page.evaluate_script("arguments[0].getBoundingClientRect().toJSON()", node)
