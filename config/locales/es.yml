@@ -4062,21 +4062,12 @@ es:
     title: "Nuestras pruebas de asientos"
     description: "Cuán justos son los asientos de Grindin Station, medidos en torneos de prueba ejecutados en el motor real de emparejamiento frente a asientos sorteados al azar."
     headline: "Asientos justos, medidos en %{count} torneos"
-    lead: "Corrimos %{large} torneos de %{min} a %{max} jugadores y %{small} de %{small_min} a %{small_max}, y comparamos nuestros asientos con un sorteo."
+    lead: "Corrimos %{large} torneos de %{min} a %{max} jugadores y %{small} más pequeños, y comparamos nuestros asientos con un sorteo."
     summary:
       fair: "jugadores con los asientos bien repartidos, en torneos de %{min} a %{max}"
       random: "lo mismo, con asientos sorteados"
       never_first: "nunca tuvieron el asiento 1 en %{rounds} rondas (sorteo: %{random})"
-    small:
-      title: "Torneos más pequeños"
-      note: "Con menos jugadores no puede ser perfecto, pero queda mucho mejor que en un sorteo."
-      players: "Jugadores"
-      range: "%{min} a %{max}"
-      fair_rate: "Tuvo cada asiento una vez"
-      same_seat: "3 veces o más en el mismo asiento"
-      never_first: "Nunca tuvo el asiento 1"
-      random: "sorteo %{value}"
-      meta: "%{tournaments} torneos de %{rounds} rondas por tamaño"
+    small: "También probamos torneos de %{min} a %{max} jugadores, con %{rounds} rondas. Con menos jugadores no puede ser perfecto: por debajo de %{split} jugadores, de media, el %{under} tiene los asientos bien repartidos (sorteo: %{under_random}). A partir de %{split}, es el %{over} (sorteo: %{over_random})."
     rules:
       title: "Cómo funcionan los pairings en los torneos"
       rounds_title: "Mesas"

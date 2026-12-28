@@ -13186,16 +13186,12 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
 /* The second password differs from the first (same_password_controller). */
 html body [data-auth-card] .field-input[data-same-password-target="again"][aria-invalid="true"] { border-color: var(--color-danger) !important; }
 
-/* /fairness: smaller tournaments, Grindin's figure with the random draw's under it. */
-.fr-small { margin-top: 36px; font-size: 14px; line-height: 1.6; color: #dde1e6; }
-.fr-small h2 { font: 600 24px/1.25 var(--font-display); color: #fff; }
-.fr-small > p { max-width: 720px; margin-top: 8px; }
-.fr-small table { width: 100%; margin-top: 14px; table-layout: fixed; border-collapse: collapse; }
-.fr-small th, .fr-small td { padding: 12px 12px 12px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); text-align: left; vertical-align: top; }
-.fr-small thead th { vertical-align: bottom; background: transparent; font-size: 13px; font-weight: 600; line-height: 1.35; color: #fff; }
-.fr-small tbody th { background: transparent; font-weight: 600; color: #fff; }
-.fr-small td b { display: block; font: 700 20px/1.25 var(--font-display); color: #fff; }
-.fr-small td span, .fr-small .fr-small-meta { font-size: 13px; color: #c9cfd6; }
+/* /fairness: the line on smaller tournaments, and the title over the four blocks. */
+.fr-small, .fr-large p { max-width: 720px; font-size: 14px; line-height: 1.6; color: #dde1e6; }
+.fr-small { margin-top: 28px; }
+.fr-large { margin-top: 36px; }
+.fr-large h2 { font: 600 24px/1.25 var(--font-display); color: #fff; }
+.fr-large p { margin-top: 8px; }
 
 /* /fairness: how a tournament's pairings and seats are decided, in words. */
 .fr-rules { margin: 36px 0 40px; font-size: 14px; line-height: 1.6; color: #dde1e6; }
@@ -13206,11 +13202,6 @@ html body [data-auth-card] .field-input[data-same-password-target="again"][aria-
 .fr-rules dt { font-weight: 600; color: #fff; }
 .fr-rules dd { max-width: 720px; }
 @media (max-width: 767.98px) {
-  .fr-small { margin-top: 28px; }
-  .fr-small th, .fr-small td { padding-right: 8px; }
-  .fr-small thead th { font-size: 12px; }
-  .fr-small td b { font-size: 16px; }
-  .fr-small td span { font-size: 12px; }
   .fr-rules { margin: 28px 0 32px; }
   .fr-rules dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }

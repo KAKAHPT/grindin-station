@@ -123,20 +123,21 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     end
   end
 
-  # Owner, 2026-12-28: only 50 to 60 players were shown, and whoever runs small ones would ask.
-  test "the seat tests show smaller tournaments, each figure beside the random draw's, and better in every size" do
+  # Owner, 2026-12-28: whoever runs small tournaments would ask; one line at the foot, no table.
+  test "the seat tests sum up the smaller tournaments in one line, from the report, in the three languages" do
     small = JSON.parse(Rails.root.join("config/seat_fairness.json").read).fetch("small")
-    get fairness_path(locale: "pt")
-
-    assert_select "[data-small-tournaments] tbody tr", small["fields"].size
-    assert_select "[data-small-tournaments] tbody tr:first-child th", text: "8 a 11"
+    { "en" => ["8 to 39", "under 24", "52.9%", "61.1%"], "pt" => ["8 a 39", "abaixo de 24", "52,9%", "61,1%"],
+      "es" => ["8 a 39", "por debajo de 24", "52,9%", "61,1%"] }
+      .each do |locale, words|
+        get fairness_path(locale: locale)
+        assert_select "[data-rounds='7'] ~ p[data-small-tournaments]", 1
+        words.each { |word| assert_select "[data-small-tournaments]", text: /#{Regexp.escape(word)}/ }
+      end
+    assert_select "[data-fairness] table", 4
     assert_equal Grindin::SeatReport::SMALL.map(&:minmax), small["fields"].pluck("players")
     assert_equal 500, small["tournaments"]
     small["fields"].each do |field|
-      fair, random = field.values_at("fair", "random")
-      assert_operator fair["fair_rate"], :>, random["fair_rate"] * 3
-      assert_operator fair["same_seat"], :<, 1
-      assert_operator fair["never_first"], :<, random["never_first"] / 3
+      assert_operator field["fair"]["fair_rate"], :>, field["random"]["fair_rate"] * 3
     end
   end
 

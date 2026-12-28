@@ -1,6 +1,5 @@
 <%# The public seat-fairness report (/fairness): config/seat_fairness.json (real test tournaments, see
-    Grindin::SeatReport) rendered as the summary cards, the smaller tournaments, how a tournament's pairings and seats
-    are decided in words (fairness.rules, 2026-12-28: only what the code does; a league says its own on its page)
+    Grindin::SeatReport) rendered as the summary cards, how a tournament's pairings and seats are decided in words (fairness.rules, 2026-12-28: only what the code does; a league says its own on its page)
     and one block per round count (Grindin's weighted seats against the same tables seated at random). Only the
     essential (owner, 2026-12-28): no note on the method, and the file keeps the figures not shown here. %>
 <% content_for :title, t("fairness.title") %>
@@ -18,7 +17,7 @@
 
 <div class="fr-wrap" data-fairness>
   <h1><%= t("fairness.headline", count: large + smaller) %></h1>
-  <p class="fr-lead"><%= t("fairness.lead", large: large, min: min, max: max, small: smaller, small_min: sizes.first, small_max: sizes.last) %></p>
+  <p class="fr-lead"><%= t("fairness.lead", large: large, min: min, max: max, small: smaller) %></p>
 
   <div class="fr-sum">
     <div class="card"><b><%= pct.call(@averages["fair"]) %></b><%= t("fairness.summary.fair", min: min, max: max) %></div>
@@ -29,28 +28,6 @@
     <% end %>
   </div>
 
-  <%# Smaller tournaments (owner, 2026-12-28: only 50 to 60 players were tested, and small organizers would ask). %>
-  <section class="fr-small" id="small" data-small-tournaments>
-    <h2><%= t("fairness.small.title") %></h2>
-    <p><%= t("fairness.small.note") %></p>
-    <table>
-      <thead>
-        <tr><th><%= t("fairness.small.players") %></th><% %w[fair_rate same_seat never_first].each do |key| %><th><%= t("fairness.small.#{key}") %></th><% end %></tr>
-      </thead>
-      <tbody>
-        <% small["fields"].each do |field| %>
-          <tr>
-            <th scope="row"><%= t("fairness.small.range", min: field["players"].first, max: field["players"].last) %></th>
-            <% %w[fair_rate same_seat never_first].each do |key| %>
-              <td><b><%= percent(field["fair"][key]) %></b> <span><%= t("fairness.small.random", value: percent(field["random"][key])) %></span></td>
-            <% end %>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-    <p class="fr-small-meta"><%= t("fairness.small.meta", tournaments: small["tournaments"], rounds: small["rounds"]) %></p>
-  </section>
-
   <section class="fr-rules" id="rules" data-pairing-rules>
     <h2><%= t("fairness.rules.title") %></h2>
     <dl>
@@ -60,7 +37,7 @@
     </dl>
   </section>
 
-  <section class="fr-small" data-large-tournaments>
+  <section class="fr-large" data-large-tournaments>
     <h2><%= t("fairness.large.title", min: min, max: max) %></h2>
     <p><%= t("fairness.large.note") %></p>
   </section>
@@ -94,5 +71,7 @@
     </section>
   <% end %>
 
+  <%# Smaller tournaments: one piece of information at the foot, no table (owner, 2026-12-28). %>
+  <p class="fr-small" data-small-tournaments><%= t("fairness.small", min: sizes.first, max: sizes.last, rounds: small["rounds"], split: Grindin::SeatReport::SMALL_SPLIT, **@small.transform_values { |rate| percent(rate) }) %></p>
   <p class="mt-4"><%= link_to t("fairness.back"), root_path(locale: params[:locale], anchor: "proof"), class: button_classes(:secondary, size: :sm) %></p>
 </div>

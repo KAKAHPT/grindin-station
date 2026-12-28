@@ -14,6 +14,8 @@ module Grindin
     # Small tournaments, with the rounds the site suggests for them (Tournaments::Structure), all of them 4.
     SMALL = [8..11, 12..15, 16..23, 24..31, 32..39].freeze
     SMALL_ROUNDS = 4
+    # The page gives one average under this many players and one from it up.
+    SMALL_SPLIT = 24
     DRAW_RATE = 0.3
 
     # The `per` tournaments split over `workers` processes; each tournament's seed depends only on its index, so

@@ -4062,21 +4062,12 @@ en:
     title: "Our seat tests"
     description: "How fair Grindin Station's seats are, measured over test tournaments run on the real pairing engine against seats drawn at random."
     headline: "Fair seats, measured over %{count} tournaments"
-    lead: "We ran %{large} tournaments of %{min} to %{max} players and %{small} of %{small_min} to %{small_max}, and compared our seats with a random draw."
+    lead: "We ran %{large} tournaments of %{min} to %{max} players and %{small} smaller ones, and compared our seats with a random draw."
     summary:
       fair: "players with evenly shared seats, in tournaments of %{min} to %{max}"
       random: "the same, with seats drawn at random"
       never_first: "never had seat 1 in %{rounds} rounds (random draw: %{random})"
-    small:
-      title: "Smaller tournaments"
-      note: "With fewer players it cannot be perfect, but it is far better than a random draw."
-      players: "Players"
-      range: "%{min} to %{max}"
-      fair_rate: "Had each seat once"
-      same_seat: "3 times or more in one seat"
-      never_first: "Never had seat 1"
-      random: "random %{value}"
-      meta: "%{tournaments} tournaments of %{rounds} rounds per size"
+    small: "We also tested tournaments of %{min} to %{max} players, with %{rounds} rounds. With fewer players it cannot be perfect: under %{split} players, on average, %{under} have evenly shared seats (random draw: %{under_random}). From %{split} up, it is %{over} (random draw: %{over_random})."
     rules:
       title: "How pairings work in tournaments"
       rounds_title: "Tables"

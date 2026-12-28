@@ -4062,21 +4062,12 @@ pt:
     title: "Os nossos testes de lugares"
     description: "Quão justos são os lugares da Grindin Station, medidos em torneios de teste corridos no motor real de emparelhamento contra lugares sorteados ao acaso."
     headline: "Lugares justos, medidos em %{count} torneios"
-    lead: "Corremos %{large} torneios de %{min} a %{max} jogadores e %{small} de %{small_min} a %{small_max}, e comparámos os nossos lugares com um sorteio."
+    lead: "Corremos %{large} torneios de %{min} a %{max} jogadores e %{small} mais pequenos, e comparámos os nossos lugares com um sorteio."
     summary:
       fair: "jogadores com os lugares bem repartidos, em torneios de %{min} a %{max}"
       random: "o mesmo, com lugares sorteados"
       never_first: "nunca tiveram o lugar 1 em %{rounds} rondas (sorteio: %{random})"
-    small:
-      title: "Torneios mais pequenos"
-      note: "Com menos jogadores não dá para ser perfeito, mas fica muito melhor do que num sorteio."
-      players: "Jogadores"
-      range: "%{min} a %{max}"
-      fair_rate: "Teve cada lugar uma vez"
-      same_seat: "3 ou mais vezes no mesmo lugar"
-      never_first: "Nunca teve o lugar 1"
-      random: "sorteio %{value}"
-      meta: "%{tournaments} torneios de %{rounds} rondas por tamanho"
+    small: "Também testámos torneios de %{min} a %{max} jogadores, com %{rounds} rondas. Com menos jogadores não dá para ser perfeito: abaixo de %{split} jogadores, em média, %{under} têm os lugares bem repartidos (sorteio: %{under_random}). A partir de %{split}, são %{over} (sorteio: %{over_random})."
     rules:
       title: "Como funcionam os pairings nos torneios"
       rounds_title: "Mesas"
