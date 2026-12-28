@@ -13,7 +13,7 @@ class SitemapsController < ApplicationController
                    metagame: :metagame_url, road: :road_url, api: :developers_url }.freeze
 
   def show
-    @pages = [root_url, events_url, tournaments_url, about_url, privacy_url] + module_pages
+    @pages = fixed_pages + module_pages
     @events = visible_events
     @circuits = Features.on?(:circuits) ? Circuit.shown.select(:id, :updated_at).to_a : []
     @organizers = Features.on?(:organizers) ? organizer_handles : []
@@ -24,6 +24,8 @@ class SitemapsController < ApplicationController
   private
 
   helper_method :euro_articles
+
+  def fixed_pages = [root_url, events_url, tournaments_url, about_url, privacy_url]
 
   def module_pages = MODULE_PAGES.filter_map { |name, url| send(url) if Features.on?(name) }
 
