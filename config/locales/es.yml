@@ -4062,7 +4062,7 @@ es:
     title: "Nuestras pruebas de asientos"
     description: "Cuán justos son los asientos de Grindin Station, medidos en torneos de prueba ejecutados en el motor real de emparejamiento frente a asientos sorteados al azar."
     headline: "Asientos justos, medidos en %{count} torneos"
-    lead: "Ejecutamos %{count} torneos de prueba de %{min} a %{max} jugadores (%{per} por cada número de rondas: 3, 5, 6 y 7) en el motor real de emparejamiento y de asignación de asientos de Grindin Station, y sorteamos al azar los asientos de cada una de esas mesas."
+    lead: "Corrimos %{large} torneos de %{min} a %{max} jugadores (%{per} con cada número de rondas: 3, 5, 6 y 7) y %{small} más pequeños, de %{small_min} a %{small_max} jugadores, en el código que hace los pairings de los eventos reales. En cada mesa comparamos nuestros asientos con un sorteo."
     summary:
       fair: "jugadores con distribución justa (desvío ≤ 1), media de las 4 configuraciones, con asientos ponderados"
       random: "lo mismo con asientos sorteados al azar"
@@ -4081,7 +4081,7 @@ es:
       same_seat: "3 veces o más en el mismo asiento"
       never_first: "Nunca tuvo el asiento 1"
       random: "sorteo %{value}"
-      meta: "%{tournaments} torneos por tamaño"
+      meta: "%{tournaments} torneos por tamaño, generados el %{date}"
     rules:
       title: "Cómo funcionan los pairings y los asientos en los torneos"
       rounds_title: "Mesas"

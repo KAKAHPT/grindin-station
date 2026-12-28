@@ -4062,7 +4062,7 @@ pt:
     title: "Os nossos testes de lugares"
     description: "Quão justos são os lugares da Grindin Station, medidos em torneios de teste corridos no motor real de emparelhamento contra lugares sorteados ao acaso."
     headline: "Lugares justos, medidos em %{count} torneios"
-    lead: "Corremos %{count} torneios de teste de %{min} a %{max} jogadores (%{per} por cada número de rondas: 3, 5, 6 e 7) no motor real de emparelhamento e de atribuição de lugares da Grindin Station, e sorteámos ao acaso os lugares de cada uma dessas mesas."
+    lead: "Corremos %{large} torneios de %{min} a %{max} jogadores (%{per} com cada número de rondas: 3, 5, 6 e 7) e %{small} mais pequenos, de %{small_min} a %{small_max} jogadores, no código que faz os pairings dos eventos reais. Em cada mesa comparámos os nossos lugares com um sorteio."
     summary:
       fair: "jogadores com distribuição justa (desvio ≤ 1), média das 4 configurações, com lugares pesados"
       random: "o mesmo com lugares sorteados ao acaso"
@@ -4081,7 +4081,7 @@ pt:
       same_seat: "3 ou mais vezes no mesmo lugar"
       never_first: "Nunca teve o lugar 1"
       random: "sorteio %{value}"
-      meta: "%{tournaments} torneios por tamanho"
+      meta: "%{tournaments} torneios por tamanho, gerados a %{date}"
     rules:
       title: "Como funcionam os pairings e os lugares nos torneios"
       rounds_title: "Mesas"

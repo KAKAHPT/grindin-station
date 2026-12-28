@@ -207,7 +207,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     assert_response :success
     assert_equal 2000, report["rounds"].size * report["tournaments_per_rounds"]
-    assert_select "h1", text: "Fair seats, measured over 2000 tournaments"
+    assert_select "h1", text: "Fair seats, measured over 4500 tournaments"
     assert_select "video", 0
     assert_select "[data-rounds]", 4
     assert_select "[data-rounds='3'] .fr-bar[data-seating=fair][data-row=fair_rate] b",
@@ -222,7 +222,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     get fairness_path(locale: "pt")
 
-    assert_select "h1", text: "Lugares justos, medidos em 2000 torneios"
+    assert_select "h1", text: "Lugares justos, medidos em 4500 torneios"
   end
 
   test "the published seat report keeps what the page promises about the weighted seats" do

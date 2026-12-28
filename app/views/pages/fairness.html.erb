@@ -5,7 +5,10 @@
 <% content_for :title, t("fairness.title") %>
 <% content_for :description, t("fairness.description") %>
 <% content_for :full_main, "1" %>
-<% total = @rounds.size * @report["tournaments_per_rounds"] %>
+<% small = @report["small"] %>
+<% large = @rounds.size * @report["tournaments_per_rounds"] %>
+<% smaller = small["fields"].size * small["tournaments"] %>
+<% sizes = small["fields"].pluck("players").flatten.minmax %>
 <% min, max = @report["players"] %>
 <% pct = ->(value, digits = 1) { "#{number_with_precision(value, precision: digits)}%" } %>
 <% seatings = %w[fair random] %>
@@ -13,8 +16,8 @@
 <% labels = { "fair" => t("fairness.columns.grindin"), "random" => t("fairness.columns.random") } %>
 
 <div class="fr-wrap" data-fairness>
-  <h1><%= t("fairness.headline", count: total) %></h1>
-  <p class="fr-lead"><%= t("fairness.lead", count: total, min: min, max: max, per: @report["tournaments_per_rounds"]) %></p>
+  <h1><%= t("fairness.headline", count: large + smaller) %></h1>
+  <p class="fr-lead"><%= t("fairness.lead", large: large, min: min, max: max, per: @report["tournaments_per_rounds"], small: smaller, small_min: sizes.first, small_max: sizes.last) %></p>
 
   <div class="fr-sum">
     <div class="card"><b><%= pct.call(@averages["fair"]) %></b><%= t("fairness.summary.fair") %></div>
@@ -26,7 +29,6 @@
   </div>
 
   <%# Smaller tournaments (owner, 2026-12-28: only 50 to 60 players were tested, and small organizers would ask). %>
-  <% small = @report["small"] %>
   <section class="fr-small" id="small" data-small-tournaments>
     <h2><%= t("fairness.small.title") %></h2>
     <p><%= t("fairness.small.note", rounds: small["rounds"]) %></p>
@@ -45,7 +47,7 @@
         <% end %>
       </tbody>
     </table>
-    <p class="fr-small-meta"><%= t("fairness.small.meta", tournaments: small["tournaments"]) %></p>
+    <p class="fr-small-meta"><%= t("fairness.small.meta", tournaments: small["tournaments"], date: l(Date.parse(small["generated_on"]), format: :long)) %></p>
   </section>
 
   <section class="fr-rules" id="rules" data-pairing-rules>
