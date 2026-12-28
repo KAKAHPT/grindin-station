@@ -1,6 +1,6 @@
 <%# Event header card of the public event pages, given to the play layout as content_for(:event_header).
     Local section: :event, :pairings, :standings or :my_table; players: the enrolled count (counted when not
-    given). From 640 px up the event's pages are a row of tabs under the header and "My table" sits on the header's right;
+    given); pod: the viewer's table, on My table. From 640 px up the event's pages are a row of tabs under the header and "My table" sits on the header's right;
     phones use the menu button under the header (layouts/play). %>
 <% event = current_event %>
 <% url_locale = params[:locale] %>
@@ -14,8 +14,9 @@
 <% links[:metagame] = play_metagame_path(event.slug, locale: url_locale) if metagame_tab?(event) %>
 <% actions = capture do %>
   <div data-play-header-nav class="hidden sm:flex flex-wrap items-center gap-2">
-    <%# The round's time left, only the time, centred above My table (owner, 2026-12-13). %>
-    <% clock = round_clock(current_round, :banner) %>
+    <%# The round's time left, only the time, centred above My table (owner, 2026-12-13). On My table it
+        counts the table's extra time too. %>
+    <% clock = round_clock(current_round, :banner, pod: local_assigns[:pod]) %>
     <% table = (link_to t("play.nav.my_table"), play_me_path(event.slug, locale: url_locale),
                         class: button_classes(section == :my_table ? :secondary : :primary, size: :sm),
                         "aria-current": ("page" if section == :my_table) if my_table_link?(current_participant)) %>

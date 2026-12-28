@@ -66,7 +66,8 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     round.update!(started_at: (minutes + 6).minutes.ago)
     visit play_me_path(tournament.slug)
     find("[data-open-clock]").click
-    assert_selector "dialog.lcx[open] .lcx-clock-label", text: /Time's up/i, count: 2
+    assert_selector "dialog.lcx[open] .lcx-clock-label", text: /Overtime/i, count: 2
+    assert_selector "dialog.lcx[open] .lcx-clock-time", text: /\A0[01]:\d\d\z/, count: 2
 
     # The menu's Close the clock closes the counter: My table is underneath, and it stays closed after a reload.
     close_from_menu
@@ -689,7 +690,7 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
       use_phone_viewport(width: width, height: height)
       visit play_me_path(tournament.slug, locale: locale)
       find("[data-open-clock]").click
-      assert_selector ".lcx-clock-label", text: /tempo esgotado|tiempo agotado/i, count: 2
+      assert_selector ".lcx-clock-label", text: /overtime/i, count: 2
       page.evaluate_script(SPOTS).each do |spot|
         assert_operator spot["nearest"], :>, 0, "#{locale} #{width}x#{height}: #{spot.inspect}"
       end

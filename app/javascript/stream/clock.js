@@ -22,11 +22,17 @@ export const minutes = (ms, up = false) => {
   return `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`
 }
 
-// A clock from the server: {kind: "down", ends_at}, {kind: "up", started_at} or {kind: "still", left}.
+// A clock from the server: {kind: "down", ends_at, extra}, {kind: "up", started_at} or {kind: "still", left}. Once the
+// round's time is up, word says which time it is: extra_time (the table's, inside ends_at) and then overtime, which
+// counts up and stops at 99:59, as on the site (controllers/clock_face.js).
 export const reading = (clock) => {
-  if (!clock || clock.kind === "none") return ""
-  if (clock.kind === "still") return minutes(clock.left)
-  return clock.kind === "up" ? minutes(serverNow() - clock.started_at, true) : minutes(clock.ends_at - serverNow())
+  if (!clock || clock.kind === "none") return { time: "" }
+  if (clock.kind === "still") return { time: minutes(clock.left) }
+  if (clock.kind === "up") return { time: minutes(serverNow() - clock.started_at, true) }
+  const left = clock.ends_at - serverNow(), extra = clock.extra || 0
+  if (left > extra) return { time: minutes(left - extra) }
+  if (left > 0) return { word: "extra_time", time: minutes(left) }
+  return left > -1000 ? { time: minutes(0) } : { word: "overtime", time: minutes(Math.floor(Math.min(-left, 5_999_000) / 1000) * 1000) }
 }
 
 // A countdown of the Starting and Break screens: {ends_at} running, {left} stopped, {} not set.

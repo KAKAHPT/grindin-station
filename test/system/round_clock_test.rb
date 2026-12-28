@@ -53,6 +53,33 @@ class RoundClockTest < ApplicationSystemTestCase
     assert_no_selector "#my_table [data-time-left]", visible: :visible
   end
 
+  test "a clock on the page goes from the time left to the table's extra time and to Overtime by itself" do
+    @round.update!(started_at: (@tournament.round_minutes.minutes - 3.seconds).ago)
+    pod = @round.pods.order(:number).first
+    sign_in_as(@me.player.user)
+    visit play_me_path(@tournament.slug)
+    clock = "[data-round-clock=banner]"
+    assert_selector "#{clock} .clk-over", text: /\AOvertime 00:0\d\z/, wait: 8
+    # The judge gives time: the table changes by itself, and the clock above it follows.
+    pod.update!(extra_time: 1)
+    state = Play::TableState.new(participant: @me, round: @round, pod: pod)
+    LiveBroadcasts.broadcast_table(state)
+    assert_selector "#{clock} .clk-extra", text: /\AExtra time 00:\d\d\z/, wait: 5
+    @round.update!(finished_at: nil)
+  end
+
+  test "Overtime fits on a narrow phone, on the pairings and on My table" do
+    @round.update!(started_at: (@tournament.round_minutes + 25).minutes.ago)
+    use_phone_viewport
+    sign_in_as(@me.player.user)
+    %i[play_pairings_path play_standings_path play_me_path].each do |page_path|
+      visit(path = public_send(page_path, @tournament.slug))
+      assert_selector ".clk-over", text: /\AOvertime\s+25:\d\d\z/, visible: :visible
+      assert_equal page.evaluate_script("document.documentElement.clientWidth"),
+                   page.evaluate_script("document.documentElement.scrollWidth"), "#{path} scrolls sideways"
+    end
+  end
+
   private
 
   def rect(node) = page.evaluate_script("arguments[0].getBoundingClientRect().toJSON()", node)

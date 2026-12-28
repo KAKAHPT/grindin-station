@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import LiveCounterMenu from "controllers/live_counter_menu";
+import { digits, faceOf } from "controllers/clock_face";
 
 // How this page was loaded, read once per document: only a refresh brings an open counter back by itself.
 const RELOADED = performance.getEntriesByType?.("navigation")?.[0]?.type === "reload";
@@ -42,7 +43,7 @@ export default class extends Controller {
   static targets = ["dialog", "life", "delta", "clockLabel", "clockTime", "extra", "quadrant"];
   static values = {
     key: String, startedAt: String, seconds: Number, extraMinutes: Number,
-    roundLabel: String, extraLabel: String, upLabel: String, judgeLabel: String, startLife: { type: Number, default: 40 }
+    roundLabel: String, extraLabel: String, overLabel: String, judgeLabel: String, startLife: { type: Number, default: 40 }
   };
 
   connect() {
@@ -289,19 +290,13 @@ export default class extends Controller {
     const extra = this.extraMinutesValue * 60;
     const elapsed = this.startedAtValue ? Math.floor((Date.now() - new Date(this.startedAtValue).getTime()) / 1000) : 0;
     const left = this.secondsValue - Math.max(elapsed, 0);
-    let label = this.roundLabelValue, shown = left, phase = "round";
-    if (left <= 0 && left + extra > 0) { label = this.extraLabelValue; shown = left + extra; phase = "extra"; }
-    else if (left <= 0) { label = this.upLabelValue; shown = 0; phase = "up"; }
+    const { phase, seconds } = faceOf(left, extra);
+    const label = this[`${phase}LabelValue`];
     // A judge on the way comes first, on both clocks.
     this.clockLabelTargets.forEach((el) => { el.textContent = this.judgeLabelValue || label; });
-    this.clockTimeTargets.forEach((el) => { el.textContent = this.format(shown); });
+    this.clockTimeTargets.forEach((el) => { el.textContent = digits(seconds); });
     this.element.dataset.clockPhase = phase;
     this.extraTargets.forEach((el) => { el.hidden = !(extra > 0 && phase === "round"); });
-  }
-
-  format(seconds) {
-    const s = Math.max(seconds, 0);
-    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   }
 
   load() {

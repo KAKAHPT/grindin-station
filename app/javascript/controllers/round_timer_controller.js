@@ -1,7 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
+import { drawFace, faceOf } from "controllers/clock_face";
 
 export default class extends Controller {
-  static values = { startedAt: String, finishedAt: String, roundTime: Number, finishedLabel: String };
+  static values = { startedAt: String, finishedAt: String, roundTime: Number, finishedLabel: String,
+    extra: Number, follow: String, extraLabel: String, overLabel: String };
   connect() {
     this.fullscreen = false;
     // Someone else's change refreshes the page in place: a clock filling the screen stays so.
@@ -53,17 +55,15 @@ export default class extends Controller {
 
   updateTimer(started_at) {
     const ellapsed = ~~((Date.now() - started_at) / 1000);
-    const remaining = this.roundTimeValue == 0 ? ellapsed : this.roundTimeValue - ellapsed;
+    const face = this.roundTimeValue == 0 ? faceOf(Math.max(ellapsed, 0)) : faceOf(this.roundTimeValue - ellapsed, this.extra);
+    drawFace(this.element, face, { extra: this.extraLabelValue, over: this.overLabelValue });
+  }
 
-    // Time is up: stop at 00:00 in red instead of counting into negatives.
-    if (remaining < 0) {
-      this.element.classList.add("!text-danger", "font-black");
-      this.element.textContent = "00:00";
-      return;
-    }
-    const minutes = String(~~(remaining / 60)).padStart(2, "0");
-    const seconds = remaining % 60;
-    this.element.textContent = `${minutes}:${seconds < 10 ? "0" + seconds : seconds}`;
+  // The table's extra time, in seconds. The banner's clock reads it off the table under it (follow), which changes by
+  // itself when a judge gives time.
+  get extra() {
+    const table = this.followValue && document.querySelector(this.followValue);
+    return table ? Number(table.dataset.roundTimerExtraValue || 0) : this.extraValue;
   }
 
   toggleFullscreen() {

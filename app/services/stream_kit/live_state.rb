@@ -69,14 +69,16 @@ module StreamKit
     # "After round 4": only while the places are the swiss ones.
     def after_round = (rounds_done unless facts[:finished] || latest&.dig(:kind) == "cut")
 
-    # down (ends_at), up (started_at, the final has no limit), still (left: not started yet) or none. table: the one on
-    # stream, whose extra time counts and whose end stops it.
+    # down (ends_at, of which extra is the table's extra time), up (started_at, the final has no limit), still (left:
+    # not started yet) or none. table: the one on stream, whose extra time counts and whose end stops it.
     def clock_of(row, table = nil) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       return { kind: "none" } if row.nil? || row[:finished] || table&.dig(:status) == "completed"
 
-      minutes = row[:minutes] && (row[:minutes] + table.to_h[:extra].to_i)
+      minutes = row[:minutes]
+      extra = table.to_h[:extra].to_i
       if row[:started_at].nil? then minutes ? { kind: "still", left: minutes * 60_000 } : { kind: "none" }
-      elsif minutes then { kind: "down", ends_at: row[:started_at] + (minutes * 60_000) }
+      elsif minutes
+        { kind: "down", ends_at: row[:started_at] + ((minutes + extra) * 60_000), extra: extra * 60_000 }
       else { kind: "up", started_at: row[:started_at] }
       end
     end

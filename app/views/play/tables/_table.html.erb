@@ -16,9 +16,10 @@
               has it in the banner above My table. %>
           <% if round.started? && round.finished_at.nil? %>
             <span data-time-left class="sm:hidden">
-              · <%= tag.span(clock_text(round.started_at, round.duration&.to_i), class: "mt-time mt-clock tabular",
+              · <%= tag.span(clock_text(round.started_at, round.duration&.to_i, extra: pod.extra_time * 60), class: "mt-time mt-clock tabular",
                              data: { controller: "round-timer", round_timer_round_time_value: round.duration.to_i,
-                                     round_timer_started_at_value: round.started_at.iso8601 }) %>
+                                     round_timer_extra_value: pod.extra_time * 60,
+                                     round_timer_started_at_value: round.started_at.iso8601, **clock_words }) %>
             </span>
           <% end %>
         </p>

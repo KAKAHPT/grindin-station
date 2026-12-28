@@ -7,7 +7,7 @@
   <% if @round.duration %>
     <p class="clock" data-controller="big-timer"
        data-big-timer-started-at-value="<%= @round.started_at.iso8601(3) %>"
-       data-big-timer-minutes-value="<%= @minutes %>"><%= clock_text(@round.started_at, @minutes * 60) %></p>
+       data-big-timer-minutes-value="<%= @minutes %>" <%= tag.attributes(data: clock_words("big-timer")) %>><%= clock_text(@round.started_at, @minutes * 60) %></p>
   <% else %>
     <%# The final has no time limit: it counts up, as every other clock of it. %>
     <p class="clock" data-controller="round-timer" data-round-timer-round-time-value="0"

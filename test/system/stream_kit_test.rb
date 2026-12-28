@@ -36,6 +36,25 @@ class StreamKitTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     within_window(stream) { assert_selector ".plate", count: 4 }
   end
 
+  test "time up: the table's extra time first, then Overtime counts up, in OBS and in the dock" do
+    round = @tournament.rounds.first
+    pod = round.pods.order(:number).first
+    pod.update!(extra_time: 5)
+    round.update!(started_at: (@tournament.round_minutes + 2).minutes.ago)
+    open_the_event
+    command(@kit, "take", number: 1)
+    assert_selector ".hd [data-clock]", text: /\AExtra time 0[23]:\d\d\z/
+    visit @overlay
+    assert_selector ".mid .more", text: /\AExtra time\s*0[23]:\d\d\z/
+    round.update!(started_at: (@tournament.round_minutes + 7).minutes.ago)
+    visit @overlay
+    page.refresh
+    assert_selector ".mid .over", text: /\AOvertime\s*02:\d\d\z/
+    assert_equal "Overtime", find(".mid .over .word").text
+    command(@kit, "layout", layout: "side")
+    assert_selector ".clk.over", text: /\AOvertime\s*02:\d\d\z/
+  end
+
   test "what is being typed stays when news arrives" do
     sign_in_to_the_dock
     click_on "Streamed Open"

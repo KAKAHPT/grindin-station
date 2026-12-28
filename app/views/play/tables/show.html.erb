@@ -2,7 +2,7 @@
 <%# I won, Draw, Confirm, Contest and Call a judge come back to this page refreshed in place, the page where it was (owner, 2026-12-13: they showed it
     from the top). %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
-<%= render "play/shared/header", section: :my_table %>
+<%= render "play/shared/header", section: :my_table, pod: @table.locals[:pod] %>
 <%= turbo_stream_from(*LiveBroadcasts.table_stream(current_event, current_participant)) %>
 <%= turbo_stream_from LiveBroadcasts.rounds_stream(current_event.id) %>
 <div class="max-w-md mx-auto">

@@ -336,7 +336,8 @@ const render = () => {
 }
 
 const tick = () => {
-  root.querySelectorAll("[data-clock]").forEach((one) => write(one, reading(state?.live?.latest_clock)))
+  const { word, time } = reading(state?.live?.latest_clock)
+  root.querySelectorAll("[data-clock]").forEach((one) => write(one, word ? `${boot.live[word]} ${time}` : time))
   root.querySelectorAll("[data-countdown]").forEach((one) => {
     const left = leftOf(state?.live?.countdown?.[one.dataset.countdown])
     write(one, left === null ? "–" : left > 0 ? minutes(left) : words.countdown.now)

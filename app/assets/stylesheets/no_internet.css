@@ -54,7 +54,6 @@
 .ni-round-bar .ob-tool { cursor: pointer; }
 .ni-round-bar button.round-menu-item { width: 100%; cursor: pointer; }
 .ob-tool:is([aria-current=page], [aria-pressed=true]) { border-color: var(--color-ink) !important; }
-.ob-clock.ni-over { color: var(--color-danger); font-weight: 800; }
 .ni-clock-close { position: absolute; top: 20px; right: 24px; display: inline-flex; align-items: center; gap: 8px; color: #c3c9d0; font: 600 15px/1.3 var(--font-body); }
 .ni-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 32px; margin-top: 18px; }
 .ni-line h1 { font: 600 22px/1.3 var(--font-display); }
