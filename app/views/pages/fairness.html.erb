@@ -1,7 +1,8 @@
 <%# The public seat-fairness report (/fairness): config/seat_fairness.json (real test tournaments, see
     Grindin::SeatReport) rendered as the summary cards, the smaller tournaments, how a tournament's pairings and seats
-    are decided in words (fairness.rules, 2026-12-28: only what the code does; a league says its own on its page), the
-    two definitions and one block per round count (Grindin's weighted seats against the same tables seated at random). %>
+    are decided in words (fairness.rules, 2026-12-28: only what the code does; a league says its own on its page)
+    and one block per round count (Grindin's weighted seats against the same tables seated at random). Only the
+    essential (owner, 2026-12-28): no note on the method, and the file keeps the figures not shown here. %>
 <% content_for :title, t("fairness.title") %>
 <% content_for :description, t("fairness.description") %>
 <% content_for :full_main, "1" %>
@@ -17,10 +18,10 @@
 
 <div class="fr-wrap" data-fairness>
   <h1><%= t("fairness.headline", count: large + smaller) %></h1>
-  <p class="fr-lead"><%= t("fairness.lead", large: large, min: min, max: max, per: @report["tournaments_per_rounds"], small: smaller, small_min: sizes.first, small_max: sizes.last) %></p>
+  <p class="fr-lead"><%= t("fairness.lead", large: large, min: min, max: max, small: smaller, small_min: sizes.first, small_max: sizes.last) %></p>
 
   <div class="fr-sum">
-    <div class="card"><b><%= pct.call(@averages["fair"]) %></b><%= t("fairness.summary.fair") %></div>
+    <div class="card"><b><%= pct.call(@averages["fair"]) %></b><%= t("fairness.summary.fair", min: min, max: max) %></div>
     <div class="card"><b><%= pct.call(@averages["random"]) %></b><%= t("fairness.summary.random") %></div>
     <% %w[5 7].each do |rounds| %>
       <% block = @rounds[rounds] %>
@@ -31,7 +32,7 @@
   <%# Smaller tournaments (owner, 2026-12-28: only 50 to 60 players were tested, and small organizers would ask). %>
   <section class="fr-small" id="small" data-small-tournaments>
     <h2><%= t("fairness.small.title") %></h2>
-    <p><%= t("fairness.small.note", rounds: small["rounds"]) %></p>
+    <p><%= t("fairness.small.note") %></p>
     <table>
       <thead>
         <tr><th><%= t("fairness.small.players") %></th><% %w[fair_rate same_seat never_first].each do |key| %><th><%= t("fairness.small.#{key}") %></th><% end %></tr>
@@ -47,7 +48,7 @@
         <% end %>
       </tbody>
     </table>
-    <p class="fr-small-meta"><%= t("fairness.small.meta", tournaments: small["tournaments"], date: l(Date.parse(small["generated_on"]), format: :long)) %></p>
+    <p class="fr-small-meta"><%= t("fairness.small.meta", tournaments: small["tournaments"], rounds: small["rounds"]) %></p>
   </section>
 
   <section class="fr-rules" id="rules" data-pairing-rules>
@@ -59,16 +60,15 @@
     </dl>
   </section>
 
-  <div class="fr-how">
-    <% %w[spread first].each do |key| %>
-      <div class="card"><b><%= t("fairness.how.#{key}_title") %></b><%= t("fairness.how.#{key}") %></div>
-    <% end %>
-  </div>
+  <section class="fr-small" data-large-tournaments>
+    <h2><%= t("fairness.large.title", min: min, max: max) %></h2>
+    <p><%= t("fairness.large.note") %></p>
+  </section>
 
   <% @rounds.each do |rounds, block| %>
     <section class="card fr-block" data-rounds="<%= rounds %>">
-      <h2><%= t("fairness.rounds.title", count: rounds.to_i) %><small><span class="max-sm:hidden">· </span><%= t("fairness.rounds.meta", tournaments: block["fair"]["tournaments"], players: block["fair"]["players"], min: min, max: max) %></small></h2>
-      <p class="fr-note"><%= t("fairness.rounds.note_#{rounds}") %></p>
+      <h2><%= t("fairness.rounds.title", count: rounds.to_i) %><small><span class="max-sm:hidden">· </span><%= t("fairness.rounds.meta", tournaments: block["fair"]["tournaments"]) %></small></h2>
+      <% if rounds == "3" %><p class="fr-note"><%= t("fairness.rounds.note_3") %></p><% end %>
       <table class="fr-table">
         <thead>
           <tr><th></th><th><%= labels["fair"] %></th><th><%= labels["random"] %></th></tr>
@@ -83,14 +83,6 @@
               <% end %>
             </tr>
           <% end %>
-          <% %w[spread seat_share].each do |key| %>
-            <tr>
-              <td><%= t("fairness.rows.#{key}") %></td>
-              <% seatings.each do |seating| %>
-                <td class="fr-mono" data-label="<%= labels[seating] %>"><%= block[seating][key].map { |value| number_with_precision(value, precision: 1) }.join(" / ") %></td>
-              <% end %>
-            </tr>
-          <% end %>
           <tr>
             <td><%= t("fairness.rows.worst") %></td>
             <% seatings.each do |seating| %>
@@ -102,6 +94,5 @@
     </section>
   <% end %>
 
-  <p class="fr-note fr-method"><%= t("fairness.method", date: l(Date.parse(@report["generated_on"]), format: :long)) %></p>
   <p class="mt-4"><%= link_to t("fairness.back"), root_path(locale: params[:locale], anchor: "proof"), class: button_classes(:secondary, size: :sm) %></p>
 </div>

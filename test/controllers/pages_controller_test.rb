@@ -110,16 +110,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     get fairness_path
     assert_select "[data-pairing-rules] dd",
-                  text: /already met, one of them changes tables, preferably with someone on the same/
+                  text: /avoid pairing you with the same person twice.*not always possible/
   end
 
-  # What is said is what the code does: ties of seats are drawn (Tournaments::SeatAssigner), never by points, and
-  # meeting again cannot always be avoided. Only tournaments: a league's rule is on its own page (owner, 2026-12-28).
+  # What is said is what the code does. Only tournaments: a league's rule is on its own page (owner, 2026-12-28).
   test "how a tournament's pairings and seats work, in the three languages, with nothing about leagues" do
-    { "en" => "one is drawn", "pt" => "sorteia-se uma", "es" => "se sortea uno" }.each do |locale, drawn|
+    { "en" => "had it least", "pt" => "teve menos vezes", "es" => "ha tenido menos veces" }.each do |locale, least|
       get fairness_path(locale: locale)
       assert_select "[data-pairing-rules] dt", 5
-      assert_select "[data-pairing-rules] dd", { text: /#{drawn}/, count: 1 }
+      assert_select "[data-pairing-rules] dd", { text: /#{least}/, count: 1 }
       assert_select "[data-pairing-rules]", { text: /league|liga/i, count: 0 }
     end
   end
@@ -214,11 +213,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   text: format("%.1f%%", value.call("3", "fair", "fair_rate"))
     assert_select "[data-rounds='7'] .fr-bar[data-seating=random][data-row=never_first] b",
                   text: format("%.2f%%", value.call("7", "random", "never_first"))
-    assert_select "[data-rounds='5'] .fr-mono",
-                  text: value.call("5", "fair", "seat_share").map { |share| format("%.1f", share) }.join(" / ")
+    assert_select "[data-rounds='5'] .fr-mono", text: value.call("5", "fair", "worst_example").join("·")
     assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back"
-    assert_select "[data-rounds='6'] .fr-note",
-                  text: "6 rounds over 4 seats: two seats repeat, the other two come once."
+    # Owner, 2026-12-28: only the essential, no note on how the tests ran.
+    assert_select ".fr-note", 1
+    assert_select "[data-rounds='3'] .fr-note", text: "With 3 rounds, about 1 in 4 players always goes without seat 1."
+    assert_select "[data-fairness]", { text: /generated on|database/, count: 0 }
 
     get fairness_path(locale: "pt")
 

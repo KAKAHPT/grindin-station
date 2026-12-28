@@ -2381,8 +2381,7 @@
     margin-top: 10px;
   }
 
-  .fr-sum,
-  .fr-how {
+  .fr-sum {
     display: grid;
     gap: 12px;
     margin-top: 22px;
@@ -2392,13 +2391,7 @@
     grid-template-columns: repeat(4, 1fr);
   }
 
-  .fr-how {
-    grid-template-columns: repeat(3, 1fr);
-    margin-top: 16px;
-  }
-
-  .fr-sum > div,
-  .fr-how > div {
+  .fr-sum > div {
     padding: 14px 16px;
     font-size: 13px;
     line-height: 1.5;
@@ -2410,13 +2403,6 @@
     margin-bottom: 4px;
     font: 700 24px/1 var(--font-display);
     color: var(--color-accent);
-  }
-
-  .fr-how b {
-    display: block;
-    margin-bottom: 4px;
-    font: 600 14px var(--font-display);
-    color: var(--color-ink);
   }
 
   .fr-block {
@@ -2496,10 +2482,6 @@
     font: 700 12px/22px var(--font-display);
     color: #fff;
     mix-blend-mode: difference;
-  }
-
-  .fr-method {
-    margin-top: 24px;
   }
 
   /* Upcoming events */
@@ -3034,10 +3016,6 @@
 
     .fr-sum {
       grid-template-columns: 1fr 1fr;
-    }
-
-    .fr-how {
-      grid-template-columns: 1fr;
     }
 
     .fr-block {
@@ -5479,8 +5457,7 @@ body:has(.fr-wrap) {
   color: #aab2bb;
 }
 
-.fr-sum,
-.fr-how {
+.fr-sum {
   gap: 14px;
 }
 
@@ -5488,8 +5465,7 @@ body:has(.fr-wrap) {
   margin-top: 32px;
 }
 
-.fr-sum > div,
-.fr-how > div {
+.fr-sum > div {
   padding: 18px 18px 16px;
   font-size: 13px;
   line-height: 1.5;
@@ -5513,20 +5489,6 @@ body:has(.fr-wrap) {
 /* The random draw's figure in the muted grey, so Grindin's own figures lead. */
 .fr-sum > div:nth-child(2) b {
   color: #aab2bb;
-}
-
-.fr-how > div {
-  border: 0;
-  border-radius: 16px;
-  background: rgb(30 34 39 / 0.82);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000;
-  color: #aab2bb;
-}
-
-.fr-how b {
-  margin-bottom: 6px;
-  font: 700 16px var(--font-display);
-  color: #eef0f3;
 }
 
 .fr-block {
@@ -5610,12 +5572,6 @@ body:has(.fr-wrap) {
   color: #d3d8de;
 }
 
-.fr-method {
-  margin-top: 28px;
-  font-size: 13px;
-  color: #aab2bb;
-}
-
 @media (min-width: 760.02px) {
   .fr-table td {
     padding: 11px 10px;
@@ -5662,10 +5618,6 @@ body:has(.fr-wrap) {
 
   .fr-sum b {
     font-size: 24px;
-  }
-
-  .fr-how {
-    gap: 10px;
   }
 
   .fr-block {
@@ -13253,7 +13205,6 @@ html body [data-auth-card] .field-input[data-same-password-target="again"][aria-
 .fr-rules dl > div:last-child { border-bottom: 0; }
 .fr-rules dt { font-weight: 600; color: #fff; }
 .fr-rules dd { max-width: 720px; }
-.fr-how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 767.98px) {
   .fr-small { margin-top: 28px; }
   .fr-small th, .fr-small td { padding-right: 8px; }
@@ -13262,5 +13213,4 @@ html body [data-auth-card] .field-input[data-same-password-target="again"][aria-
   .fr-small td span { font-size: 12px; }
   .fr-rules { margin: 28px 0 32px; }
   .fr-rules dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .fr-how { grid-template-columns: minmax(0, 1fr); }
 }
