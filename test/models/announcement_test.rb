@@ -58,6 +58,24 @@ class AnnouncementTest < ActiveSupport::TestCase
     assert_nil shown_to(User.create!(name: "New", email_address: "new@example.com", password: "password123"))
   end
 
+  test "a notice for one organizer is theirs alone" do
+    chosen = users(:organizer_user)
+    other = users(:player_two).tap { |user| EventOrganizer.create!(user: user) }
+    strip = create(audience: "organizers", recipient: chosen)
+
+    assert_equal strip, shown_to(chosen)
+    [other, users(:player_one), nil].each { |reader| assert_nil shown_to(reader) }
+    assert_equal [chosen.id], strip.recipients.ids
+  end
+
+  test "the one organizer has to be one with access, and only counts among organizers" do
+    assert_includes build(audience: "organizers", recipient: users(:player_one)).tap(&:valid?).errors, :recipient_id
+    assert_includes build(audience: "organizers", recipient_id: SecureRandom.uuid).tap(&:valid?).errors, :recipient_id
+    everyone = build(audience: "everyone", recipient: users(:organizer_user))
+    assert_predicate everyone, :valid?
+    assert_nil everyone.recipient_id
+  end
+
   test "one at a time: urgent first, then the notice, then the good news, without those closed" do
     good, warn, urgent = %w[good warn urgent].map { |kind| create(kind: kind) }
 

@@ -15,13 +15,14 @@ module Announcements
 
         ring(announcement) unless announcement.top?
         Audit.record("announcement_sent", actor: by, place: announcement.place, audience: announcement.audience,
-                                          text: announcement.body_en, recipients: announcement.recipients_count)
+                                          text: announcement.body_en, recipients: announcement.recipients_count,
+                                          **{ organizer: announcement.recipient_name }.compact)
         true
       end
     end
 
     def self.ring(announcement)
-      ids = Announcement.recipients(announcement.audience).ids
+      ids = announcement.recipients.ids
       announcement.update!(recipients_count: ids.size)
       Notify.create_for(ids, kind: "announcement", subject: announcement)
     end

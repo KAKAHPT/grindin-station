@@ -2,7 +2,8 @@
 
 # What a site admin tells everybody, the organizers or the players (Admin → Notices, owner, 2026-12-26): one notice
 # under the bell (place "bell", sent by Announcements::Send), or a strip at the top of every page (place "top") from
-# starts_at to ends_at, in one of three kinds, each with its colour.
+# starts_at to ends_at, in one of three kinds, each with its colour. For the organizers it can be for one alone
+# (recipient, owner, 2026-12-28).
 class Announcement < ApplicationRecord
   PLACES = %w[top bell].freeze
   AUDIENCES = %w[everyone organizers players].freeze
@@ -12,6 +13,9 @@ class Announcement < ApplicationRecord
   BODY_MAX = 200
 
   belongs_to :sent_by, class_name: "User", optional: true
+  belongs_to :recipient, class_name: "User", optional: true
+
+  before_validation { self.recipient_id = nil unless audience == "organizers" }
 
   normalizes :body_en, :body_pt, :body_es, with: ->(text) { text.squish.presence }
   normalizes :link, with: ->(link) { WebAddress.tidy(link) }
@@ -22,6 +26,7 @@ class Announcement < ApplicationRecord
   validates :body_en, :body_pt, :body_es, length: { maximum: BODY_MAX }
   validates :link, length: { maximum: 500 }
   validate :link_is_a_web_address
+  validate :recipient_has_access, on: :create, if: :recipient_id
   with_options if: :top? do
     validates :kind, inclusion: { in: KINDS }
     validates :starts_at, :ends_at, presence: true
@@ -45,10 +50,19 @@ class Announcement < ApplicationRecord
   def for?(user)
     case audience
     when "everyone" then true
-    when "organizers" then user.present? && user.organizer?
+    when "organizers" then user.present? && user.organizer? && [nil, user.id].include?(recipient_id)
     else user.present? && self.class.recipients("players").exists?(user.id)
     end
   end
+
+  # The accounts this notice is for.
+  def recipients
+    users = self.class.recipients(audience)
+    recipient_id ? users.where(id: recipient_id) : users
+  end
+
+  # The one organizer it is for, or nil.
+  def recipient_name = recipient && (recipient.event_organizer || recipient).name
 
   # The strip this reader (nil = a visitor) sees now, without those they closed (ids).
   def self.shown_to(user, closed: [])
@@ -68,6 +82,10 @@ class Announcement < ApplicationRecord
   end
 
   private
+
+  def recipient_has_access
+    errors.add(:recipient_id, :no_access) unless recipients.exists?
+  end
 
   def ends_after_it_starts
     return if starts_at.nil? || ends_at.nil?
