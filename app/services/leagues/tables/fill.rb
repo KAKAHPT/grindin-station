@@ -4,7 +4,7 @@ module Leagues
   module Tables
     # The table has its four players (or three, started by its opener in a league with pods of three): it becomes a
     # game of the league. One LeagueGameRound with a single pod
-    # is created, already started; the seat order is the fair one over the players' seats in this league.
+    # is created, already started; the seat order is the fair one over the players' games in this league (SeatOrder).
     # Called by Join inside its transaction, with the table locked.
     class Fill
       def self.call(table:) = new(table).call
@@ -31,15 +31,9 @@ module Leagues
       end
 
       def seat(pod)
-        players = @table.participants.to_a
-        counts = SeatCounts.for(@league, players.map(&:id))
-        assigner = Tournaments::SeatAssigner.new(participants: players, seat_counts: players.index_with do |p|
-          counts[p.id]
-        end,
-                                                 rng: Random.new)
-        assigner.order.each.with_index(1) do |participant, position|
-          pod.seatings.create!(event_participant: participant, order: position, assigned_by: "fair",
-                               cost: assigner.cost)
+        SeatOrder.call(league: @league, participants: @table.participants.to_a)
+          .each.with_index(1) do |participant, position|
+          pod.seatings.create!(event_participant: participant, order: position, assigned_by: "fair")
         end
       end
     end
