@@ -18,8 +18,8 @@ module Circuits
     def call
       return leave if @circuit.nil?
       return join if @circuit.event_organizer_id == @event.event_organizer_id
-      return :refused unless @circuit.accepts_requests?
       return :unchanged if @event.circuit_id == @circuit.id || @pending&.circuit_id == @circuit.id
+      return :refused unless @circuit.accepts_requests?
 
       request
     end

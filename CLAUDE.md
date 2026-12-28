@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `bin/rails test` (for unit tests)
   - `bin/rails test:system` (for system tests)
 - **Seat fairness simulation**: `bin/rails "grindin:simulate[2000]"` (fails if seat fairness regresses; CI runs the same 2000)
-- **Public seat report**: `RAILS_ENV=test bin/rails grindin:seat_report` regenerates `config/seat_fairness.json` (the `/fairness` page) from 2000 real tournaments run through `CreatePodsJob` and rolled back (several minutes, forks one worker per processor)
+- **Public seat report**: `RAILS_ENV=test bin/rails grindin:seat_report` regenerates `config/seat_fairness.json` (the `/fairness` page) from 2000 real tournaments run through `CreatePodsJob` and rolled back (several minutes, forks one worker per processor); `grindin:seat_report_small` writes only its `small` part (8 to 39 players, 4 rounds; owner, 2026-12-28). The page's words (`fairness.rules`) are about tournaments only; a league's seat rule is on its own page (`[data-league-seats]`)
 - **Code quality**:
   - `bin/rubocop` (Ruby linting with Rails Omakase configuration)
   - `bin/brakeman` (security analysis)

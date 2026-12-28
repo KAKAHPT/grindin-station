@@ -109,7 +109,36 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-rule='3'] span:last-child", text: "Seat 1 goes to whoever has had it least."
 
     get fairness_path
-    assert_select ".fr-how .card", text: /swapped apart, nearest tables and closest points first, before any seat/
+    assert_select "[data-pairing-rules] dd",
+                  text: /avoid pairing you with the same person twice.*not always possible/
+  end
+
+  # What is said is what the code does. Only tournaments: a league's rule is on its own page (owner, 2026-12-28).
+  test "how a tournament's pairings and seats work, in the three languages, with nothing about leagues" do
+    { "en" => "had it least", "pt" => "teve menos vezes", "es" => "ha tenido menos veces" }.each do |locale, least|
+      get fairness_path(locale: locale)
+      assert_select "[data-pairing-rules] dt", 5
+      assert_select "[data-pairing-rules] dd", { text: /#{least}/, count: 1 }
+      assert_select "[data-pairing-rules]", { text: /league|liga/i, count: 0 }
+    end
+  end
+
+  # Owner, 2026-12-28: whoever runs small tournaments would ask; one line at the foot, no table.
+  test "the seat tests sum up the smaller tournaments in one line, from the report, in the three languages" do
+    small = JSON.parse(Rails.root.join("config/seat_fairness.json").read).fetch("small")
+    { "en" => ["8 to 39", "under 24", "52.9%", "61.1%"], "pt" => ["8 a 39", "abaixo de 24", "52,9%", "61,1%"],
+      "es" => ["8 a 39", "por debajo de 24", "52,9%", "61,1%"] }
+      .each do |locale, words|
+        get fairness_path(locale: locale)
+        assert_select "[data-rounds='7'] ~ p[data-small-tournaments]", 1
+        words.each { |word| assert_select "[data-small-tournaments]", text: /#{Regexp.escape(word)}/ }
+      end
+    assert_select "[data-fairness] table", 4
+    assert_equal Grindin::SeatReport::SMALL.map(&:minmax), small["fields"].pluck("players")
+    assert_equal 500, small["tournaments"]
+    small["fields"].each do |field|
+      assert_operator field["fair"]["fair_rate"], :>, field["random"]["fair_rate"] * 3
+    end
   end
 
   test "the pairings figures read config/seat_fairness.json: Grindin and a random draw at six rounds" do
@@ -178,22 +207,23 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     assert_response :success
     assert_equal 2000, report["rounds"].size * report["tournaments_per_rounds"]
-    assert_select "h1", text: "Fair seats, measured over 2000 tournaments"
+    assert_select "h1", text: "Fair seats, measured over 4500 tournaments"
     assert_select "video", 0
     assert_select "[data-rounds]", 4
     assert_select "[data-rounds='3'] .fr-bar[data-seating=fair][data-row=fair_rate] b",
                   text: format("%.1f%%", value.call("3", "fair", "fair_rate"))
     assert_select "[data-rounds='7'] .fr-bar[data-seating=random][data-row=never_first] b",
                   text: format("%.2f%%", value.call("7", "random", "never_first"))
-    assert_select "[data-rounds='5'] .fr-mono",
-                  text: value.call("5", "fair", "seat_share").map { |share| format("%.1f", share) }.join(" / ")
+    assert_select "[data-rounds='5'] .fr-mono", text: value.call("5", "fair", "worst_example").join("·")
     assert_select "a[href=?]", root_path(anchor: "proof"), text: "Back"
-    assert_select "[data-rounds='6'] .fr-note",
-                  text: "6 rounds over 4 seats: two seats repeat, the other two come once."
+    # Owner, 2026-12-28: only the essential, no note on how the tests ran.
+    assert_select ".fr-note", 1
+    assert_select "[data-rounds='3'] .fr-note", text: "With 3 rounds, about 1 in 4 players always goes without seat 1."
+    assert_select "[data-fairness]", { text: /generated on|database/, count: 0 }
 
     get fairness_path(locale: "pt")
 
-    assert_select "h1", text: "Lugares justos, medidos em 2000 torneios"
+    assert_select "h1", text: "Lugares justos, medidos em 4500 torneios"
   end
 
   test "the published seat report keeps what the page promises about the weighted seats" do

@@ -19,6 +19,7 @@ class PagesController < ApplicationController
     @report = JSON.parse(Rails.root.join("config/seat_fairness.json").read)
     @rounds = @report["rounds"]
     @averages = %w[fair random].index_with { |seating| average_fair_rate(seating) }
+    @small = small_rates
   end
 
   # /privacy: what personal data the site keeps, why, for how long and the visitor's rights (texts in privacy.*).
@@ -44,6 +45,18 @@ class PagesController < ApplicationController
 
   def seat_figure(count, block)
     { rounds: count.to_i, fair: block["fair"]["fair_rate"].round(1), random: block["random"]["fair_rate"].round(1) }
+  end
+
+  # The smaller tournaments as two averages, under and from SMALL_SPLIT players: each size weighs its players.
+  def small_rates
+    under, over = @report["small"]["fields"].partition { |field| field["players"].last < Grindin::SeatReport::SMALL_SPLIT }
+    { under: fair_rate(under, "fair"), under_random: fair_rate(under, "random"),
+      over: fair_rate(over, "fair"), over_random: fair_rate(over, "random") }
+  end
+
+  def fair_rate(fields, seating)
+    blocks = fields.pluck(seating)
+    blocks.sum { |block| block["fair_rate"] * block["players"] } / blocks.sum { |block| block["players"] }
   end
 
   def average_fair_rate(seating)
