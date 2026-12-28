@@ -109,7 +109,23 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-rule='3'] span:last-child", text: "Seat 1 goes to whoever has had it least."
 
     get fairness_path
-    assert_select ".fr-how .card", text: /swapped apart, nearest tables and closest points first, before any seat/
+    assert_select "[data-pairing-rules] dd", text: /already met, one of them changes tables, preferably with someone on the same/
+  end
+
+  # What is said is what the code does: ties of seats are drawn (Tournaments::SeatAssigner, Leagues::SeatOrder),
+  # never by points, and meeting again cannot always be avoided.
+  test "how pairings and seats work, in the three languages, and the league's rule only while leagues are on" do
+    { "en" => "one is drawn", "pt" => "sorteia-se uma", "es" => "se sortea uno" }.each do |locale, drawn|
+      get fairness_path(locale: locale)
+      assert_select "[data-pairing-rules] dt", 6
+      assert_select "[data-pairing-rules] dd", { text: /#{drawn}/, count: 2 }
+    end
+
+    Features.settings = Features.settings.merge(leagues: false)
+    get fairness_path(locale: "en")
+    assert_select "[data-pairing-rules] dt", 5
+  ensure
+    Features.settings = nil
   end
 
   test "the pairings figures read config/seat_fairness.json: Grindin and a random draw at six rounds" do

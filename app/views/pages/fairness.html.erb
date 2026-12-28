@@ -1,5 +1,6 @@
 <%# The public seat-fairness report (/fairness): config/seat_fairness.json (real test tournaments, see
-    Grindin::SeatReport) rendered as the summary cards, the three definitions and one block per round count
+    Grindin::SeatReport) rendered as the summary cards, how pairings and seats are decided in words (fairness.rules,
+    2026-12-28: only what the code does), the two definitions and one block per round count
     (Grindin's weighted seats against the same tables seated at random). %>
 <% content_for :title, t("fairness.title") %>
 <% content_for :description, t("fairness.description") %>
@@ -24,8 +25,22 @@
     <% end %>
   </div>
 
+  <section class="fr-rules" id="rules" data-pairing-rules>
+    <h2><%= t("fairness.rules.title") %></h2>
+    <% rules = { "tournaments" => %w[rounds rematches short seats cut] } %>
+    <% rules["leagues"] = %w[league] if Features.on?(:leagues) %>
+    <% rules.each do |play, keys| %>
+      <h3><%= t("fairness.rules.#{play}") %></h3>
+      <dl>
+        <% keys.each do |key| %>
+          <div><dt><%= t("fairness.rules.#{key}_title") %></dt><dd><%= t("fairness.rules.#{key}") %></dd></div>
+        <% end %>
+      </dl>
+    <% end %>
+  </section>
+
   <div class="fr-how">
-    <% %w[spread first decide].each do |key| %>
+    <% %w[spread first].each do |key| %>
       <div class="card"><b><%= t("fairness.how.#{key}_title") %></b><%= t("fairness.how.#{key}") %></div>
     <% end %>
   </div>
