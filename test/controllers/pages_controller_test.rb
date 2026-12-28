@@ -109,7 +109,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-rule='3'] span:last-child", text: "Seat 1 goes to whoever has had it least."
 
     get fairness_path
-    assert_select "[data-pairing-rules] dd", text: /already met, one of them changes tables, preferably with someone on the same/
+    assert_select "[data-pairing-rules] dd",
+                  text: /already met, one of them changes tables, preferably with someone on the same/
   end
 
   # What is said is what the code does: ties of seats are drawn (Tournaments::SeatAssigner, Leagues::SeatOrder),
