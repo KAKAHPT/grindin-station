@@ -80,6 +80,12 @@
         </p>
       </section>
     <% end %>
+    <% if league.play_mode_open_tables? %>
+      <section class="card order-3 lg:order-none" data-league-seats>
+        <h2 class="card-title"><%= t("lists.league.seats") %></h2>
+        <p class="p-4 text-[14px]"><%= t("lists.league.seats_line") %></p>
+      </section>
+    <% end %>
     <% if league.event_organizer %>
       <div class="order-4 lg:order-none" data-league-top-organizer>
         <%= render "play/events/organizer", event: league, enrolled: playing.size %>

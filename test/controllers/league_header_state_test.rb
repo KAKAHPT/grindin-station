@@ -19,4 +19,11 @@ class LeagueHeaderStateTest < ActionDispatch::IntegrationTest
 
     assert_select ".evhead-state", text: "Registration open"
   end
+
+  # The league's own rule is on its page, not with the tournaments' (owner, 2026-12-28).
+  test "a league of open tables says how seats are given, beside the wager" do
+    get league_path(@league, locale: "pt")
+
+    assert_select "[data-league-wager] + [data-league-seats] p", text: /uma vez em cada quatro jogos/
+  end
 end

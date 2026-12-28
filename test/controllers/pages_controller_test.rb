@@ -113,20 +113,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
                   text: /already met, one of them changes tables, preferably with someone on the same/
   end
 
-  # What is said is what the code does: ties of seats are drawn (Tournaments::SeatAssigner, Leagues::SeatOrder),
-  # never by points, and meeting again cannot always be avoided.
-  test "how pairings and seats work, in the three languages, and the league's rule only while leagues are on" do
+  # What is said is what the code does: ties of seats are drawn (Tournaments::SeatAssigner), never by points, and
+  # meeting again cannot always be avoided. Only tournaments: a league says its own rule on its page (owner, 2026-12-28).
+  test "how a tournament's pairings and seats work, in the three languages, with nothing about leagues" do
     { "en" => "one is drawn", "pt" => "sorteia-se uma", "es" => "se sortea uno" }.each do |locale, drawn|
       get fairness_path(locale: locale)
-      assert_select "[data-pairing-rules] dt", 6
-      assert_select "[data-pairing-rules] dd", { text: /#{drawn}/, count: 2 }
+      assert_select "[data-pairing-rules] dt", 5
+      assert_select "[data-pairing-rules] dd", { text: /#{drawn}/, count: 1 }
+      assert_select "[data-pairing-rules]", { text: /league|liga/i, count: 0 }
     end
-
-    Features.settings = Features.settings.merge(leagues: false)
-    get fairness_path(locale: "en")
-    assert_select "[data-pairing-rules] dt", 5
-  ensure
-    Features.settings = nil
   end
 
   test "the pairings figures read config/seat_fairness.json: Grindin and a random draw at six rounds" do

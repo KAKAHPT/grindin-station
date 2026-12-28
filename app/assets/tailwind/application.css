@@ -13234,10 +13234,10 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
 /* The second password differs from the first (same_password_controller). */
 html body [data-auth-card] .field-input[data-same-password-target="again"][aria-invalid="true"] { border-color: var(--color-danger) !important; }
 
-/* /fairness: how pairings and seats are decided, in words. */
+/* /fairness: how a tournament's pairings and seats are decided, in words. */
 .fr-rules { margin: 36px 0 40px; font-size: 14px; line-height: 1.6; color: #dde1e6; }
 .fr-rules h2 { font: 600 24px/1.25 var(--font-display); color: #fff; }
-.fr-rules h3 { margin-top: 24px; font: 600 16px/1.4 var(--font-display); color: #fff; }
+.fr-rules dl { margin-top: 10px; }
 .fr-rules dl > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 14px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
 .fr-rules dl > div:last-child { border-bottom: 0; }
 .fr-rules dt { font-weight: 600; color: #fff; }
