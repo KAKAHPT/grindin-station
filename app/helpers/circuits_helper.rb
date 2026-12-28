@@ -106,14 +106,21 @@ module CircuitsHelper
   end
 
   # The event form's Circuit field: the organizer's own circuits, then other organizers' circuits open to requests
-  # (choosing one sends a request, Circuits::Join), the event's current circuit always among them.
+  # (choosing one sends a request, Circuits::Join), the event's current circuit, or the one asked for,
+  # always among them.
   def circuit_choice_options(event)
     organizer = event.event_organizer || current_user.event_organizer
     mine = organizer ? organizer.circuits.order(:name).to_a : []
     groups = [[circuit_group_title(organizer), mine.pluck(:name, :id)]]
     others = open_circuit_options(event, organizer, mine)
     groups << [t("organizer.circuit_requests.open"), others] if others.any?
-    grouped_options_for_select(groups, event.circuit_id)
+    grouped_options_for_select(groups, chosen_circuit(event)&.id)
+  end
+
+  # The circuit asked for while its answer is awaited, else the event's: with the field blank, saving any other setting
+  # withdrew the request (seen on staging, 2026-12-28).
+  def chosen_circuit(event)
+    (event.circuit_requests.pending.first&.circuit if event.persisted?) || event.circuit
   end
 
   # A Staff organizer editing someone else's event picks among its owner's circuits, not their own.
@@ -126,7 +133,7 @@ module CircuitsHelper
   def open_circuit_options(event, organizer, mine)
     others = Circuit.shown.where(accepts_requests: true).where.not(event_organizer: organizer)
       .preload(event_organizer: :user).order(:name).to_a
-    current = event.circuit
+    current = chosen_circuit(event)
     others << current if current && mine.exclude?(current) && others.exclude?(current)
     others.map { |circuit| ["#{circuit.name} · #{circuit.event_organizer.name}", circuit.id] }
   end
