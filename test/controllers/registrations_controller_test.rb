@@ -3,9 +3,9 @@
 require "test_helper"
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
-  def sign_up(password)
+  def sign_up(password, again: password)
     post registrations_path, params: { user: { name: "New Player", email_address: "new-player@example.com",
-                                               password: password, password_confirmation: password } }
+                                               password: password, password_confirmation: again } }
   end
 
   test "the address a refused sign-up stays on opens the form again" do
@@ -18,6 +18,12 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
       assert_no_difference("User.count") { sign_up(password) }
       assert_response :unprocessable_entity
     end
+  end
+
+  test "two different passwords are refused by the site itself too, not only by the page" do
+    assert_no_difference("User.count") { sign_up("eightch8", again: "eightch9") }
+    assert_response :unprocessable_entity
+    assert_match(/Password confirmation doesn(&#39;|')t match Password/, response.body)
   end
 
   test "an eight-character password signs up: no session yet, a confirmation mail" do

@@ -76,7 +76,8 @@ class AuthenticationTest < ApplicationSystemTestCase
 
     click_button "Sign up"
 
-    assert_text "Password confirmation doesn't match Password"
+    assert_text "The two passwords are not the same."
+    assert_not User.exists?(email_address: "test@example.com")
   end
 
   test "user can sign in successfully" do
