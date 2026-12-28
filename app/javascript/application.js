@@ -253,6 +253,22 @@ const refreshFailed = (event) => {
 document.addEventListener("turbo:fetch-request-error", refreshFailed);
 document.addEventListener("turbo:before-fetch-response", refreshFailed);
 document.addEventListener("turbo:load", () => { refreshFailures = 0; });
+// Saving an event fills its bookmark at the tap, wherever the event is on the page; the answer then draws the buttons, and
+// if it was not sent they go back (the notice below says so; owner, 2026-12-28).
+const pressSaves = (form, pressed) => {
+  const id = form.closest?.("[data-save-event]")?.dataset.saveEvent;
+  document.querySelectorAll(`[data-save-event="${id}"] button`).forEach((button) => button.setAttribute("aria-pressed", String(pressed)));
+};
+document.addEventListener("turbo:submit-start", ({ target }) => {
+  const button = target.querySelector(".save-btn");
+  if (!button) return;
+  target.dataset.wasPressed = button.getAttribute("aria-pressed");
+  pressSaves(target, target.dataset.wasPressed !== "true");
+});
+document.addEventListener("turbo:submit-end", ({ target, detail }) => {
+  // Cut by the next save, it has most likely arrived: only one that failed goes back.
+  if (target.dataset.wasPressed && detail.success === false) pressSaves(target, target.dataset.wasPressed === "true");
+});
 // A button pressed without network (venue Wi-Fi) says it was not sent; before, nothing happened.
 document.addEventListener("turbo:fetch-request-error", (event) => {
   const notices = document.getElementById("notices");
@@ -308,22 +324,47 @@ if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") clea
 // sent it again, so two events were made or a penalty counted twice (2026-12-23). Turbo's own forms already do this.
 // The mark goes when the page shows again (Back) and after a while (a form that answers with a file).
 const SENT_FOR = 20000;
+// Meanwhile its button is dimmed and says what it does (data-sending: "Signing in"), at the width it had, or on a slow
+// network it looked broken (owner, 2026-12-28).
+const working = new Map();
+const sending = (button) => {
+  if (!button) return;
+  const field = button.matches("input");
+  working.set(button, field ? button.value : [...button.childNodes]);
+  button.setAttribute("data-sending-now", "");
+  if (!button.dataset.sending) return;
+  button.style.minWidth = `${button.offsetWidth}px`;
+  field ? button.value = button.dataset.sending : button.textContent = button.dataset.sending;
+};
+const stopSending = () => {
+  working.forEach((words, button) => {
+    button.removeAttribute("data-sending-now");
+    button.style.minWidth = "";
+    button.matches("input") ? button.value = words : button.replaceChildren(...words);
+  });
+  working.clear();
+};
 document.addEventListener("submit", (event) => {
   const form = event.target;
   if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.method === "get") return;
   if (form.closest("[data-turbo]")?.dataset.turbo !== "false" && event.submitter?.dataset.turbo !== "false") return;
   if (form.hasAttribute("data-sent")) return event.preventDefault();
   form.setAttribute("data-sent", "");
+  sending(event.submitter);
   // A refresh on its way is stopped: Safari cuts it, Turbo then loads the page whole, and that cut the form itself.
   stopCatchUp();
   Turbo.session.navigator.stop();
   setTimeout(() => {
     form.removeAttribute("data-sent");
+    stopSending();
     if (refreshMissed) catchUp();
     refreshMissed = false;
   }, SENT_FOR);
 });
-const unsend = () => document.querySelectorAll("form[data-sent]").forEach((form) => form.removeAttribute("data-sent"));
+const unsend = () => {
+  document.querySelectorAll("form[data-sent]").forEach((form) => form.removeAttribute("data-sent"));
+  stopSending();
+};
 window.addEventListener("pageshow", unsend);
 document.addEventListener("turbo:before-cache", unsend);
 

@@ -1,8 +1,12 @@
 import { Controller } from "@hotwired/stimulus";
+import { digits, drawFace, faceOf } from "controllers/clock_face";
 
-// Big-screen countdown: computed from the client clock, stops at 00:00 in red once time is up.
+// Big-screen countdown and a league table's clock: computed from the client clock; once time is up, the table's extra time
+// if it has some, then Overtime, counting up. On the TV
+// screen the time and the line under it are apart (targets): the line says which of the two it is.
 export default class extends Controller {
-  static values = { startedAt: String, minutes: Number };
+  static values = { startedAt: String, minutes: Number, extra: Number, roundLabel: String, extraLabel: String, overLabel: String };
+  static targets = ["time", "word"];
 
   connect() {
     this.startedAtMs = new Date(this.startedAtValue).getTime();
@@ -16,11 +20,11 @@ export default class extends Controller {
 
   tick() {
     const elapsed = Math.floor((Date.now() - this.startedAtMs) / 1000);
-    const remaining = this.minutesValue * 60 - elapsed;
-    const clamped = Math.max(remaining, 0);
-    const mm = String(Math.floor(clamped / 60)).padStart(2, "0");
-    const ss = String(clamped % 60).padStart(2, "0");
-    this.element.textContent = `${mm}:${ss}`;
-    this.element.style.color = remaining < 0 ? "#f87171" : "";
+    const face = faceOf(this.minutesValue * 60 - elapsed, this.extraValue);
+    if (!this.hasTimeTarget) return drawFace(this.element, face, { extra: this.extraLabelValue, over: this.overLabelValue });
+    const over = face.phase === "over";
+    this.timeTarget.textContent = digits(face.seconds);
+    this.wordTarget.textContent = over ? this.overLabelValue : this.roundLabelValue;
+    [this.timeTarget, this.wordTarget].forEach((element) => element.classList.toggle("clk-over", over));
   }
 }

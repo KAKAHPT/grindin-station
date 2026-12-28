@@ -24,7 +24,7 @@ module Play
       round.update!(published: true, started_at: 5.minutes.ago)
 
       get play_screen_path(@tournament.slug)
-      assert_select "[data-screen-clock] [data-controller=big-timer]"
+      assert_select "[data-controller=big-timer] [data-screen-clock] [data-big-timer-target=time]"
       assert_select "[data-screen-round]", text: /Round 1/
       assert_select "article[data-pairing-table]", 2
       assert_select "[data-screen-latest]", 0
@@ -34,6 +34,16 @@ module Play
       get play_screen_path(@tournament.slug)
       assert_select "[data-screen-clock]", text: /Round closed/
       assert_select "[data-screen-progress]", text: %r{2\s*/ 2 tables finished}
+    end
+
+    test "time up: the time counts up and Overtime stands in the place of Time left" do
+      round = @tournament.rounds.create!(type: SwissRound, number: 1)
+      round.update!(published: true, started_at: (@tournament.round_minutes + 2).minutes.ago)
+
+      get play_screen_path(@tournament.slug)
+      assert_select "[data-screen-clock]", text: /\A\s*02:0\d\s*\z/
+      assert_select "[data-screen-clock-word]", text: "Overtime"
+      assert_select "[data-screen]", text: /Time left/, count: 0
     end
 
     test "a draft event has no screen for visitors" do

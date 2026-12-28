@@ -64,14 +64,14 @@
       <% EventOrganizer::LINKS.each do |key| %>
         <div class="field">
           <%= label_tag "event_organizer_links_#{key}", t("organizer.about.link_labels.#{key}") %>
-          <%= url_field_tag "event_organizer[links][#{key}]", @organizer.links[key], id: "event_organizer_links_#{key}", placeholder: t("organizer.about.link_placeholder"), class: "field-input" %>
+          <%= text_field_tag "event_organizer[links][#{key}]", @organizer.links[key], id: "event_organizer_links_#{key}", placeholder: t("organizer.about.link_placeholder"), inputmode: "url", autocapitalize: "none", class: "field-input" %>
         </div>
       <% end %>
     </div>
 
     <div class="mt-2 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
       <%= link_to t("organizer.settings.back"), organizer_root_path, class: button_classes(:ghost, size: :sm) %>
-      <%= f.button t("organizer.about.save"), type: "submit", class: button_classes(:primary, size: :xs) %>
+      <%= f.button t("organizer.about.save"), type: "submit", class: button_classes(:primary, size: :xs), data: { sending: t("helpers.saving") } %>
     </div>
   <% end %>
 </section>

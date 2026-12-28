@@ -45,7 +45,7 @@
 <%# The clock of the viewer's own game, at the top right under their line. %>
 <% if (clock = @my_table&.pod) && clock.clock_started_at && !clock.finished? %>
   <p class="text-end font-mono text-[16px] font-semibold text-ink" data-table-clock data-controller="big-timer"
-     data-big-timer-started-at-value="<%= clock.clock_started_at.iso8601(3) %>" data-big-timer-minutes-value="<%= league.round_minutes %>"><%= clock_text(clock.clock_started_at, league.round_minutes * 60) %></p>
+     data-big-timer-started-at-value="<%= clock.clock_started_at.iso8601(3) %>" data-big-timer-minutes-value="<%= league.round_minutes %>" data-big-timer-extra-value="<%= clock.extra_time * 60 %>" <%= tag.attributes(data: clock_words("big-timer")) %>><%= clock_text(clock.clock_started_at, league.round_minutes * 60, extra: clock.extra_time * 60) %></p>
 <% end %>
 <% if @tab == "tables" %>
   <%= render "leagues/tables", league: league %>

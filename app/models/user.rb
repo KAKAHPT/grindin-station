@@ -106,6 +106,12 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   normalizes :team, with: ->(t) { t.strip.presence }
   normalizes :pronouns, with: ->(value) { value.presence }
 
+  # "@Joao Silva", as people type it, is joao-silva; what has no letters to keep stays, to be refused.
+  def self.tidy_handle(text)
+    text = text.to_s.strip.delete_prefix("@")
+    text.match?(HANDLE_FORMAT) ? text : text.parameterize.tr("_", "-").presence || text
+  end
+
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :email_address, presence: true, uniqueness: true
   validates :email_address, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true

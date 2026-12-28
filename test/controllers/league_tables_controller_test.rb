@@ -201,6 +201,9 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       get league_path(@league, tab: "mine")
       assert_select "[data-my-table] [data-table-clock]", 0
       assert_select "[data-table-clock]", 1
+      table.pod.update!(clock_started_at: (@league.round_minutes + 1).minutes.ago, extra_time: 5)
+      get league_path(@league, tab: "mine")
+      assert_select "[data-table-clock][data-big-timer-extra-value='300'] .clk-extra", text: /\AExtra time 0[34]:\d\d\z/
       assert_select "[data-my-games] [data-path-round]", 0
       post report_league_table_path(@league, table), params: { result: "win" }
       get league_path(@league, tab: "mine")

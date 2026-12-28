@@ -53,7 +53,7 @@ export default class extends Controller {
   // Digits are tabular: about 0.62em each. The card leaves the clock 620px (stage pixels) in both layouts.
   fitClock() {
     if (!this.hasClockTarget) return
-    const timer = this.clockTarget.querySelector("[data-controller]")
+    const timer = this.clockTarget.querySelector("[data-controller], [data-big-timer-target]")
     if (!timer) return
     const size = Math.min(210, Math.floor(620 / (0.62 * timer.textContent.trim().length)))
     if (this.clockTarget.style.fontSize !== `${size}px`) this.clockTarget.style.fontSize = `${size}px`

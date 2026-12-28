@@ -362,6 +362,7 @@ es:
       delete: 'Eliminar'
       block_confirm: '¿Bloquear %{email}? Se cierra su sesión y no puede entrar hasta que la desbloquees.'
       delete_confirm: '¿Eliminar la cuenta %{email}? El nombre, el e-mail y las imágenes se borran para siempre; los resultados pasados quedan como "Jugador eliminado". No se puede deshacer.'
+      delete_hold: "Mantén pulsado para eliminar"
       already_confirmed: 'Ese e-mail ya está confirmado.'
       confirmation_sent: 'E-mail de confirmación enviado a %{email}.'
       blocked_notice: '%{email} está bloqueada.'
@@ -728,6 +729,7 @@ es:
       unconfirmed: "E-mail sin confirmar"
       approve: "Aprobar"
       decline: "Rechazar"
+      decline_confirm: "¿Rechazar la solicitud de %{name}?"
       suspend: "Quitar acceso"
       restore: "Devolver acceso"
       suspend_confirm: "¿Quitar el acceso de organizador a %{name}? Sus eventos sin terminar salen del sitio. Los terminados se quedan. Puedes devolverle el acceso más tarde."
@@ -1851,7 +1853,11 @@ es:
       danger_zone: "Zona de peligro"
       cancel_help: "Cancelar oculta el evento a los jugadores y no se puede deshacer."
       cancel_event: "Cancelar evento"
-      cancel_confirm: "¿Cancelar este evento? No se puede deshacer."
+      cancel_confirm:
+        zero: "¿Cancelar %{name}? El evento sale de la web. No se puede deshacer."
+        one: "¿Cancelar %{name}? Se avisa al jugador inscrito con cuenta y el evento sale de la web. No se puede deshacer."
+        other: "¿Cancelar %{name}? Se avisa a los %{count} jugadores inscritos con cuenta y el evento sale de la web. No se puede deshacer."
+      cancel_hold: "Mantén pulsado para cancelar"
       featured_waiting: "A la espera de la aprobación de un administrador del sitio."
       featured_live: "Aprobado: el evento está en destacados."
     leagues:
@@ -2340,7 +2346,7 @@ es:
       result_draw: "Empate"
       standings: "Clasificación"
       event: "Evento"
-      pairings: "Emparejamientos"
+      pairings: "Pairings"
       metagame: "Metagame"
     metagame:
       top_cut: "Top cut"
@@ -2439,6 +2445,7 @@ es:
       place_offered: "El organizador tiene una plaza para ti. ¿La quieres?"
       accept_place: "Aceptar la plaza"
       decline_place: "Rechazar"
+      decline_place_confirm: "¿Rechazar esta plaza? Sigues en la lista de espera y el organizador puede ofrecérsela a otra persona."
       state:
         draft: "Borrador"
         registration_open: "Inscripciones abiertas"
@@ -2585,11 +2592,11 @@ es:
   rounds:
     byes: "Byes"
     print:
-      pairings_link: "Imprimir emparejamientos"
+      pairings_link: "Imprimir pairings"
       slips_link: "Imprimir slips"
       table: "Mesa"
       generated_at: "Generado el"
-      pairings_title: "Emparejamientos"
+      pairings_title: "Pairings"
     close: "Cerrar ronda"
     closed: "Ronda cerrada."
     tables_left:
@@ -2643,7 +2650,7 @@ es:
     publish: "Publicar"
     bar:
       standings: "Clasificación"
-      pairings: "Emparejamientos"
+      pairings: "Pairings"
       slips: "Slips"
     undo: "Anular ronda"
     undo_confirm: "¿Anular esta ronda? Las mesas y los resultados desaparecen."
@@ -2892,6 +2899,7 @@ es:
       no_identities_google: "Ninguna cuenta de Google vinculada."
       link: "Vincular %{provider}"
       unlink: "Desvincular"
+      unlink_cedhpt_confirm: "¿Desvincular cedhpt.com? Para volver a vincularlo tienes que empezar en cedhpt.com."
       unlink_hint: "Define una contraseña o vincula otra cuenta antes de desvincular esta."
       cedhpt_title: "Perfil en cedhpt.com"
       cedhpt_hint: "Para mostrar allí tus resultados, entra en cedhpt.com con Discord y pulsa Link Grindin Station."
@@ -2918,6 +2926,9 @@ es:
       confirmation_mismatch: "La palabra de confirmación no coincide. Tu cuenta no se ha eliminado."
       deleted: "Tu cuenta se ha eliminado."
   auth:
+    passwords_differ: "Las dos contraseñas no son iguales."
+    signing_in: "Entrando"
+    signing_up: "Creando la cuenta"
     resend_confirmation: "Reenviar el e-mail de confirmación"
     resend: "Reenviar"
     email: "E-mail"
@@ -3599,6 +3610,7 @@ es:
       registered: "Inscrito"
       on_waitlist: "En la lista de espera"
   helpers:
+    saving: "Guardando"
     required: "obligatorio"
     file:
       choose: "Elegir archivo"
@@ -4684,7 +4696,7 @@ es:
     round: "Ronda %{number}"
     league_game: "Partida de liga"
     extra_time: "Tiempo extra"
-    time_up: "Tiempo agotado"
+    overtime: "Overtime"
     start_clock: "Iniciar ronda"
     setting: "Contador de vidas (Open clock)"
     setting_help: "Ofrece a los jugadores un contador de vidas con el reloj de la ronda, Llamar a un juez y el resultado en su mesa."
@@ -5595,6 +5607,7 @@ es:
         finals: "Final"
         clock: "Reloj de la ronda"
         clock_close: "Volver a la ronda"
+        overtime: "Overtime"
         old: "%{round}: cerrada"
         to_latest: "Ir a: %{round}"
         back_to: "Volver: %{round}"

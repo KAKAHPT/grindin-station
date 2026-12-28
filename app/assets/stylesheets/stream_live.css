@@ -36,7 +36,7 @@ p { font-weight: 600 }
 .top .who { min-width: 0; flex: 1 }
 .top h1 { font-size: 32px; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .top p { font-size: 22px; color: #c3cad2; margin-top: 2px; white-space: nowrap }
-.clk { font-size: 58px; margin-left: 40px } .clk.over { color: #ff9d9d }
+.clk { font-size: 58px; margin-left: 40px } .clk.over { color: #ff9d9d } .clk.more { color: #ffbd7a } .clk { white-space: nowrap } :is(.clk, .mid) .word { font-size: .5em; letter-spacing: 0; vertical-align: .08em; margin-right: .1em }
 .foot { position: absolute; left: 48px; right: 48px; bottom: 28px; height: 74px; padding: 0 26px; display: flex; align-items: center; gap: 22px }
 .foot .gs { display: flex; align-items: center; gap: 12px; font-size: 20px; color: #d5dae0; font-weight: 600; padding-right: 26px; border-right: 1px solid var(--line); flex: none } .foot .gs.alone { border: 0 } .foot .gsm { height: 26px }
 .foot .t { font-size: 23px; font-weight: 600; color: #dfe3e8; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -54,7 +54,7 @@ p { font-weight: 600 }
 .plate.tr, .plate.br { flex-direction: row-reverse; text-align: right } .plate.tr .nm, .plate.br .nm { justify-content: flex-end }
 .plate.out .txt, .plate.out .seat, .card.out > * { opacity: .5 }
 .mid { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 76px; max-width: 540px; display: flex; align-items: center; gap: 18px; padding: 0 24px 0 16px; background: var(--plate); border-radius: 0 0 14px 14px }
-.mid .logo { width: 54px; height: 54px; flex: none } .mid .num { font-size: 48px } .mid .num.over { color: #ff9d9d } .mid.quiet { padding: 0 16px }
+.mid .logo { width: 54px; height: 54px; flex: none } .mid .num { font-size: 48px } .mid .num { white-space: nowrap } .mid .num.over { color: #ff9d9d } .mid .num.more { color: #ffbd7a } .mid.quiet { padding: 0 16px }
 .mid .said { font-size: 27px; white-space: nowrap; color: var(--gold); overflow: hidden; text-overflow: ellipsis; min-width: 0 }
 .gsmid { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 64px; display: grid; place-items: center; padding: 0 26px; background: var(--plate); border-radius: 14px 14px 0 0 } .gsmid .gsm { height: 38px }
 .lower { position: absolute; left: 50%; bottom: 128px; transform: translate(-50%, 24px); display: flex; gap: 14px; opacity: 0; transition: opacity .35s, transform .35s }

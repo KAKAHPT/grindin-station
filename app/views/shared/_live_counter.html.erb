@@ -37,7 +37,7 @@
      data-live-counter-extra-minutes-value="<%= clock&.dig(:extra_minutes).to_i %>"
      data-live-counter-round-label-value="<%= clock&.dig(:label) %>"
      data-live-counter-extra-label-value="<%= t("live_counter.extra_time") %>"
-     data-live-counter-up-label-value="<%= t("live_counter.time_up") %>"
+     data-live-counter-over-label-value="<%= t("live_counter.overtime") %>"
      data-live-counter-judge-label-value="<%= t("play.judge_called") if called %>">
   <button type="button" data-action="live-counter#open" data-open-clock class="<%= button_classes(:secondary, "w-full") %>">
     <%= icon("clock", class: "text-[16px]") %><%= t("live_counter.open") %>

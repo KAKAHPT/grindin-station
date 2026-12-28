@@ -51,6 +51,20 @@ module Play
       assert_select "#my_table [data-time-left]", text: /\A\s*·\s*\d\d:\d\d\s*\z/
     end
 
+    test "time up: Overtime counts up on every clock, and My table's extra time comes first" do
+      @round.update!(started_at: (@tournament.round_minutes + 2).minutes.ago)
+      sign_in(@me)
+      get play_pairings_path(@tournament.slug)
+      assert_select "[data-round-clock]", text: /\A\s*Overtime 02:0\d\s*\z/, count: 2
+
+      @round.pods.order(:number).first.update!(extra_time: 5)
+      get play_me_path(@tournament.slug)
+      assert_select "#my_table .mt-clock .clk-extra", text: /\AExtra time 0[23]:\d\d\z/
+      assert_select "[data-round-clock=banner] .clk-extra", text: /\AExtra time 0[23]:\d\d\z/
+      get play_pairings_path(@tournament.slug)
+      assert_select "[data-round-clock=banner] .clk-over", 1
+    end
+
     test "no time before the round starts or once it is closed" do
       @round.update!(started_at: nil)
       get play_pairings_path(@tournament.slug)

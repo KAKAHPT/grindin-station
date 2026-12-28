@@ -7,7 +7,7 @@
   <%= f.password_field_with_label :password, required: true, autocomplete: "current-password",
                                   placeholder: t("auth.placeholders.password"), maxlength: 72,
                                   label: { text: User.human_attribute_name(:password), mark: false } %>
-  <%= f.submit t("auth.sign_in"), class: button_classes(:primary, "w-full mt-1") %>
+  <%= f.submit t("auth.sign_in"), class: button_classes(:primary, "w-full mt-1"), data: { sending: t("auth.signing_in") } %>
 <% end %>
 
 <%# The top bar only says Sign in (owner, 2026-12-23), so this page also opens accounts, with the button at the foot

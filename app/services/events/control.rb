@@ -75,10 +75,13 @@ module Events
         .distinct.pluck("players.user_id")
     end
 
+    # Who hears that the organizer canceled it: the players still in, without the one who does it.
+    def told_when_canceled(event, by:) = player_user_ids(event) - [by.id]
+
     # The organizer canceled it: the players still in hear it under the bell, in place of "You are registered"; an
     # admin's restore finds them by this notice (#told_of_cancel).
     def tell_players_canceled(event, by:)
-      told = player_user_ids(event) - [by.id]
+      told = told_when_canceled(event, by: by)
       Notification.where(subject_type: "EventParticipant", subject_id: event.event_participants.select(:id),
                          kind: %w[registered waitlisted], user_id: told).delete_all
       Notify.create_for(told, kind: NOTICES.fetch("cancel"), subject: event)

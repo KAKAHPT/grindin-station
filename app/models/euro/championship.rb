@@ -32,6 +32,7 @@ module Euro
     validates :latitude, numericality: { in: -90..90 }, allow_nil: true
     validates :longitude, numericality: { in: -180..180 }, allow_nil: true
     LIMITS.each { |field, limit| validates field, length: { maximum: limit } }
+    normalizes :discord_url, with: ->(url) { WebAddress.discord(url) }
     validates :discord_url, format: { with: DISCORD }, allow_blank: true
     validate :ends_after_start
     validate :seats_cover_the_pools, if: :seats_changed?

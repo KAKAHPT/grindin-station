@@ -38,7 +38,7 @@
               <% else %>
                 <%= button_to t("admin.accounts.block"), block_admin_account_path(account, **back), method: :patch, class: button_classes(:ghost, size: :sm), form: { data: { turbo_confirm: t("admin.accounts.block_confirm", email: account.email_address) } } %>
               <% end %>
-              <%= button_to t("admin.accounts.delete"), admin_account_path(account, **back), method: :delete, class: button_classes(:danger, size: :sm), form: { data: { turbo_confirm: t("admin.accounts.delete_confirm", email: account.email_address) } } %>
+              <%= button_to t("admin.accounts.delete"), admin_account_path(account, **back), method: :delete, class: button_classes(:danger, size: :sm), form: { data: { turbo_confirm: t("admin.accounts.delete_confirm", email: account.email_address) } }, data: ask_hold(t("admin.accounts.delete_hold")) %>
             <% end %>
           <% end %>
           <tr data-account="<%= account.id %>">

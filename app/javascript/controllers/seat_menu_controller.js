@@ -75,7 +75,7 @@ export default class extends Controller {
     const panelRect = panel.getBoundingClientRect();
     const button = this.element.getBoundingClientRect();
     const roomAbove = button.top - top;
-    if (panelRect.bottom > bottom && roomAbove > bottom - button.bottom) this.element.setAttribute("data-up", "");
+    if (panelRect.top + panel.offsetHeight > bottom && roomAbove > bottom - button.bottom) this.element.setAttribute("data-up", "");
   }
 
   // An action was picked: the link or the button does its work, then the menu closes.

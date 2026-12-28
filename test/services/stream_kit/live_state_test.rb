@@ -39,8 +39,9 @@ module StreamKit
       pod.update!(extra_time: 5)
       assert_equal StreamKit.ms(round.started_at) + ((@tournament.round_minutes + 5) * 60_000),
                    live(@kit)[:clock][:ends_at]
+      assert_equal 300_000, live(@kit)[:clock][:extra]
       round.update!(started_at: nil)
-      assert_equal "still", live(@kit)[:clock][:kind]
+      assert_equal({ kind: "still", left: @tournament.round_minutes * 60_000 }, live(@kit)[:clock])
       TournamentBuilder.play_round!(@tournament, winners: { 1 => 2 })
       state = live(@kit)
       assert_equal ["none", true, 3], [state[:clock][:kind], state[:table][:done], state[:table][:seats].find do |seat|

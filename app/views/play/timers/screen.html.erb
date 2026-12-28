@@ -34,18 +34,26 @@
       </div>
     </div>
 
-    <div>
+    <%# Time up: the time goes on counting up, large, and the line under it says Overtime. %>
+    <% timed = running && @round.duration %>
+    <% phase, shown = clock_phase(@round.started_at, @minutes * 60) if timed %>
+    <%= tag.div data: ({ controller: "big-timer", big_timer_started_at_value: @round.started_at.iso8601(3), big_timer_minutes_value: @minutes,
+                         big_timer_round_label_value: t("screen.time_left"), **clock_words("big-timer") } if timed) do %>
       <p class="font-display font-bold tabular text-ink leading-none text-[200px] -ms-1 whitespace-nowrap" data-screen-clock data-screen-fit-target="clock">
-        <% if running && @round.duration %>
-          <span data-controller="big-timer" data-big-timer-started-at-value="<%= @round.started_at.iso8601(3) %>" data-big-timer-minutes-value="<%= @minutes %>"><%= clock_text(@round.started_at, @minutes * 60) %></span>
+        <% if timed %>
+          <%= tag.span clock_digits(shown), class: ("clk-over" if phase == :over), data: { big_timer_target: "time" } %>
         <% elsif running %>
           <span data-controller="round-timer" data-round-timer-round-time-value="0" data-round-timer-started-at-value="<%= @round.started_at.iso8601 %>"><%= clock_text(@round.started_at, nil) %></span>
         <% else %>
           <span class="block text-[80px] leading-tight whitespace-normal"><%= @round&.finished_at ? t("timer.closed") : t("timer.waiting") %></span>
         <% end %>
       </p>
-      <% if running %><p class="mt-2 text-base font-semibold uppercase tracking-[0.08em] text-muted"><%= @round.duration ? t("screen.time_left") : t("screen.time_played") %></p><% end %>
-    </div>
+      <% if running %>
+        <%= tag.p (phase == :over ? clock_word(:over) : t(timed ? "screen.time_left" : "screen.time_played")),
+                  class: ["sc-clock-word mt-2 text-base font-semibold uppercase tracking-[0.08em] text-muted", ("clk-over" if phase == :over)],
+                  data: { screen_clock_word: true, big_timer_target: ("word" if timed) } %>
+      <% end %>
+    <% end %>
 
     <%# Results as they come in: the latest one large (it animates in when it changes), then the ones before it. %>
     <div class="grow min-h-0 flex flex-col gap-3 overflow-hidden" data-screen-results>

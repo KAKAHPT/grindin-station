@@ -9,10 +9,24 @@ class RoundsHelperTest < ActionView::TestCase
     end
   end
 
-  test "00:00 once time is up" do
+  test "time up: the word Overtime and the time over, counting up, from the first second after 00:00" do
     travel_to Time.zone.parse("2026-11-04 12:00:00") do
-      assert_equal "00:00", clock_text(60.minutes.ago, 50 * 60)
+      assert_equal "00:00", clock_text(50.minutes.ago, 50 * 60)
+      assert_equal ["over", "Overtime 00:01"], face(clock_text((50.minutes + 1.second).ago, 50 * 60))
+      assert_equal ["over", "Overtime 10:00"], face(clock_text(60.minutes.ago, 50 * 60))
     end
+  end
+
+  test "a table's extra time counts down first, then Overtime starts at zero" do
+    travel_to Time.zone.parse("2026-11-04 12:00:00") do
+      assert_equal "10:00", clock_text(40.minutes.ago, 50 * 60, extra: 300)
+      assert_equal ["extra", "Extra time 04:00"], face(clock_text(51.minutes.ago, 50 * 60, extra: 300))
+      assert_equal ["over", "Overtime 01:00"], face(clock_text(56.minutes.ago, 50 * 60, extra: 300))
+    end
+  end
+
+  test "a round nobody closed stops at 99:59 of overtime, so the clock keeps its size" do
+    assert_equal ["over", "Overtime 99:59"], face(clock_text(3.days.ago, 50 * 60))
   end
 
   test "seconds that are not whole minutes" do
@@ -31,5 +45,12 @@ class RoundsHelperTest < ActionView::TestCase
     travel_to Time.zone.parse("2026-11-04 12:00:00") do
       assert_equal "01:30", clock_text(90.seconds.ago, nil)
     end
+  end
+
+  private
+
+  def face(html)
+    span = Nokogiri::HTML5.fragment(html).at_css(".clk")
+    [span["class"][/clk-(\w+)/, 1], span.text]
   end
 end

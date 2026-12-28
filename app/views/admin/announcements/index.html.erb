@@ -32,7 +32,7 @@
     <% Announcement::LANGUAGES.each do |language| %>
       <label class="field"><%= t("admin.announcements.languages.#{language}") %><%= f.text_area :"body_#{language}", rows: 2, maxlength: Announcement::BODY_MAX, required: language == "en", class: "field-input" %></label>
     <% end %>
-    <label class="field"><%= t("admin.announcements.link") %><%= f.url_field :link, placeholder: "https://", class: "field-input" %></label>
+    <label class="field"><%= t("admin.announcements.link") %><%= f.url_field :link, placeholder: "https://", type: "text", inputmode: "url", autocapitalize: "none", class: "field-input" %></label>
     <div><%= button_tag t("admin.announcements.show"), class: button_classes(:primary, size: :sm), data: { announcement_form_target: "button" } %></div>
   <% end %>
 </section>

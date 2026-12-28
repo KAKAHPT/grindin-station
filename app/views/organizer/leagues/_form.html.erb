@@ -58,7 +58,7 @@
                                 { selected: league.registration_mode }, label: { text: t("league_desk.registration_mode") } %>
       </div>
       <div class="lo-only">
-        <%= f.url_field_with_label :discord_invite_url, placeholder: "https://discord.gg/…", maxlength: 120,
+        <%= f.url_field_with_label :discord_invite_url, placeholder: "https://discord.gg/…", maxlength: 120, type: "text", inputmode: "url", autocapitalize: "none",
                                    label: { text: t("league_desk.discord_invite_url") } %>
       </div>
     </div>
@@ -105,7 +105,7 @@
 
   <% unless league.persisted? %><p class="form-help" data-public-at-once><%= t("organizer.settings.public_at_once") %></p><% end %>
   <% content_for :footer do %>
-    <%= f.submit %>
+    <%= f.submit data: { sending: t("helpers.saving") } %>
     <%= link_to t("league_desk.cancel_back", default: t("leagues.tables.cancel_back")), (league.persisted? ? [:organizer, league] : %i[organizer leagues]), class: "ms-3 #{small_button_classes(:ghost)}" %>
   <% end %>
 <% end %>

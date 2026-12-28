@@ -45,8 +45,16 @@ module Organizer
       assert_select "[data-organizer-circuits] a[data-circuit='#{circuit.id}']", text: /Liga Lisboa/
     end
 
+    test "an address without https:// is put right" do
+      patch organizer_about_path, params: { event_organizer: { links: { instagram: " instagram.com/loja ",
+                                                                        website: "http://loja.pt" } } }
+      assert_redirected_to edit_organizer_about_path
+      assert_equal({ "instagram" => "https://instagram.com/loja", "website" => "http://loja.pt" },
+                   @user.reload.event_organizer.links)
+    end
+
     test "a link that is not a full URL is refused" do
-      patch organizer_about_path, params: { event_organizer: { links: { instagram: "cedhpt" } } }
+      patch organizer_about_path, params: { event_organizer: { links: { instagram: "cedh.portugal" } } }
       assert_response :unprocessable_entity
       assert_includes response.body, "Instagram must be a full address"
       assert_equal({}, @user.reload.event_organizer.links)

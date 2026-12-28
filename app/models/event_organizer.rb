@@ -87,8 +87,10 @@ class EventOrganizer < ApplicationRecord
   validates :location, length: { maximum: 80 }
   validate :links_are_urls
   normalizes :links, with: lambda { |links|
-    links.to_h.slice(*LINKS).transform_values { |url|
-      url.to_s.strip
+    # "joao.silva" is a name on Instagram, not a site: a network's link needs more than a word with a dot.
+    links.to_h.slice(*LINKS).to_h { |key, url|
+      site = key == "website" || url.to_s.match?(%r{/|\A\s*www\.}i)
+      [key, site ? WebAddress.tidy(url) : url.to_s.strip]
     }.compact_blank
   }
 

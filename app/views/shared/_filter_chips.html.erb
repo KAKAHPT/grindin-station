@@ -3,7 +3,7 @@
     Past), and where Clear all goes there. %>
 <% phone = local_assigns[:phone] %>
 <% if chips.any? || phone %>
-  <div class="<%= class_names("flex flex-wrap items-center gap-1.5 mb-3", "sm:hidden!": chips.none?) %>" data-filter-chips>
+  <div class="<%= class_names("flex flex-wrap items-center gap-1.5 mb-3", "sm:hidden!": chips.none?) %>" data-filter-chips data-controller="more-beside" data-action="scroll->more-beside#look">
     <% [phone&.fetch(:chip), *chips].compact.each_with_index do |(label, value, without), index| %>
       <% on_phone = phone && index.zero? %>
       <span class="<%= class_names("filter-chip", "sm:hidden!": on_phone) %>" data-chip <% if on_phone %>data-phone-chip<% end %>>

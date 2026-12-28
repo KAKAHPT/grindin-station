@@ -98,10 +98,10 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   end
 
   test "invalid handle re-renders with an error" do
-    patch account_path, params: { user: { handle: "No Spaces" } }
+    patch account_path, params: { user: { handle: "é!" } }
 
     assert_response :unprocessable_entity
-    assert_not_equal "No Spaces", @user.reload.handle
+    assert_not_equal "é!", @user.reload.handle
   end
 
   test "every account uploads a banner: a player's help text names the profile only, an organizer's the page too" do

@@ -70,8 +70,8 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="form-help max-w-md"><%= t("organizer.settings.cancel_help") %></p>
         <%= button_to t("organizer.settings.cancel_event"), transition_organizer_league_path(@league), method: :patch,
-                      params: { to: "canceled" }, form: { data: { turbo_confirm: t("organizer.settings.cancel_confirm") } },
-                      class: button_classes(:danger, size: :sm) %>
+                      params: { to: "canceled" }, form: { data: { turbo_confirm: cancel_event_question(@league) } },
+                      data: ask_hold(t("organizer.settings.cancel_hold")), class: button_classes(:danger, size: :sm) %>
       </div>
     </section>
   <% end %>

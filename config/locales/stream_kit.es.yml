@@ -77,6 +77,8 @@ es:
       until: "para: %{what}"
       private: "Perfil privado"
       starting_now: "Empezamos ya"
+      extra_time: "Tiempo extra"
+      overtime: "Overtime"
       swiss_rounds:
         one: "%{count} ronda suiza"
         other: "%{count} rondas suizas"

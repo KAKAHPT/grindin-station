@@ -1,6 +1,6 @@
 <% content_for :title, t("auth.sign_up") %>
 
-<%= modal_form_for @user, url: registrations_path, html: { id: "signup-form", data: { turbo: false } } do |f| %>
+<%= modal_form_for @user, url: registrations_path, html: { id: "signup-form", data: { turbo: false, **same_password_form } } do |f| %>
   <% if @user.errors.present? %>
     <div class="mb-4 p-3 rounded-md border border-danger/40 bg-danger/10 text-danger text-[13px]" role="alert">
       <%= safe_join(@user.errors.full_messages, tag.br) %>
@@ -13,9 +13,10 @@
 
   <%= f.text_field_with_label :name, required: true, maxlength: User::NAME_MAX, autofocus: true, autocomplete: "name", placeholder: t("auth.placeholders.name") %>
   <%= f.email_field_with_label :email_address, required: true, autocomplete: "username", placeholder: t("auth.placeholders.email") %>
-  <%= f.password_field_with_label :password, required: true, autocomplete: "new-password", placeholder: t("auth.placeholders.new_password"), minlength: 8, maxlength: 72 %>
-  <%= f.password_field_with_label :password_confirmation, required: true, autocomplete: "new-password", placeholder: t("auth.placeholders.repeat_password"), minlength: 8, maxlength: 72 %>
-  <%= f.submit t("auth.sign_up"), class: button_classes(:primary, "w-full") %>
+  <%= f.password_field_with_label :password, data: same_password_field(:first), required: true, autocomplete: "new-password", placeholder: t("auth.placeholders.new_password"), minlength: 8, maxlength: 72 %>
+  <%= f.password_field_with_label :password_confirmation, data: same_password_field(:again), "aria-describedby": "passwords-differ", required: true, autocomplete: "new-password", placeholder: t("auth.placeholders.repeat_password"), minlength: 8, maxlength: 72 %>
+  <div id="passwords-differ" class="-mt-2 mb-4 text-[13px] text-danger" role="alert" data-same-password-target="note" hidden><%= t("auth.passwords_differ") %></div>
+  <%= f.submit t("auth.sign_up"), class: button_classes(:primary, "w-full"), data: { sending: t("auth.signing_up") } %>
   <p class="mt-3 text-center text-[12px] text-muted" data-privacy-notice>
     <%= t("privacy.agree_signup_html", privacy: link_to(t("privacy.link"), privacy_path(locale: params[:locale]), class: "text-accent underline", data: { turbo_frame: "_top" })) %>
   </p>

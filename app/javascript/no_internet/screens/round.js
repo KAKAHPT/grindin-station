@@ -52,19 +52,23 @@ function clock(app, round) {
 
   const big = app.view.clock
   return h("button", { type: "button", class: `ob-clock tabular ${big ? "fixed inset-0 z-50" : ""}`, key: "clock", onclick: () => app.bigClock(!big),
-    "data-clock": from, "data-seconds": (round.minutes ?? 0) * 60 },
+    "data-clock": from, "data-seconds": (round.minutes ?? 0) * 60, "data-over": app.words("round.overtime") },
   h("span", { class: "sr-only" }, app.words("round.clock"), " "), h("span", { "data-time": true }),
   big && h("span", { class: "ni-clock-close" }, icon("x"), app.words("round.clock_close")))
 }
 
-// Every second (main.js): the time left, 00:00 in red when it is up; the time gone when the round has no limit.
+// Every second (main.js): the time left, then Overtime counting up, as the site's clocks (controllers/clock_face.js);
+// the time gone when the round has no limit.
 export function tick() {
   for (const element of document.querySelectorAll("[data-clock]")) {
     const gone = Math.max(0, Math.floor((Date.now() - Number(element.dataset.clock)) / 1000))
     const seconds = Number(element.dataset.seconds)
-    const shown = seconds ? Math.max(seconds - gone, 0) : gone
-    element.querySelector("[data-time]").textContent = [Math.floor(shown / 60), shown % 60].map((part) => String(part).padStart(2, "0")).join(":")
-    element.classList.toggle("ni-over", seconds > 0 && gone >= seconds)
+    const over = seconds > 0 && gone > seconds
+    const shown = seconds ? Math.min(Math.abs(seconds - gone), over ? 5999 : Infinity) : gone
+    const time = [Math.floor(shown / 60), shown % 60].map((part) => String(part).padStart(2, "0")).join(":")
+    const place = element.querySelector("[data-time]")
+    if (over) place.replaceChildren(h("span", { class: "clk clk-over" }, h("span", { class: "clk-word" }, element.dataset.over), ` ${time}`))
+    else place.textContent = time
   }
 }
 

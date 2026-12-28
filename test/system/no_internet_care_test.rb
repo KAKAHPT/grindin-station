@@ -65,6 +65,16 @@ class NoInternetCareTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_selector "[data-clock] .sr-only", text: "Round clock", visible: :all
   end
 
+  test "time up: the round's clock says Overtime and counts up, filling the screen too" do
+    prepare
+    without_internet
+    page.execute_script(<<~JS)
+      const clock = document.querySelector("[data-clock]")
+      clock.dataset.clock = Date.now() - (Number(clock.dataset.seconds) + 130) * 1000
+    JS
+    assert_selector "[data-clock] [data-time] .clk-over", text: /\AOvertime 02:1\d\z/
+  end
+
   test "the next step is on every screen, with the way back to the round" do
     prepare
     without_internet

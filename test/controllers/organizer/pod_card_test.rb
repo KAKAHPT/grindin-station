@@ -38,6 +38,13 @@ module Organizer
       end
     end
 
+    test "time up: the round clock says Overtime and counts up" do
+      @round.update_columns(started_at: @tournament.round_minutes.minutes.ago - 2.minutes, finished_at: nil) # rubocop:disable Rails/SkipsModelValidations
+      get organizer_tournament_round_path(@tournament, @round)
+
+      assert_select "[data-controller=round-timer] .clk-over", text: /\AOvertime 02:0\d\z/
+    end
+
     test "a closed round's clock says how long it took, not 00:00" do
       @round.update_columns(started_at: 75.minutes.ago, finished_at: 75.minutes.ago + 72.minutes + 5.seconds) # rubocop:disable Rails/SkipsModelValidations
       get organizer_tournament_round_path(@tournament, @round)

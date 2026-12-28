@@ -47,7 +47,7 @@
   </fieldset>
 
   <% content_for :footer do %>
-    <%= f.submit %>
+    <%= f.submit data: { sending: t("helpers.saving") } %>
     <%= link_to t("common.cancel"), [:organizer, circuit], class: "ms-3 #{small_button_classes(:ghost)}" %>
   <% end %>
 <% end %>

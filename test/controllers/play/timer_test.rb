@@ -32,6 +32,14 @@ module Play
       end
     end
 
+    test "time up: Overtime counts up" do
+      @round.update!(started_at: (@tournament.round_minutes + 2).minutes.ago)
+
+      get play_timer_path(@tournament.slug)
+
+      assert_select "p.clock .clk-over", text: /\AOvertime 02:0\d\z/
+    end
+
     test "uses the top cut length for a single elimination round" do
       round = @tournament.rounds.create!(type: SingleEliminationRound, number: 4)
       round.update!(published: true, started_at: Time.current)

@@ -1,4 +1,4 @@
-import { html, raw } from "stream/html"
+import { draw, html, raw } from "stream/html"
 import { flag } from "stream/flags"
 import { reading, leftOf, minutes, serverNow } from "stream/clock"
 
@@ -365,11 +365,13 @@ const write = (element, text) => { if (element.textContent !== text) element.tex
 export const tick = (root, s, k) => {
   root.querySelectorAll("[data-clock]").forEach((element) => {
     const clock = element.dataset.clock === "table" ? s.clock : s.latest_clock
-    const text = reading(clock)
-    write(element, text)
-    element.classList.toggle("over", clock?.kind === "down" && clock.ends_at <= serverNow())
-    element.hidden = !text
-    element.parentElement.classList.toggle("quiet", !text)
+    const { word, time } = reading(clock)
+    const said = word ? `${k.words[word]} ${time}` : time
+    if (element.textContent !== said) draw(element, word ? html`<span class="word">${k.words[word]}</span> ${time}` : html`${time}`)
+    element.classList.toggle("over", word === "overtime")
+    element.classList.toggle("more", word === "extra_time")
+    element.hidden = !time
+    element.parentElement.classList.toggle("quiet", !time)
   })
   root.querySelectorAll("[data-countdown]").forEach((element) => {
     const left = leftOf(s.countdown[element.dataset.countdown])
