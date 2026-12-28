@@ -45,6 +45,23 @@ class AdminAnnouncementsTest < ApplicationSystemTestCase # rubocop:disable Metri
     assert_equal count, Notification.where(kind: "announcement").count
   end
 
+  test "one organizer is picked from the list, which only shows for organizers, and named before it goes" do
+    EventOrganizer.create!(user: users(:player_two), name: "Coimbra Cup")
+    sign_in_as @admin
+    use_phone_viewport(width: 390, height: 844)
+    visit admin_announcements_path
+    assert_no_field "announcement[recipient_id]"
+    find("label", text: "Bell", exact_text: true).click
+    find("label", text: "Organizers", exact_text: true).click
+    option = find_field("announcement[recipient_id]").all("option").find { |one| one.text.start_with?("Coimbra Cup") }
+    option.select_option
+    fill_in "announcement[body_en]", with: "Your event is on the home page."
+    accept_confirm("Send this notice to Coimbra Cup") { click_button "Send to 1 organizer" }
+
+    assert_text "Notice sent to 1 person."
+    assert_equal [users(:player_two).id], Notification.where(kind: "announcement").pluck(:user_id)
+  end
+
   test "an organizer's line opens from anywhere to the request, on a computer and a phone" do
     organizer = EventOrganizer.create!(user: users(:player_two))
     WaitlistSignup.create!(name: "Two", email: users(:player_two).email_address, approved_at: 1.day.ago, kind: "store",

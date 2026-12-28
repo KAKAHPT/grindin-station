@@ -256,6 +256,8 @@ en:
         everyone: "Everyone"
         organizers: "Organizers"
         players: "Players"
+      organizer: "Which organizer"
+      all_organizers: "All organizers"
       kind: "Kind"
       kinds:
         good: "Good news"
@@ -289,6 +291,7 @@ en:
         players:
           one: "Send this notice to 1 player? It cannot be taken back."
           other: "Send this notice to %{count} players? It cannot be taken back."
+      ask_one: "Send this notice to %{name}? It cannot be taken back."
       reached:
         everyone:
           one: "1 account"
@@ -925,6 +928,8 @@ en:
               past: "is already past"
             link:
               web_address: "must be a full web address (https://…)"
+            recipient_id:
+              no_access: "no longer has access. Choose another."
         infraction:
           attributes:
             category:
@@ -1121,6 +1126,7 @@ en:
         starts_at: "Start"
         ends_at: "End"
         kind: "Kind"
+        recipient_id: "Organizer"
       infraction:
         kind: "Kind"
         category: "Category"

@@ -256,6 +256,8 @@ es:
         everyone: "Todos"
         organizers: "Organizadores"
         players: "Jugadores"
+      organizer: "Qué organizador"
+      all_organizers: "Todos los organizadores"
       kind: "Tipo"
       kinds:
         good: "Buena noticia"
@@ -289,6 +291,7 @@ es:
         players:
           one: "¿Enviar este aviso a 1 jugador? No se puede deshacer."
           other: "¿Enviar este aviso a %{count} jugadores? No se puede deshacer."
+      ask_one: "¿Enviar este aviso a %{name}? No se puede deshacer."
       reached:
         everyone:
           one: "1 cuenta"
@@ -925,6 +928,8 @@ es:
               past: "ya pasó"
             link:
               web_address: "debe ser una dirección completa (https://…)"
+            recipient_id:
+              no_access: "ya no tiene acceso. Elige otro."
         infraction:
           attributes:
             category:
@@ -1121,6 +1126,7 @@ es:
         starts_at: "Inicio"
         ends_at: "Fin"
         kind: "Tipo"
+        recipient_id: "Organizador"
       infraction:
         kind: "Tipo"
         category: "Categoría"
