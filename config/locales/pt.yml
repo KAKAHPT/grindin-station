@@ -256,6 +256,8 @@ pt:
         everyone: "Todos"
         organizers: "Organizadores"
         players: "Jogadores"
+      organizer: "Qual organizador"
+      all_organizers: "Todos os organizadores"
       kind: "Tipo"
       kinds:
         good: "Boa notícia"
@@ -289,6 +291,7 @@ pt:
         players:
           one: "Enviar este aviso a 1 jogador? Não dá para voltar atrás."
           other: "Enviar este aviso a %{count} jogadores? Não dá para voltar atrás."
+      ask_one: "Enviar este aviso a %{name}? Não dá para voltar atrás."
       reached:
         everyone:
           one: "1 conta"
@@ -925,6 +928,8 @@ pt:
               past: "já passou"
             link:
               web_address: "tem de ser um endereço completo (https://…)"
+            recipient_id:
+              no_access: "já não tem acesso. Escolhe outro."
         infraction:
           attributes:
             category:
@@ -1121,6 +1126,7 @@ pt:
         starts_at: "Começo"
         ends_at: "Fim"
         kind: "Tipo"
+        recipient_id: "Organizador"
       infraction:
         kind: "Tipo"
         category: "Categoria"

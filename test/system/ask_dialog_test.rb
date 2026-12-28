@@ -44,7 +44,8 @@ class AskDialogTest < ApplicationSystemTestCase
     find("label.switch-row", text: "Show my results").click
     assert_not_predicate results, :checked?
     find("[data-account-form] [type=submit]").click
+    # The page looks the same before and after it is saved, so the wait is for the account itself.
+    page.document.synchronize(5) { raise Capybara::ElementNotFound if users(:organizer_user).reload.show_results? }
     assert_selector "input.switch[name='user[show_results]']:not(:checked)"
-    assert_not users(:organizer_user).reload.show_results?
   end
 end

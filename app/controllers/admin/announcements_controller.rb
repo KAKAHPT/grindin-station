@@ -4,7 +4,7 @@ module Admin
   # /admin/announcements: tell everybody, the organizers or the players something, under the bell or in a strip at the
   # top of the site (Announcement), and take a strip down before its end.
   class AnnouncementsController < BaseController
-    FIELDS = %i[id place audience kind body_en body_pt body_es link starts_at ends_at].freeze
+    FIELDS = %i[id place audience recipient_id kind body_en body_pt body_es link starts_at ends_at].freeze
 
     def index
       now = Time.current.change(sec: 0)
@@ -40,7 +40,7 @@ module Admin
     private
 
     def load_sent
-      @sent = Announcement.order(created_at: :desc).page(params[:page]).per(20)
+      @sent = Announcement.includes(recipient: :event_organizer).order(created_at: :desc).page(params[:page]).per(20)
     end
 
     def sent_words

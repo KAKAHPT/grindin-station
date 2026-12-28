@@ -4,7 +4,7 @@ require "test_helper"
 
 module Admin
   # Admin → Notices (owner, 2026-12-26): under the bell, or a strip at the top of the site.
-  class AnnouncementsControllerTest < ActionDispatch::IntegrationTest
+  class AnnouncementsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     setup { sign_in users(:admin_user) }
 
     test "the page has the form with how many each choice reaches, and its place in the menu" do
@@ -18,7 +18,7 @@ module Admin
         assert_select "input[type=radio][name='announcement[kind]']", 3
       end
       counts = JSON.parse(css_select("form[data-announcement-form]").first["data-announcement-form-buttons-value"])
-      assert_equal %w[everyone organizers players], counts.keys.sort
+      assert_equal %w[everyone organizer organizers players], counts.keys.sort
       assert_match(/\b#{Announcement.recipients('organizers').count}\b/, counts["organizers"]["bell"])
     end
 
@@ -45,6 +45,41 @@ module Admin
       assert_equal people.sort, Notification.where(kind: "announcement").pluck(:user_id).sort
       assert_equal people.size, Announcement.last.recipients_count
       assert_nil Announcement.last.ends_at
+    end
+
+    test "a bell notice for one organizer rings only theirs, and the list and the audit name them" do
+      EventOrganizer.create!(user: users(:player_two), name: "Coimbra Cup")
+      one = users(:player_two)
+
+      assert_difference -> { Notification.where(kind: "announcement").count }, 1 do
+        post admin_announcements_path, params: { announcement: bell.merge(recipient_id: one.id) }
+      end
+
+      assert_equal [one.id], Notification.where(kind: "announcement").pluck(:user_id)
+      assert_equal "Coimbra Cup", AuditEvent.where(action: "announcement_sent").last.data["organizer"]
+      follow_redirect!
+      assert_select "[data-announcement='#{Announcement.last.id}']", text: /Bell · Coimbra Cup/
+    end
+
+    test "an organizer who lost access meanwhile gets nothing, and nobody else does" do
+      one = EventOrganizer.create!(user: users(:player_two), suspended_at: Time.current).user
+
+      assert_no_difference [-> { Announcement.count }, -> { Notification.count }] do
+        post admin_announcements_path, params: { announcement: bell.merge(recipient_id: one.id) }
+      end
+      assert_response :unprocessable_content
+      assert_select "[role=alert]", text: /organizer/i
+    end
+
+    test "the list of organizers has those with access, by name" do
+      EventOrganizer.create!(user: users(:player_two), name: "Coimbra Cup")
+      EventOrganizer.create!(user: users(:player_one), name: "Away Cup", suspended_at: Time.current)
+      get admin_announcements_path
+
+      names = css_select("select[name='announcement[recipient_id]'] option").map { |option| option.text.strip }
+      assert_equal "All organizers", names.first
+      assert(names.any? { |name| name.start_with?("Coimbra Cup") })
+      assert(names.none? { |name| name.start_with?("Away Cup") })
     end
 
     test "the same form sent twice is one notice" do
