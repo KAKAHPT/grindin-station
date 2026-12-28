@@ -11159,6 +11159,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .pp-line { grid-column: 1 / -1; grid-row: 2; color: #aab2bb; font-size: 16px; line-height: 24px; }
 .pp-line b { color: #fff; font: 600 16px var(--font-display); font-variant-numeric: tabular-nums; }
 .pp-line span { white-space: nowrap; }
+.pp-line small { font-size: 12px; }
 .pp-act { display: flex; align-items: center; gap: 14px; }
 .pp-act:first-child { grid-column: 1; }
 .pp-act :is(a, button) { height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; }

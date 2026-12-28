@@ -10,5 +10,5 @@
   <% end %>
 </div>
 <%= tag.p class: "pp-line", data: { profile_line: true } do %>
-  <span><b data-stat="events"><%= summary.events %></b> <i data-noun><%= t("profiles.nouns.#{kind}", count: summary.events) %></i></span><%= tag.i hidden: summary.record.sum.zero?, data: { played: true } do %> · <span><b data-stat="win_rate"><%= profile_percent(summary.win_rate) %></b> <%= t("profiles.games_won") %></span> · <span><b data-stat="record"><%= summary.record.join("-") %></b> <%= t("profiles.record") %></span><% end %>
+  <span><b data-stat="events"><%= summary.events %></b> <i data-noun><%= t("profiles.nouns.#{kind}", count: summary.events) %></i></span><%= tag.i hidden: summary.record.sum.zero?, data: { played: true } do %> · <span><b data-stat="win_rate"><%= profile_percent(summary.win_rate) %></b> <%= t("profiles.games_won") %></span> · <span><b data-stat="record"><%= summary.record.join("-") %></b> <small><%= t("profiles.record") %></small></span><% end %>
 <% end %>

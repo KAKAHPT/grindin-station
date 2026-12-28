@@ -3457,7 +3457,7 @@ en:
       league:
         one: "league"
         other: "leagues"
-    games_won: "of games won"
+    games_won: "win rate"
     record: "W-L-D"
     commanders: "Most played commanders"
     art_by: "Art: %{artist}"
