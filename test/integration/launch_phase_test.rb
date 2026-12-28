@@ -69,7 +69,7 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
 
   test "the tournament pages open and link to nothing that is paused" do
     slug = @tournament.slug
-    visitor = ["/", "/events", "/tournaments", "/privacy", "/t/#{slug}", "/t/#{slug}/pairings",
+    visitor = ["/", "/events", "/tournaments", "/about", "/privacy", "/t/#{slug}", "/t/#{slug}/pairings",
                "/t/#{slug}/standings", "/p/launch-player", "/fairness"]
 
     assert_pages_without_paused_links(visitor)

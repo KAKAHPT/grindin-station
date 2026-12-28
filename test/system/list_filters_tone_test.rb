@@ -68,7 +68,7 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     assert_operator art["width"], :>=, art["box"] - 2, "the banner does not fill the box"
   end
 
-  # The cards wear the lists' glass since the owner's option B (2026-12-17), the filters since 2026-12-24.
+  # The cards wear the lists' glass since 2026-12-17, the filters since 2026-12-24.
   test "the circuits filters and cards are glass on a tablet" do
     page.current_window.resize_to(1024, 900)
     visit circuits_path

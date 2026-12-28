@@ -47,6 +47,7 @@
         <ul>
           <li><a href="mailto:contact@grindinstation.gg">contact@grindinstation.gg</a></li>
           <li><a href="<%= SeoHelper::DISCORD %>" target="_blank" rel="noopener">Discord</a></li>
+          <li><%= link_to t("footer.about"), about_path(locale: params[:locale]), data: { about_link: true } %></li>
           <li><%= link_to t("privacy.link"), privacy_path(locale: params[:locale]), data: { privacy_link: true } %></li>
         </ul>
       </div>

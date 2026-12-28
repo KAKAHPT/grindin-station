@@ -2,7 +2,7 @@
 
 # The landing (/): the way to the events, the tour film, the organisers' waiting list and the pairings with
 # their four rules and seat figures. Also /fairness, the public seat-fairness report, and
-# /privacy, the privacy notice.
+# /privacy, the privacy notice, and /about.
 class PagesController < ApplicationController
   allow_unauthenticated_access
   layout "public"
@@ -24,6 +24,9 @@ class PagesController < ApplicationController
 
   # /privacy: what personal data the site keeps, why, for how long and the visitor's rights (texts in privacy.*).
   def privacy; end
+
+  # /about: where Grindin Station started and what was built (texts in about.*).
+  def about; end
 
   # /developers: how the API is used with a key (module api; ApiKeysHelper#api_addresses).
   def developers; end

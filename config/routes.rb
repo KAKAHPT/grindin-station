@@ -87,6 +87,7 @@ Rails.application.routes.draw do
   delete "/account/cedhpt_link", to: "cedhpt_links#destroy", as: :account_cedhpt_link
   get "/p/:handle", to: "profiles#show", as: :profile, constraints: { handle: /[a-z0-9-]+/ }
   get "/privacy", to: "pages#privacy", as: :privacy
+  get "/about", to: "pages#about", as: :about
   # The API for organizers' sites (2026-12-26): how it is used, and the box to paste (its organizer by id: an @ can
   # change hands).
   constraints(Features.constraint(:api)) do

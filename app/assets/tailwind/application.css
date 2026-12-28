@@ -13196,7 +13196,7 @@ html body [data-auth-card] .field-input[data-same-password-target="again"][aria-
 .fr-large h2 { font: 600 24px/1.25 var(--font-display); color: #fff; }
 .fr-large p { margin-top: 8px; }
 
-/* /fairness: how a tournament's pairings and seats are decided, in words. */
+/* /fairness: how a tournament's pairings and seats are decided, in words; /about has the same rows. */
 .fr-rules { margin: 36px 0 40px; font-size: 14px; line-height: 1.6; color: #dde1e6; }
 .fr-rules h2 { font: 600 24px/1.25 var(--font-display); color: #fff; }
 .fr-rules dl { margin-top: 10px; }

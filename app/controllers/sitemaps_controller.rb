@@ -13,7 +13,7 @@ class SitemapsController < ApplicationController
                    metagame: :metagame_url, road: :road_url, api: :developers_url }.freeze
 
   def show
-    @pages = [root_url, events_url, tournaments_url, privacy_url] + module_pages
+    @pages = [root_url, events_url, tournaments_url, about_url, privacy_url] + module_pages
     @events = visible_events
     @circuits = Features.on?(:circuits) ? Circuit.shown.select(:id, :updated_at).to_a : []
     @organizers = Features.on?(:organizers) ? organizer_handles : []

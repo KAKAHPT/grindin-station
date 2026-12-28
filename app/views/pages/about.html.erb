@@ -1,0 +1,21 @@
+<%# About (/about): where Grindin Station started and what was built. The line under the title says who it is for, so no
+    row does. Texts in about.*. %>
+<% content_for :title, t("about.title") %>
+<% content_for :description, t("about.lead") %>
+<% content_for :full_main, "1" %>
+<div class="fr-wrap" data-about>
+  <h1><%= t("about.title") %></h1>
+  <p class="fr-lead text-balance"><%= t("about.lead") %></p>
+  <section class="fr-rules">
+    <dl>
+      <div>
+        <dt><%= t("about.started") %></dt>
+        <dd><%= t("about.started_text_html", canivete: link_to("Canivete", "https://github.com/fbatista/canivete", class: "underline text-white", target: "_blank", rel: "noopener")) %></dd>
+      </div>
+      <div>
+        <dt><%= t("about.built") %></dt>
+        <dd><%= t("about.built_text") %></dd>
+      </div>
+    </dl>
+  </section>
+</div>

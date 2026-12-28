@@ -3508,6 +3508,14 @@ en:
     rules: "Rules & policy"
     patreon: "Support us on Patreon"
     contact: "Contact"
+    about: "About"
+  about:
+    title: "About Grindin Station"
+    lead: "Built on open-source foundations, redesigned around the competitive Commander player."
+    started: "Where it started"
+    started_text_html: "In %{canivete}, the tournament software Fábio Batista began in 2023. Swiss rounds at tables of four, leagues, circuits and the idea of giving seats by each player's history come from there."
+    built: "What we built"
+    built_text: "A site that is simple to use, with what a cEDH tournament needs. Organizers choose the rounds, the points, the top cut and the pairings."
   seo:
     home_title: "cEDH tournament software with fair seats"
     events_title: "cEDH events and tournaments"

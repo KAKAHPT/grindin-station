@@ -3508,6 +3508,14 @@ es:
     rules: "Reglas y política"
     patreon: "Apóyanos en Patreon"
     contact: "Contacto"
+    about: "Sobre nosotros"
+  about:
+    title: "Sobre Grindin Station"
+    lead: "Nació de un proyecto open source y se rediseñó para quien juega Commander competitivo."
+    started: "Dónde empezó"
+    started_text_html: "En %{canivete}, el software de torneos que Fábio Batista empezó en 2023. De ahí vienen las rondas suizas en mesas de cuatro, las ligas, los circuitos y la idea de dar los asientos según el historial de cada jugador."
+    built: "Lo que construimos"
+    built_text: "Un sitio fácil de usar, con lo que necesita un torneo de cEDH. Cada organizador elige las rondas, los puntos, el corte y los emparejamientos."
   seo:
     home_title: "Software de torneos de cEDH con asientos justos"
     events_title: "Eventos y torneos de cEDH"
