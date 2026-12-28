@@ -2346,7 +2346,7 @@ es:
       result_draw: "Empate"
       standings: "Clasificación"
       event: "Evento"
-      pairings: "Emparejamientos"
+      pairings: "Pairings"
       metagame: "Metagame"
     metagame:
       top_cut: "Top cut"
@@ -2592,11 +2592,11 @@ es:
   rounds:
     byes: "Byes"
     print:
-      pairings_link: "Imprimir emparejamientos"
+      pairings_link: "Imprimir pairings"
       slips_link: "Imprimir slips"
       table: "Mesa"
       generated_at: "Generado el"
-      pairings_title: "Emparejamientos"
+      pairings_title: "Pairings"
     close: "Cerrar ronda"
     closed: "Ronda cerrada."
     tables_left:
@@ -2650,7 +2650,7 @@ es:
     publish: "Publicar"
     bar:
       standings: "Clasificación"
-      pairings: "Emparejamientos"
+      pairings: "Pairings"
       slips: "Slips"
     undo: "Anular ronda"
     undo_confirm: "¿Anular esta ronda? Las mesas y los resultados desaparecen."

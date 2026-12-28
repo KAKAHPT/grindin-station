@@ -80,6 +80,25 @@ class RoundClockTest < ApplicationSystemTestCase
     end
   end
 
+  test "no word of a tournament page's title is broken in two on a narrow phone, in any language" do
+    use_phone_viewport(width: 320)
+    %i[en pt es].product(%i[play_pairings_path play_standings_path]).each do |locale, page_path|
+      visit public_send(page_path, @tournament.slug, locale: locale)
+      broken = page.evaluate_script(<<~JS)
+        (() => {
+          const walk = document.createTreeWalker(document.querySelector("[data-event-header] h1"), NodeFilter.SHOW_TEXT), broken = []
+          for (let node; (node = walk.nextNode());) for (const word of node.data.matchAll(/\\S+/g)) {
+            const range = document.createRange()
+            range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length)
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.push(word[0])
+          }
+          return broken
+        })()
+      JS
+      assert_empty broken, "#{locale} #{page_path}"
+    end
+  end
+
   test "Overtime leaves the round's name whole in the organizer's bar on a narrow phone" do
     @round.update!(started_at: 3.hours.ago)
     @tournament.event_organizer.user.update!(password: "password123")

@@ -246,7 +246,7 @@ module Play
       get play_pairings_path(@tournament.slug, locale: "pt")
 
       assert_response :success
-      assert_select "[data-event-header] h1", text: "#{@tournament.name} · Emparelhamentos"
+      assert_select "[data-event-header] h1", text: "#{@tournament.name} · Pairings"
       assert_select "h3", text: /Mesa\s+1/
     end
 

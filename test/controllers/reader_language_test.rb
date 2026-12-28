@@ -5,7 +5,7 @@ require "test_helper"
 # Staff and public pages in the reader's language: words that stayed in English (general review, 2026-12-22).
 class ReaderLanguageTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   ENGLISH = Regexp.union(/Missed Trigger|Game Play Errors|Match Loss|Round #|Finals|SWAP|PENALTY|No players found/,
-                         />\s*(Search|Pairings|Participants|Cancel|Delete|Kind)\s*</)
+                         />\s*(Search|Participants|Cancel|Delete|Kind)\s*</)
   LOCALES = %i[en pt es].freeze
 
   setup do
