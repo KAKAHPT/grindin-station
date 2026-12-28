@@ -141,7 +141,7 @@ class DeployGateTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLe
   test "an urgent branch cut from a release that did not go out is told which version is on the site" do
     fix = urgent_from(@next, "app/a.rb")
     assert_refused "last green deploy: #{@live}", fix, before: @next
-    assert_refused "The last release did not go out", fix, before: @next
+    assert_refused "run that Deploy again first", fix, before: @next
   end
 
   # Anyone who can write to the repository can push a tag.

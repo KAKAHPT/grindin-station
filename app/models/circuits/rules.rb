@@ -4,7 +4,6 @@ module Circuits
   # A circuit's points rules (circuits.points_rules, set by its organizer): one table for every event ("fixed") or one
   # per field size ("by_size"), each paying 1st, 2nd–4th and the rest of the top cut; participation points for those
   # who played without a place; the best X results; the split final. Defaults: cEDH PT Nationals 2026.
-  # Spec docs/superpowers/specs/2026-12-01-circuit-points-design.md.
   class Rules
     MODES = %w[fixed by_size].freeze
     POINTS = %w[first second_to_fourth rest_of_cut].freeze

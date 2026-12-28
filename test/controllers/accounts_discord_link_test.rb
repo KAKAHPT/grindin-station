@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The account's own Discord card (owner, 2026-12-14, like TopDeck's Social links): the one place where a player
+# The account's own Discord card: the one place where a player
 # links Discord for the leagues' bot, on the existing Discord sign-in. Discord is never listed twice.
 class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
   setup do

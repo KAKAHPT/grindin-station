@@ -3,7 +3,7 @@ name: Go back
 # Puts the version before (or another one still on the server) back on a site, in about two minutes: no build, no
 # tests, the version was already there (bin/go-back). Run workflow, always: from the branch production for the real
 # site (repository admins only), from main for the test site. The production branch does not move: the next deploy, or
-# Run workflow on Deploy, puts the newer version on again. docs/superpowers/notes/2026-12-24-urgent-fixes.md
+# Run workflow on Deploy, puts the newer version on again.
 on:
   workflow_dispatch:
     inputs:

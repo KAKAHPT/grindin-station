@@ -2,7 +2,6 @@
 
 # The Metagame tab of a finished tournament (owner, 2026-12-10): the champion and the rest of the cut, the commanders
 # played and the cards the frozen decklists run. Computed on request; the card count is cached per event.
-# Spec docs/superpowers/specs/2026-12-10-metagame-design.md
 class Metagame
   TOP_WITHOUT_CUT = 8
   CUT_ROUNDS = %w[SingleEliminationRound LeagueCutRound].freeze

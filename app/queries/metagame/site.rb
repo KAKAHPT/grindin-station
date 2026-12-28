@@ -5,7 +5,6 @@ class Metagame
   # page. Each tournament is read once through Metagame and kept (cache, until the tournament or an entry changes);
   # the page adds the kept summaries up. Filters: period (a year, "3m" = the last three months, "all"), country and
   # size (at least that many players). A circuit's Metagame tab is the same page over that circuit's tournaments.
-  # Spec docs/superpowers/specs/2026-12-11-site-metagame-design.md
   class Site # rubocop:disable Metrics/ClassLength -- filters, options and the page's five lists
     SIZES = EventTickets::SIZES
     RECENT = "3m"

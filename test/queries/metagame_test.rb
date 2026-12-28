@@ -3,7 +3,7 @@
 require "test_helper"
 
 # The Metagame tab of a finished tournament (owner, 2026-12-10): the champion, the cut, the commanders and the most
-# played cards, like TopDeck's.
+# played cards.
 class MetagameTest < ActiveSupport::TestCase
   KRAUM = "Kraum, Ludevic's Opus / Tymna the Weaver"
   KINNAN = "Kinnan, Bonder Prodigy"

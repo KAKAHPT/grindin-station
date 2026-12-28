@@ -250,9 +250,9 @@ Rails.application.routes.draw do
     get :metagame, on: :member, constraints: Features.constraint(:metagame)
   end
   get "/rankings", to: "rankings#show", as: :rankings, constraints: Features.constraint(:rankings)
-  # Road to the cEDH European Championship (docs/superpowers/specs/2026-12-16-road-to-euro-design.md).
+  # Road to the cEDH European Championship.
   get "/road-to-euro", to: "road#show", as: :road, constraints: Features.constraint(:road)
-  # cEDH European Championship (docs/superpowers/specs/2026-12-11-euro-championship-design.md).
+  # cEDH European Championship.
   constraints(Features.constraint(:euro)) do
     get "/euro", to: "euro/pages#show", as: :euro
     get "/euro/news/:slug", to: "euro/articles#show", as: :euro_article

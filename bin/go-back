@@ -84,8 +84,7 @@ kamal("registry", "login", "--skip-local")
 log, done = kamal("rollback", target)
 unless done
   if log.include?("Deploy lock found")
-    refuse("Nothing was changed: another deploy is running or was cut half way. See \"The lock\" in " \
-           "docs/superpowers/notes/2026-12-24-urgent-fixes.md")
+    refuse("Nothing was changed: another deploy is running or was cut half way and left its lock")
   end
   exit UNREACHABLE if unreachable?(log) && !log.match?("Acquiring the deploy lock")
   refuse("Kamal could not start #{target}; it stops the version before only once the new one answers. Look at the site")

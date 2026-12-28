@@ -4,8 +4,8 @@ require "test_helper"
 
 module Tournaments
   class SeatSimulatorTest < ActiveSupport::TestCase
-    # Regression levels of need-aware dealing (measured + 0.005 / − 0.02); the aspirational targets (<= 1 %, >= 99 %)
-    # are in docs/superpowers/notes/2026-10-27-seat-simulation.md.
+    # Regression levels of need-aware dealing (measured + 0.005 / − 0.02); the aspirational
+    # targets are <= 1 % and >= 99 %.
     test "never-first stays at or under 6.2 % over 4 rounds with 40 players" do
       rates =
         Array.new(50) do |i|

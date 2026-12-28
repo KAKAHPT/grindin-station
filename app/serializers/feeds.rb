@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Public JSON feeds read by the cEDH PT OBS stream kit (/api/v1/events/:slug/...). The keys follow the
-# TopDeck relay the kit read before; no decklists or links ever, commanders only when the event shows them.
+# Public JSON feeds read by the cEDH PT OBS stream kit (/api/v1/events/:slug/...). The keys are the
+# ones the kit reads; no decklists or links ever, commanders only when the event shows them.
 module Feeds
   extend self
 

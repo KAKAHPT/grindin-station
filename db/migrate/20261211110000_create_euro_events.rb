@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# cEDH European Championship, phase 2 (docs/superpowers/specs/2026-12-11-euro-championship-design.md): the tickets
+# cEDH European Championship, phase 2: the tickets
 # each country has, the tournaments asked into the circuit and the notes that travel with every request.
 class CreateEuroEvents < ActiveRecord::Migration[8.1]
   LIVE = "state IN ('with_country', 'with_final', 'accepted', 'sent_back')"

@@ -60,7 +60,7 @@ jobs:
             if [ -z "${!name}" ]; then missing+=("$name"); fi
           done
           if [ ${#missing[@]} -gt 0 ]; then
-            echo "::error::No deploy: missing secrets ${missing[*]} (see docs/superpowers/notes/2026-11-04-m4-vps-checklist.md)"
+            echo "::error::No deploy: missing secrets ${missing[*]}"
             exit 1
           else
             echo "All required secrets are set."

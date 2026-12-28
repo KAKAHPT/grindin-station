@@ -7,8 +7,10 @@
 # Ignore bundler config.
 /.bundle
 
-# Ignore claude plans
+# Local notes
 /.claude/plans
+/CLAUDE.md
+/docs/superpowers
 
 # Ignore all environment files.
 /.env*

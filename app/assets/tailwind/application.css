@@ -11418,7 +11418,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 @media (max-width: 379.98px) { .rk-mine { column-gap: 14px; } .rk-mine b { font-size: 24px; line-height: 30px; } }
 @media (max-width: 339.98px) { .rk-mine { column-gap: 10px; } .rk-mine span { font-size: 13px; } }
 
-/* Organizer mode's dashboard, owner's option A of the TopDeck-like panel (2026-12-16; organizer/dashboard/show):
+/* Organizer mode's dashboard (organizer/dashboard/show):
    a head with no box (Create at the left, List · Calendar · Week at the right, the switch on its own row on a phone;
    since 2026-12-23 the logo and the name stand on top of the menu, .org-id), the counts, one glass bar with two halves
    (Needs you · What happened) opening their lists under it, then the events card (tools, a compact table; two-line

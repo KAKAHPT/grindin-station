@@ -57,7 +57,7 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
-  # An urgent fix (docs/superpowers/notes/2026-12-24-urgent-fixes.md) that breaks the rules of bin/deploy-gate is told
+  # An urgent fix that breaks the rules of bin/deploy-gate is told
   # here in the first minute, not at the deploy. Not one of the five required checks.
   urgent_rules:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/urgent/')

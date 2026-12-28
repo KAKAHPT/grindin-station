@@ -14,8 +14,7 @@
 #
 # Then one of two ways:
 #   main:   main itself was at this commit (so it went by the test site) and its five checks are green;
-#   urgent: a branch urgent/<name> cut from production, with only the fix (docs/superpowers/notes/
-#           2026-12-24-urgent-fixes.md).
+#   urgent: a branch urgent/<name> cut from production, with only the fix.
 #
 # bin/deploy-gate --early SHA checks the urgent way without its test run: CI runs it on a push to urgent/**, so a
 # mistake is told in the first minute.
@@ -97,7 +96,7 @@ def nothing_from_main!(live, commits)
 
   refuse("this carries commits of main that are not on the real site (last green deploy: #{live}): cut the urgent " \
          "branch from origin/production. If it was, the last release did not finish its deploy: " \
-         "see \"The last release did not go out\" in docs/superpowers/notes/2026-12-24-urgent-fixes.md")
+         "run that Deploy again first")
 end
 
 # What main itself was at, one after the other: not the commits inside a pull request that a merge commit brought.

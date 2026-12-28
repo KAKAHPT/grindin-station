@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The events table of Organizer mode's dashboard (owner's option A of the TopDeck-like panel, 2026-12-16): each row's
+# The events table of Organizer mode's dashboard: each row's
 # state group and words, the next step, the short date, the town, the players, and the circuits card's state and period.
 module OrganizerDashboardTableHelper
   # The table's columns the organizer can hide (Columns); the name always shows.

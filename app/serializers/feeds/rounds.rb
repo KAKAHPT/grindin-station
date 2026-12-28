@@ -2,7 +2,7 @@
 
 module Feeds
   # {tid, updated, latest, roundTime, rounds: [{round, start, clock, end, tables: [{table, status, winner, draw, ended,
-  # players: [...]}]}]}. Like the TopDeck relay: updated, start, end and ended are epoch seconds, clock is the round's
+  # players: [...]}]}]}. In it, updated, start, end and ended are epoch seconds, clock is the round's
   # length in seconds; start is nil before the clock starts, end nil until the round is closed, clock nil without a
   # limit, ended nil until the table is completed. Published rounds only; byes are not tables. A player's seed is
   # their current overall rank. 1v1 tables also have games: the score ("2-1", the winner's games; a draw's "1-1"),

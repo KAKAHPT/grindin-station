@@ -1,6 +1,5 @@
-<%# The circuit's Points card (spec docs/superpowers/specs/2026-12-01-circuit-points-design.md; owner's option B,
-    2026-12-08): the tiers are the cards the players see on the circuit page, edited in place, then participation,
-    best results and the split, and a save bar. Values come from the stored (or just submitted) points_rules, so a
+<%# The circuit's Points card: the tiers are the cards the players see on the circuit page, edited in place, then
+    participation, best results and the split, and a save bar. Values come from the stored (or just submitted) points_rules, so a
     refused save shows what was typed. Which finished events split is set on their tickets (organizer/circuits/_events). %>
 <% raw = circuit.points_rules.to_h.deep_stringify_keys %>
 <% by_size = raw["mode"] != "fixed" %>

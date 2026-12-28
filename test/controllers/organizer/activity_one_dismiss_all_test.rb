@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Owner, 2026-12-16 (option A of the TopDeck-like panel): the notices are one bar with two halves, Needs you and What
+  # The notices are one bar with two halves, Needs you and What
   # happened, each opening its list. Each list ends with its own Dismiss all, which clears that half only: the alerts
   # under Needs you, every line under What happened. The half's count follows every change.
   class ActivityOneDismissAllTest < ActionDispatch::IntegrationTest

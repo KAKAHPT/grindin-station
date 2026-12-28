@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# cEDH European Championship, phase 1 (docs/superpowers/specs/2026-12-11-euro-championship-design.md): the one
+# cEDH European Championship, phase 1: the one
 # championship and who has which role in it.
 class CreateEuroBase < ActiveRecord::Migration[8.1]
   def change # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- one migration for the whole phase

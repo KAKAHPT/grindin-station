@@ -3,7 +3,6 @@
 # /metagame (owner, 2026-12-11; module `metagame`): the site's metagame, added up from every finished, visible cEDH
 # tournament: most played commanders (podium, boxes, the whole table), latest champions, colours and most played
 # cards. Filters ?period= (a year, 3m, all), ?country=, ?size=.
-# Spec docs/superpowers/specs/2026-12-11-site-metagame-design.md
 class SiteMetagameController < ApplicationController
   allow_unauthenticated_access
 

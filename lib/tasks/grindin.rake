@@ -5,10 +5,9 @@ namespace :grindin do # rubocop:disable Metrics/BlockLength -- one task, kept in
   task :simulate, [:n] => :environment do |_, args| # rubocop:disable Metrics/BlockLength -- report + gate
     # Regression gate: need-aware dealing's measured levels (SIM_SEED=42, 2000 tournaments: 0.0112 / 0.8975)
     # with a margin of +0.005 / -0.02. The aspirational targets (nobody without seat 1, spread <= 1 for 99 %)
-    # are in the notes. The gate applies to the fair seating of every pairing mode.
+    # are not reached yet. The gate applies to the fair seating of every pairing mode.
     never_first_max = 0.017
     spread_le1_min = 0.877
-    notes = "docs/superpowers/notes/2026-10-27-seat-simulation.md"
     seatings = %i[fair random].freeze
     n = (args[:n] || 2000).to_i
     mean = ->(values) { values.sum.fdiv(values.size) }
@@ -47,8 +46,7 @@ namespace :grindin do # rubocop:disable Metrics/BlockLength -- one task, kept in
       fair = runs.map { |_, reports| reports[:fair] }
       never_first = mean.call(fair.map(&:never_first_rate))
       spread = mean.call(fair.map(&:max_spread_le1_rate))
-      puts "Regression gate [#{mode}] (never_first <= #{never_first_max}, spread<=1 >= #{spread_le1_min}); " \
-           "aspirational targets in #{notes}"
+      puts "Regression gate [#{mode}] (never_first <= #{never_first_max}, spread<=1 >= #{spread_le1_min})"
       if never_first > never_first_max || spread < spread_le1_min
         failed = true
         puts "FAIL [#{mode}] (never_first_rate #{never_first.round(4)}, max_spread_le1_rate #{spread.round(4)})"
@@ -58,8 +56,7 @@ namespace :grindin do # rubocop:disable Metrics/BlockLength -- one task, kept in
     end
 
     # Short pods (M11): 13 players = 1x4 + 3x3 every round. Gate: the repaired mean spread of short counts never
-    # above the baseline, nor above its measured level (SIM_SEED=42, 2000 runs) + 0.1;
-    # see docs/superpowers/notes/2026-11-05-m11-uneven-field.md.
+    # above the baseline, nor above its measured level (SIM_SEED=42, 2000 runs) + 0.1.
     short_spread_level = 1.463
     rng = Random.new((ENV["SIM_SEED"] || 42).to_i)
     seeds = Array.new(n) { rng.rand(2**32) }

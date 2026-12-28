@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Moxfield decks (2026-12-09, docs/superpowers/specs/2026-12-09-moxfield-decks-design.md). Moxfield's terms: at most
+# Moxfield decks. Moxfield's terms: at most
 # one request per second from our IP (staging and production share it), the user agent kept secret on the server,
 # the feature free for everyone. Without MOXFIELD_USER_AGENT the import is off and the site keeps the plain link field.
 module Moxfield

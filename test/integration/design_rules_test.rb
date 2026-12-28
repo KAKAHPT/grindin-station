@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The owner's rules of 2026-12-25 (CLAUDE.md, "The no-slop rules"), read from the files themselves.
+# The site's design rules, read from the files themselves.
 class DesignRulesTest < ActiveSupport::TestCase
   SIZES = %w[12 13 14 16 20 24 32].freeze
   LARGEST_LISTED = 32

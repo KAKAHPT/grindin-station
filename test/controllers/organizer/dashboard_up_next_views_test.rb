@@ -3,7 +3,7 @@
 require "test_helper"
 
 module Organizer
-  # Organizer mode's dashboard, owner's option A (2026-12-15), kept in the TopDeck-like panel (2026-12-16): the head's
+  # Organizer mode's dashboard: the head's
   # List · Calendar · Week switch shows the events table, our calendar or the weeks.
   class DashboardUpNextViewsTest < ActionDispatch::IntegrationTest
     setup do
