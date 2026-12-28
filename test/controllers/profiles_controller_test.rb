@@ -117,8 +117,9 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "[data-figure=finals]", text: /\A\s*1\s*final\s*\z/
       assert_select "[data-figure=cuts]", text: /\A\s*1\s*top cut\s*\z/
     end
-    assert_select "[data-profile-line]", text: /3 tournaments · #{Profiles::Summary.call(rows).win_rate}% of games won/
+    assert_select "[data-profile-line]", text: /3 tournaments · #{Profiles::Summary.call(rows).win_rate}% win rate/
     assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (2026-12-05)
+    assert_select "[data-profile-line] small", text: "W-L-D"
     assert_select "[data-commanders] li", 2
     assert_select "[data-commanders] li:first-child", text: /Kinnan, Bonder Prodigy\s*1 tournament/
     assert_select "[data-commanders] li:last-child", text: /Mono-U Tempo\s*1 tournament/
@@ -216,7 +217,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "[data-event-detail]" do
       assert_select "span", text: /\A\d-\d-\d W-L-D\z/
-      assert_select "span", text: /\A\d+% of games won\z/
+      assert_select "span", text: /\A\d+% win rate\z/
       assert_select "[data-seat-one]", text: /\ASeat 1 in [01] of 1 round\z/
       assert_select "[data-round-seats]", text: /\ASeat each round: \d\z/
     end
