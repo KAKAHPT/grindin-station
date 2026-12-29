@@ -19,6 +19,17 @@ class LeagueCutPodsControllerTest < ActionDispatch::IntegrationTest
     @seated = @pod.seatings.order(:order).map(&:event_participant)
   end
 
+  test "the notice of a cut round leads to the player's own table, on the league page" do
+    user = sign_in_as_participant(@seated.first).player.user
+    notice = user.notifications.create!(kind: "round_published", subject: @round)
+
+    post open_notification_path(notice)
+
+    assert_redirected_to league_path(@league.slug, tab: "mine")
+    follow_redirect!
+    assert_response :success
+  end
+
   test "the cut table shows on the league page and its winner closes it with I won" do
     winner = sign_in_as_participant(@seated.first)
 

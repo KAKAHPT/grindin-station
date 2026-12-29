@@ -276,7 +276,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
-    when "result_contested", "round_published" then event && play_me_path(event.slug, locale: locale)
+    when "result_contested", "round_published" then event && own_table_path(event, locale)
     when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when /\Aroad_/ then road_notification_path(event, locale)
     when /\Astream_kit_/ then stream_kit_notification_path(notification.kind, locale)
@@ -370,6 +370,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     end
 
     organizer_tournament_invitations_path(event, locale: locale)
+  end
+
+  # The player's table: My table in a tournament, My round on a league's page.
+  def own_table_path(event, locale)
+    return league_path(event.slug, tab: "mine", locale: locale) if event.is_a?(League)
+
+    play_me_path(event.slug, locale: locale)
   end
 
   # A tournament's public page, or the league's page.
