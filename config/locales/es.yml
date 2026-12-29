@@ -1878,7 +1878,7 @@ es:
       title: "Mis circuitos"
       new: "Nuevo circuito"
       empty: "Aún no hay circuitos."
-      banner_hint: "El banner también sale en tu tarjeta y página de organizador."
+      banner_hint: "Alrededor de 4:1 queda mejor."
       dates_hint: "En blanco: las tarjetas muestran el año del último evento."
       final:
         nav: "Final"

@@ -3,8 +3,9 @@
 require "application_system_test_case"
 
 # The account's Phone notices switch in a real browser (2026-12-22): it shows what the browser is really in, the worker
-# under the site's content policy, turning on and off. The browser's own push service is replaced: tests reach no outside host.
-class PhoneNoticesCardTest < ApplicationSystemTestCase
+# under the site's content policy, turning on and off. The browser's own push service is replaced: tests reach no
+# outside host.
+class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength -- one test per state
   include PushDevices
 
   IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"

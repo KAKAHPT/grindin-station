@@ -40,7 +40,8 @@ class AccountPagesTest < ApplicationSystemTestCase
     [nil, "visibility", "password", "delete"].each do |section|
       visit account_path(section: section)
       assert_equal "rgba(0, 0, 0, 0)", style(".ac-page", "backgroundColor")
-      assert_equal [FIELD, WHITE], %w[backgroundColor color].map { |prop| style(".ac-page .field-input", prop) }
+      assert_equal FIELD, style(".ac-page .field-input", "backgroundColor")
+      assert_equal WHITE, style(".ac-page .field-input", "color")
       assert_equal WHITE, style(".ac-page .field label", "color")
     end
     visit account_path
@@ -51,7 +52,7 @@ class AccountPagesTest < ApplicationSystemTestCase
     [1280, 390].each do |width|
       use_phone_viewport(width: width, height: 844)
       visit account_path
-      assert page.evaluate_script(<<~JS), "#{width}"
+      assert page.evaluate_script(<<~JS), width.to_s
         (() => {
           const picture = document.querySelector(".ac-ava"), box = picture.getBoundingClientRect();
           const banner = document.querySelector(".ac-ban").getBoundingClientRect();

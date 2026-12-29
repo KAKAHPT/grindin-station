@@ -1878,7 +1878,7 @@ en:
       title: "My circuits"
       new: "New circuit"
       empty: "No circuits yet."
-      banner_hint: "Your banner is also on your organizer card and page."
+      banner_hint: "About 4:1 works best."
       dates_hint: "Blank: the cards show the year of the latest event."
       final:
         nav: "Final"

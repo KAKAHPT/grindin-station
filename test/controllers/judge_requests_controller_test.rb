@@ -74,7 +74,8 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     sign_in @user
 
     get account_path(section: "judge")
-    assert_select "[data-judge-card] [data-judge-state=pending]", text: /#{I18n.l(request.created_at.to_date, format: :long)}/
+    assert_select "[data-judge-card] [data-judge-state=pending]",
+                  text: /#{I18n.l(request.created_at.to_date, format: :long)}/
 
     request.update!(declined_at: Time.current, decline_reason: "No reference we could reach")
     get account_path(section: "judge")
