@@ -8,8 +8,8 @@ require "application_system_test_case"
 class ProfileLookTest < ApplicationSystemTestCase
   include ProfilePeople
 
-  SIZES = [[nil, :en], [[1024, 768], :pt], [[768, 1024], :es], [[390, 844], :pt], [[360, 780], :es],
-           [[320, 700], :pt]].freeze
+  SIZES = [[nil, :en], [[1024, 768], :pt], [[768, 1024], :es], [[640, 360], :en],
+           [[390, 844], :pt], [[360, 780], :es], [[320, 700], :pt]].freeze
   LOOK = <<~JS
     (() => {
       const box = (el) => el.getBoundingClientRect(), q = (s) => document.querySelector(s);
@@ -23,6 +23,7 @@ class ProfileLookTest < ApplicationSystemTestCase
         cover: !cover || [box(cover).left, Math.round(box(cover).right) - width, Math.round(box(cover).top - box(q("[data-topbar]")).bottom)],
         clear: !pill || [...document.querySelectorAll("h1, .pp-who, .pp-avatar")].every((el) => apart(box(el), box(pill))),
         figures: new Set([...document.querySelectorAll(".pp-figs > div")].map((el) => Math.round(box(el).top))).size,
+        room: apart(box(q(".pp-figs > div:last-child")), box(q("[data-follow]"))),
         beside: !months || (wide ? box(months).left >= box(list).right : box(months).bottom <= box(list).top),
         follow: [getComputedStyle(q("[data-follow]")).backgroundColor, Math.round(box(q("[data-follow]")).height)],
         boxes: [...document.querySelectorAll(".pp-in section, .pp-head, .pp-facts, .pp-rows > li")]
@@ -71,6 +72,19 @@ class ProfileLookTest < ApplicationSystemTestCase
     end
   end
 
+  test "a month of many events shows every one of them, in the view of two years too" do
+    visit profile_path(@user.handle)
+    find(".pp-months select").select("2 years")
+    assert page.evaluate_script(<<~JS), "each part inside its month"
+      (() => {
+        const month = document.querySelector(".pp-bar i").parentElement, part = month.querySelector("i");
+        while (month.children.length < 12) month.append(part.cloneNode());
+        const end = month.getBoundingClientRect().right;
+        return [...month.children].every((one) => one.getBoundingClientRect().right <= end + 0.5);
+      })()
+    JS
+  end
+
   private
 
   def assert_look(size, locale, view, banner)
@@ -78,7 +92,7 @@ class ProfileLookTest < ApplicationSystemTestCase
     visit profile_path(@user.handle, view: (view if view == "judge"), locale: locale)
     assert_selector ".pp-figs"
     expected = { "out" => [], "cover" => (banner ? [0, 0, 0] : true), "clear" => true, "figures" => 1,
-                 "beside" => true, "follow" => ["rgba(255, 255, 255, 0.08)", 36], "boxes" => 0 }
+                 "room" => true, "beside" => true, "follow" => ["rgba(255, 255, 255, 0.08)", 36], "boxes" => 0 }
 
     assert_equal expected, page.evaluate_script(LOOK), "#{size&.first || 'computer'} px, #{locale}"
   end
