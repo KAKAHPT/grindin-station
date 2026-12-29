@@ -166,9 +166,16 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "notifications.kinds.#{notification.kind}"
   end
 
-  # An event that came into a saved circuit and has left it since: the notice names no circuit.
+  # An event that came into a saved circuit and has left it since, for another one or none: the notice names no
+  # circuit, only one its reader saved. A page lists one person's notices, so their circuits are read once.
   def circuit_left?(notification)
-    notification.kind == Circuits::NewEvent::KIND && notification.subject && notification.subject.circuit.nil?
+    return false unless notification.kind == Circuits::NewEvent::KIND && notification.subject
+
+    saved_circuit_ids(notification.user_id).exclude?(notification.subject.circuit_id)
+  end
+
+  def saved_circuit_ids(user_id)
+    @saved_circuit_ids ||= SavedCircuit.where(user_id: user_id).pluck(:circuit_id)
   end
 
   # Where a notice is dealt with, or nil.

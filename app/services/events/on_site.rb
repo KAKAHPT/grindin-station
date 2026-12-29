@@ -35,10 +35,12 @@ module Events
       Circuit.where(id: circuit_ids).find_each { |circuit| Circuits::UpdateStandingsJob.perform_later(circuit) }
     end
 
-    # Of the events still open that they never heard of.
+    # Of the events still open that they never heard of, the people who saved its circuit too.
     def tell_followers(events)
-      events.where(followers_told_at: nil).find_each do |event|
-        Follows::NewEventJob.perform_later(event) if event.open_to_everyone?
+      events.where(followers_told_at: nil).or(events.where.not(circuit_id: nil)).find_each do |event|
+        next unless event.open_to_everyone?
+
+        Follows::NewEventJob.perform_later(event) if event.followers_told_at.nil? || Circuits::NewEvent.news?(event)
       end
     end
   end

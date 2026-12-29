@@ -105,6 +105,15 @@ module Circuits
       assert_equal [event.id], Notification.where(user: @fan).pluck(:subject_id)
     end
 
+    test "off the site while it joins, then on again: told then, though its followers already knew" do
+      event = open_event
+      event.update_columns(hidden_by_admin: true, followers_told_at: 1.day.ago) # rubocop:disable Rails/SkipsModelValidations
+      change(event, circuit: @circuit)
+      assert_empty told
+      perform_enqueued_jobs { Events::OnSite.switch(event, on: true) }
+      assert_equal [event.id], told.pluck(:subject_id)
+    end
+
     test "with circuits off nobody is told" do
       Features.switch!(:circuits, false)
       open_event(circuit: @circuit)

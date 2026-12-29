@@ -44,6 +44,22 @@ class EventSaveShareTest < ActionDispatch::IntegrationTest
     assert_select "[data-save-share] [data-save-event]", count: 0
   end
 
+  test "the organizer's preview has no Save to press" do
+    sign_in_as event_organizers(:standard_organizer).user
+    get preview_organizer_tournament_path(@event)
+    assert_select "[data-save-share] [data-share-button]"
+    assert_select "[data-save-event]", count: 0
+  end
+
+  test "a league with no registration card has them at the end of About" do
+    league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
+                                 state: :registration_open, start_time: 2.days.from_now, end_time: 1.month.from_now)
+    league.update!(play_mode: "pickup")
+    get league_path(league.slug)
+    assert_select "[data-about] [data-save-share] [data-save-event='#{league.id}']", count: 1
+    assert_select "[data-about] [data-save-share] [data-share-button]", count: 1
+  end
+
   test "a league's page has them in its registration card too" do
     league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
                                  state: :registration_open, start_time: 2.days.from_now, end_time: 1.month.from_now)

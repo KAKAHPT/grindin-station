@@ -253,11 +253,12 @@ const refreshFailed = (event) => {
 document.addEventListener("turbo:fetch-request-error", refreshFailed);
 document.addEventListener("turbo:before-fetch-response", refreshFailed);
 document.addEventListener("turbo:load", () => { refreshFailures = 0; });
-// Saving an event fills its bookmark at the tap, wherever the event is on the page; the answer then draws the buttons, and
+// Saving an event or a circuit fills its bookmark at the tap, wherever it is on the page; the answer then draws the buttons, and
 // if it was not sent they go back (the notice below says so).
 const pressSaves = (form, pressed) => {
-  const id = form.closest?.("[data-save-event]")?.dataset.saveEvent;
-  document.querySelectorAll(`[data-save-event="${id}"] button`).forEach((button) => button.setAttribute("aria-pressed", String(pressed)));
+  const { saveEvent, saveCircuit } = form.closest?.("[data-save-event], [data-save-circuit]")?.dataset ?? {};
+  const place = saveCircuit ? `[data-save-circuit="${saveCircuit}"]` : `[data-save-event="${saveEvent}"]`;
+  document.querySelectorAll(`${place} button`).forEach((button) => button.setAttribute("aria-pressed", String(pressed)));
 };
 document.addEventListener("turbo:submit-start", ({ target }) => {
   const button = target.querySelector(".save-btn");

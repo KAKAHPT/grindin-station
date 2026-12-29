@@ -104,6 +104,19 @@ class SavedCircuitsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     assert_select "[data-list-empty]", 0
   end
 
+  test "the notice names the circuit the person saved, and none once the event is in another" do
+    SavedCircuit.create!(user: @user, circuit: @circuit)
+    event = TournamentBuilder.build(players: 0, organizer: @organizer, state: :registration_open)
+    event.update!(name: "Stage 7", circuit: @circuit)
+    Notify.create_for([@user.id], kind: "saved_circuit_event", subject: event)
+    sign_in
+    get notifications_path
+    assert_select "#notifications_page", text: /New in Northern League: Stage 7\./
+    event.update!(circuit: Circuit.create!(name: "Atlantic Series", event_organizer: @organizer))
+    get notifications_path
+    assert_select "#notifications_page", text: /New in a circuit you saved: Stage 7\./
+  end
+
   test "with circuits off, Saved has none" do
     SavedCircuit.create!(user: @user, circuit: @circuit)
     Features.switch!(:circuits, false)

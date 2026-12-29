@@ -35,6 +35,16 @@ class SavedCircuitTest < ApplicationSystemTestCase
     end
   end
 
+  test "Save turns at the tap, before the site answers" do
+    visit circuit_path(@circuit)
+    pressed = page.evaluate_script(<<~JS)
+      (() => { const button = document.querySelector(".cx-save");
+               button.form.dispatchEvent(new CustomEvent("turbo:submit-start", { bubbles: true, detail: {} }));
+               return button.getAttribute("aria-pressed"); })()
+    JS
+    assert_equal "true", pressed
+  end
+
   test "Save, the switch and a long name never touch nor leave the screen, in the three languages" do
     [360, 390, 700, 768, 1024, 1440].product(%w[en pt es]).each do |width, locale|
       use_phone_viewport(width: width, height: 844)

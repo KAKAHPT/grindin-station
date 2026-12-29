@@ -36,10 +36,10 @@ module SaveHelper
                                                                                  "aria-hidden": "true")
   end
 
-  def save_control(path, saved, label, html_class: "save-btn", **attributes)
+  def save_control(path, saved, label, html_class: "save-btn")
     svg = tag.svg(tag.path(d: BOOKMARK), viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
                                          "stroke-width": 1.8, "stroke-linejoin": "round", "aria-hidden": "true")
-    common = { class: html_class, title: label, "aria-label": label, **attributes }
+    common = { class: html_class, title: label, "aria-label": label }
     svg += save_words
     return link_to(svg, sign_in_path, **common) unless authenticated?
 

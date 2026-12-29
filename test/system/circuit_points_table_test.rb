@@ -64,6 +64,26 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
     end
   end
 
+  test "with no event to come, five long names stay clear of Save and the switch, which can be pressed" do
+    @circuit.events.update_all(circuit_id: nil) # rubocop:disable Rails/SkipsModelValidations
+    names = ["Weekly Store Event", "Monthly Store Cup", "Regional Qualifier", "National Championship",
+             "The Invitational Weekend 2027!"]
+    tiers = names.map.with_index { |name, n| Circuits::Rules::DEFAULT["tiers"].first.merge("name" => name, "min_players" => (n * 20) + 1) }
+    @circuit.update!(points_rules: Circuits::Rules::DEFAULT.merge("tiers" => tiers))
+    [360, 768, 1024, 1440].each do |width|
+      screen(width)
+      visit circuit_path(@circuit)
+      assert_selector ".cx-tiers-rows tbody tr", count: 5
+      free = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll(".cx-acts a")].every((link) => {
+          const b = link.getBoundingClientRect();
+          return link.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+        })
+      JS
+      assert free, "#{width} px"
+    end
+  end
+
   # A name of three lines cut the town under it.
   test "on a phone a long name in Next events does not cut the line under it" do
     use_phone_viewport(width: 360)

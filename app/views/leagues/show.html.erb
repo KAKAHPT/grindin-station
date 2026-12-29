@@ -165,6 +165,11 @@
         <% end %>
       <% end %>
     </div>
+    <%# A league with no registration card on its page (scheduled or pickup): Save and Share end About. %>
+    <% unless @tab || organizer_pages? %>
+      <% mine = current_user&.player&.id %>
+      <%= render "shared/save_share", event: league, joined: mine.present? && playing.any? { |entry| entry.player_id == mine && entry.playing? } %>
+    <% end %>
   </section>
   <% if @tab.nil? && (league.finished? || league.playing?) %>
     <section class="card order-3 overflow-clip lg:order-last lg:col-span-full lg:mt-1" data-league-standings>

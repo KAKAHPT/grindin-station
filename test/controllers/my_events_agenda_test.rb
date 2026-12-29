@@ -4,7 +4,7 @@ require "test_helper"
 
 # The phone's My events: one line per event under its month, soonest first, the whole line opening it; what is still to
 # be done is said at the end of the line.
-class MyEventsAgendaTest < ActionDispatch::IntegrationTest
+class MyEventsAgendaTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per rule
   setup do
     travel_to Time.zone.local(2026, 12, 29, 12)
     @organizer = event_organizers(:standard_organizer)
@@ -89,6 +89,16 @@ class MyEventsAgendaTest < ActionDispatch::IntegrationTest
     get my_events_path
     assert_select "[data-list-header] p", text: "Registered for 2 events"
     assert_select "body", text: /Events I play in/, count: 0
+  end
+
+  test "an event they were dropped from, or wait for a place in, is not shared as one they are going to" do
+    january, february = [@january, @february].map { |event| event.event_participants.find_by!(player: @user.player) }
+    january.update_columns(dropped: true) # rubocop:disable Rails/SkipsModelValidations
+    get my_events_path
+    assert_match(/\ASat 13 Feb/, css_select("button[data-agenda-share]").sole["data-agenda-share-text-value"])
+    february.update_columns(waitlisted: true, waitlist_position: 1) # rubocop:disable Rails/SkipsModelValidations
+    get my_events_path
+    assert_select "[data-agenda-share]", count: 0
   end
 
   test "nothing to share when nothing is coming" do

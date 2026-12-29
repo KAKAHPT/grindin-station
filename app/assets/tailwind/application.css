@@ -13041,7 +13041,8 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
 .cx-tiers tbody tr { border-top: 1px solid rgb(255 255 255 / .12); }
 .cx-tiers tbody td { font: 600 16px/22px var(--font-display); }
 .cx-tiers thead :is(th, td) { vertical-align: bottom; background: none; font: 400 14px/20px var(--font-body); }
-/* More than three tiers: a row each. */
+/* More than three tiers: a row each. With no event to come the strip is as tall as with them, clear of Save above. */
+@media (min-width: 768px) { .cxn.cxn-none:has(.cx-tiers-rows) { height: 256px; } }
 .cx-tiers-rows thead :is(th, td) { padding-top: 2px; font-size: 13px; line-height: 17px; }
 .cx-tiers-rows tbody th b { display: block; font: 600 15px/20px var(--font-display); color: var(--tier, #fff); overflow-wrap: anywhere; }
 .cx-tiers-rows tbody th small { display: block; font-size: 12px; line-height: 16px; color: #c9cfd6; }
