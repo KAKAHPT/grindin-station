@@ -133,6 +133,9 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     choose(not_a_picture)
     assert_selector "#banner_adjust_error", text: "This picture could not be opened."
     assert_equal shown, seen
+    find(".bn-x").click
+    assert_no_selector "[data-banner-field] [role=status]"
+    choose_banner
     save
     assert_selector "#notices", text: "Banner saved."
     assert_equal "cover2.jpg", @user.reload.banner.filename.to_s

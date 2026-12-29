@@ -11,9 +11,11 @@
     <% %i[endpoint p256dh auth].each do |name| %><%= f.hidden_field name, value: "", data: { phone_notices_field: name } %><% end %>
   <% end %>
   <% if here %><%= form_with url: phone_notice_path(here, locale: params[:locale]), method: :delete, data: { phone_notices_target: "off" } do %><% end %><% end %>
-  <% %w[install blocked unsupported].each do |state| %>
-    <p class="mt-3 text-sm" data-phone-notices-target="state" data-state="<%= state %>" hidden><%= t("phone_notices.#{state}") %></p>
-  <% end %>
+  <div role="status">
+    <% %w[install blocked unsupported].each do |state| %>
+      <p class="mt-3 text-sm" data-phone-notices-target="state" data-state="<%= state %>" hidden><%= t("phone_notices.#{state}") %></p>
+    <% end %>
+  </div>
   <p class="mt-3 text-sm text-danger" role="status" data-phone-notices-target="failed" hidden><%= t("phone_notices.failed") %></p>
   <% if others.any? %>
     <div class="mt-8" data-phone-notices-others>

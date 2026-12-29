@@ -1159,7 +1159,7 @@ en:
         email_address: "E-mail"
         handle: "Handle"
         country: "Country"
-        bio: "Bio"
+        bio: "About you"
         team: "Team"
         pronouns: "Pronouns"
         visibility: "Profile visibility"
@@ -2875,7 +2875,6 @@ en:
         revoked: "Your Judge badge was removed on %{date}."
         public: "Show my judge profile"
         available: "Available to judge"
-      about_you: "About you"
       banner_hint: "Your banner is also on your organizer card and page."
       current_password_hint: "Needed to change your e-mail."
       email_pending: "Your e-mail changes when you open the link we sent to %{email}."
@@ -2916,6 +2915,7 @@ en:
     flash:
       updated: "Account updated."
       email_change_sent: "Check %{email}: the change applies when you open the link we sent there."
+      email_change_cancelled: "Password changed. The change to %{email} was cancelled: ask for it again."
       unlinked: "Sign-in unlinked."
       unlink_refused: "You need a password or another linked sign-in before unlinking this one."
       confirmation_mismatch: "The confirmation word did not match. Your account was not deleted."
@@ -3229,7 +3229,6 @@ en:
     privacy_cookie: "One more cookie remembers which notices at the top of the site you closed (up to 90 days)."
   phone_notices:
     staff_message: "%{name} to the team: %{message}"
-    title: "Phone notices"
     intro: "Each new round, and messages from the staff and Grindin Station."
     here: "Notices on this device"
     install: "On an iPhone or iPad, tap Share, then Add to Home Screen. Open Grindin Station from the new icon and turn the notices on here. Needs iOS 16.4 or later."

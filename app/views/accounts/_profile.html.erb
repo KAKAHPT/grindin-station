@@ -5,7 +5,7 @@
 <div data-controller="banner-adjust">
   <%= form_with model: user, url: account_path(locale: params[:locale]), method: :patch, class: "ac-form", data: { account_form: true } do |f| %>
     <div class="ac-pics">
-      <div class="contents" data-controller="image-preview" data-action="change->image-preview#show">
+      <div class="contents" data-controller="image-preview" data-action="change->image-preview#show file-field:refused->image-preview#reset">
         <% if user.avatar.attached? && user.avatar.blob.persisted? %>
           <%= image_tag user.avatar.variant(:thumb), alt: "", class: "ac-ava", data: { image_preview_target: "image" } %>
         <% else %>
@@ -34,7 +34,7 @@
       </div>
       <div class="field"><%= f.label :country %><%= f.select :country, country_options(user.country), { include_blank: "—" }, class: input %></div>
     </div>
-    <div class="field"><%= f.label :bio, t("accounts.show.about_you") %><%= f.text_area :bio, rows: 4, maxlength: 500, class: input %></div>
+    <div class="field"><%= f.label :bio %><%= f.text_area :bio, rows: 4, maxlength: 500, class: input %></div>
 
     <div class="ac-two" data-controller="email-change" data-email-change-current-value="<%= user.email_address %>">
       <div class="field">

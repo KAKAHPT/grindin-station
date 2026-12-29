@@ -156,14 +156,14 @@ class EmbedsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
 
   test "the account and the privacy page say it, only while the module is on" do
     sign_in(@organizer.user)
-    get account_path
+    get account_path(section: "visibility")
 
     assert_select "[data-visibility-api]", 1
     get privacy_path
 
     assert_select "[data-privacy-api]", 1
     without(:api) do
-      get account_path
+      get account_path(section: "visibility")
 
       assert_select "[data-visibility-api]", 0
       get privacy_path

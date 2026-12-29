@@ -4,7 +4,7 @@ require "test_helper"
 
 # The account is a menu with one page per subject: each has its own fields and its own button, a save comes back to
 # the page it was made on, and what leads to a subject opens it.
-class AccountSectionsTest < ActionDispatch::IntegrationTest
+class AccountSectionsTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per page
   include PushDevices
 
   FIELDS = { nil => "user[name]", "visibility" => "user[visibility]", "password" => "user[password]",
@@ -104,6 +104,22 @@ class AccountSectionsTest < ActionDispatch::IntegrationTest
     get account_path(section: "password")
     assert_select "[name='user[current_password]']", 0
     assert_select "[data-account-save] button", text: "Set password"
+  end
+
+  test "a new password that cancels a waiting e-mail change says so" do
+    @user.update!(unconfirmed_email: "next@example.com")
+    patch account_path(section: "password"),
+          params: { user: { password: "newpassword1", password_confirmation: "newpassword1",
+                            current_password: "password123" } }
+    assert_nil @user.reload.unconfirmed_email
+    follow_redirect!
+    assert_select "[data-flash=notice]", text: /The change to next@example.com was cancelled/
+  end
+
+  test "a refusal names the field as the page does" do
+    patch account_path, params: { user: { bio: "a" * 501 } }
+    assert_select "label", text: "About you"
+    assert_select "[data-account-save] [role=alert] li", text: /\AAbout you is too long/
   end
 
   test "what leads to a subject opens its page" do

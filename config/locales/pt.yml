@@ -1159,7 +1159,7 @@ pt:
         email_address: "E-mail"
         handle: "Identificador"
         country: "País"
-        bio: "Bio"
+        bio: "Sobre ti"
         team: "Equipa"
         pronouns: "Pronomes"
         visibility: "Visibilidade do perfil"
@@ -2875,7 +2875,6 @@ pt:
         revoked: "O teu selo de Judge foi retirado a %{date}."
         public: "Mostrar o meu perfil de juiz"
         available: "Disponível para arbitrar"
-      about_you: "Sobre ti"
       banner_hint: "O banner também aparece no teu cartão e página de organizador."
       current_password_hint: "Necessária para mudar o e-mail."
       email_pending: "O e-mail muda quando abrires o link que enviámos para %{email}."
@@ -2916,6 +2915,7 @@ pt:
     flash:
       updated: "Conta atualizada."
       email_change_sent: "Vê %{email}: a mudança aplica-se quando abrires o link que enviámos para lá."
+      email_change_cancelled: "Palavra-passe mudada. A mudança para %{email} foi cancelada: pede-a outra vez."
       unlinked: "Conta desligada."
       unlink_refused: "Precisas de uma palavra-passe ou de outra conta ligada antes de desligar esta."
       confirmation_mismatch: "A palavra de confirmação não coincide. A tua conta não foi eliminada."
@@ -3229,7 +3229,6 @@ pt:
     privacy_cookie: "Mais um cookie lembra os avisos do topo do site que fechaste (até 90 dias)."
   phone_notices:
     staff_message: "%{name} à equipa: %{message}"
-    title: "Avisos no telemóvel"
     intro: "Cada ronda nova e as mensagens do staff e da Grindin Station."
     here: "Avisos neste dispositivo"
     install: "Num iPhone ou iPad, toca em Partilhar e em Adicionar ao ecrã principal. Abre a Grindin Station pelo ícone novo e liga os avisos aqui. Precisa do iOS 16.4 ou mais recente."

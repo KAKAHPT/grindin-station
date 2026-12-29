@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Shows the chosen file's name in shared/_file_field (the native input is invisible over the box; the account's picture
-// buttons have no name to show). A file bigger than
-// the field's limit (max value, in bytes) is refused at once: the field is emptied, so it is never sent, and a dialog
-// says the picture's size and the limit. The change event then stops here, so a picture preview never shows it.
+// buttons have no name to show). A file bigger than the field's limit (max value, in bytes) is refused at once: the field
+// is emptied, so it is never sent, and a dialog says the picture's size and the limit. The change event then stops here,
+// so a picture preview never shows it, and "refused" tells the preview that nothing is chosen any more.
 export default class extends Controller {
   static targets = ["name", "dialog", "message"]
   static values = { max: Number }
@@ -18,6 +18,7 @@ export default class extends Controller {
     if (file && this.hasMaxValue && file.size > this.maxValue) {
       event?.stopPropagation()
       input.value = ""
+      this.dispatch("refused")
       this.refuse(file)
     }
     if (!this.hasNameTarget) return

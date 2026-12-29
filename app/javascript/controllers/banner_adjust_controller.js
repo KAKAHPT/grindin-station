@@ -64,8 +64,9 @@ export default class extends Controller {
   }
 
   say(unreadable) {
-    this.unreadableTarget.hidden = !unreadable;
-    if (this.dialogTarget.open) this.errorTarget.textContent = unreadable ? this.unreadableTarget.textContent : "";
+    const open = this.dialogTarget.open;
+    this.unreadableTarget.hidden = !unreadable || open;
+    if (open) this.errorTarget.textContent = unreadable ? this.unreadableTarget.textContent : "";
   }
 
   load(address) {

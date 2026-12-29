@@ -101,7 +101,7 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics
     page.execute_script('Object.defineProperty(Notification, "permission", { get: () => "denied" })')
     find(SWITCH).click
     assert_selector "#{SWITCH}:not(:checked):disabled"
-    assert_selector reason("blocked"), text: "are blocked on this device"
+    assert_selector "[role=status] [data-state=blocked]", text: "are blocked on this device"
   end
 
   test "the switch turns them off, and a browser that lost its address shows off" do

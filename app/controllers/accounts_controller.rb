@@ -112,10 +112,16 @@ class AccountsController < ApplicationController
   def credentials_saved
     end_other_sessions if @user.saved_change_to_password_digest?
     Audit.record(:password_changed, subject: @user) if @user.saved_change_to_password_digest?
-    return unless @user.saved_change_to_unconfirmed_email? && @user.unconfirmed_email.present?
+    return unless @user.saved_change_to_unconfirmed_email?
+    return email_change_cancelled if @user.unconfirmed_email.blank?
 
     ConfirmationsMailer.change(@user).deliver_later
     flash.now[:notice] = t("accounts.flash.email_change_sent", email: @user.unconfirmed_email)
+  end
+
+  # A new password takes a waiting e-mail change with it (User), so its link no longer works.
+  def email_change_cancelled
+    flash.now[:notice] = t("accounts.flash.email_change_cancelled", email: @user.unconfirmed_email_before_last_save)
   end
 
   # A new password or e-mail signs out every other device.
