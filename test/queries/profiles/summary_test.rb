@@ -77,7 +77,7 @@ module Profiles
     # A History row with 1 win and 1 loss at 5th place unless given.
     def row(**attrs)
       record = { wins: 1, losses: 1, draws: 0 }.merge(attrs.slice(:wins, :losses, :draws))
-      History::Row.new(event: nil, position: 5, participants: 16, seats: nil, decklist_visible: false, decklist: nil,
+      History::Row.new(event: nil, position: 5, participants: 16, decklist_visible: false, decklist: nil,
                        made_cut: false, cut_size: nil, commander: nil, organizer_name: "Org", format_line: "cEDH",
                        season: nil, round_seats: nil, kind: "tournament", swiss_games: nil,
                        **record, games: record.values.sum,

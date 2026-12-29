@@ -113,6 +113,12 @@ class AccountBannersControllerTest < ActionDispatch::IntegrationTest # rubocop:d
     get account_path
     assert_select "#banner_adjust .pp.pp-switched .pp-switch"
     assert_select "#banner_adjust [data-judge-badge]", 0
+    assert_select "#banner_adjust [data-judge-type]", 0
+
+    @user.update!(judge_first: true)
+    get account_path
+    assert_select "#banner_adjust .pp-switch a[aria-current]", text: "Judge"
+    assert_select "#banner_adjust [data-judge-type]", 1
   end
 
   test "the profile wears the place on the screens that were set, and only there" do

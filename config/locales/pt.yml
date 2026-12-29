@@ -728,6 +728,15 @@ pt:
       unconfirmed: "E-mail por confirmar"
       approve: "Aprovar"
       decline: "Recusar"
+      welcome:
+        title: "Aprovar %{name}"
+        to: "Vai para %{email}, com o botão da área de organizador."
+        message: "Mensagem"
+        language: "Língua do e-mail"
+        send: "Aprovar e enviar e-mail"
+        sending: "A enviar…"
+        cancel: "Cancelar"
+        too_long: "A mensagem tem no máximo %{count} caracteres."
       decline_confirm: "Recusar o pedido de %{name}?"
       suspend: "Retirar acesso"
       restore: "Devolver acesso"
@@ -2951,6 +2960,7 @@ pt:
         verified: "Verificado a %{date}"
         revoked: "O teu selo de Judge foi retirado a %{date}."
         public: "Mostrar o meu perfil de juiz"
+        first: "Definir o perfil de juiz como principal"
         available: "Disponível para arbitrar"
       banner_hint: "O banner também aparece no teu cartão e página de organizador."
       current_password_hint: "Necessária para mudar o e-mail."
@@ -3555,9 +3565,6 @@ pt:
     details: "Detalhes"
     detail:
       cut: "Chegou ao top %{size}"
-      seat_one_html:
-        one: "<b>Lugar 1</b> em %{times} de %{count} ronda"
-        other: "<b>Lugar 1</b> em %{times} de %{count} rondas"
       round_seats_html: "Lugar em cada ronda: <b>%{seats}</b>"
       open_tournament: "Abrir o torneio"
       open_league: "Abrir a liga"

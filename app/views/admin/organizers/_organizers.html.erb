@@ -26,7 +26,7 @@
     </div>
     <% list.rows.each do |organizer| %>
       <% user, events, together = organizer.user, list.events_count(organizer), list.together_count(organizer) %>
-      <% last = list.last_event(organizer) %>
+      <% last, day = list.last_event(organizer), list.last_sign_in(organizer) %>
       <details class="ol-row" data-organizer="<%= organizer.id %>">
         <summary class="ol-line">
           <span class="ol-who">
@@ -38,7 +38,7 @@
           </span>
           <span class="ol-n ol-wide tabular"><span class="sr-only"><%= t("admin.organizers.events") %>: </span><span data-events><%= events %></span><% if together.positive? %><small data-together><%= t("admin.organizers.together", count: together) %></small><% end %></span>
           <span class="ol-wide"><span class="sr-only"><%= t("admin.organizers.last_event") %>: </span><span data-last-event><%= last ? l(last) : t(events.zero? ? "admin.organizers.never" : "admin.organizers.no_date") %></span></span>
-          <span class="ol-wide"><span class="sr-only"><%= t("admin.organizers.last_sign_in") %>: </span><span data-last-sign-in><%= (day = list.last_sign_in(organizer)) ? l(day) : t("admin.organizers.no_sign_in") %></span></span>
+          <span class="ol-wide"><span class="sr-only"><%= t("admin.organizers.last_sign_in") %>: </span><span data-last-sign-in><%= day ? l(day) : t("admin.organizers.no_sign_in") %></span></span>
           <%= icon("caret-down", class: "ol-caret") %>
         </summary>
         <div class="ol-more">

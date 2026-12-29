@@ -8,7 +8,7 @@ module Profiles
   # :bye; nil for a league), for the profile's feats.
   class History
     Row =
-      Data.define(:event, :position, :participants, :wins, :losses, :draws, :seats, :decklist_visible, :decklist,
+      Data.define(:event, :position, :participants, :wins, :losses, :draws, :decklist_visible, :decklist,
                   :games, :made_cut, :cut_size, :commander, :organizer_name, :format_line, :season, :round_seats,
                   :kind, :swiss_games) do
         # A cut that reached the last table: first to fourth in tables of four, the last two in 1v1.
@@ -114,12 +114,11 @@ module Profiles
               **seat_fields(participation, context), **event_fields(event))
     end
 
-    # Seats taken ({ seat => times }) and each swiss round's seat, nil for 1v1 (no seats shown); the swiss games.
+    # Each swiss round's seat, nil for 1v1 (no seats shown), and the swiss games.
     def seat_fields(participation, context)
       by_round = context[:seats].fetch(participation.id, {})
       in_order = by_round.sort.map(&:last) unless participation.event.one_v_one?
-      { seats: in_order && EventParticipant.empty_seat_counts.merge(in_order.tally), round_seats: in_order,
-        swiss_games: swiss_games(participation, by_round) }
+      { round_seats: in_order, swiss_games: swiss_games(participation, by_round) }
     end
 
     def event_fields(event)

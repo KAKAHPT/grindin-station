@@ -1,7 +1,8 @@
-<%# Player | Judge in the page's top right corner. Two links; Player is the bare profile address.
+<%# Player | Judge in the page's top right corner. Two links; Player is the bare profile address, unless the judge
+    chose to have the profile open on Judge.
     Locals: user, view (:player | :judge). %>
 <nav class="pp-switch" data-judge-switch aria-label="<%= t("profiles.judge.switch.label") %>">
-  <%= link_to t("profiles.judge.switch.player"), profile_path(user.handle, locale: params[:locale]),
+  <%= link_to t("profiles.judge.switch.player"), profile_path(user.handle, view: ("player" if user.judge_view_first?), locale: params[:locale]),
               aria: { current: (view == :player ? "page" : nil) } %>
   <%= link_to t("profiles.judge.switch.judge"), profile_path(user.handle, view: "judge", locale: params[:locale]),
               aria: { current: (view == :judge ? "page" : nil) } %>

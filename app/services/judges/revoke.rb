@@ -7,7 +7,8 @@ module Judges
   # organizers of events not yet started where the person is a judge get a bell notice. Returns true, or :not_approved.
   class Revoke
     CLEARED = { judge_since: nil, judge_kind: nil, judge_programme: nil, judge_level: nil, judge_country: nil,
-                judge_languages: nil, judge_verified_at: nil, judge_public: false }.freeze
+                judge_languages: nil, judge_verified_at: nil, judge_public: false,
+                judge_first: false }.freeze
     NOT_STARTED = %w[draft registration_open registration_closed].freeze
 
     def self.call(request, by:) # rubocop:disable Metrics/MethodLength -- the locked decision, then its notices

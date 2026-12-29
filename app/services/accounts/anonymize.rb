@@ -78,7 +78,7 @@ module Accounts
     # The judge badge and its answers (judge profile, 2026-12-09).
     def self.removed_judge_attributes
       { judge_since: nil, judge_kind: nil, judge_programme: nil, judge_level: nil, judge_country: nil,
-        judge_languages: nil, judge_verified_at: nil, judge_public: false }
+        judge_languages: nil, judge_verified_at: nil, judge_public: false, judge_first: false }
     end
     private_class_method :removed_judge_attributes
   end

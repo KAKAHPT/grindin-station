@@ -1,5 +1,5 @@
 <%# The account's Judge page. Four states: not a judge, request pending, declined (reason; a new request after the wait),
-    judge, with their two switches. Each state opens with a coloured word (.jr-state): waiting amber, not approved and
+    judge, with their three switches. Each state opens with a coloured word (.jr-state): waiting amber, not approved and
     removed red, a judge's verified date green. Local: user. %>
 <% url_locale = params[:locale] %>
 <% latest = user.latest_judge_request %>
@@ -15,6 +15,8 @@
     </div>
     <%= form_with model: user, url: account_path(locale: url_locale, section: "judge"), method: :patch, class: "ac-form", data: { account_form: true } do |f| %>
       <%= switch_row f.check_box(:judge_public, class: "switch"), t("accounts.show.judge.public") %>
+      <%# Hidden by the styles while the judge profile is not shown: it would change nothing. %>
+      <%= switch_row f.check_box(:judge_first, class: "switch"), t("accounts.show.judge.first"), data: { judge_first: true } %>
       <%= switch_row f.check_box(:judge_available, class: "switch"), t("accounts.show.judge.available") %>
       <%= render "accounts/save", user: user, text: t("accounts.show.save_judge") %>
     <% end %>

@@ -89,6 +89,7 @@ class RankingsTest < ApplicationSystemTestCase
     visit admin_organizers_path
 
     within("tr[data-signup='#{signup.id}']") { click_button "Approve" }
+    click_button "Approve and send e-mail"
     assert_text I18n.t("admin.organizers.approved_notice", email: signup.email)
     assert_no_selector "tr[data-signup='#{signup.id}']"
 

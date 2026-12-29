@@ -728,6 +728,15 @@ es:
       unconfirmed: "E-mail sin confirmar"
       approve: "Aprobar"
       decline: "Rechazar"
+      welcome:
+        title: "Aprobar a %{name}"
+        to: "Va a %{email}, con el botón del área de organizador."
+        message: "Mensaje"
+        language: "Idioma del e-mail"
+        send: "Aprobar y enviar e-mail"
+        sending: "Enviando…"
+        cancel: "Cancelar"
+        too_long: "El mensaje tiene %{count} caracteres como máximo."
       decline_confirm: "¿Rechazar la solicitud de %{name}?"
       suspend: "Quitar acceso"
       restore: "Devolver acceso"
@@ -2951,6 +2960,7 @@ es:
         verified: "Verificado el %{date}"
         revoked: "Tu insignia de Judge fue retirada el %{date}."
         public: "Mostrar mi perfil de juez"
+        first: "Definir el perfil de juez como principal"
         available: "Disponible para arbitrar"
       banner_hint: "El banner también sale en tu tarjeta y página de organizador."
       current_password_hint: "Necesaria para cambiar el correo."
@@ -3555,9 +3565,6 @@ es:
     details: "Detalles"
     detail:
       cut: "Llegó al top %{size}"
-      seat_one_html:
-        one: "<b>Asiento 1</b> en %{times} de %{count} ronda"
-        other: "<b>Asiento 1</b> en %{times} de %{count} rondas"
       round_seats_html: "Asiento en cada ronda: <b>%{seats}</b>"
       open_tournament: "Abrir el torneo"
       open_league: "Abrir la liga"

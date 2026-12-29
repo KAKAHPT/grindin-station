@@ -19,8 +19,7 @@ module Profiles
       assert_equal event, row.event
       assert_equal [3, 4], [row.position, row.participants]
       seat = event.event_participants.find_by(player: @user.player).seatings.first.order
-      assert_equal 1, row.seats[seat]
-      assert_equal 1, row.seats.values.sum
+      assert_equal [seat], row.round_seats
       assert_equal 1, row.wins + row.losses + row.draws
     end
 

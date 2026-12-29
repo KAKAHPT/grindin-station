@@ -94,6 +94,14 @@ module AdminHelper
 
   SPARK_GAP = 2
 
+  WELCOME_LANGUAGES = { "pt" => %w[PT BR AO MZ CV GW ST TL],
+                        "es" => %w[ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ] }.freeze
+
+  # The language an approved organizer is first written to in: their country's, English for any other.
+  def welcome_language(account)
+    WELCOME_LANGUAGES.find { |_, countries| countries.include?(account.country) }&.first || "en"
+  end
+
   private
 
   # [x, width, height] of each bar.

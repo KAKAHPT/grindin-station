@@ -728,6 +728,15 @@ en:
       unconfirmed: "E-mail not confirmed"
       approve: "Approve"
       decline: "Decline"
+      welcome:
+        title: "Approve %{name}"
+        to: "It goes to %{email}, with the button to the organizer area."
+        message: "Message"
+        language: "Language of the e-mail"
+        send: "Approve and send e-mail"
+        sending: "Sending…"
+        cancel: "Cancel"
+        too_long: "The message has %{count} characters at most."
       decline_confirm: "Decline the request of %{name}?"
       suspend: "Take access away"
       restore: "Give access back"
@@ -2951,6 +2960,7 @@ en:
         verified: "Verified on %{date}"
         revoked: "Your Judge badge was removed on %{date}."
         public: "Show my judge profile"
+        first: "Set the judge profile as my main profile"
         available: "Available to judge"
       banner_hint: "Your banner is also on your organizer card and page."
       current_password_hint: "Needed to change your e-mail."
@@ -3555,9 +3565,6 @@ en:
     details: "Details"
     detail:
       cut: "Reached the top %{size}"
-      seat_one_html:
-        one: "<b>Seat 1</b> in %{times} of %{count} round"
-        other: "<b>Seat 1</b> in %{times} of %{count} rounds"
       round_seats_html: "Seat each round: <b>%{seats}</b>"
       open_tournament: "Open the tournament"
       open_league: "Open the league"

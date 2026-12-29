@@ -20,19 +20,17 @@ module Admin
 
     def approve
       user = @signup.user
-      return back_with(alert: t("admin.organizers.not_pending")) unless @signup.pending?
-      return back_with(alert: t("admin.organizers.no_account_alert")) unless user
-      return back_with(alert: t("admin.organizers.unconfirmed_alert")) unless @signup.approvable?(user)
+      refused = @signup.with_lock { refusal(user) || (grant(user) && nil) }
+      return back_with(alert: refused) if refused
 
-      grant(user)
-      OrganizersMailer.approved(user).deliver_later
+      I18n.with_locale(welcome_language) { OrganizersMailer.approved(user, text: welcome_text).deliver_later }
       back_with(notice: t("admin.organizers.approved_notice", email: @signup.email))
     end
 
     def decline
-      return back_with(alert: t("admin.organizers.not_pending")) unless @signup.pending?
+      declined = @signup.with_lock { @signup.pending? && @signup.update!(declined_at: Time.current) }
+      return back_with(alert: t("admin.organizers.not_pending")) unless declined
 
-      @signup.update!(declined_at: Time.current)
       Audit.record("organizer_declined", subject: @signup, email: @signup.email)
       back_with(notice: t("admin.organizers.declined_notice", email: @signup.email))
     end
@@ -64,6 +62,24 @@ module Admin
     end
 
     private
+
+    # Why the request is not approved, nil when it can be.
+    def refusal(user)
+      return t("admin.organizers.not_pending") unless @signup.pending?
+      return t("admin.organizers.no_account_alert") unless user
+      return t("admin.organizers.unconfirmed_alert") unless @signup.approvable?(user)
+      return if welcome_text.length <= OrganizersMailer::TEXT_LENGTH
+
+      t("admin.organizers.welcome.too_long", count: OrganizersMailer::TEXT_LENGTH)
+    end
+
+    # The e-mail as it was left in the window (a browser sends its lines with CRLF); empty = the usual one.
+    def welcome_text = @welcome_text ||= plain(:text).gsub("\r\n", "\n").strip
+
+    def welcome_language = plain(:language).presence_in(I18n.available_locales.map(&:to_s)) || I18n.locale
+
+    # ?text[]=x is dropped, not a 500.
+    def plain(key) = params[key].is_a?(String) ? params[key] : ""
 
     # Someone who already organises keeps their EventOrganizer; whose access was taken away has it back.
     def grant(user)

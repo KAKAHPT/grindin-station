@@ -79,6 +79,70 @@ module Admin
       assert_select "tr[data-signup='#{@with_account.id}']", count: 0
     end
 
+    test "Approve opens a window with the e-mail already written, in the language of the account's country" do
+      { "PT" => "pt", "BR" => "pt", "MX" => "es", "DE" => "en", nil => "en" }.each do |country, language|
+        users(:player_one).update!(country: country)
+        get admin_organizers_path
+
+        form = "form[data-welcome][action='#{approve_admin_organizer_path(@with_account)}']"
+        assert_select "[data-admin-signups] #{form}", 1
+        assert_select "table form[data-welcome]", 0, "never inside a row that hides on another screen"
+        assert_select "tr[data-signup='#{@with_account.id}'] button", text: "Approve"
+        assert_select form do
+          assert_select "textarea[name=text][required][maxlength='2000']",
+                        text: I18n.with_locale(language) { OrganizersMailer.approved_text(users(:player_one)) }
+          assert_select "select[name=language] option[selected][value=#{language}]", 1, "country #{country.inspect}"
+          assert_select "button[type=submit]", text: "Approve and send e-mail"
+        end
+      end
+      assert_select "form[data-welcome]", 1
+    end
+
+    test "approving sends the text as it was left in the window, in the language chosen there" do
+      assert_emails(1) do
+        patch approve_admin_organizer_path(@with_account), params: { text: " Olá!\r\n\r\nBem-vindo. ", language: "pt" }
+      end
+
+      mail = ActionMailer::Base.deliveries.last
+      assert_equal "Já podes organizar no Grindin Station", mail.subject
+      assert_match(/\AOlá!\n\nBem-vindo\.\n\nhttp/, mail.text_part.decoded.delete("\r"))
+    end
+
+    test "a request another admin answered in the same instant is not approved nor declined again" do
+      stale = WaitlistSignup.find(@with_account.id)
+      WaitlistSignup.find(@with_account.id).update!(approved_at: 1.minute.ago)
+      WaitlistSignup.define_singleton_method(:find) { |*| stale }
+
+      assert_no_emails { patch approve_admin_organizer_path(@with_account) }
+      assert_equal I18n.t("admin.organizers.not_pending"), flash[:alert]
+      patch decline_admin_organizer_path(@with_account)
+      assert_equal I18n.t("admin.organizers.not_pending"), flash[:alert]
+      assert_nil users(:player_one).reload.event_organizer
+    ensure
+      WaitlistSignup.singleton_class.remove_method(:find)
+    end
+
+    test "an empty text or an unknown language falls back to the usual e-mail" do
+      assert_emails(1) do
+        patch approve_admin_organizer_path(@with_account), params: { text: "  ", language: "xx" }
+      end
+
+      mail = ActionMailer::Base.deliveries.last
+      assert_equal "You can now organise on Grindin Station", mail.subject
+      assert_includes mail.text_part.decoded.delete("\r"), OrganizersMailer.approved_text(users(:player_one))
+    end
+
+    test "a text that is not plain text is not a 500, and a very long one is refused with nobody approved" do
+      assert_no_emails do
+        patch approve_admin_organizer_path(@with_account), params: { text: "a" * 2001, language: "en" }
+      end
+      assert_equal "The message has 2000 characters at most.", flash[:alert]
+      assert_nil @with_account.reload.approved_at
+
+      patch approve_admin_organizer_path(@with_account), params: { text: ["x"], language: { a: "b" } }
+      assert_redirected_to admin_organizers_path
+    end
+
     test "approving someone who already organises keeps the one organizer" do
       signup = WaitlistSignup.create!(name: "Org", email: users(:organizer_user).email_address)
 

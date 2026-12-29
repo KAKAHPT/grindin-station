@@ -1,4 +1,4 @@
-<%# One finished event: a line that opens its detail (record, games won, seats, decklist, the way to the event).
+<%# One finished event: a line that opens its detail (record, games won, the seat of each round, decklist, the way to the event).
     Rows of the other kind start hidden. late: past the six rows shown first (hidden by the styles until the script
     takes over). Locals: row (Profiles::History::Row), kind, late. %>
 <% event = row.event %>
@@ -20,7 +20,6 @@
         <span><b><%= profile_percent(profile_share(row.wins, row.games)) %></b> <%= t("profiles.games_won") %></span>
       <% end %>
       <% if row.round_seats.present? %>
-        <span data-seat-one><%= t("profiles.detail.seat_one_html", times: row.seats[1].to_i, count: row.round_seats.size) %></span>
         <span data-round-seats><%= t("profiles.detail.round_seats_html", seats: row.round_seats.join(", ")) %></span>
       <% end %>
       <% if row.made_cut && row.cut_size %><span><%= t("profiles.detail.cut", size: row.cut_size) %></span><% end %>

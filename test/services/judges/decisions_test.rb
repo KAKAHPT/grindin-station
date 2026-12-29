@@ -62,12 +62,13 @@ class JudgesDecisionsTest < ActiveSupport::TestCase
   test "revoke clears the badge, keeps staff rows and tells organizers of events not started" do
     request = JudgeRequest.create!(certified(@user))
     Judges::Approve.call(request, by: @admin)
-    @user.update!(judge_public: true)
+    @user.update!(judge_public: true, judge_first: true)
     EventStaff.create!(event: @open_tournament, user: @user, role: "judge")
 
     assert Judges::Revoke.call(request.reload, by: @admin)
     assert_not @user.reload.judge?
     assert_not @user.judge_public?
+    assert_not @user.judge_first?
     assert_nil @user.judge_level
     assert EventStaff.exists?(event: @open_tournament, user: @user)
     assert Notification.exists?(user: @open_tournament.event_organizer.user, kind: "judge_staff_revoked")

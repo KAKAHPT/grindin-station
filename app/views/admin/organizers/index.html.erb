@@ -1,6 +1,6 @@
 <% back = { filter: (@filter unless @filter == "pending"), q: @q.presence, show: (@show unless @show == "active"), name: @name.presence, organizers_page: params[:organizers_page].to_s.presence }.compact %>
 
-<section class="col-span-full card overflow-clip" data-admin-signups>
+<section class="col-span-full card overflow-clip" data-admin-signups data-controller="welcome-message">
   <h2 class="card-title"><%= t("admin.organizers.signups_title") %></h2>
   <%= form_with url: admin_organizers_path, method: :get, class: "flex flex-wrap items-end gap-2 border-b border-line px-3.5 py-3" do |f| %>
     <label class="field">
@@ -35,7 +35,7 @@
             <% if signup.pending? %>
               <div class="inline-flex items-center gap-1.5">
                 <% if signup.approvable?(account) %>
-                  <%= button_to t("admin.organizers.approve"), approve_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:light, size: :sm) %>
+                  <button type="button" class="<%= button_classes(:light, size: :sm) %>" data-action="welcome-message#open" data-welcome-message-window-param="<%= dom_id(signup, :welcome) %>"><%= t("admin.organizers.approve") %></button>
                 <% end %>
                 <%= button_to t("admin.organizers.decline"), decline_admin_organizer_path(signup, **back), method: :patch, class: button_classes(:secondary, size: :sm), form: { data: { turbo_confirm: t("admin.organizers.decline_confirm", name: signup.name) } } %>
               </div>
@@ -76,6 +76,9 @@
   </div>
   <% if @signups.empty? %>
     <p class="border-t border-line px-4 py-3 text-[12px] text-ink"><%= t("admin.organizers.signups_empty") %></p>
+  <% end %>
+  <% @signups.select { |signup| signup.approvable?(@accounts[signup.email]) }.each do |signup| %>
+    <%= render "approve", signup: signup, account: @accounts[signup.email], back: back %>
   <% end %>
 </section>
 

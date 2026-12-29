@@ -95,6 +95,32 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-judge-figures]"
   end
 
+  test "a judge may have the profile open on the judge view; Player is then one press away" do
+    get profile_path("judge-one")
+    assert_select "[data-judge-switch] a[aria-current]", text: "Player"
+
+    @judge.update!(judge_first: true)
+    get profile_path("judge-one")
+    assert_select "[data-judge-switch] a[aria-current]", text: "Judge"
+    assert_select "[data-judge-figures]"
+    player = css_select("[data-judge-switch] a").find { |link| link.text == "Player" }["href"]
+    get player
+    assert_select "[data-judge-switch] a[aria-current]", text: "Player"
+    assert_select "[data-judge-figures]", 0
+
+    @judge.update!(judge_public: false)
+    get profile_path("judge-one")
+    assert_select "[data-judge-figures]", 0
+    sign_in @judge
+    get profile_path("judge-one")
+    assert_select "[data-judge-switch] a[aria-current]", text: "Player"
+    @judge.update!(judge_public: true)
+    Features.switch!(:judges, false)
+    get profile_path("judge-one")
+    assert_response :success
+    assert_select "[data-judge-figures]", 0
+  end
+
   test "hidden results do not hide the judge view" do
     @judge.update!(show_results: false)
 

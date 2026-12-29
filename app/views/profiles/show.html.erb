@@ -5,8 +5,8 @@
 <% content_for :title, @user.display_name %>
 <% content_for :description, t("profiles.description", name: @user.display_name) %>
 <%# A profile without a finished event to show is a thin page with a person's name (2026-12-21): search
-    engines may follow its links but not list it; it is not in the sitemap either. %>
-<% content_for :head, tag.meta(name: "robots", content: "noindex, follow") if @history.blank? %>
+    engines may follow its links but not list it; it is not in the sitemap either (ProfilesController#thin_page?). %>
+<% content_for :head, tag.meta(name: "robots", content: "noindex, follow") if @thin_page %>
 <% content_for :full_main, "1" %>
 <% content_for :mosaic, "1" %>
 <% cover = @user.banner.attached? %>

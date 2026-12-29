@@ -21,6 +21,31 @@ class SearchEnginesNamesTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots]", count: 0
   end
 
+  test "a judge whose main profile is the judge's is listed as any other, unless there is nothing to show" do
+    main = { judge_since: 1.year.ago, judge_kind: "community", judge_public: true, judge_first: true }
+    played_finished(:player_two)
+    users(:player_two).update!(main)
+    users(:player_three).update!(main)
+
+    get "/p/player-two"
+    assert_select "[data-judge-figures]"
+    assert_select "meta[name=robots]", count: 0
+    get "/p/player-three"
+    assert_select "meta[name=robots][content=?]", "noindex, follow"
+
+    users(:player_two).update!(show_results: false)
+    get "/p/player-two"
+    assert_select "meta[name=robots][content=?]", "noindex, follow"
+    judged = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)
+    EventStaff.create!(event: judged, user: users(:player_two), role: "judge")
+    get "/p/player-two"
+    assert_select "meta[name=robots]", count: 0
+
+    users(:player_two).update!(judge_first: false)
+    get "/p/player-two?view=judge"
+    assert_select "meta[name=robots][content=?]", "noindex, follow"
+  end
+
   test "a title with an ampersand is escaped once in the title and the share card" do
     circuit = Circuit.first
     circuit.update_columns(name: "Cup & Co") # rubocop:disable Rails/SkipsModelValidations

@@ -1,0 +1,28 @@
+<%# The window Approve opens, with the e-mail already written, to change or to send as it is. The text follows the
+    language until it is edited (welcome_message_controller.js). One per request and outside the table, whose rows hide on
+    another screen: a window inside one would vanish, still open, when a phone is turned. No tap outside closes it: letting
+    go of a selection there would. Locals: signup, account (its User), back (the lists' filters). %>
+<% texts = I18n.available_locales.to_h { |locale| [locale.to_s, I18n.with_locale(locale) { OrganizersMailer.approved_text(account) }] } %>
+<% language = welcome_language(account) %>
+<%= form_with url: approve_admin_organizer_path(signup, **back), method: :patch, class: "contents", data: { welcome: true, controller: "dialog", texts: texts } do |f| %>
+  <dialog id="<%= dom_id(signup, :welcome) %>" data-dialog-target="dialog" aria-labelledby="<%= dom_id(signup, :welcome_title) %>"
+          class="card m-auto w-[min(30rem,94vw)] overflow-x-clip overflow-y-auto overscroll-contain p-0 text-ink backdrop:bg-black/60">
+    <%# The title takes the focus, so a phone's keyboard does not cover the buttons before anybody wants to write. %>
+    <h3 id="<%= dom_id(signup, :welcome_title) %>" tabindex="-1" autofocus class="card-title break-words outline-none"><%= t("admin.organizers.welcome.title", name: signup.name) %></h3>
+    <div class="grid grid-cols-1 gap-3.5 p-4">
+      <p class="break-words text-[13px] text-ink"><%= t("admin.organizers.welcome.to", email: account.email_address) %></p>
+      <label class="field">
+        <%= t("admin.organizers.welcome.message") %>
+        <%= f.text_area :text, value: texts[language], id: nil, rows: 8, required: true, maxlength: OrganizersMailer::TEXT_LENGTH, class: "field-input h-auto py-2" %>
+      </label>
+      <label class="field">
+        <%= t("admin.organizers.welcome.language") %>
+        <%= f.select :language, I18n.available_locales.map { |locale| [t("topbar.language_names.#{locale}"), locale] }, { selected: language }, id: nil, class: "field-input", data: { action: "welcome-message#translate" } %>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#close"><%= t("admin.organizers.welcome.cancel") %></button>
+        <%= f.button t("admin.organizers.welcome.send"), type: "submit", class: button_classes(:primary, size: :sm), data: { turbo_submits_with: t("admin.organizers.welcome.sending") } %>
+      </div>
+    </div>
+  </dialog>
+<% end %>

@@ -51,7 +51,7 @@ module Accounts
       @user.judge_requests.create!(kind: "community", experience: "Judged locally for three years at my store.",
                                    reference: "Store owner", country: "PT", accepted_conduct: true)
       @user.update!(judge_since: 1.day.ago, judge_kind: "community", judge_country: "PT", judge_languages: "PT",
-                    judge_verified_at: 1.day.ago, judge_public: true)
+                    judge_verified_at: 1.day.ago, judge_public: true, judge_first: true)
 
       Anonymize.call(user: @user)
 
@@ -60,6 +60,7 @@ module Accounts
       assert_nil @user.judge_kind
       assert_nil @user.judge_languages
       assert_not @user.judge_public?
+      assert_not @user.judge_first?
     end
 
     test "clears the team" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1224,6 +1224,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_160000) do
     t.uuid "organizes_as_id"
     t.boolean "show_results", default: true, null: false
     t.datetime "judge_since"
+    t.boolean "judge_first", default: false, null: false
     t.string "judge_kind"
     t.string "judge_programme"
     t.string "judge_level"

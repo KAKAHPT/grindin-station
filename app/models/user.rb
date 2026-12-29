@@ -177,6 +177,9 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Judge profile (2026-12-09): approved by a site admin (Judges::Approve), never self-granted.
   def judge? = judge_since.present?
 
+  # What /p/:handle opens on for a judge who shows both views (their choice on the account).
+  def judge_view_first? = Features.on?(:judges) && judge? && judge_public? && judge_first?
+
   def latest_judge_request = judge_requests.order(created_at: :desc).first
 
   # When a declined user may ask again (nil: now).

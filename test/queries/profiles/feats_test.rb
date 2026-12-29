@@ -86,7 +86,7 @@ module Profiles
     def row(day, **attrs)
       attrs = { position: nil, made_cut: false, participants: 16, commander: nil }.merge(attrs)
       History::Row.new(event: Event.new("Event #{day}", Time.zone.parse(day)), wins: 0, losses: 0, draws: 0, games: 0,
-                       seats: nil, decklist_visible: false, decklist: nil, cut_size: nil, organizer_name: "",
+                       decklist_visible: false, decklist: nil, cut_size: nil, organizer_name: "",
                        format_line: "", season: nil, round_seats: nil, kind: "tournament",
                        swiss_games: attrs.delete(:games), **attrs)
     end

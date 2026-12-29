@@ -88,6 +88,7 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     assert_select "[data-judge-card] [data-judge-state=judge]", text: /Certified judge · Judge Foundry Level 2/
     assert_select "[data-judge-card] input[type=checkbox][name='user[judge_public]']"
     assert_select "[data-judge-card] input[type=checkbox][name='user[judge_available]']"
+    assert_select "[data-judge-card] input[type=checkbox][name='user[judge_first]']:not([checked])"
   end
 
   test "a request lost to a simultaneous one goes back to the account with a note, not an error" do
@@ -128,9 +129,10 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
   test "the account form turns the judge view on and never sets the badge" do
     sign_in @user
 
-    patch account_path, params: { user: { judge_public: "1", judge_since: Time.current.iso8601 } }
+    patch account_path, params: { user: { judge_public: "1", judge_first: "1", judge_since: Time.current.iso8601 } }
 
     assert @user.reload.judge_public?
+    assert_predicate @user, :judge_first?
     assert_nil @user.judge_since
   end
 

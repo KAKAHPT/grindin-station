@@ -212,13 +212,13 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  test "a multiplayer event's detail: record, games won, seat 1 and the seat of each round" do
+  test "a multiplayer event's detail: record, games won and the seat of each round, said once" do
     get profile_path("rita")
 
     assert_select "[data-event-detail]" do
       assert_select "span", text: /\A\d-\d-\d W-L-D\z/
       assert_select "span", text: /\A\d+% win rate\z/
-      assert_select "[data-seat-one]", text: /\ASeat 1 in [01] of 1 round\z/
+      assert_select "*", text: /Seat 1 in/, count: 0
       assert_select "[data-round-seats]", text: /\ASeat each round: \d\z/
     end
   end

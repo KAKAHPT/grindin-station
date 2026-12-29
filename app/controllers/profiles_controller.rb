@@ -12,6 +12,7 @@ class ProfilesController < ApplicationController
     choose_view
     @team = @user.team_membership&.team if Features.on?(:teams) && @user.team.present?
     @view == :judge ? load_judge_record : load_history
+    @thin_page = thin_page?
   end
 
   private
@@ -45,9 +46,23 @@ class ProfilesController < ApplicationController
 
   # The Player | Judge switch (judge profile, 2026-12-09): a judge who made the view public shows it to whoever may
   # see the profile; the judge always sees their own. "Results on my profile" does not hide it.
+  # The address alone opens the view the judge chose; ?view=player or ?view=judge asks for one.
   def choose_view
     @judge_view_visible = Features.on?(:judges) && @user.judge? && (@user.judge_public? || current_user == @user)
-    @view = @judge_view_visible && params[:view] == "judge" ? :judge : :player
+    @view = @judge_view_visible && judge_view_asked? ? :judge : :player
+  end
+
+  def judge_view_asked?
+    params[:view] == "judge" || (params[:view] != "player" && @user.judge_view_first?)
+  end
+
+  # Nothing here for a search engine to list. The judge view counts only when it is the page's own address; its events
+  # are the judge's, or else the player's, one press away.
+  def thin_page?
+    return @history.blank? if @view == :player
+    return true unless @user.judge_view_first?
+
+    @record.events_count.zero? && !(@user.show_results? && Profiles::History.call(user: @user).any?)
   end
 
   def load_judge_record

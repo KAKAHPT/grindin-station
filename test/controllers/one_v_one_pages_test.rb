@@ -132,7 +132,7 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     assert_select "li[data-event]", 1 do
       assert_select "summary small", text: /Bo\d/
       assert_select "[data-wld]", text: "1-0-0"
-      assert_select "[data-seat-one], [data-round-seats]", 0
+      assert_select "[data-round-seats]", 0
     end
   end
 

@@ -6,6 +6,7 @@
     Local: user. %>
 <% user = User.find(user.id) if user.has_changes_to_save? || user.errors.any? %>
 <% switch = Features.on?(:judges) && user.judge? && user.judge_public? %>
+<% view = user.judge_view_first? ? :judge : :player %>
 <% banner = user.banner.attached? && user.banner.blob.persisted? %>
 <%= tag.dialog id: "banner_adjust", class: "bn", aria: { labelledby: "banner_adjust_title" },
                data: { banner_adjust_target: "dialog", action: "close->banner-adjust#closed",
@@ -30,8 +31,8 @@
       <div class="pp pp-covered<%= " pp-switched" if switch %>" aria-hidden="true" inert>
         <div class="pp-cover" data-banner-adjust-target="cover"><img alt="" data-banner-adjust-target="image"></div>
         <div class="pp-in">
-          <%= render "profiles/view_switch", user: user, view: :player if switch %>
-          <%= render "profiles/head", user: user, view: :player, badge: !switch %>
+          <%= render "profiles/view_switch", user: user, view: view if switch %>
+          <%= render "profiles/head", user: user, view: view, badge: !switch %>
         </div>
       </div>
     </div>
