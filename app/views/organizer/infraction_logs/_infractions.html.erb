@@ -1,0 +1,15 @@
+<%# A title over its infractions. Locals: title, infractions, names (JudgeCenterHelper#infraction_names), none (said when
+    there are none). %>
+<section>
+  <h4><%= title %></h4>
+  <% if infractions.any? %>
+    <ul>
+      <% infractions.each do |infraction| %>
+        <%= render "row", kind: "infraction", record: infraction, name: names[infraction.player_id], penalty: infraction.penalty,
+                          facts: [infraction_word(:categories, infraction.category), infraction.description].compact_blank, judge: infraction.given_by&.display_name %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p data-empty-note><%= none %></p>
+  <% end %>
+</section>

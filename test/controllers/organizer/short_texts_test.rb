@@ -29,22 +29,22 @@ module Organizer
       assert_select ".form-help", text: "Blank: the cards show the year of the latest event."
     end
 
-    test "the organizer page's editor names its fields once and keeps the list's tick before About you" do
+    test "the organizer page's editor names its pictures on their buttons and says once that it is not listed" do
       @organizer.update!(listed: false)
       get edit_organizer_about_path
+      labels = css_select(".ac-pics label").map { |label| label.text.squish }
+      assert_equal ["Change logo", "Change banner"], labels
+      assert_select ".form-section, [data-organizer-unlisted]", 0
 
-      assert_equal ["About you", "Links"], css_select(".form-section").map(&:text)
-      labels = css_select(".file-field").map { |file| file.parent.at("label").text }
-      assert_equal %w[Logo Banner], labels
-      page = response.body
-      assert_operator page.index("event_organizer[banner]"), :<, page.index("event_organizer[listed]")
-      assert_operator page.index("event_organizer[listed]"), :<, page.index("data-organizer-unlisted")
-      assert_operator page.index("data-organizer-unlisted"), :<, page.index("About you")
+      get edit_organizer_about_path(section: "visibility")
+      assert_select "[data-organizer-unlisted]", 1
     end
 
     test "in the forms a line of help says one thing: 16 words at most, in the three languages" do
+      sections = %w[profile links visibility]
       %w[en pt es].each do |locale|
-        [edit_organizer_about_path(locale: locale), new_organizer_tournament_path(locale: locale),
+        [*sections.map { |section| edit_organizer_about_path(locale: locale, section: section) },
+         new_organizer_tournament_path(locale: locale),
          new_organizer_league_path(locale: locale), new_organizer_circuit_path(locale: locale),
          new_judge_request_path(locale: locale)].each do |path|
           get path

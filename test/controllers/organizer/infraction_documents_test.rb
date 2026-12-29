@@ -18,13 +18,13 @@ module Organizer
       finish
     end
 
-    test "the button stands in the Judge Center once the tournament is over, not before" do
+    test "the button stands in the Judge Center's window once the tournament is over, not before" do
       sign_in_as(@judge)
-      get organizer_tournament_judge_calls_path(@event)
+      get organizer_tournament_infraction_log_path(@event, round: 1)
       assert_select "a[data-infraction-document][target=_blank][href='#{document}']", text: "Export infraction document"
 
       finish("swiss")
-      get organizer_tournament_judge_calls_path(@event)
+      get organizer_tournament_infraction_log_path(@event, round: 1)
       assert_select "a[data-infraction-document]", count: 0
       get document
       assert_redirected_to organizer_tournament_judge_calls_path(@event)

@@ -53,13 +53,28 @@ module Organizer
       assert_select "tbody tr[id^=event_participant_]", 4
       assert_select "tbody tr[id^=stats_event_participant_][hidden]", 4
       assert_select "button[data-action='row-expander#toggle'][aria-expanded=false]", 4
-      assert_select "tbody", { text: /Checked in/, count: 0 }, "only what is missing"
-      assert_select "tbody", text: /Not checked in/
+      # On the computer's column and under the name on a phone.
+      assert_select "tbody .desk-word", { text: "Checked in", count: 2 }
+      assert_select "tbody .desk-word", { text: "Not checked in", count: 6 }
       assert_select "tbody span[role=img][aria-label]", minimum: 4
       assert_select "tbody td span", text: /\A\s*Decklist\s*\z/, count: 1
       assert_select "tbody td span", text: /\A\s*No decklist\s*\z/, count: 3
       assert_select "tbody th [data-row-phone]", { count: 4 }, "phones read the chips under the name"
       assert_select "#roster_count_no_decklist", "3"
+    end
+
+    # What was missing turns into a green word, instead of leaving the row.
+    test "checked in, paid and a decklist each stay on the row as a green word" do
+      player = @tournament.event_participants.first
+      player.update_columns(checked_in_at: Time.current, paid: true, # rubocop:disable Rails/SkipsModelValidations
+                            decklist: "https://moxfield.com/decks/abc")
+
+      get organizer_tournament_event_participants_path(@tournament, layout: "application")
+
+      ["Checked in", "Paid", "Decklist"].each do |word|
+        assert_select "##{ActionView::RecordIdentifier.dom_id(player)} [data-tone=done]", { text: word, count: 2 }, word
+      end
+      assert_select "##{ActionView::RecordIdentifier.dom_id(player)} [data-tone=missing]", 0
     end
 
     test "a waitlisted player is listed with their waitlist position, not a rank" do

@@ -39,6 +39,8 @@ class OrganizerDashboardNoticesTest < ApplicationSystemTestCase
                        "a line of #{half} is in a box at #{width} px")
         end
       end
+      padding = page.evaluate_script("getComputedStyle(document.querySelector('[data-organizer-alerts]')).padding")
+      assert_equal "0px", padding
       assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                    page.evaluate_script("document.documentElement.scrollWidth"),
                    "the page scrolls sideways at #{width} px"

@@ -1,0 +1,21 @@
+<%# The tournament's rounds: a row, on phones one button that opens them, and beside it the window with what was recorded.
+    The round being played has no number in its address. Locals: event, rounds, past (the round looked at, or nil). %>
+<% open_round = past || rounds.last %>
+<% links = rounds.map do |round|
+     { label: round.display_name, on: round == open_round,
+       path: judge_center_path_for(event, round: (round.number unless round == rounds.last)) }
+   end %>
+<div class="col-span-full jl-nav" data-judge-rounds>
+  <nav class="pill-seg" aria-label="<%= t("play.pairings.rounds") %>">
+    <% links.each do |link| %><%= link_to link[:label], link[:path], "aria-current": ("page" if link[:on]) %><% end %>
+  </nav>
+  <details class="round-menu jl-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled">
+    <summary class="round-menu-btn"><span class="truncate"><%= open_round.display_name %></span><%= icon("caret-right", class: "round-menu-caret") %></summary>
+    <nav class="round-menu-panel" aria-label="<%= t("play.pairings.rounds") %>">
+      <% links.each do |link| %><%= link_to link[:label], link[:path], "aria-current": ("page" if link[:on]), class: "round-menu-item" %><% end %>
+    </nav>
+  </details>
+  <%= link_to organizer_tournament_infraction_log_path(event, round: open_round.number), class: button_classes(:primary, size: :sm), data: { turbo_frame: "modal", see_infractions: true } do %>
+    <%= icon("gavel", class: "me-1.5") %><%= t("organizer.judge_calls.see_infractions") %>
+  <% end %>
+</div>

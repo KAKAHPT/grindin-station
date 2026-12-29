@@ -445,6 +445,7 @@ Rails.application.routes.draw do
       resources :judge_notes, only: :create
       resources :judge_sheets, only: :show
       resource :infraction_document, only: :show
+      resource :infraction_log, only: :show
       resources :table_sheets, only: :show
       resources :deck_checks, only: %i[new create]
       resources :staff_messages, only: :create

@@ -1,0 +1,26 @@
+<%# A round that was played: its tables with the penalties given at them, to look at. A name opens the player's sheet.
+    Locals: event, round. %>
+<section class="col-span-full" data-judge-past-round>
+  <h2 class="mb-3 font-display text-[16px] font-semibold text-white"><%= round.is_a?(SwissRound) ? t("organizer.judge_calls.tables", number: round.number) : round.display_name %></h2>
+  <div class="grid gap-3 jt-grid">
+    <% round.pods.includes(JudgeCalls::Desk::POD_PRELOAD).order(:number).each do |pod| %>
+      <div class="card px-card flex flex-col" data-judge-table="<%= pod.number %>">
+        <div class="px-head">
+          <h3 class="min-w-0 flex-1 truncate font-display text-[14px] font-semibold text-ink"><%= judge_table_name(pod) %></h3>
+          <% if pod.extra_time.positive? %><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %><% end %>
+        </div>
+        <ul class="ox-rows grid">
+          <% pod.seatings.each do |seating| %>
+            <% participant = seating.event_participant %>
+            <% penalty = pod_penalty(pod, participant) %>
+            <%= tag.li class: ["judge-seat px-row", ("px-pen" if penalty)], data: { penalty: penalty } do %>
+              <% name = link_to participant.name, judge_sheet_path_for(event, participant, pod_id: pod.id), class: "hover:underline", data: { turbo_frame: "modal" } %>
+              <span class="min-w-0 flex-1"><%= render "shared/who", participant: participant, seat: seating.order, name: name, commander: commander_text(participant) %></span>
+              <%= pod_penalty_word(penalty) %>
+            <% end %>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</section>

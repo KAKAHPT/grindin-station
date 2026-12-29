@@ -1,7 +1,6 @@
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
-<%# The Overview, with no boxes: where the event stands with the next step's button, the figures in a row, the
-    format as label over value, then what happened lately and the files to export side by side (one under the other on
-    a phone). Figures and format come from OrganizerOverviewHelper. %>
+<%# The Overview, with no boxes: where the event stands with the next step's button, then two columns, the figures with
+    what happened lately, and the format with the files to export (one after the other under 900 px). Figures and format come from OrganizerOverviewHelper. %>
 <div class="col-span-full ov" data-overview>
   <%# The downloads are for the roles allowed to export (Organizer::ExportsController). %>
   <% files = %w[organizer judge scorekeeper].include?(staff_role(@tournament)) %>
@@ -16,41 +15,42 @@
     </section>
   <% end %>
 
-  <div class="ov-figs" data-overview-counters>
-    <% overview_figures(@tournament, tournament_counters(@tournament)).each do |figure| %>
-      <div>
-        <b><%= figure[:count] %><% if figure[:of] %> <small>/ <%= figure[:of] %></small><% end %></b>
-        <span><%= figure[:label] %><% if figure[:note] %> <i><%= figure[:note] %></i><% end %></span>
+  <div class="ov-cols">
+    <div class="ov-main">
+      <div class="ov-figs" data-overview-counters>
+        <% overview_figures(@tournament, tournament_counters(@tournament)).each do |figure| %>
+          <div>
+            <b><%= figure[:count] %><% if figure[:of] %> <small>/ <%= figure[:of] %></small><% end %></b>
+            <span><%= figure[:label] %><% if figure[:note] %> <i><%= figure[:note] %></i><% end %></span>
+          </div>
+        <% end %>
       </div>
-    <% end %>
-  </div>
-
-  <section class="ov-line" data-overview-format>
-    <h3><%= t("organizer.overview.format") %></h3>
-    <dl>
-      <% overview_format(@tournament).each do |label, value| %>
-        <div><dt><%= label %></dt> <dd><%= value %></dd></div>
-      <% end %>
-    </dl>
-  </section>
-
-  <div class="ov-line ov-two">
-    <section class="ov-lately" data-overview-lately>
-      <h3><%= t("organizer.overview.lately.title") %></h3>
-      <% lately = tournament_lately(@tournament) %>
-      <% if lately.any? %>
-        <ul>
-          <% lately.each do |text, time| %>
-            <li><b><%= text %></b> <span><%= t("organizer.judge_calls.ago", time: time_ago_in_words(time)) %></span></li>
+      <section class="ov-lately" data-overview-lately>
+        <h3><%= t("organizer.overview.lately.title") %></h3>
+        <% lately = tournament_lately(@tournament) %>
+        <% if lately.any? %>
+          <ul>
+            <% lately.each do |text, time| %>
+              <li><b><%= text %></b> <span><%= t("organizer.judge_calls.ago", time: time_ago_in_words(time)) %></span></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="ov-note"><%= t("organizer.overview.lately.empty") %></p>
+        <% end %>
+      </section>
+    </div>
+    <div class="ov-side">
+      <section data-overview-format>
+        <h3><%= t("organizer.overview.format") %></h3>
+        <dl>
+          <% overview_format(@tournament).each do |label, value| %>
+            <div><dt><%= label %></dt> <dd><%= value %></dd></div>
           <% end %>
-        </ul>
-      <% else %>
-        <p class="ov-note"><%= t("organizer.overview.lately.empty") %></p>
+        </dl>
+      </section>
+      <% if files %>
+        <%= render "organizer/tournaments/export_card", tournament: @tournament %>
       <% end %>
-    </section>
-
-    <% if files %>
-      <%= render "organizer/tournaments/export_card", tournament: @tournament %>
-    <% end %>
+    </div>
   </div>
 </div>

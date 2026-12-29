@@ -1,0 +1,8 @@
+<%# Listed in /organizers unless the organizer switches it off; their page and events stay public. Locals: f, organizer. %>
+<div class="field">
+  <%= switch_row f.check_box(:listed, class: "switch"), t("organizer.about.listed") %>
+  <p class="form-help"><%= t("organizer.about.listed_help") %></p>
+  <% if !organizer.listed? || organizer.hidden_by_admin? %>
+    <p class="mt-1 text-[13px] font-semibold text-amber-300" data-organizer-unlisted><%= t("organizer.about.unlisted_now") %></p>
+  <% end %>
+</div>

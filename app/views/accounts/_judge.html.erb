@@ -18,7 +18,7 @@
       <%# Hidden by the styles while the judge profile is not shown: it would change nothing. %>
       <%= switch_row f.check_box(:judge_first, class: "switch"), t("accounts.show.judge.first"), data: { judge_first: true } %>
       <%= switch_row f.check_box(:judge_available, class: "switch"), t("accounts.show.judge.available") %>
-      <%= render "accounts/save", user: user, text: t("accounts.show.save_judge") %>
+      <%= render "accounts/save", record: user, text: t("accounts.show.save_judge") %>
     <% end %>
   <% end %>
 

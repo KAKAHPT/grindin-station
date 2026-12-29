@@ -1,7 +1,6 @@
 <%# Waiting-list card of the landing (id waitlist, replaced in place by the Turbo Stream answer of POST /waitlist).
-    Locals: signup (WaitlistSignup), state nil (the form), :done (on the list) or :limited (rate limited). %>
+    Each question is said inside its field (its label is for who listens to the page). Locals: signup (WaitlistSignup), state nil (the form), :done (on the list) or :limited (rate limited). %>
 <div id="waitlist" class="lp-wl" data-waitlist>
-  <p class="lp-wl-t col-span-full"><%= t("landing.waitlist.title") %></p>
   <% if state == :done %>
     <p class="lp-wl-done" role="status"><strong><%= t("landing.waitlist.done") %>.</strong> <%= t("landing.waitlist.done_text") %></p>
     <%# Approving needs an account with that e-mail; said to every visitor, so it never tells who already has one. %>
@@ -28,24 +27,27 @@
       <% [[:kind, WaitlistSignup::KINDS, "kinds"],
           [:events_per_month, WaitlistSignup::EVENTS_PER_MONTH, "events_per_month_options"],
           [:players_per_event, WaitlistSignup::PLAYERS_PER_EVENT, "players_per_event_options"]].each do |field, values, scope| %>
+        <%# "3–5 per month": the answer says what it counts, as the question leaves the field with it. %>
+        <% answers = values.map { |value| [t("landing.waitlist.#{scope}.#{value}"), value] } %>
+        <% answers.each { |answer| answer[0] = t("landing.waitlist.#{field}_answer", number: answer[0]) } unless field == :kind %>
         <%= tag.div class: "lp-wl-f lp-wl-third", data: { waitlist_question: field } do %>
-          <%= f.label field, t("landing.waitlist.#{field}"), class: "lp-wl-l" %>
-          <%= f.select field, values.map { |value| [t("landing.waitlist.#{scope}.#{value}"), value] },
-                       { prompt: t("landing.waitlist.choose") },
+          <%= f.label field, t("landing.waitlist.#{field}"), class: "sr-only" %>
+          <%= f.select field, answers,
+                       { prompt: t("landing.waitlist.#{field}") },
                        required: true, class: "field-input", "aria-invalid": signup.errors.include?(field) %>
         <% end %>
       <% end %>
       <div class="lp-wl-f lp-wl-full">
-        <%= f.label :description, t("landing.waitlist.description", min: WaitlistSignup::DESCRIPTION_LENGTH.min), class: "lp-wl-l" %>
-        <%= f.text_area :description, rows: 4, required: true,
+        <%= f.label :description, t("landing.waitlist.description", min: WaitlistSignup::DESCRIPTION_LENGTH.min), class: "sr-only" %>
+        <%= f.text_area :description, rows: 2, required: true,
                                       minlength: WaitlistSignup::DESCRIPTION_LENGTH.min, maxlength: WaitlistSignup::DESCRIPTION_LENGTH.max,
-                                      placeholder: t("landing.waitlist.description_hint"),
+                                      placeholder: t("landing.waitlist.description_hint", min: WaitlistSignup::DESCRIPTION_LENGTH.min),
                                       class: "field-input", "aria-invalid": signup.errors.include?(:description) %>
       </div>
+      <p class="lp-wl-m" data-privacy-notice>
+        <%= t("privacy.agree_waitlist_html", privacy: link_to(t("privacy.link"), privacy_path(locale: params[:locale]), class: "underline")) %>
+      </p>
       <%= f.submit t("landing.waitlist.join"), name: nil, class: button_classes(:light, size: :sm) %>
     <% end %>
-    <p class="lp-wl-m col-span-full" data-privacy-notice>
-      <%= t("privacy.agree_waitlist_html", privacy: link_to(t("privacy.link"), privacy_path(locale: params[:locale]), class: "underline")) %>
-    </p>
   <% end %>
 </div>

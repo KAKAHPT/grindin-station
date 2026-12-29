@@ -1,0 +1,57 @@
+<%# The Judge Center's window: what was recorded in one round, or the infractions of all of them, the latest round first.
+    Set by InfractionLogsController: @event, @log (JudgeCalls::Document), @round, @all. %>
+<% content_for :title, t("organizer.judge_calls.infractions") %>
+<% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
+<% names = infraction_names(@event, @log.infractions) %>
+<div class="jl">
+  <% if @round %>
+    <nav class="pill-seg" aria-label="<%= t("play.pairings.rounds") %>">
+      <%= link_to @round.display_name, organizer_tournament_infraction_log_path(@event, round: @round.number), "aria-current": ("page" unless @all) %>
+      <%= link_to t("organizer.judge_calls.all_rounds"), organizer_tournament_infraction_log_path(@event, round: @round.number, all: 1), "aria-current": ("page" if @all) %>
+    </nav>
+  <% end %>
+
+  <% if @all %>
+    <% @log.infractions.group_by { |infraction| @log.round_of(infraction.pod) }.sort_by { |round, _| -(round&.number || 0) }.each do |round, infractions| %>
+      <%= render "infractions", title: round&.display_name || t("organizer.judge_calls.no_table"), infractions: infractions, names: names, none: nil %>
+    <% end %>
+    <% if @log.infractions.empty? %><p data-empty-note><%= t("organizer.judge_calls.no_infractions") %></p><% end %>
+  <% else %>
+    <% here = ->(record) { record.pod ? record.pod.round_id == @round.id : record.try(:round_number) == @round.number } %>
+    <%= render "infractions", title: t("organizer.judge_calls.infractions"), infractions: @log.infractions.select(&here), names: names, none: t("organizer.judge_calls.no_infractions_round") %>
+
+    <% calls = @log.calls.select(&here) %>
+    <section>
+      <h4><%= t("organizer.judge_calls.calls") %></h4>
+      <% if calls.any? %>
+        <ul>
+          <% calls.each do |call| %>
+            <%= render "row", kind: "call", record: call, name: call.participant&.name || @log.opened_by(call), facts: judge_call_facts(@log, call), judge: doc_call_judge(call), penalty: nil %>
+          <% end %>
+        </ul>
+      <% else %>
+        <p data-empty-note><%= t("organizer.judge_calls.no_calls_round") %></p>
+      <% end %>
+    </section>
+
+    <% written = (@log.notes + @log.checks).select(&here).sort_by(&:created_at) %>
+    <% if written.any? %>
+      <section>
+        <h4><%= t("organizer.judge_calls.notes_title") %></h4>
+        <ul>
+          <% written.each do |item| %>
+            <% check = t("organizer.judge_tools.checks.#{item.outcome}") if item.is_a?(DeckCheck) %>
+            <%= render "row", kind: check ? "check" : "note", record: item, name: item.event_participant&.name, facts: [check, item.body].compact_blank, judge: item.user&.display_name, penalty: nil %>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  <% end %>
+</div>
+<% if @event.finished? %>
+  <% content_for :footer do %>
+    <%= link_to infraction_document_path_for(@event), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm), data: { infraction_document: true } do %>
+      <%= icon("download-simple", class: "me-1.5") %><%= t("organizer.infraction_document.export") %>
+    <% end %>
+  <% end %>
+<% end %>

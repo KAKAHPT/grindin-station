@@ -10,10 +10,12 @@ module Organizer
 
     before_action :require_judge_center, only: :create
 
-    def index
+    def index # rubocop:disable Metrics/AbcSize
       @tournament = load_event
       @tournament.judge_calls.stale.find_each(&:expire!)
       @desk = JudgeCalls::Desk.new(@tournament)
+      @rounds = @tournament.rounds.published.order(:number).to_a
+      @past = past_round
       @infractions = Infraction.where(event: @tournament).group(:player_id).count
       @bell_off = @tournament.judge_call_mutes.exists?(user: current_user)
     end
@@ -89,6 +91,15 @@ module Organizer
     end
 
     private
+
+    # The round to look at, an earlier one (?round=N) or, once the tournament is over with no call left open, its
+    # last. nil is the round being played, whose address has no number: the page goes on to the next one by itself.
+    def past_round
+      earlier = @rounds[...-1].find { |round| round.number.to_s == params[:round] }
+      return earlier if earlier || !@tournament.finished?
+
+      @rounds.last if (@desk.waiting + @desk.in_progress).empty?
+    end
 
     # Minutes picked for a table that had this call's time already: nothing more was given.
     def closed_notice(call, minutes)

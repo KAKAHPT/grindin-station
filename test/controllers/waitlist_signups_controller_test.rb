@@ -35,17 +35,35 @@ class WaitlistSignupsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # One title over the form, the shortest description allowed named in its label.
-  test "the form asks the three questions and for a description" do
+  # Each question is said inside its field; its label stays for who listens to the page.
+  test "the form asks the three questions and for a description, inside the fields" do
     get root_path
-    assert_select "#waitlist .lp-wl-t", text: "Waiting list for organizers"
+    assert_select "#waitlist .lp-wl-t", 0
+    assert_select "#waitlist label:not(.sr-only)", 0
+    { kind: "What are you?", events_per_month: "Tournaments per month",
+      players_per_event: "Players per tournament" }.each do |field, question|
+      assert_select "#waitlist label[for='waitlist_signup_#{field}']", text: question
+      assert_select "#waitlist select[name='waitlist_signup[#{field}]'] option[value='']", text: question
+    end
     assert_select "#waitlist label[for='waitlist_signup_description']",
                   text: "Tell us about you (30 characters or more)"
-    assert_select "#waitlist .lp-wl-m", 1
+    assert_select "#waitlist textarea[placeholder*='30 characters or more']"
+    assert_select "#waitlist form .lp-wl-m[data-privacy-notice]", 1
+    assert_select "#waitlist input[type=submit][value='Join the waiting list']"
     assert_select "#waitlist select[name='waitlist_signup[kind]'] option[value='independent_to']"
     assert_select "#waitlist select[name='waitlist_signup[events_per_month]'] option[value='6_10']"
     assert_select "#waitlist select[name='waitlist_signup[players_per_event]'] option[value='up_to_16']"
     assert_select "#waitlist textarea[name='waitlist_signup[description]'][minlength='30'][maxlength='1000'][required]"
+  end
+
+  # The question leaves the field once it is answered, so the answer says what it counts.
+  test "the answers say what they count, in the three languages" do
+    { "en" => ["3–5 per month", "16–32 players"], "pt" => ["3–5 por mês", "16–32 jogadores"],
+      "es" => ["3–5 al mes", "16–32 jugadores"] }.each do |locale, (events, players)|
+      get root_path(locale: locale)
+      assert_select "select[name='waitlist_signup[events_per_month]'] option[value='3_5']", text: events
+      assert_select "select[name='waitlist_signup[players_per_event]'] option[value='16_32']", text: players
+    end
   end
 
   test "a known e-mail gets the same answer and no second row" do

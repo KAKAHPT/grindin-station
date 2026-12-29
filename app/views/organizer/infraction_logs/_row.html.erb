@@ -1,0 +1,14 @@
+<%# One thing recorded: its table and hour, who and what, the penalty and the judge. Locals: kind, record, name, facts,
+    penalty (or nil), judge. %>
+<li data-log-row="<%= kind %>">
+  <span class="jl-table"><%= judge_table_name(record.pod) if record.pod %></span>
+  <span class="jl-time"><%= doc_time(@log, record.created_at) %></span>
+  <span class="jl-what">
+    <% if name %><b><%= name %></b><% end %>
+    <% facts.each do |fact| %><small><%= fact %></small><% end %>
+  </span>
+  <span class="jl-who">
+    <% if penalty %><b data-penalty="<%= penalty %>"><%= infraction_word(:penalties, penalty) %></b><% end %>
+    <small><%= judge %></small>
+  </span>
+</li>

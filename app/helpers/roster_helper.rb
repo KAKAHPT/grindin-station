@@ -54,8 +54,9 @@ module RosterHelper
       return desk_word(:waiting, t("organizer.roster.desk.waitlist", position: participant.waitlist_position))
     end
 
-    # Only what is missing (2026-12-25): a checked-in player says nothing.
-    desk_word(:missing, t("organizer.roster.desk.not_checked_in")) unless participant.checked_in?
+    return desk_word(:done, t("organizer.roster.desk.checked_in")) if participant.checked_in?
+
+    desk_word(:missing, t("organizer.roster.desk.not_checked_in"))
   end
 
   def dropped_chip(participant, event)

@@ -56,10 +56,39 @@ class OrganizerEventNoBoxesTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(1440, 900)
     visit organizer_tournament_path(@event)
     title = text_left("[data-tournament-hero] .co-title")
-    ["[data-overview-next] h2", "[data-overview-counters] b", "[data-overview-format] h3",
-     "[data-overview-lately] h3"].each do |part|
+    ["[data-overview-next] h2", "[data-overview-counters] b", "[data-overview-lately] h3"].each do |part|
       assert_in_delta title, text_left(part), 0.5, part
     end
+  end
+
+  # The figures and what happened at the left, the format and the files at the right; under 900 px one after the other.
+  test "the Overview is two columns on a computer and one on a phone" do
+    parts = %w[counters lately format export].map { |part| "[data-overview-#{part}]" }
+    { 1440 => 2, 1024 => 2, 768 => 1, 390 => 1 }.each do |width, columns|
+      use_phone_viewport(width: width, height: 900)
+      visit organizer_tournament_path(@event)
+
+      lefts = parts.map { |part| find(part).evaluate_script("Math.round(this.getBoundingClientRect().left)") }
+      assert_equal columns, lefts.uniq.size, "#{width} px"
+      assert_equal lefts[0], lefts[1], "#{width} px"
+      assert_equal lefts[2], lefts[3], "#{width} px"
+    end
+  end
+
+  test "the Overview reads well: 16 px letters, 14 px for what is secondary, each value on its label's line" do
+    use_phone_viewport(width: 1440, height: 900)
+    visit organizer_tournament_path(@event)
+
+    sizes = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-overview] :is(h3, dt, dd, li b, li a > span:first-child, small, i, p)")]
+        .map((part) => [part.tagName, parseFloat(getComputedStyle(part).fontSize)])
+    JS
+    by_tag = sizes.group_by(&:first).transform_values { |parts| parts.map(&:last).uniq }
+    assert_operator by_tag.values.flatten.min, :>=, 14
+    assert_equal [[16.0]], by_tag.values_at("DT", "DD", "B").uniq
+    assert_equal [20.0], by_tag["H3"]
+    tops = %w[dt dd].map { |tag| edges("[data-overview-format] dl > div:first-child #{tag}").first }
+    assert_in_delta tops[0], tops[1], 1
   end
 
   test "the roster's figures are bare words over the table's box, and the picked one is gold" do

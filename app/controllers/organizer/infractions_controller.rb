@@ -93,14 +93,23 @@ module Organizer
       kind && category && Infraction.categories[category] / 100 * 100 == Infraction.kinds[kind]
     end
 
-    # From the Judge Center (back: "judge"): back there; from the player's sheet ("sheet"): the sheet again, in its
-    # window; otherwise to the roster (a league's: its Players tab).
+    # From the Judge Center (back: "judge"): back there, to the round of the table it was given at; from the player's
+    # sheet ("sheet"): the sheet again, in its window; otherwise to the roster (a league's: its Players tab).
     def infraction_back
       event = load_tournament
-      return helpers.judge_center_path_for(event) if params[:back] == "judge"
+      return helpers.judge_center_path_for(event, **judged_round(event)) if params[:back] == "judge"
       return helpers.staff_roster_path(event) unless params[:back] == "sheet"
 
       helpers.judge_sheet_path_for(event, load_participant, pod_id: params[:pod_id].presence, tab: "penalties")
+    end
+
+    # An earlier round of a tournament. The round being played has no number in the address, and a table with a judge's
+    # call still open is on that page whatever its round.
+    def judged_round(event)
+      pod = @infraction&.pod
+      return {} if pod.nil? || pod.open_judge_call? || !JudgeCalls::Desk.new(event).left_behind?(pod)
+
+      { round: pod.round.number }
     end
 
     def infraction_params

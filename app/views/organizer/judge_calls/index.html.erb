@@ -7,4 +7,9 @@
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
 <%= turbo_stream_from LiveBroadcasts.judge_center_stream(@tournament.id) %>
 <%= turbo_stream_from LiveBroadcasts.judge_tools_stream(@tournament.id) %>
-<%= render "organizer/judge_calls/center", event: @tournament, desk: @desk, infractions: @infractions, bell_off: @bell_off %>
+<% if @rounds.any? %><%= render "organizer/judge_calls/rounds", event: @tournament, rounds: @rounds, past: @past %><% end %>
+<% if @past %>
+  <%= render "organizer/judge_calls/past_round", event: @tournament, round: @past %>
+<% else %>
+  <%= render "organizer/judge_calls/center", event: @tournament, desk: @desk, infractions: @infractions, bell_off: @bell_off %>
+<% end %>

@@ -1,4 +1,4 @@
-<%# The files to export, at the end of the Overview, a line each: what it is for, the file's name in grey and a small
+<%# The files to export, at the end of the Overview, a line each: what it is for, the file's name in grey and a
     symbol (a download, or an arrow for the results sheet, which opens in a new tab). Local: tournament. %>
 <% has_rounds = tournament.rounds.exists? %>
 <% rows = [
@@ -25,7 +25,7 @@
     <% if has_rounds %>
       <li>
         <%= link_to export_sheet_organizer_tournament_path(tournament), target: "_blank", rel: "noopener" do %>
-          <span><%= t("organizer.export.sheet_name") %> <small><%= t("organizer.export.purposes.sheet") %></small></span>
+          <span><%= t("organizer.export.purposes.sheet") %></span>
           <%= icon("arrow-right") %><span class="sr-only"><%= t("organizer.export.open") %></span>
         <% end %>
       </li>

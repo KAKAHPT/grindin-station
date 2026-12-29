@@ -48,14 +48,19 @@
   </section>
 
   <section class="hc-sec hc-tour" id="about" data-home-section="tour" data-controller="home-chapters">
-    <h2><%= t("landing.home.tour_title") %></h2>
     <div class="hc-tour-box">
-      <figure class="hc-film hc-film-tour">
-        <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video"
+      <h2><%= t("landing.home.tour_title") %></h2>
+      <figure class="hc-film hc-film-tour" data-controller="film-full">
+        <video data-controller="home-film" data-home-film="tour" data-home-chapters-target="video" data-film-full-target="video"
                data-action="timeupdate->home-chapters#follow play->home-chapters#run pause->home-chapters#stop"
                muted playsinline loop preload="metadata" poster="/videos/home-tour-6.jpg" aria-label="<%= t("landing.home.tour_label") %>" width="1280" height="720">
           <source src="/videos/home-tour-6.mp4" type="video/mp4">
         </video>
+        <%# Hidden until the script finds the browser can fill the screen; Close takes its place while it does. %>
+        <button type="button" class="hc-full" data-film-full-target="button" data-action="film-full#toggle" hidden>
+          <span class="hc-full-open"><%= icon("arrows-out-simple") %><%= t("landing.home.tour_full") %></span>
+          <span class="hc-full-close"><%= icon("x") %><%= t("common.close") %></span>
+        </button>
       </figure>
       <ol class="hc-chapters">
         <% [["site", 0, 31.7], ["players", 31.7, 46], ["organizers", 46, 62], ["judges", 62, 70.3], ["results", 70.3, 77]].each do |key, from, to| %>
@@ -99,36 +104,26 @@
   </section>
 
   <section class="hc-sec hc-pair" id="proof" data-home-section="pairings">
-    <h1><%= t("landing.home.title_html") %></h1>
-    <div class="hc-pair-box">
-      <p class="hc-fix-t"><%= t("landing.home.fix_title") %></p>
+    <div class="hc-pair-in">
+      <div>
+        <h1><%= t("landing.home.title_html") %></h1>
+        <div class="hc-figs">
+          <p data-figure="fair"><b><%= percent(@proof[:headline][:fair]) %></b> <%= t("landing.home.fig_grindin") %></p>
+          <p data-figure="random"><b><%= percent(@proof[:headline][:random]) %></b> <%= t("landing.home.fig_random_draw") %></p>
+        </div>
+        <p class="hc-figs-note"><%= t("landing.home.figs_note", rounds: @proof[:headline][:rounds], count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %></p>
+        <% if Features.on?(:fairness) %>
+          <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
+        <% end %>
+      </div>
       <ol class="hc-rules">
         <% t("landing.why.steps").each_with_index do |step, index| %>
           <li data-rule="<%= index + 1 %>">
-            <span class="hc-rule-n"><%= format("%02d", index + 1) %></span>
             <b><%= step[:title].delete_suffix(".") %></b>
             <span><%= step[:text] %></span>
           </li>
         <% end %>
       </ol>
-      <div class="hc-figs">
-        <div class="hc-fig" data-figure="fair">
-          <span class="hc-fig-l"><%= t("landing.home.fig_grindin") %></span>
-          <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:fair] %>%"></i></span>
-          <b><%= percent(@proof[:headline][:fair]) %></b>
-        </div>
-        <div class="hc-fig" data-figure="random">
-          <span class="hc-fig-l"><%= t("landing.home.fig_random_draw") %></span>
-          <span class="hc-fig-bar"><i style="width: <%= @proof[:headline][:random] %>%"></i></span>
-          <b><%= percent(@proof[:headline][:random]) %></b>
-        </div>
-        <p class="hc-figs-note">
-          <%= t("landing.home.figs_note", rounds: @proof[:headline][:rounds], count: number_with_delimiter(@proof[:tournaments], delimiter: "\u00A0")) %>
-          <% if Features.on?(:fairness) %>
-            <%= link_to t("landing.why.tests"), fairness_path(locale: url_locale), class: "hc-tests", data: { tests: true } %>
-          <% end %>
-        </p>
-      </div>
     </div>
   </section>
 </div>

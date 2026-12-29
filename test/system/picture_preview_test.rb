@@ -20,6 +20,16 @@ class PicturePreviewTest < ApplicationSystemTestCase
     assert_not @organizer.logo.attached?
   end
 
+  test "a logo over the limit is refused and the picture that was there comes back" do
+    visit edit_organizer_about_path
+    choose_picture("event_organizer[logo]", "[data-picture-preview='logo']")
+
+    big = Tempfile.new(["big", ".jpg"]).tap { |file| file.write("x" * (User::AVATAR_MAX_SIZE + 1)) && file.flush }
+    attach_file "event_organizer[logo]", big.path, make_visible: true
+    assert_selector "dialog[open][data-file-too-big]"
+    assert_selector "[data-picture-preview='logo'] img[data-image-preview-target='image'][hidden]", visible: :all
+  end
+
   test "a tournament's cover shows before Save" do
     tournament = TournamentBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
     visit edit_organizer_tournament_path(tournament)

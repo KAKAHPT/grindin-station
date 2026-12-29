@@ -10,12 +10,12 @@ module JudgeCalls
     end
 
     def infractions
-      @infractions ||= Infraction.where(event: event).includes(:given_by, :pod, player: :user)
+      @infractions ||= Infraction.where(event: event).includes(:given_by, { pod: :round }, player: :user)
         .order(:created_at, :id).to_a
     end
 
     def calls
-      @calls ||= event.judge_calls.includes(:acknowledged_by, :pod, participant: { player: :user })
+      @calls ||= event.judge_calls.includes(:acknowledged_by, { pod: :round }, participant: { player: :user })
         .order(:created_at, :id).to_a
     end
 

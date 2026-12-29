@@ -49,4 +49,12 @@ module OrganizerSidebarHelper
     when :circuits then Circuit.for_organizer(current_user.event_organizer).count
     end
   end
+
+  # The organizer profile's pages, for its lines in the menu and for the phones' button.
+  def organizer_about_tabs
+    Organizer::AboutController::SECTIONS.map do |section|
+      { label: t("organizer.about.sections.#{section}"), active: section == about_section,
+        path: edit_organizer_about_path(section: (section unless section == "profile")) }
+    end
+  end
 end

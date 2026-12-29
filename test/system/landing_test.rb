@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class LandingTest < ApplicationSystemTestCase
+class LandingTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   test "the landing renders, joins the organizers' list in place and logs no console error" do
     page.driver.browser.logs.get(:browser) # drain what earlier tests in this browser logged
     visit root_path
@@ -14,10 +14,10 @@ class LandingTest < ApplicationSystemTestCase
       fill_in "waitlist_signup_name", with: "Ana"
       fill_in "waitlist_signup_email", with: "ana@example.com"
       select "Store", from: "waitlist_signup_kind"
-      select "3–5", from: "waitlist_signup_events_per_month"
-      select "16–32", from: "waitlist_signup_players_per_event"
+      select "3–5 per month", from: "waitlist_signup_events_per_month"
+      select "16–32 players", from: "waitlist_signup_players_per_event"
       fill_in "waitlist_signup_description", with: "Store in Lisbon, cEDH on Fridays, about 24 players each time."
-      click_on "Join"
+      click_on "Join the waiting list"
       assert_text "You're on the list"
     end
     assert_current_path root_path
@@ -52,34 +52,103 @@ class LandingTest < ApplicationSystemTestCase
     assert_operator page.evaluate_script("document.querySelector('video[data-home-film=tour]').currentTime"), :>=, 62
   end
 
-  # The organizers' part was too white; dark, with the title and the button in orange. Since
-  # 2026-12-24 the form has no box of its own and its fields are glass on the card.
-  test "the organizers' part is dark with an orange title, dark fields with white letters, also on a phone" do
+  # No box: the title white like the others, the fields glass, and only the button orange.
+  test "the organizers' part has no box, a white title and an orange button, also on a phone" do
     [nil, :phone].each do |screen|
       use_phone_viewport if screen
       visit root_path
 
-      colours = page.evaluate_script(<<~JS)
+      look = page.evaluate_script(<<~JS)
         (() => {
-          const card = document.querySelector("[data-organizers-box] .hc-org-in")
-          const title = document.querySelector("[data-organizers-box] h2")
-          const field = card.querySelector("input[type=email]")
-          const button = card.querySelector("input[type=submit]")
-          const box = getComputedStyle(card.querySelector("#waitlist"))
-          const lum = (c) => { const [r, g, b] = c.match(/\\d+/g).map(Number); return (r + g + b) / 3 }
-          return { card: lum(getComputedStyle(card).backgroundColor), title: getComputedStyle(title).color,
-                   field: getComputedStyle(field).backgroundColor, text: getComputedStyle(field).color,
-                   box: [box.backgroundColor, box.borderTopWidth, box.paddingLeft],
-                   button: getComputedStyle(button).backgroundColor }
+          document.querySelectorAll("input").forEach((node) => { node.style.transition = "none" }) // it changes colour softly
+          const part = document.querySelector("[data-organizers-box] .hc-org-in"), of = (node) => getComputedStyle(node)
+          const boxes = [part, part.querySelector("#waitlist")].map((node) => [of(node).backgroundColor,
+            of(node).backgroundImage, of(node).boxShadow, of(node).borderTopWidth, of(node).paddingLeft])
+          const field = of(part.querySelector("input[type=email]"))
+          return { boxes, title: of(part.querySelector("h2")).color, field: field.backgroundColor, text: field.color,
+                   button: of(part.querySelector("input[type=submit]")).backgroundColor }
         })()
       JS
-      assert_operator colours["card"], :<, 70, screen.inspect
-      assert_equal "rgb(251, 146, 60)", colours["title"], screen.inspect
-      assert_equal "rgba(255, 255, 255, 0.06)", colours["field"], screen.inspect
-      assert_equal ["rgba(0, 0, 0, 0)", "0px", "0px"], colours["box"], screen.inspect
-      assert_equal "rgb(255, 255, 255)", colours["text"], screen.inspect
-      assert_equal "rgb(251, 146, 60)", colours["button"], screen.inspect
+      assert_equal [["rgba(0, 0, 0, 0)", "none", "none", "0px", "0px"]], look["boxes"].uniq, screen.inspect
+      assert_equal "rgb(255, 255, 255)", look["title"], screen.inspect
+      assert_equal "rgba(255, 255, 255, 0.06)", look["field"], screen.inspect
+      assert_equal "rgb(255, 255, 255)", look["text"], screen.inspect
+      assert_equal "rgb(251, 146, 60)", look["button"], screen.inspect
     end
+  end
+
+  # A select cuts its question without a sign of it, so the words are measured. Every row ends on one edge.
+  test "the form's questions fit their fields and the rows end together, in every width and language" do
+    [[360, "pt"], [390, "es"], [768, "pt"], [1024, "pt"], [1024, "es"], [1440, "pt"]].each do |width, locale|
+      use_phone_viewport(width: width, height: 900)
+      visit root_path(locale: locale)
+      at = "#{width} px, #{locale}"
+      cut, starts, ends = page.evaluate_script(<<~JS)
+        (() => {
+          const form = document.querySelector("#waitlist form"), pen = document.createElement("canvas").getContext("2d")
+          const cut = [...form.querySelectorAll("select")].flatMap((select) => {
+            const style = getComputedStyle(select), room = select.clientWidth - parseFloat(style.paddingLeft) - 36
+            pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+            return [...select.options].filter((option) => pen.measureText(option.text).width > room).map((option) => option.text)
+          })
+          const edge = form.getBoundingClientRect(), rows = {}
+          form.querySelectorAll(".field-input, input[type=submit]").forEach((node) => {
+            const box = node.getBoundingClientRect(), row = rows[Math.round(box.bottom)] ||= []; row.push(box) })
+          const all = Object.values(rows)
+          return [cut, all.slice(0, -1).map((row) => Math.round(Math.min(...row.map((box) => box.left)) - edge.left)),
+                  all.map((row) => Math.round(edge.right - Math.max(...row.map((box) => box.right))))]
+        })()
+      JS
+      assert_empty cut, at
+      assert_equal [0], starts.uniq, at
+      assert_equal [0], ends.uniq, at
+    end
+  end
+
+  test "the tour film is as big as the Stream Kit's on a computer, with its chapters at the left" do
+    page.current_window.resize_to(1440, 960)
+    visit root_path
+
+    tour, kit, chapter = page.evaluate_script(<<~JS)
+      ["video[data-home-film=tour]", ".hc-film-kit video", "[data-chapter]"].map((name) => {
+        const box = document.querySelector(name).getBoundingClientRect(); return [box.left, box.right, box.height].map(Math.round) })
+    JS
+    assert_equal kit, tour
+    assert_operator chapter[1], :<, tour[0]
+  end
+
+  test "in full screen the whole film shows on a screen wider than the film" do
+    use_phone_viewport(width: 844, height: 390)
+    visit root_path
+    page.execute_script("document.querySelector('[data-home-section=tour]').scrollIntoView({ block: 'center' })")
+    find(".hc-full").click
+    assert_eventually do
+      page.evaluate_script(<<~JS)
+        (() => { const film = document.querySelector("video[data-home-film=tour]").getBoundingClientRect()
+                 return document.fullscreenElement !== null && film.height <= innerHeight + 1 })()
+      JS
+    end
+  end
+
+  test "the tour film fills the screen and closes again" do
+    visit root_path
+    page.execute_script("document.querySelector('[data-home-section=tour]').scrollIntoView({ block: 'center' })")
+
+    assert_selector ".hc-full", exact_text: "Full screen"
+    find(".hc-full").click
+    assert_eventually { page.evaluate_script("document.fullscreenElement?.matches('.hc-film-tour') === true") }
+    assert_selector ".hc-full", exact_text: "Close"
+    find(".hc-full").click
+    assert_eventually { page.evaluate_script("document.fullscreenElement === null") }
+    assert_selector ".hc-full", exact_text: "Full screen"
+  end
+
+  # A film that waits for a tap has the player's own controls, with their own full screen.
+  test "a film with the player's controls has no full screen button over it" do
+    visit root_path
+    assert_button "Full screen"
+    page.execute_script("document.querySelector('video[data-home-film=tour]').controls = true")
+    assert_no_button "Full screen"
   end
 
   test "the signed-in notice beside the account menu leaves on its own" do
@@ -87,6 +156,19 @@ class LandingTest < ApplicationSystemTestCase
 
     assert_selector "#notices [data-flash=notice][data-controller=flash][data-flash-after-value='4000']"
     assert_no_selector "[data-flash=notice]", wait: 7
+  end
+
+  test "the pairings have no box of their own nor inside, on a phone and on a computer" do
+    [[390, 844], [1280, 900]].each do |width, height|
+      use_phone_viewport(width: width, height: height)
+      visit root_path
+      looks = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("[data-home-section=pairings], [data-home-section=pairings] :is(div, p, ol, li)")]
+          .map((part) => { const own = getComputedStyle(part); return [own.backgroundColor, own.backgroundImage, own.boxShadow] })
+      JS
+      assert_equal [["rgba(0, 0, 0, 0)", "none", "none"]], looks.uniq
+      assert_equal width, page.evaluate_script("document.documentElement.scrollWidth")
+    end
   end
 
   private
@@ -100,23 +182,5 @@ class LandingTest < ApplicationSystemTestCase
     deadline = Time.current + seconds
     sleep 0.1 until yield || Time.current > deadline
     assert yield, "never became true"
-  end
-
-  # This part had not taken the glass look; one glass card, its rules and figures in lines, no boxes.
-  test "the pairings section is one glass card with no boxes inside, on a phone and on a computer" do
-    [[390, 844], [1280, 900]].each do |width, height|
-      use_phone_viewport(width: width, height: height)
-      visit root_path
-      card, blur, inner = page.evaluate_script(<<~JS)
-        (() => { const box = document.querySelector("[data-home-section=pairings] .hc-pair-box"), style = getComputedStyle(box);
-                 return [style.backgroundColor, style.backdropFilter,
-                         [...box.querySelectorAll("[data-rule], .hc-figs")].map((part) => {
-                           const own = getComputedStyle(part); return [own.backgroundColor, own.backgroundImage, own.boxShadow] })] })()
-      JS
-      assert_equal "rgba(30, 34, 39, 0.82)", card
-      assert_equal "blur(10px)", blur
-      assert_equal [["rgba(0, 0, 0, 0)", "none", "none"]], inner.uniq
-      assert_equal width, page.evaluate_script("document.documentElement.scrollWidth")
-    end
   end
 end

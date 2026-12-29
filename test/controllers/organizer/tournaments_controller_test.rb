@@ -582,7 +582,8 @@ module Organizer
       assert_select "[data-overview-export] li", 5
       assert_select "[data-overview-export] a[href=?]", export_pairings_organizer_tournament_path(tournament), 0
       sheet = export_sheet_organizer_tournament_path(tournament)
-      assert_select "[data-overview-export] a[href=?][target=_blank]", sheet, text: /Open/
+      assert_select "[data-overview-export] a[href=?][target=_blank]", sheet,
+                    text: /\A\s*Results sheet for manual entry\s*Open\s*\z/
 
       round.update!(published: true)
       get organizer_tournament_path(tournament)

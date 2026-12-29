@@ -36,7 +36,10 @@ class RosterRowMenuTest < ApplicationSystemTestCase
     assert_menu_in_sight(row)
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 390
     row.find("[data-row-act=check_in]").click
+    word = find("##{row[:id]} [data-row-phone] .desk-word", exact_text: "Checked in")
+    assert_equal "rgba(155, 216, 179, 1)", word.style("color")["color"]
     assert_no_selector "##{row[:id]}", text: "Not checked in"
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 390
   end
 
   private

@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 module Organizer
-  # /organizer/about: the organizer's public card (name, logo, banner, description, location, links) shown on
-  # /o/:handle, the organizers list and "organized by"; each blank one falls back to the person's. Also whether
-  # the organizer shows in the organizers list (`listed`, on unless they untick it).
+  # Organizer profile, one page per subject (?section=): the organizer's public card (name, logo, banner, description,
+  # location, links) shown on /o/:handle, the organizers list and "organized by", each blank one the person's own, and
+  # whether the organizer shows in the organizers list (`listed`, on unless they switch it off).
   class AboutController < OrganizerController
     require_organizer
     layout "application"
+
+    SECTIONS = %w[profile links visibility].freeze
+    helper_method :about_section, :about_section_param
 
     def edit
       @organizer = current_organizer
@@ -18,13 +21,18 @@ module Organizer
       @organizer.assign_attributes(about_params)
 
       if save_about
-        redirect_to edit_organizer_about_path, notice: t("organizer.about.saved")
+        redirect_to edit_organizer_about_path(section: about_section_param), notice: t("organizer.about.saved")
       else
         render :edit, status: :unprocessable_content
       end
     end
 
     private
+
+    def about_section = SECTIONS.find { |section| section == params[:section] } || SECTIONS.first
+
+    # The first page's address has no section in it.
+    def about_section_param = (about_section unless about_section == SECTIONS.first)
 
     # Active Storage reads each new image back once it is attached: a new logo and a new banner are two reads, the
     # work of the upload, not an N+1.

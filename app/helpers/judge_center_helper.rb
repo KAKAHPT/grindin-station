@@ -27,6 +27,21 @@ module JudgeCenterHelper
     public_send(:"organizer_#{judge_scope(event)}_infraction_document_path", event)
   end
 
+  # The players of these infractions by the names the event shows (an infraction keeps the player, not the entry).
+  def infraction_names(event, infractions)
+    entries = event.event_participants.where(player_id: infractions.map(&:player_id)).includes(player: :user)
+    infractions.to_h { |infraction| [infraction.player_id, infraction.player.name] }
+      .merge(entries.to_h { |participant| [participant.player_id, participant.name] })
+  end
+
+  # What a call was about, how long the judge took and the extra time given.
+  def judge_call_facts(log, call)
+    took = log.took(call)
+    given = t("organizer.judge_calls.time_given", time: doc_t("minutes", count: call.time_given)) if call.time_given
+    [*doc_reason(log, call).presence, (t("organizer.judge_calls.call_took", time: doc_minutes(took)) if took), given]
+      .compact
+  end
+
   def new_deck_check_path_for(event, **)
     public_send(:"new_organizer_#{judge_scope(event)}_deck_check_path", event, **)
   end

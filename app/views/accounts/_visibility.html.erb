@@ -15,5 +15,5 @@
       <%= f.select :feed_scope, User::FEED_SCOPES.map { |v| [t("accounts.show.feed_scope.#{v}"), v] }, {}, class: "field-input" %>
     </div>
   <% end %>
-  <%= render "accounts/save", user: user, text: t("accounts.show.save_visibility") %>
+  <%= render "accounts/save", record: user, text: t("accounts.show.save_visibility") %>
 <% end %>

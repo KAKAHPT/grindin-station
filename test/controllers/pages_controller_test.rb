@@ -104,7 +104,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path
 
     assert_select "[data-home-section=events] p, [data-home-section=tour] .hc-eyebrow", count: 0
-    assert_select "[data-home-section=tour] h2", text: "How it works"
+    assert_select "[data-home-section=tour] h2", text: "Take a tour"
     assert_select "[data-chapter=site] .hc-ch-text", text: "Events, organizers, circuits, Road to Euro."
     assert_select "[data-rule='3'] span:last-child", text: "Seat 1 goes to whoever has had it least."
 
@@ -157,6 +157,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     get root_path(locale: "pt")
 
     assert_select "h1", text: "Ninguém ficano lugar 4 o dia todo."
+    assert_select "[data-home-section=tour] h2", text: "Visita guiada"
     assert_select "[data-home-section=events] h2", text: "Eventos"
   end
 
@@ -178,18 +179,29 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=pairings] a[data-tests][href=?]", fairness_path, text: "See our tests"
   end
 
-  # The rules as four cards, then the two figures as bars.
-  test "the pairings show the four rules as cards and the two figures as bars sized by the report" do
-    six = JSON.parse(Rails.root.join("config/seat_fairness.json").read).dig("rounds", "6")
-
+  test "the pairings show the four rules as plain lines, with no numbers, beside the two figures" do
     get root_path
 
-    assert_select "[data-home-section=pairings] .hc-rules [data-rule]", 4
-    assert_select "[data-figure=fair] i[style=?]", "width: #{six['fair']['fair_rate']}%"
-    assert_select "[data-figure=random] i[style=?]", "width: #{six['random']['fair_rate']}%"
+    assert_select "[data-home-section=pairings] .hc-rules [data-rule]" do |rules|
+      titles = rules.map { |rule| rule.at_css("b").text }
+      assert_equal ["Points first", "No rematches", "Seats by history", "Ties from the seed"], titles
+      assert_no_match(/\b0[1-4]\b/, rules.map(&:text).join(" "))
+    end
+    assert_select "[data-home-section=pairings] [data-figure]", 2
+    assert_select "[data-home-section=pairings]", { text: /How Grindin fixes it/, count: 0 }
   end
 
-  # The tour film across, its chapters under it, each bar filling as it plays.
+  # Drawn hidden: film_full_controller shows it where the browser can fill the screen.
+  test "the tour film has a full screen button of its own, hidden until the script says it works" do
+    get root_path
+
+    assert_select "figure[data-controller=film-full] button[data-film-full-target=button][hidden]", 1 do
+      assert_select "span", text: "Full screen"
+      assert_select "span", text: "Close"
+    end
+  end
+
+  # Each chapter's bar fills as the film plays.
   test "every tour chapter has a progress bar and its end" do
     get root_path
 
