@@ -154,6 +154,11 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     find("[data-change-banner]").click
     assert page.evaluate_script("window.asked"), "opens the file picker"
     choose(file_fixture("cover1.jpg"))
+    assert_selector "#banner_adjust img[data-banner-adjust-target=image][src^='blob:']"
+    assert page.evaluate_async_script(<<~JS), "the new picture is on show"
+      const image = document.querySelector("#banner_adjust [data-banner-adjust-target=image]");
+      image.decode().then(() => setTimeout(() => arguments[0](true)));
+    JS
     zoom_to(1.4)
     save
     assert_selector "#notices", text: "Banner saved."
