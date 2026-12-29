@@ -119,7 +119,8 @@ module Organizer
 
     def open_call_for(pod)
       call = JudgeCalls::Open.call(event: pod.event, pod: pod, except: [current_user.id],
-                                   detail: { kind: "opened_by", name: current_user.name })
+                                   detail: { kind: "opened_by", name: current_user.name,
+                                             user_id: current_user.id })
       call.assign!(to: judge_to_assign) if params[:user_id].present?
     end
 

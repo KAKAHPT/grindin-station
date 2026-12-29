@@ -1,0 +1,21 @@
+<%# One list of the document. Locals: name (the section), title, columns, rows (arrays of cells), row (the name each line
+    goes by), wide (the column whose text may take more lines), none (what to say with nothing in it). %>
+<section class="doc-section" data-doc-section="<%= name %>">
+  <h2><%= title %></h2>
+  <% if rows.any? %>
+    <table>
+      <thead>
+        <tr><% columns.each do |column| %><th scope="col"><%= doc_t("columns.#{column}") %></th><% end %></tr>
+      </thead>
+      <tbody>
+        <% rows.each do |cells| %>
+          <%= tag.tr(data: { "doc-#{row}" => true }) do %>
+            <% cells.zip(columns) do |cell, column| %><%= tag.td(cell, class: doc_cell_class(column, wide)) %><% end %>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p data-doc-none="<%= name %>"><%= none %></p>
+  <% end %>
+</section>

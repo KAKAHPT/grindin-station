@@ -4,6 +4,8 @@ module Accounts
   # Account deletion: strips the user's personal data but keeps the row, so its player, event
   # participations and results stay intact (and keep their key) under the name "Removed player".
   class Anonymize
+    REMOVED = "Removed player"
+
     def self.call(user:) # rubocop:disable Metrics/MethodLength
       User.transaction do
         forget_links(user)
@@ -12,6 +14,7 @@ module Accounts
         end_organizer_extras(user.event_organizer) if user.event_organizer
         purge_images(user)
         leave_teams(user)
+        unname_opened_calls(user)
         user.update!(removed_attributes)
         # A fresh key, so nothing links the removed player to its old identity.
         user.player&.update!(wizards_email: nil, key: "removed-#{SecureRandom.hex(12)}")
@@ -44,6 +47,20 @@ module Accounts
     end
     private_class_method :leave_teams
 
+    # A judge call the staff opened keeps who did it by name (calls from before 29 December 2026 without the account).
+    def self.unname_opened_calls(user)
+      theirs = [opened_calls(user_id: user.id),
+                opened_calls(name: user.name).where(event_id: Event.staffed_by(user).select(:id))]
+      theirs.flat_map(&:to_a).uniq.each do |call|
+        call.details.each { |detail| detail["name"] = REMOVED if detail["kind"] == "opened_by" }
+        call.save!(touch: false, validate: false)
+      end
+    end
+
+    def self.opened_calls(who) = JudgeCall.where("details @> ?", [{ kind: "opened_by", **who }].to_json)
+    private_class_method :opened_calls
+    private_class_method :unname_opened_calls
+
     def self.purge_images(user)
       user.avatar.purge_later if user.avatar.attached?
       user.banner.purge_later if user.banner.attached?
@@ -51,7 +68,7 @@ module Accounts
     private_class_method :purge_images
 
     def self.removed_attributes
-      { name: "Removed player", email_address: "deleted-#{SecureRandom.uuid}@removed.invalid",
+      { name: REMOVED, email_address: "deleted-#{SecureRandom.uuid}@removed.invalid",
         password: SecureRandom.base58(32), password_set: false, admin: false, handle: nil, bio: nil, country: nil,
         unconfirmed_email: nil, banner_position: nil,
         team: nil, anonymized_at: Time.current, **removed_judge_attributes }

@@ -444,6 +444,7 @@ Rails.application.routes.draw do
       # Judge Center tools (2026-12-12): notes, the player and table sheets, deck checks, messages to the staff.
       resources :judge_notes, only: :create
       resources :judge_sheets, only: :show
+      resource :infraction_document, only: :show
       resources :table_sheets, only: :show
       resources :deck_checks, only: %i[new create]
       resources :staff_messages, only: :create
@@ -523,6 +524,7 @@ Rails.application.routes.draw do
         # Judge Center tools (2026-12-12): notes, the player and table sheets, deck checks, messages to the staff.
         resources :judge_notes, only: :create
         resources :judge_sheets, only: :show
+        resource :infraction_document, only: :show
         resources :table_sheets, only: :show
         resources :deck_checks, only: %i[new create]
         resources :staff_messages, only: :create

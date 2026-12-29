@@ -123,6 +123,7 @@
   <%# Only events finished before Moxfield decks follow this switch; later ones follow each player's choice. %>
   <% if tournament.decklist_rule == "organizer" %><%= f.check_box_with_label :show_decklists %><% end %>
   <%= f.check_box_with_label :judge_center_enabled %>
+  <%= f.check_box_with_label :show_penalty_history, help: t("organizer.penalty_history.setting_help"), label: { text: t("organizer.penalty_history.setting") } %>
   <%= f.check_box_with_label :live_counter_enabled, help: t("live_counter.setting_help"), label: { text: t("live_counter.setting") } %>
 
   <% if Features.on?(:road) && !(tournament.persisted? && tournament.one_v_one?) %>

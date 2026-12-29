@@ -387,6 +387,7 @@ module Organizer
           live_counter_enabled
           pods_of_three
           judge_center_enabled
+          show_penalty_history
           registration_mode
           online
           discord_invite_url

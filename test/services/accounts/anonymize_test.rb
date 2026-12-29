@@ -98,6 +98,22 @@ module Accounts
       assert_equal rank_score, EventParticipant.find(@participant.id).rank_score
     end
 
+    test "the judge calls they opened no longer name them, old ones included" do
+      event = @participant.event
+      EventStaff.create!(event: event, user: users(:organizer_user), role: "judge")
+      user = users(:organizer_user)
+      calls =
+        [{ kind: "opened_by", name: user.name, user_id: user.id }, { kind: "opened_by", name: user.name },
+         { kind: "opened_by", name: "Somebody Else" }].map do |detail|
+          JudgeCall.create!(event: event, details: [detail])
+        end
+
+      Anonymize.call(user: user)
+
+      assert_equal(["Removed player", "Removed player", "Somebody Else"],
+                   calls.map { |call| call.reload.details.first["name"] })
+    end
+
     test "a rename after anonymising keeps the key" do
       Anonymize.call(user: @user)
       key = @user.player.reload.key

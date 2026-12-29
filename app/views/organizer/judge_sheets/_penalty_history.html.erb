@@ -1,0 +1,32 @@
+<%# The player's penalties in other events, while the event's organizer has it on in Settings: what, where and when,
+    never what was written nor by whom. Off, it says the same whether there is anything or not. Not for who the
+    staff put in by name, nor in a draft: they never came to this event themselves. Locals: event, participant. %>
+<% organizer = staff_role(event) == "organizer" %>
+<% if event.show_penalty_history && (participant.added_by_organizer? || event.hidden_from_public?) %>
+  <p class="text-[13px] text-ink/75" data-penalty-history="not_theirs"><%= t("organizer.penalty_history.not_theirs") %></p>
+<% elsif event.show_penalty_history %>
+  <% past = Infraction.elsewhere(event, participant.player).to_a %>
+  <section class="grid gap-1.5" data-penalty-history="on">
+    <h3 class="text-[14px] font-semibold text-white"><%= t("organizer.penalty_history.title") %></h3>
+    <% if past.any? %>
+      <ul class="card divide-y divide-line/60">
+        <% past.each do |infraction| %>
+          <li class="px-3 py-2.5 text-[13px]" data-past-penalty>
+            <p><span class="font-semibold text-warn"><%= infraction_word(:penalties, infraction.penalty) %></span> · <span class="text-ink"><%= infraction_word(:categories, infraction.category) %></span></p>
+            <p class="mt-1 text-[12px] text-ink/75"><%= infraction.event.name %> · <%= l(infraction.created_at.in_time_zone(infraction.event.local_zone).to_date, format: "%-d %b %Y") %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-[13px] text-ink"><%= t("organizer.penalty_history.none") %></p>
+    <% end %>
+  </section>
+<% else %>
+  <p class="text-[13px] text-ink/75" data-penalty-history="off">
+    <%= t(organizer ? "organizer.penalty_history.hidden_organizer" : "organizer.penalty_history.hidden") %>
+    <% if organizer %>
+      <%= link_to t("organizer.penalty_history.turn_on"), event.is_a?(League) ? organizer_league_path(event, tab: "edit") : edit_organizer_tournament_path(event),
+                  class: "font-semibold text-white underline", data: { turbo_frame: "_top" } %>
+    <% end %>
+  </p>
+<% end %>

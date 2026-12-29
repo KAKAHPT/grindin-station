@@ -49,6 +49,15 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
     priority_skip: 4
   }, default: :warning
 
+  # What a player got in the other events (events.show_penalty_history), latest first. One taken off the site
+  # counts nowhere, and a removed account's are gathered for nobody.
+  scope :elsewhere, lambda { |event, player|
+    next none if player.user&.anonymized?
+
+    where(player: player, event_id: Event.shown.visible_of_both.where.not(id: event.id).select(:id))
+      .includes(:event).order(created_at: :desc, id: :desc)
+  }
+
   before_validation :sit_at_the_table, on: :create, if: -> { pod.nil? && costs_the_match? }
   validate :must_match_kind_with_category
   validate :must_have_event_or_pod

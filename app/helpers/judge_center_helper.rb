@@ -23,6 +23,10 @@ module JudgeCenterHelper
   def judge_sheet_path_for(event, participant, **) = judge_tool_path(:judge_sheet, event, participant, **)
   def table_sheet_path_for(event, pod, **) = judge_tool_path(:table_sheet, event, pod, **)
 
+  def infraction_document_path_for(event)
+    public_send(:"organizer_#{judge_scope(event)}_infraction_document_path", event)
+  end
+
   def new_deck_check_path_for(event, **)
     public_send(:"new_organizer_#{judge_scope(event)}_deck_check_path", event, **)
   end

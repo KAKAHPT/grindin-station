@@ -59,6 +59,7 @@
     <% else %>
       <p class="text-[13px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.penalties.none") %></p>
     <% end %>
+    <%= render "organizer/judge_sheets/penalty_history", event: @event, participant: @participant %>
   <% end %>
 </div>
 <% content_for :footer do %>

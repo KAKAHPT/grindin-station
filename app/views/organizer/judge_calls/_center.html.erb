@@ -31,7 +31,7 @@
   <div class="relative gap-4 max-lg:contents lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
   <div class="grid gap-4 min-w-0 max-lg:contents">
     <%# The buttons together at the left, the search at the right end of the same line on wide screens (2026-12-24). %>
-    <div class="flex flex-wrap gap-2 max-lg:-order-1" data-judge-message>
+    <div class="flex flex-wrap gap-2 max-lg:-order-1 <%= "xl:max-w-[calc(100%-21rem)]" if event.finished? %>" data-judge-message>
       <%# A table that called without pressing the button: a judge opens the call here. %>
       <% if on && pods.any? %>
         <details class="relative" data-judge-add-call>
@@ -52,6 +52,12 @@
       <% end %>
       <%= render "organizer/event_messages/composer", event: event, staff: true %>
       <%= render "organizer/event_messages/composer", event: event %>
+      <%# Once it is over: everything recorded here, to print or keep. %>
+      <% if event.finished? %>
+        <%= link_to infraction_document_path_for(event), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm), data: { infraction_document: true } do %>
+          <%= icon("download-simple") %><%= t("organizer.infraction_document.export") %>
+        <% end %>
+      <% end %>
     </div>
     <% unless on %>
       <p class="card flex flex-wrap items-center gap-3 px-4 py-3 text-[13px] text-muted" data-judge-center-off>

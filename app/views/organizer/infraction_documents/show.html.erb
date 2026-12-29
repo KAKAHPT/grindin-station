@@ -1,0 +1,65 @@
+<%# The infraction document: black on white, to print or keep. A phone shows the whole sheet, as it does a PDF. %>
+<% content_for :title, doc_t("title") %>
+<% content_for :viewport, "width=1000" %>
+<% content_for :head do %><%= tag.script(src: asset_path("print_page.js"), type: "module") %><% end %>
+<article class="doc">
+  <button type="button" class="doc-print" data-print-page><%= doc_t("print") %></button>
+  <header>
+    <h1><%= @event.name %></h1>
+    <p><%= doc_t("title") %></p>
+    <p class="doc-quiet"><%= [play_info_line(@event, @event.players_count), doc_structure(@event)].compact_blank.join(" · ") %></p>
+    <% if doc_judges(@document).present? %><p class="doc-quiet"><%= doc_judges(@document) %></p><% end %>
+  </header>
+
+  <ul class="doc-figures">
+    <% doc_figures(@document).each do |key, figure, words| %>
+      <li data-doc-figure="<%= key %>"><b><%= figure %></b> <%= words %></li>
+    <% end %>
+  </ul>
+
+  <%= render "table", name: "infractions", title: doc_t("infractions"), row: "infraction", none: doc_t("no_infractions"),
+                      columns: %i[time round table player infraction penalty judge what], wide: %i[infraction what],
+                      rows: @document.infractions.map { |infraction|
+                        [doc_time(@document, infraction.created_at), *doc_place(@document, infraction), infraction.player.name, doc_infraction(infraction),
+                         infraction_word(:penalties, infraction.penalty), infraction.given_by&.display_name, infraction.description]
+                      } %>
+
+  <% stopwatch = @document.stopwatch? %>
+  <%= render "table", name: "calls", title: doc_t("calls"), row: "call", none: doc_t("no_calls"),
+                      columns: [:called, :round, :table, :called_by, :reason, :judge, :waited, :took, *(:measured if stopwatch), :extra], wide: %i[reason],
+                      rows: @document.calls.map { |call|
+                        [doc_time(@document, call.created_at), *doc_place(@document, call), doc_caller(@document, call), doc_reason(@document, call), doc_call_judge(call),
+                         (doc_minutes(@document.waited(call)) unless @document.opened_by(call)), doc_minutes(@document.took(call)),
+                         *(doc_minutes(@document.measured(call)) if stopwatch),
+                         ("+#{doc_t('minutes', count: call.time_given)}" if call.time_given)]
+                      } %>
+
+  <% if @document.rounds.any? %>
+    <%= render "table", name: "rounds", title: doc_t("rounds"), row: "round", none: nil,
+                        columns: %i[round started ended length extra_tables], wide: %i[extra_tables],
+                        rows: @document.rounds.map { |round|
+                          from = @document.started_at(round)
+                          [doc_round(round), doc_time(@document, from), doc_time(@document, round.finished_at), doc_length(from, round.finished_at), doc_extra(@document, round)]
+                        } %>
+  <% end %>
+
+  <% if @document.checks.any? %>
+    <%= render "table", name: "checks", title: doc_t("checks"), row: "check", none: nil,
+                        columns: %i[time round table player result judge took note], wide: %i[note],
+                        rows: @document.checks.map { |check|
+                          [doc_time(@document, check.created_at), *doc_place(@document, check), check.event_participant.real_name,
+                           t("organizer.judge_tools.checks.#{check.outcome}"), check.user&.display_name,
+                           doc_minutes((check.created_at - check.started_at if check.started_at)), check.body]
+                        } %>
+  <% end %>
+
+  <% if @document.notes.any? %>
+    <%= render "table", name: "notes", title: doc_t("notes"), row: "note", none: nil,
+                        columns: %i[time round table about judge note], wide: %i[note],
+                        rows: @document.notes.map { |note|
+                          [doc_time(@document, note.created_at), *doc_place(@document, note), doc_subject(@document, note), note.user&.display_name, note.body]
+                        } %>
+  <% end %>
+
+  <footer class="doc-quiet"><%= doc_t("footer", at: l(Time.current, format: "%-d %b %Y, %H:%M")) %></footer>
+</article>
