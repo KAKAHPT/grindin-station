@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -640,6 +640,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
     t.boolean "no_internet_held", default: false, null: false
     t.boolean "hidden_by_admin", default: false, null: false
     t.boolean "show_penalty_history", default: false, null: false
+    t.uuid "circuit_told_id"
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"
@@ -1038,6 +1039,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
     t.index ["event_id"], name: "index_rounds_on_event_id"
   end
 
+  create_table "saved_circuits", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "circuit_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id"], name: "index_saved_circuits_on_circuit_id"
+    t.index ["user_id", "circuit_id"], name: "index_saved_circuits_on_user_id_and_circuit_id", unique: true
+  end
+
   create_table "saved_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.uuid "event_id", null: false
@@ -1387,6 +1397,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
   add_foreign_key "road_tickets", "users", column: "given_by_id", on_delete: :nullify
   add_foreign_key "rooms", "events"
   add_foreign_key "rounds", "events"
+  add_foreign_key "saved_circuits", "circuits"
+  add_foreign_key "saved_circuits", "users"
   add_foreign_key "saved_events", "events"
   add_foreign_key "saved_events", "users"
   add_foreign_key "seatings", "event_participants"

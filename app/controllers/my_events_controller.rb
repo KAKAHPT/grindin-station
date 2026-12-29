@@ -5,6 +5,7 @@
 # user runs or works as staff as an agenda by month, with the way into the organizer's side.
 class MyEventsController < ApplicationController
   include EventTickets
+  include MySaved
 
   LIMIT = 100
   FINISHED = Tournament.states.fetch("finished")
@@ -22,6 +23,7 @@ class MyEventsController < ApplicationController
     load_choices
     load_extras
     load_staffed
+    load_circuit_next
   end
 
   private
@@ -47,13 +49,16 @@ class MyEventsController < ApplicationController
     @saved_tab = params[:show] == "saved"
     @view = my_events_view
     @q = params[:q].to_s.squish
-    return if @q.blank?
-
-    @upcoming, @past, @saved = [@upcoming, @past, @saved].map { |list| list.select { |event| name_matches?(event) } }
+    search if @q.present?
   end
 
-  def name_matches?(event)
-    I18n.transliterate(event.name).downcase.include?(I18n.transliterate(@q).downcase)
+  def search
+    @upcoming, @past, @saved, @saved_circuits =
+      [@upcoming, @past, @saved, @saved_circuits].map { |list| list.select { |item| name_matches?(item) } }
+  end
+
+  def name_matches?(item)
+    I18n.transliterate(item.name).downcase.include?(I18n.transliterate(@q).downcase)
   end
 
   # Like /events' Grid · List, but its own cookie and rows by default.
@@ -119,27 +124,6 @@ class MyEventsController < ApplicationController
       entries[participant.event_id] = participant
     end
   end
-
-  # How many events still to play the viewer is registered for, the Saved tab and the players counted on every event
-  # of the page.
-  # Also the events whose check-in is open and not done yet, soonest first, whatever the tab or the search: the
-  # prompt at the top of the page (2026-12-13).
-  def load_saved(events)
-    @registered = (@running + @upcoming).count { |event| @participants[event.id]&.enrolled? }
-    @saved = saved_events
-    @enrolled = enrolled_counts(events + @saved)
-    @check_ins = events.select { |event| @participants[event.id]&.check_in_waiting?(event) }.sort_by(&:start_time)
-  end
-
-  # The visible events the player saved and is not playing in (a dropped entry counts as not playing), not over,
-  # soonest first.
-  def saved_events
-    scope = visible_events.where(id: current_user.saved_events.select(:event_id)).where.not(id: playing_in)
-    ticket_preload(scope.not_over).order(:start_time)
-      .limit(LIMIT).to_a
-  end
-
-  def playing_in = @participants.select { |_, participant| participant.playing? }.keys
 
   def my_events
     ticket_preload(visible_events.for_player(current_user.player)).order(start_time: :desc).limit(LIMIT).to_a

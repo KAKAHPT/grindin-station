@@ -83,6 +83,13 @@ module MyEventsHelper
     end
   end
 
+  # A saved circuit's second line: "Next: Porto, Sat 30 Jan" (the event's name when it has no town), or its organizer.
+  def my_circuit_line(circuit, event)
+    return circuit.event_organizer.name unless event
+
+    t("my_events.circuit_next", event: "#{my_city(event) || event.name}, #{event_date(event, '%a %-d %b')}")
+  end
+
   def my_cover_style(event, size: 320) = "background-image: url('#{ticket_banner(event, size: size)}')"
 
   private

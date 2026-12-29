@@ -1,25 +1,46 @@
-<%# How points are given: a column per tier (its name in the tier's colour, the field it covers) and a row per place.
+<%# How points are given: a column per tier (its name in the tier's colour, the field it covers) and a row per place. More
+    than three tiers do not fit side by side: then a row per tier and a column per place, so none is ever cut.
     A circuit with the same points for every event has one column and no sizes. Locals: tiers (circuit_tiers). %>
+<% places = CircuitsHelper::CHART_PLACES %>
 <div class="cxn-pts" data-circuit-tiers>
   <p class="cx-cap" id="circuit-tiers-title"><%= t("lists.circuits.rules.title") %></p>
   <div class="cx-tiers">
-    <table aria-labelledby="circuit-tiers-title">
-      <thead>
-        <tr>
-          <td><%= t("lists.circuits.rules.players") if tiers.first[:size] %></td>
-          <% tiers.each do |tier| %>
-            <th scope="col"><b data-tone="<%= tier[:tone] %>"><%= tier[:name] %></b><% if tier[:size] %> <small><%= tier[:size] %></small><% end %></th>
-          <% end %>
-        </tr>
-      </thead>
-      <tbody>
-        <% CircuitsHelper::CHART_PLACES.each do |place| %>
+    <% if tiers.size > 3 %>
+      <table class="cx-tiers-rows" aria-labelledby="circuit-tiers-title">
+        <thead>
           <tr>
-            <th scope="row"><%= t("organizer.circuits.points.#{place}") %></th>
-            <% tiers.each do |tier| %><td><%= tier[place] %></td><% end %>
+            <td><%= t("lists.circuits.rules.players") %></td>
+            <% places.each do |place| %><th scope="col"><%= t("organizer.circuits.points.#{place}") %></th><% end %>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <% tiers.each do |tier| %>
+            <tr>
+              <th scope="row"><b data-tone="<%= tier[:tone] %>"><%= tier[:name] %></b> <small><%= tier[:size] %></small></th>
+              <% places.each do |place| %><td><%= tier[place] %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <table aria-labelledby="circuit-tiers-title">
+        <thead>
+          <tr>
+            <td><%= t("lists.circuits.rules.players") if tiers.first[:size] %></td>
+            <% tiers.each do |tier| %>
+              <th scope="col"><b data-tone="<%= tier[:tone] %>"><%= tier[:name] %></b><% if tier[:size] %> <small><%= tier[:size] %></small><% end %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% places.each do |place| %>
+            <tr>
+              <th scope="row"><%= t("organizer.circuits.points.#{place}") %></th>
+              <% tiers.each do |tier| %><td><%= tier[place] %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
   </div>
 </div>

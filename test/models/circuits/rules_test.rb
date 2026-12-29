@@ -74,6 +74,16 @@ module Circuits
       assert_predicate circuit.errors[:points_rules], :any?
     end
 
+    test "a circuit takes five tiers at most, and one that had more still saves the rest of its form" do
+      tiers = ->(count) { Array.new(count) { |n| Rules::DEFAULT["tiers"].first.merge("min_players" => (n * 10) + 1) } }
+      circuit = Circuit.create!(name: "Tiers", event_organizer: event_organizers(:standard_organizer))
+      assert circuit.update(points_rules: Rules::DEFAULT.merge("tiers" => tiers.call(5)))
+      assert_not circuit.update(points_rules: Rules::DEFAULT.merge("tiers" => tiers.call(6)))
+      assert_equal ["tiers.too_many"], circuit.errors[:points_rules]
+      circuit.update_column(:points_rules, Rules::DEFAULT.merge("tiers" => tiers.call(6))) # rubocop:disable Rails/SkipsModelValidations
+      assert circuit.reload.update(name: "Another name")
+    end
+
     test "points and sizes have a ceiling, so a typo can never overflow the standings" do
       big = Rules::DEFAULT.deep_dup
       big["tiers"][0]["first"] = 100_000_001

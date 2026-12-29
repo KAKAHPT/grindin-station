@@ -31,9 +31,11 @@ module Accounts
     end
     private_class_method :end_organizer_extras
 
-    # Sign-in identities go, and cedhpt.com loses its key to the removed player's results.
+    # Sign-in identities and what they saved go, and cedhpt.com loses its key to the removed player's results.
     def self.forget_links(user)
       user.identities.destroy_all
+      user.saved_events.delete_all
+      user.saved_circuits.delete_all
       CedhptLink.where(user: user).delete_all
     end
     private_class_method :forget_links

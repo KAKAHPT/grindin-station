@@ -9,7 +9,7 @@
 <% base = "circuit[points_rules]" %>
 
 <section id="circuit-points" class="col-span-full co-sec" data-circuit-points data-section-nav-target="section">
-  <%= form_with url: points_organizer_circuit_path(circuit), method: :patch, class: "card co-points", data: { controller: "circuit-tiers", turbo_confirm: t("organizer.circuits.points.confirm_save") } do %>
+  <%= form_with url: points_organizer_circuit_path(circuit), method: :patch, class: "card co-points", data: { controller: "circuit-tiers", circuit_tiers_max_value: Circuits::Rules::MAX_TIERS, turbo_confirm: t("organizer.circuits.points.confirm_save") } do %>
     <div class="co-points-h">
       <h2><%= t("organizer.circuits.points.title") %></h2>
       <fieldset class="co-seg">
@@ -33,7 +33,7 @@
           <% tiers.each_with_index do |tier, index| %>
             <%= render "organizer/circuits/tier_card", tier: tier, base: base, fields: fields, tone: CircuitsHelper::TIER_TONES.fetch(index, "diamond") %>
           <% end %>
-          <button type="button" class="co-tier-add" data-action="circuit-tiers#add" data-circuit-tiers-target="adder"><%= t("organizer.circuits.points.add_tier") %></button>
+          <button type="button" class="co-tier-add" data-action="circuit-tiers#add" data-circuit-tiers-target="adder"<% if tiers.size >= Circuits::Rules::MAX_TIERS %> hidden<% end %>><%= t("organizer.circuits.points.add_tier") %></button>
         </div>
         <template data-circuit-tiers-target="template">
           <%= render "organizer/circuits/tier_card", tier: { "name" => "", "min_players" => "", "first" => "", "second_to_fourth" => "", "rest_of_cut" => "" }, base: base, fields: fields, tone: "new" %>

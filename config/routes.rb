@@ -245,6 +245,7 @@ Rails.application.routes.draw do
     get :cards, on: :member
   end
   resources :circuits, only: %i[index show], constraints: Features.constraint(:circuits) do
+    resource :save, only: %i[create destroy], controller: "saved_circuits"
     # The standings' side panel: one player's events and points in the circuit.
     get "players/:player_id", on: :member, action: :player, as: :player
     # The circuit's Metagame tab: the site Metagame page over the circuit's tournaments (module `metagame`).

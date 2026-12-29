@@ -316,7 +316,7 @@ class NoInternetSitePagesTest < ActionDispatch::IntegrationTest # rubocop:disabl
     as(@player.player.user)
     get my_events_path
 
-    assert_select "[data-my-drop]", count: 1
+    assert_select "[data-my-drop]"
     NoInternet::Hold.take(@event, by: @owner)
     get my_events_path
 

@@ -1,5 +1,5 @@
-<%# The circuit's banner with its name, and the glass Circuit | Metagame switch in its top right corner while the
-    Metagame module is on. Locals: circuit, view (:circuit | :metagame; on a computer the Metagame tab's banner is short). No
+<%# The circuit's banner with its name, and in its top right corner (under the name on a phone) Save and, while the
+    Metagame module is on, the glass Circuit | Metagame switch. Locals: circuit, view (:circuit | :metagame; on a computer the Metagame tab's banner is short). No
     dates of the next events in it (2026-12-27). %>
 <% banner = circuit.banner.attached? %>
 <%# Hero: the banner (the automatic one when the organizer set none) fading down into the page, the circuit's name at
@@ -18,6 +18,9 @@
         <%= circuit.name %>
       </h1>
     </div>
-    <%= render "circuits/view_switch", circuit: circuit, view: view if Features.on?(:metagame) %>
+    <div class="cx-acts">
+      <%= circuit_save_button(circuit) %>
+      <%= render "circuits/view_switch", circuit: circuit, view: view if Features.on?(:metagame) %>
+    </div>
   </div>
 </section>

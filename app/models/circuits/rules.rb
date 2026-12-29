@@ -10,6 +10,8 @@ module Circuits
     # Ceilings well under circuit_standings' decimal(10,2), so a typo is refused instead of overflowing a rebuild.
     MAX_POINTS = 100_000
     MAX_PLAYERS = 10_000
+    # Bronze to Diamond: more would not fit the circuit's page. Refused by the circuit when its points change.
+    MAX_TIERS = 5
 
     DEFAULT = {
       "mode" => "by_size",

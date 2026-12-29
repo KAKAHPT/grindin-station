@@ -33,6 +33,14 @@ module Follows
       end
     end
 
+    # Whoever organizes it, works on it, is or was registered, or was told already.
+    def knowing(event)
+      together = event.event_collaborations.live.joins(:event_organizer).pluck("event_organizers.user_id")
+      players = event.event_participants.joins(:player).pluck("players.user_id")
+      [event.event_organizer&.user_id, *together, *event.event_staff.pluck(:user_id), *players, *told(event)]
+        .compact.uniq
+    end
+
     private
 
     def open?(event) = event.open_to_everyone? && !event.hidden_from_public?
@@ -47,16 +55,8 @@ module Follows
       Notify.create_for(ids, kind: kind, subject: subject)
     end
 
-    # Whoever organizes it, works on it, is or was registered, or was told already.
-    def knowing(event)
-      together = event.event_collaborations.live.joins(:event_organizer).pluck("event_organizers.user_id")
-      players = event.event_participants.joins(:player).pluck("players.user_id")
-      [event.event_organizer&.user_id, *together, *event.event_staff.pluck(:user_id), *players, *told(event)]
-        .compact.uniq
-    end
-
     def told(event)
-      Notification.where(kind: KINDS, subject_type: %w[Event EventCollaboration],
+      Notification.where(kind: [*KINDS, Circuits::NewEvent::KIND], subject_type: %w[Event EventCollaboration],
                          subject_id: [event.id, *event.event_collaborations.ids]).pluck(:user_id)
     end
   end

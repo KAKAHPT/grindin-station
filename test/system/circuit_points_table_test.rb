@@ -20,6 +20,7 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
         fits: table.scrollWidth <= table.clientWidth + 1,
         capAbove: cap.bottom <= t.top + 0.5,
         clearOfEvents: clear(t, next) && clear(cap, next),
+        clearOfSave: clear(cap, box(".cx-acts")) && clear(t, box(".cx-acts")),
         clearOfPage: t.bottom <= under.top + 0.5,
         still: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       };
@@ -46,16 +47,20 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
     end
   end
 
-  test "with many tiers and long names the page does not get wider: the table slides in its own box" do
-    names = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "The Invitational Weekend"]
-    points = { "first" => 100_000, "second_to_fourth" => 50_000, "rest_of_cut" => 20_000 }
-    tiers = names.map.with_index { |name, n| points.merge("name" => name, "min_players" => (n * 20) + 1) }
-    @circuit.update!(points_rules: Circuits::Rules::DEFAULT.merge("tiers" => tiers))
-    [360, 1280].each do |width|
+  test "with four or five tiers, and long names, every tier is whole at every width" do
+    names = ["Bronze", "Silver", "Gold", "Platinum", "The Invitational Weekend"]
+    [4, 5].product([360, 390, 768, 1024, 1280, 1440], LOCALES).each do |count, width, locale|
+      tiers =
+        names.last(count).map.with_index do |name, n|
+          { "name" => name, "min_players" => (n * 20) + 1, "first" => 100_000, "second_to_fourth" => 50_000,
+            "rest_of_cut" => 20_000 }
+        end
+      @circuit.update!(points_rules: Circuits::Rules::DEFAULT.merge("tiers" => tiers))
       screen(width)
-      visit circuit_path(@circuit)
+      visit circuit_path(@circuit, locale: locale)
+      assert_selector "[data-circuit-tiers] tbody tr", count: count
       place = page.evaluate_script(PLACE)
-      assert place.except("fits").values.all?, "#{width} px: #{place}"
+      assert place.values.all?, "#{count} tiers, #{width} px, #{locale}: #{place.reject { |_, ok| ok }.keys}"
     end
   end
 

@@ -195,8 +195,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # The people who follow its organizer hear of it once, when it first opens to everyone (Follows::NewEvent).
   after_update_commit -> { Events::TellAddedJob.perform_later(self) },
                       if: -> { saved_change_to_state? && state_before_last_save == "draft" && !hidden_from_public? }
+  # So do the people who saved its circuit, once in each circuit (Circuits::NewEvent).
   after_save_commit -> { Follows::NewEventJob.perform_later(self) },
-                    if: -> { followers_told_at.nil? && open_to_everyone? }
+                    if: -> { (followers_told_at.nil? && open_to_everyone?) || Circuits::NewEvent.news?(self) }
 
   # read_attribute: a record loaded against a schema without the column (or a stale schema cache) would otherwise
   # fall through to Kernel#format and raise "too few arguments".

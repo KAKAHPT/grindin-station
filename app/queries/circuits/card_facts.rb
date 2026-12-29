@@ -14,6 +14,11 @@ module Circuits
     # { circuit id => Fact } for every circuit given.
     def self.for(circuits, events, today: Time.zone.today) = new(circuits, events, today).facts
 
+    # { circuit id => its next event still to play }, that alone.
+    def self.next_events(circuits, events, today: Time.zone.today)
+      circuits.any? ? new(circuits, events, today).next_events : {}
+    end
+
     def initialize(circuits, events, today)
       @circuits = circuits.to_a
       @ids = @circuits.map(&:id)
@@ -26,6 +31,14 @@ module Circuits
       lists = { periods: event_periods, leaders: first_of_standings, upcoming: next_events, tickets: road_tickets,
                 finals: final_facts }
       @circuits.to_h { |circuit| [circuit.id, fact(circuit, lists)] }
+    end
+
+    # The soonest event from today on that is not finished; one whose date is to be announced has no real date.
+    def next_events
+      @events.where(start_time: @today.beginning_of_day..).where(date_tba: false)
+        .where.not(state: Tournament.states.fetch("finished"))
+        .select("DISTINCT ON (events.circuit_id) events.*").order(:circuit_id, :start_time, :id)
+        .index_by(&:circuit_id)
     end
 
     private
@@ -53,14 +66,6 @@ module Circuits
         .select("DISTINCT ON (circuit_standings.circuit_id) circuit_standings.*")
         .order(:circuit_id).order(*CircuitStanding.ranked.order_values)
         .preload(player: :user).index_by(&:circuit_id)
-    end
-
-    # The soonest event from today on that is not finished; one whose date is to be announced has no real date.
-    def next_events
-      @events.where(start_time: @today.beginning_of_day..).where(date_tba: false)
-        .where.not(state: Tournament.states.fetch("finished"))
-        .select("DISTINCT ON (events.circuit_id) events.*").order(:circuit_id, :start_time, :id)
-        .index_by(&:circuit_id)
     end
 
     def fact(circuit, lists)

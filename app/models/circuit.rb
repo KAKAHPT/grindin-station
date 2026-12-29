@@ -18,6 +18,7 @@ class Circuit < ApplicationRecord
   has_many :leagues, dependent: :nullify
   has_many :circuit_standings, dependent: :destroy
   has_many :circuit_requests, dependent: :destroy
+  has_many :saved_circuits, dependent: :delete_all
   belongs_to :event_organizer
   # How the circuit ends (2026-12-17): the first of the standings is champion, or the top final_spots of the
   # standings are invited to a final tournament whose winner is champion. The final is linked, never a circuit event.
@@ -137,6 +138,9 @@ class Circuit < ApplicationRecord
 
   def points_rules_valid
     rules.errors.each { |error| errors.add(:points_rules, :invalid, message: error) }
+    return unless points_rules_changed? && rules.tiers.size > Circuits::Rules::MAX_TIERS
+
+    errors.add(:points_rules, :invalid, message: "tiers.too_many")
   end
 
   def banner_type_and_size

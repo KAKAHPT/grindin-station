@@ -2035,7 +2035,7 @@ es:
         confirm_save: "¿Recalcular todo el circuito con estas reglas?"
         reset: "Restablecer valores predeterminados"
         confirm_reset: "¿Volver a los valores predeterminados y recalcular el circuito?"
-        invalid: "Faltan números o no son válidos: números enteros, 0 o más, cada nivel con un número de jugadores distinto y el primero desde 1."
+        invalid: "Faltan números o no son válidos: números enteros, 0 o más, 5 niveles como máximo, cada uno con un número de jugadores distinto y el primero desde 1."
         saved: "Puntos guardados; la clasificación se recalculó."
         split_saved: "Split actualizado; la clasificación se recalculó."
         events_title: "Eventos terminados"
@@ -3083,6 +3083,7 @@ es:
       one: "jugador"
       other: "jugadores"
     decklist_missing: "Falta la decklist"
+    circuit_next: "Próximo: %{event}"
     share: "Compartir mis eventos"
     share_copied: "Copiado"
     kind:
@@ -3234,6 +3235,7 @@ es:
       one: " %{names} ya tenía ticket."
       other: " %{names} ya tenían ticket."
     staff_added_gone: "Te añadieron al staff de un evento y ya no formas parte de él."
+    saved_circuit_event_left: "Nuevo en un circuito que guardaste: %{event}."
     kinds:
       event_canceled: "%{event} se ha cancelado."
       event_closed: "Grindin Station cerró %{event}."
@@ -3263,6 +3265,7 @@ es:
       staff_message: "%{event} · %{name} al equipo: %{message}"
       saved_few_seats: "Quedan pocas plazas en %{event}."
       saved_date_announced: "%{event} ya tiene fecha."
+      saved_circuit_event: "Nuevo en %{circuit}: %{event}."
       followed_event: "%{host} abrió un evento nuevo: %{event}."
       followed_event_together: "%{org} organiza %{event} con %{host}."
       decklist_public: "Cuando %{event} termine, tu lista será pública. Puedes desactivarlo en tu cuenta.%{confirm}"
@@ -4096,7 +4099,7 @@ es:
     data_title: "Qué guardamos y por qué"
     data:
       account_title: "Tu cuenta"
-      account: "Tu nombre, e-mail y contraseña (guardada solo como hash de un solo sentido, nunca legible), tu handle y lo que decidas añadir: país, bio, equipo, avatar, banner, visibilidad del perfil y preferencia del feed. Sirve para gestionar tu cuenta. Base jurídica: el contrato que aceptas al crear la cuenta (art. 6.1.b del RGPD)."
+      account: "Tu nombre, e-mail y contraseña (guardada solo como hash de un solo sentido, nunca legible), tu handle y lo que decidas añadir: país, bio, equipo, avatar, banner, visibilidad del perfil y preferencia del feed; también los eventos y circuitos que guardas, que solo tú ves. Sirve para gestionar tu cuenta. Base jurídica: el contrato que aceptas al crear la cuenta (art. 6.1.b del RGPD)."
       oauth_title: "Entrar con Google o Discord"
       oauth_title_google: "Entrar con Google"
       oauth: "Solo si usas estos botones: el id de la cuenta en el proveedor y el e-mail y el nombre que nos envía. Nunca vemos tu contraseña allí. Misma finalidad y base jurídica que tu cuenta."

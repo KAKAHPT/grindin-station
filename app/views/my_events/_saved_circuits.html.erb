@@ -1,0 +1,18 @@
+<%# The circuits the viewer saved, the one with the soonest event first: the picture (without a banner, one card's art),
+    the name and the next event, or
+    whose circuit it is when none is coming. The name's link covers the line; Save is taken off on the circuit's page. %>
+<div class="sv" data-saved-circuits>
+  <% @saved_circuits.sort_by { |circuit| [@circuit_next[circuit.id]&.start_time || Time.zone.at(2**40), circuit.name.downcase] }.each do |circuit| %>
+    <%= tag.div class: "sv-c", data: { saved_circuit: circuit.id } do %>
+      <% banner = circuit.banner.attached? %>
+      <%= tag.span class: "sv-c-pic", "aria-hidden": true, style: ("background-image: url('#{url_for(circuit.banner.variant(:card))}')" if banner) do %>
+        <%= banner_arts(circuit).first unless banner %>
+      <% end %>
+      <div class="min-w-0">
+        <h3><%= link_to circuit.name, circuit_path(circuit, locale: params[:locale]) %></h3>
+        <p><%= my_circuit_line(circuit, @circuit_next[circuit.id]) %></p>
+      </div>
+      <%= icon("caret-right") %>
+    <% end %>
+  <% end %>
+</div>

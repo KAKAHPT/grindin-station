@@ -8907,13 +8907,13 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .table-share svg { width: 16px; height: 16px; }
 .table-share:hover { background: rgb(255 255 255 / 0.14); }
 
-/* A circuit's Metagame tab (2026-12-11): the glass Circuit | Metagame switch in the banner's top right corner
-   (under the name on a phone) and, on the tab itself, a short banner. */
-.cx-views { position: absolute; top: 20px; right: 20px; }
+/* A circuit's banner: Save and the glass Circuit | Metagame switch in its top right corner (under the name on a phone);
+   on the Metagame tab a short banner. */
+.cx-acts { position: absolute; top: 20px; right: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .cx-views a { padding: 7px 16px; font-size: 13px; }
 .cx-hero.cx-hero-short { min-height: 9.5rem; border-radius: 14px; }
 @media (max-width: 767.98px) {
-  .cx-views { position: static; justify-self: start; }
+  .cx-acts { position: static; justify-self: start; }
   /* Phones (2026-12-17): the Metagame tab's banner is the Circuit tab's, the same height and corners, so the
      picture is not zoomed in on one tab and nothing under it jumps when the switch is tapped. */
   .cx-hero.cx-hero-short { min-height: 93px; border-radius: 14px 14px 0 0; }
@@ -12538,10 +12538,11 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   .cx-board .cx-hide-phone { display: none; }
 }
 
-/* The circuit's name stops before the Circuit | Metagame switch at its right (between 768 and 1023 px
+/* The circuit's name stops before Save and the Circuit | Metagame switch at its right (between 768 and 1023 px
    its last word touched them). */
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  .cx-hero-in:has(> .cx-views) > .cx-name { max-width: calc(100% - 200px); }
+  .cx-hero-in > .cx-name { max-width: calc(100% - 130px); }
+  .cx-hero-in:has(.cx-views) > .cx-name { max-width: calc(100% - 340px); }
 }
 
 /* Android phones, round of 2026-12-23. The iPhone was well already: a rule here either changes nothing
@@ -13040,6 +13041,11 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
 .cx-tiers tbody tr { border-top: 1px solid rgb(255 255 255 / .12); }
 .cx-tiers tbody td { font: 600 16px/22px var(--font-display); }
 .cx-tiers thead :is(th, td) { vertical-align: bottom; background: none; font: 400 14px/20px var(--font-body); }
+/* More than three tiers: a row each. */
+.cx-tiers-rows thead :is(th, td) { padding-top: 2px; font-size: 13px; line-height: 17px; }
+.cx-tiers-rows tbody th b { display: block; font: 600 15px/20px var(--font-display); color: var(--tier, #fff); overflow-wrap: anywhere; }
+.cx-tiers-rows tbody th small { display: block; font-size: 12px; line-height: 16px; color: #c9cfd6; }
+.cx-tiers-rows tbody :is(th, td) { padding-block: 5px; }
 .cx-tiers [data-tone="bronze"] { --tier: #d09a6a; }
 .cx-tiers [data-tone="silver"] { --tier: #c6ced7; }
 .cx-tiers [data-tone="gold"] { --tier: #e2bd62; }
@@ -13180,10 +13186,42 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
 .act-row .save-wrap ~ .share-word { border-left: 1px solid rgb(255 255 255 / 0.10); }
 .act-row svg { flex: none; width: 18px; height: 18px; }
 .save-words { display: none; }
-.act-row .save-words { display: grid; text-align: start; }
+:is(.act-row, .cx-save) .save-words { display: grid; text-align: start; }
 .save-words > span { grid-area: 1 / 1; }
 .save-btn:not([aria-pressed="true"]) .save-words > span:last-child,
 .save-btn[aria-pressed="true"] .save-words > span:first-child { visibility: hidden; }
+
+/* Save on a circuit's banner: white; once saved, dark with a gold edge. */
+.save-btn.cx-save {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 36px; padding: 0 14px;
+  border: 1px solid #fff; border-radius: 10px; background: #fff; color: #16181b; font: 600 14px/20px var(--font-body); cursor: pointer;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+.save-btn.cx-save svg { width: 16px; height: 16px; }
+.save-btn.cx-save:hover { background: #e6e9ec; color: #16181b; }
+.save-btn.cx-save[aria-pressed="true"] { border-color: rgb(var(--search-gold)); background: rgb(20 22 25 / 0.88); color: #fff; }
+.save-btn.cx-save[aria-pressed="true"]:hover { background: rgb(38 42 47 / 0.92); }
+.save-btn.cx-save[aria-pressed="true"] svg { fill: rgb(var(--search-gold)); color: rgb(var(--search-gold)); }
+.save-btn.cx-save:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.save-btn.cx-save:active { transform: scale(0.97); }
+
+/* Saved circuits over the saved events on My events: a line each on a phone, small cards from 640 px. */
+.sv-h { margin: 18px 0 4px; font: 600 18px/26px var(--font-display); color: #fff; }
+.sv-c { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgb(255 255 255 / 0.10); }
+.sv-c-pic { position: relative; width: 56px; height: 56px; overflow: hidden; border-radius: 10px; background: #15181b center / cover; }
+.sv-c-pic img { width: 100%; height: 100%; object-fit: cover; }
+.sv-c h3 { font: 600 16px/21px var(--font-body); color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+.sv-c h3 a::after { content: ""; position: absolute; inset: 0; }
+.sv-c p { font-size: 14px; line-height: 19px; color: #c9ced5; }
+.sv-c > svg { font-size: 16px; color: #aeb5bd; }
+.sv-c:active { background: rgb(255 255 255 / 0.04); }
+.sv-h ~ .ag .ag-m { font: 600 14px/20px var(--font-body); color: #c9ced5; }
+@media (min-width: 640px) {
+  .sv { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .sv-h { margin-bottom: 10px; }
+  .sv-c { padding: 12px 14px; border: 0; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); }
+  .sv-c:hover { background: rgb(36 41 46 / 0.9); }
+}
 
 /* My events' title and its count, on the held bar of a wide computer (a phone and a tablet have the page's head). */
 .me-id { display: none; margin: 0; color: #fff; }

@@ -78,7 +78,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
-    "saved" => %w[saved_few_seats saved_date_announced],
+    "saved" => %w[saved_few_seats saved_date_announced saved_circuit_event],
     "euro" => %w[euro_role_given euro_role_removed euro_event_waiting euro_event_accepted euro_event_sent_back
                  euro_event_declined euro_event_lowered euro_pool_set euro_share_set euro_tickets_asked
                  euro_tickets_granted euro_tickets_declined euro_ticket_to_approve euro_ticket_approved
@@ -160,9 +160,15 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
        road_holders(notification.subject).empty?
       return "notifications.road_auto_given_none"
     end
+    return "notifications.saved_circuit_event_left" if circuit_left?(notification)
     return "notifications.stream_kit_given_until" if notification.kind == "stream_kit_given" && kit_end(notification)
 
     "notifications.kinds.#{notification.kind}"
+  end
+
+  # An event that came into a saved circuit and has left it since: the notice names no circuit.
+  def circuit_left?(notification)
+    notification.kind == Circuits::NewEvent::KIND && notification.subject && notification.subject.circuit.nil?
   end
 
   # Where a notice is dealt with, or nil.
@@ -256,7 +262,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
-    when "event_restored", *Follows::NewEvent::KINDS then event && admin_notice_path(event, locale, public: true)
+    when "event_restored", Circuits::NewEvent::KIND, *Follows::NewEvent::KINDS
+      event && admin_notice_path(event, locale, public: true)
     when "event_corrected", "event_closed", "event_reopened" then event && admin_notice_path(event, locale)
     when "staff_added" then event && staff_desk_path(event, locale)
     when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)

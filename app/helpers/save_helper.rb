@@ -10,7 +10,16 @@ module SaveHelper
   def save_button(event, saved: nil)
     saved = saved_event_ids.include?(event.id) if saved.nil?
     label = t(saved ? "saves.saved" : "saves.save")
-    tag.div(save_control(event, saved, label), class: "save-wrap", data: { save_event: event.id })
+    tag.div(save_control(event_save_path(event, locale: params[:locale]), saved, label),
+            class: "save-wrap", data: { save_event: event.id })
+  end
+
+  # Save on a circuit's banner: white, then dark with a gold edge and the bookmark filled.
+  def circuit_save_button(circuit, saved: authenticated? && current_user.saved_circuits.exists?(circuit: circuit))
+    label = t(saved ? "saves.saved" : "saves.save")
+    path = circuit_save_path(circuit, locale: params[:locale])
+    tag.div(save_control(path, saved, label, html_class: "save-btn cx-save"),
+            data: { save_circuit: circuit.id })
   end
 
   # The viewer's saved event ids, read once per page.
@@ -20,21 +29,20 @@ module SaveHelper
 
   private
 
-  # Shown only at the foot of the registration card (.act-row, CSS), where aria-pressed picks one of the two: both are
-  # there, so the word turns at the tap and the button keeps its width.
+  # Shown at the foot of the registration card (.act-row, CSS) and on a circuit's banner (.cx-save), where aria-pressed
+  # picks one of the two: both are there, so the word turns at the tap and the button keeps its width.
   def save_words
     tag.span(safe_join([tag.span(t("saves.save")), tag.span(t("saves.saved"))]), class: "save-words",
                                                                                  "aria-hidden": "true")
   end
 
-  def save_control(event, saved, label)
+  def save_control(path, saved, label, html_class: "save-btn", **attributes)
     svg = tag.svg(tag.path(d: BOOKMARK), viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
                                          "stroke-width": 1.8, "stroke-linejoin": "round", "aria-hidden": "true")
-    common = { class: "save-btn", title: label, "aria-label": label }
+    common = { class: html_class, title: label, "aria-label": label, **attributes }
     svg += save_words
     return link_to(svg, sign_in_path, **common) unless authenticated?
 
-    button_to(event_save_path(event, locale: params[:locale]), method: saved ? :delete : :post,
-                                                               "aria-pressed": saved.to_s, **common) { svg }
+    button_to(path, method: saved ? :delete : :post, "aria-pressed": saved.to_s, **common) { svg }
   end
 end

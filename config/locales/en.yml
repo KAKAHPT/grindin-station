@@ -2035,7 +2035,7 @@ en:
         confirm_save: "Recalculate the whole circuit with these rules?"
         reset: "Reset to default values"
         confirm_reset: "Put the default values back and recalculate the circuit?"
-        invalid: "Some numbers are missing or invalid: whole numbers, 0 or more, each tier with a different player count and the first from 1."
+        invalid: "Some numbers are missing or invalid: whole numbers, 0 or more, up to 5 tiers, each with a different player count and the first from 1."
         saved: "Points saved; the standings were recalculated."
         split_saved: "Split updated; the standings were recalculated."
         events_title: "Finished events"
@@ -3083,6 +3083,7 @@ en:
       one: "player"
       other: "players"
     decklist_missing: "Decklist missing"
+    circuit_next: "Next: %{event}"
     share: "Share my events"
     share_copied: "Copied"
     kind:
@@ -3234,6 +3235,7 @@ en:
       one: " %{names} already had a ticket."
       other: " %{names} already had tickets."
     staff_added_gone: "You were added to an event's staff and are no longer on it."
+    saved_circuit_event_left: "New in a circuit you saved: %{event}."
     kinds:
       event_canceled: "%{event} was canceled."
       event_closed: "Grindin Station closed %{event}."
@@ -3263,6 +3265,7 @@ en:
       staff_message: "%{event} · %{name} to the team: %{message}"
       saved_few_seats: "Only a few places left in %{event}."
       saved_date_announced: "%{event} has a date now."
+      saved_circuit_event: "New in %{circuit}: %{event}."
       followed_event: "%{host} opened a new event: %{event}."
       followed_event_together: "%{org} is organizing %{event} with %{host}."
       decklist_public: "When %{event} ends, your decklist will be public. You can turn this off in your account.%{confirm}"
@@ -4096,7 +4099,7 @@ en:
     data_title: "What we keep and why"
     data:
       account_title: "Your account"
-      account: "Your name, e-mail address and password (stored only as a one-way hash, never readable), your handle, and what you choose to add: country, bio, team, avatar, banner, profile visibility and feed preference. Used to run your account. Legal basis: the contract you accept by creating an account (GDPR art. 6(1)(b))."
+      account: "Your name, e-mail address and password (stored only as a one-way hash, never readable), your handle, and what you choose to add: country, bio, team, avatar, banner, profile visibility and feed preference; also the events and circuits you save, which only you see. Used to run your account. Legal basis: the contract you accept by creating an account (GDPR art. 6(1)(b))."
       oauth_title: "Sign in with Google or Discord"
       oauth_title_google: "Sign in with Google"
       oauth: "Only if you use these buttons: the provider's account id and the e-mail and name it gives us. We never see your password there. Same purpose and legal basis as your account."

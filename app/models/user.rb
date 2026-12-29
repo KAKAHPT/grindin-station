@@ -68,6 +68,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :stream_kit_docks, class_name: "StreamKit::Dock", dependent: :delete_all
   has_many :stream_kit_pairings, class_name: "StreamKit::Pairing", dependent: :delete_all
   has_many :saved_events, dependent: :delete_all
+  has_many :saved_circuits, dependent: :delete_all
   has_many :posts, dependent: :destroy
   has_many :post_likes, dependent: :destroy
   has_many :post_reports, dependent: :destroy
