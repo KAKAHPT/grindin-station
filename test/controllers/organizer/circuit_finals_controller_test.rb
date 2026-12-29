@@ -29,7 +29,7 @@ module Organizer
       post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
     end
 
-    def back = organizer_circuit_path(@circuit, anchor: "circuit-final")
+    def back = organizer_circuit_path(@circuit, tab: "final", anchor: "circuit-final")
 
     test "a circuit ending by its standings has no Final section" do
       @circuit.update!(ending: "standings", final_event: nil, final_spots: nil)

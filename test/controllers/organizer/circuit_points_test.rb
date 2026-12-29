@@ -65,7 +65,7 @@ module Organizer
 
       patch points_organizer_circuit_path(@circuit), params: rules_params
 
-      assert_redirected_to organizer_circuit_path(@circuit)
+      assert_redirected_to organizer_circuit_path(@circuit, tab: "points")
       rules = @circuit.reload.rules
       assert_equal [500, 2, nil], [rules.tier_for(30)[:first], rules.participation, rules.best_results]
       assert_equal 500, winner.points.to_i

@@ -17,7 +17,7 @@ module Organizer
 
       patch organizer_circuit_path(@circuit),
             params: { circuit: { banner: fixture_file_upload("cover1.jpg", "image/jpeg") } }
-      assert_redirected_to organizer_circuit_path(@circuit)
+      assert_redirected_to organizer_circuit_path(@circuit, tab: "settings")
       assert @circuit.reload.banner.attached?
 
       get circuits_path

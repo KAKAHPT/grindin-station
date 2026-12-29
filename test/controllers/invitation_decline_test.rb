@@ -127,6 +127,6 @@ class InvitationDeclineTest < ActionDispatch::IntegrationTest
     Notification.delete_all
     @invitation.update!(declined_at: nil)
     Invitations::Decline.call(@invitation, by: @user)
-    assert_equal organizer_circuit_path(circuit, anchor: "circuit-final"), notice_link&.[]("href")
+    assert_equal organizer_circuit_path(circuit, tab: "final", anchor: "circuit-final"), notice_link&.[]("href")
   end
 end

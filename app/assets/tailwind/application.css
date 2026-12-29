@@ -7707,6 +7707,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 /* The deck box on registration forms (Moxfield decks, 2026-12-09). */
 .deck-box { display: grid; gap: 10px; container-type: inline-size; }
 .deck-box-label { font-size: 12px; font-weight: 600; color: #fff; }
+/* The arrow again: the fields' own grounds above (background: …) take it off this one. */
+.deck-pick select.field-input { padding-right: 34px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%239aa3ad' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E") !important; background-position: right 8px center !important; background-repeat: no-repeat !important; background-size: 20px !important; }
 .deck-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .deck-paste { display: flex; gap: 8px; min-width: 0; }
 @media (min-width: 640px) {
@@ -9430,7 +9432,7 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 /* Decklists (option C) */
 [data-you] .field-input,
 [data-league-deck] .field-input,
-[data-my-deck] .field-input { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; color: #fff !important; box-shadow: none !important; }
+[data-my-deck] .field-input { background-color: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; color: #fff !important; box-shadow: none !important; }
 /* On the dark field the hint is a light grey, so it reads (the dark grey hint of the white field could not be seen). */
 [data-you] .field-input::placeholder,
 [data-league-deck] .field-input::placeholder,

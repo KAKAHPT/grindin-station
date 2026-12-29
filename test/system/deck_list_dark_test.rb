@@ -21,6 +21,10 @@ class DeckListDarkTest < ApplicationSystemTestCase
     Registrations::Enroll.call(event: @event, player: @user.player)
     sign_in_as @user
     visit play_event_path(@event.slug)
+    arrow = page.evaluate_script(<<~JS)
+      getComputedStyle(document.querySelector("[data-you] .deck-pick select")).backgroundImage
+    JS
+    assert_match(/svg/, arrow, "the field shows it opens a list")
     find("[data-you] .deck-pick select").click
     assert_selector "[data-choice-list] [role=option]", text: "4CP"
     looks = page.evaluate_script(<<~JS)

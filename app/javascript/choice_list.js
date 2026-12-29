@@ -10,6 +10,7 @@ const EDGE = 8;
 const GAP = 4;
 const TAP = 10; // px a finger may move and still be a tap
 const LETTERS = 700; // ms between the letters of one word
+const STOP = 100; // ms: a tap this soon after the page moved only stops it
 const canOpen = "popover" in HTMLElement.prototype;
 // On an iPhone or iPad a select that gets the focus opens the phone's own list.
 const iphone = () => CSS.supports("-webkit-touch-callout", "none");
@@ -18,15 +19,18 @@ const text = (name) => document.querySelector(`meta[name=${name}]`)?.content || 
 let open = null;
 let finger = null;
 let pressed = null;
+let moved = -Infinity;
 
 const fieldIn = (target) => {
   const select = canOpen && target instanceof Element && target.closest("select");
   return select && !select.multiple && select.size <= 1 && !select.matches(":disabled") ? select : null;
 };
 
-// A finger: the tap is taken before the phone makes a click of it.
+document.addEventListener("scroll", (event) => { moved = event.timeStamp; }, { capture: true, passive: true });
+
+// A finger: the tap is taken before the phone makes a click of it. One that stops a page still moving opens nothing.
 document.addEventListener("touchstart", (event) => {
-  const select = event.touches.length === 1 && fieldIn(event.target);
+  const select = event.touches.length === 1 && event.timeStamp - moved > STOP && fieldIn(event.target);
   finger = select ? { select, x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
 }, { capture: true, passive: true });
 
@@ -49,7 +53,7 @@ document.addEventListener("mousedown", (event) => {
 
 document.addEventListener("click", (event) => {
   const select = fieldIn(event.target);
-  if (select && select === pressed) show(select);
+  if (select && select === pressed) show(select, { touch: event.pointerType === "touch" });
   pressed = null;
   if (select || !iphone() || !(event.target instanceof Element)) return;
   // The field's label, which would give it the focus.
@@ -78,14 +82,13 @@ function show(select, { touch = false } = {}) {
 class ChoiceList {
   constructor(select, touch) {
     this.select = select;
-    this.touch = touch;
     this.typed = "";
     this.draw();
     // In a window over the page the rest of the page is out of reach, so the list goes inside it.
     (select.closest("dialog") || document.documentElement).append(this.layer);
     this.layer.showPopover();
     this.place();
-    this.activate(this.rows.find((row) => row.option.selected) || this.usable[0], { center: true });
+    this.activate(this.rows.find(chosen) || this.usable[0], { center: true });
     (this.search && !touch ? this.search : this.list).focus({ preventScroll: true });
   }
 
@@ -102,7 +105,16 @@ class ChoiceList {
     this.list.setAttribute("aria-label", nameOf(this.select));
     this.none = element("p", "cl-none");
     this.none.setAttribute("role", "status");
+    this.fill();
+    if (this.rows.length > MANY) this.box.append(this.searchField());
+    this.box.append(this.list, this.none);
+    this.layer.append(this.box);
+  }
+
+  // Each row keeps the value and the words it was drawn with: a live refresh writes others into the same options.
+  fill() {
     this.rows = [];
+    this.list.replaceChildren();
     let group = null;
     for (const option of this.select.options) {
       if (option.hidden) continue;
@@ -111,16 +123,27 @@ class ChoiceList {
       group = inside;
       const row = element("div", "cl-row", option.label.trim() || "—");
       row.id = `choice-${this.rows.length}`;
-      row.option = option;
+      row.dataset.value = option.value;
+      row.index = option.index;
+      row.words = plain(`${group?.label || ""} ${row.textContent}`); // a group's name finds all of its choices
+      row.start = plain(row.textContent.replace(/^[^\p{L}\p{N}]+/u, "")); // past a flag or a #
       row.setAttribute("role", "option");
       row.setAttribute("aria-selected", String(option.selected));
       if (option.disabled || inside?.disabled) row.setAttribute("aria-disabled", "true");
       this.rows.push(row);
       this.list.append(row);
     }
-    if (this.rows.length > MANY) this.box.append(this.searchField());
-    this.box.append(this.list, this.none);
-    this.layer.append(this.box);
+  }
+
+  // The page behind changed the choices: the list says the new ones, where it was.
+  refill() {
+    const value = this.active?.dataset.value;
+    const { scrollTop } = this.list;
+    this.fill();
+    if (this.search?.value) this.filter();
+    else this.place();
+    this.activate(this.usable.find((row) => row.dataset.value === value) || this.usable[0], { still: true });
+    this.list.scrollTop = scrollTop;
   }
 
   searchField() {
@@ -140,19 +163,35 @@ class ChoiceList {
     this.stop = new AbortController();
     const { signal } = this.stop;
     // What is done in the list is no news to the page behind it: a menu that closes on a tap outside stays open.
-    ["pointerdown", "mousedown", "touchstart", "click"].forEach((name) => this.layer.addEventListener(name, (event) => event.stopPropagation(), { signal, passive: true }));
+    // (Not touchstart, which keeps an iPhone's swipe from the side of the screen away: application.js.)
+    ["pointerdown", "mousedown", "click"].forEach((name) => this.layer.addEventListener(name, (event) => event.stopPropagation(), { signal, passive: true }));
     ["input", "change"].forEach((name) => this.layer.addEventListener(name, (event) => event.stopPropagation(), { signal }));
+    // Words selected in the search with the button let go outside are no click outside.
+    let began = this.layer;
+    this.layer.addEventListener("pointerdown", (event) => { began = event.target; }, { signal, passive: true });
     this.layer.addEventListener("click", (event) => {
-      if (event.target === this.layer) return this.close();
+      if (event.target === this.layer) return began === this.layer && this.close();
       const row = event.target.closest(".cl-row");
       if (row) this.choose(row);
     }, { signal });
+    // Safari also tells of a mouse that stands still while the list moves under it.
+    let at = "";
     this.layer.addEventListener("pointermove", (event) => {
-      const row = event.pointerType === "mouse" && event.target.closest(".cl-row");
+      const now = `${event.clientX} ${event.clientY}`;
+      const still = !at || now === at;
+      at = now;
+      const row = !still && event.pointerType === "mouse" && event.target.closest(".cl-row");
       if (row && row !== this.active && !unusable(row)) this.activate(row, { still: true });
     }, { signal });
     this.layer.addEventListener("keydown", (event) => this.key(event), { signal });
     document.addEventListener("close", () => this.close(), { signal, capture: true }); // the window it is in
+    // Android's Back closes the list, not the page or the window it is in.
+    if (window.CloseWatcher) {
+      this.watcher = new CloseWatcher();
+      this.watcher.onclose = () => this.close();
+    }
+    this.options = new MutationObserver(() => this.refill());
+    this.options.observe(this.select, { childList: true, subtree: true, characterData: true, attributeFilter: ["value", "label", "disabled", "hidden"] });
     this.beside();
   }
 
@@ -163,7 +202,7 @@ class ChoiceList {
     if (!this.select.isConnected || !this.layer.isConnected) return this.close();
     const { left, top, width, height } = this.select.getBoundingClientRect();
     const seen = window.visualViewport;
-    const now = [left, top, width, height, window.innerWidth, seen?.height, seen?.offsetTop].join();
+    const now = [left, top, width, height, window.innerWidth, seen?.width, seen?.height, seen?.offsetLeft, seen?.offsetTop].join();
     if (now !== this.stood) this.place();
     this.stood = now;
     this.frame = requestAnimationFrame(() => this.beside());
@@ -175,10 +214,12 @@ class ChoiceList {
     const seen = window.visualViewport;
     const top = seen?.offsetTop || 0;
     const bottom = top + (seen?.height || window.innerHeight);
-    const screen = document.documentElement.clientWidth;
+    const start = seen?.offsetLeft || 0;
+    const end = start + Math.min(seen?.width || Infinity, document.documentElement.clientWidth);
+    const wide = end - start - 2 * EDGE;
     const { style } = this.box;
-    style.minWidth = `${Math.min(field.width, screen - 2 * EDGE)}px`;
-    style.maxWidth = `${Math.min(Math.max(field.width, 380), screen - 2 * EDGE)}px`;
+    style.minWidth = `${Math.min(field.width, wide)}px`;
+    style.maxWidth = `${Math.min(Math.max(field.width, 380), wide)}px`;
     style.maxHeight = `${HEIGHT}px`;
     const wanted = this.box.offsetHeight;
     const below = bottom - field.bottom - GAP - EDGE;
@@ -192,7 +233,7 @@ class ChoiceList {
     style.top = `${Math.max(top + EDGE, Math.min(at, bottom - EDGE - height))}px`;
     // From the field's left edge, or from its right one where that would leave the screen.
     const width = this.box.offsetWidth;
-    style.left = `${Math.max(EDGE, field.left + width > screen - EDGE ? Math.min(field.right, screen - EDGE) - width : field.left)}px`;
+    style.left = `${Math.max(start + EDGE, field.left + width > end - EDGE ? Math.min(field.right, end - EDGE) - width : field.left)}px`;
   }
 
   get usable() {
@@ -218,10 +259,8 @@ class ChoiceList {
 
   filter() {
     const words = plain(this.search.value).split(" ").filter(Boolean);
-    this.rows.forEach((row) => {
-      const has = plain(row.textContent);
-      row.hidden = !words.every((word) => has.includes(word)) || (words.length > 0 && !row.option.value);
-    });
+    // A dash that stands for nothing is not found; "All countries" is.
+    this.rows.forEach((row) => { row.hidden = words.length > 0 && !(row.start && words.every((word) => row.words.includes(word))); });
     // A group's name stays while one of its choices does.
     this.list.querySelectorAll(".cl-group").forEach((group) => {
       let next = group.nextElementSibling;
@@ -230,7 +269,8 @@ class ChoiceList {
     });
     const { usable } = this;
     this.none.textContent = this.rows.every((row) => row.hidden) ? text("choice-none") : "";
-    const start = words.length ? usable.find((row) => plain(row.textContent.replace(/^[^\p{L}\p{N}]+/u, "")).startsWith(words.join(" "))) : usable.find((row) => row.option.selected);
+    const starts = usable.filter((row) => row.start.startsWith(words.join(" ")));
+    const start = words.length ? starts.find((row) => row.dataset.value) || starts[0] : usable.find(chosen);
     this.place();
     this.activate(start || usable[0], { center: true });
   }
@@ -269,18 +309,17 @@ class ChoiceList {
     const word = plain(same ? this.typed[0] : this.typed);
     const { usable } = this;
     const from = usable.indexOf(this.active) + (same ? 1 : 0);
-    const found = [...usable.slice(from), ...usable.slice(0, from)].find((row) => plain(row.textContent).startsWith(word));
+    const found = [...usable.slice(from), ...usable.slice(0, from)].find((row) => row.start.startsWith(word));
     if (found) this.activate(found);
   }
 
   choose(row) {
     if (unusable(row)) return;
     const { select } = this;
-    // A live refresh may have made the options anew.
-    const options = [...select.options];
-    const option = options.includes(row.option) ? row.option : options.find((one) => one.value === row.option.value);
+    const same = (one) => one?.value === row.dataset.value;
+    const option = same(select.options[row.index]) ? select.options[row.index] : [...select.options].find(same);
     this.close();
-    if (!option || option.index === select.selectedIndex) return;
+    if (!option || option.disabled || option.index === select.selectedIndex) return;
     select.selectedIndex = option.index;
     ["input", "change"].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
   }
@@ -289,13 +328,16 @@ class ChoiceList {
     if (open !== this) return;
     open = null;
     this.stop.abort();
+    this.options.disconnect();
+    this.watcher?.destroy();
     cancelAnimationFrame(this.frame);
     clearTimeout(this.timer);
     this.layer.remove();
-    if (!this.touch && !iphone() && this.select.isConnected) this.select.focus({ preventScroll: true });
+    if (!iphone() && this.select.isConnected) this.select.focus({ preventScroll: true });
   }
 }
 
+const chosen = (row) => row.getAttribute("aria-selected") === "true";
 const unusable = (row) => row.getAttribute("aria-disabled") === "true";
 
 function element(tag, name, words) {

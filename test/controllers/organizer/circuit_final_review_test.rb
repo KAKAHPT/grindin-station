@@ -75,7 +75,8 @@ module Organizer
       Invitations::Decline.call(invitation, by: invited)
 
       { helper => organizer_tournament_invitations_path(@final),
-        users(:organizer_user) => organizer_circuit_path(@circuit, anchor: "circuit-final") }.each do |user, path|
+        users(:organizer_user) => organizer_circuit_path(@circuit, tab: "final",
+                                                                   anchor: "circuit-final") }.each do |user, path|
         sign_in user
         get notifications_path
         link = css_select("a").find { |a| a.text.include?(invited.display_name) && a.text.include?(@final.name) }
@@ -91,7 +92,7 @@ module Organizer
       patch organizer_circuit_path(@circuit),
             params: { circuit: { ending: "final", final_event_id: final.id, final_spots: 3 } }
 
-      assert_redirected_to organizer_circuit_path(@circuit)
+      assert_redirected_to organizer_circuit_path(@circuit, tab: "settings")
       assert_equal final.id, @circuit.reload.final_event_id
       assert_predicate final.reload, :invitation_only
     end

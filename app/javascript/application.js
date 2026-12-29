@@ -510,7 +510,7 @@ document.addEventListener("turbo:render", () => {
 // beside an open menu or filters, which closes them. Only on iPhones and iPads (the ones that know -webkit-touch-callout):
 // Android has no such gesture there, and a thumb that started near the side could not scroll the page (2026-12-23).
 const SWIPE_EDGE = 24;
-const EDGE_CONTROLS = "a, button, label, input, select, textarea, summary, [role=button], [data-filter-fold-shade], .topbar-shade, .tabs-drawer-shade, dialog";
+const EDGE_CONTROLS = "a, button, label, input, select, textarea, summary, [role=button], [role=option], [data-filter-fold-shade], .topbar-shade, .tabs-drawer-shade, dialog";
 document.addEventListener("touchstart", (event) => {
   if (navigator.standalone) return; // opened from the Home Screen there is no Back button: the swipe is the way back
   if (!CSS.supports("-webkit-touch-callout", "none")) return;

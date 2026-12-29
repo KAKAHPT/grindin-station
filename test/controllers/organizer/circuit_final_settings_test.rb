@@ -45,7 +45,7 @@ module Organizer
         save(ending: "final", final_spots: "40", final_event_id: @final.id)
       end
 
-      assert_redirected_to organizer_circuit_path(@circuit)
+      assert_redirected_to organizer_circuit_path(@circuit, tab: "settings")
       @circuit.reload
       assert_predicate @circuit, :final?
       assert_equal 40, @circuit.final_spots

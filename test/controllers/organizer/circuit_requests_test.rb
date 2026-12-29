@@ -74,7 +74,7 @@ module Organizer
       assert_select "[data-circuit-requests] [data-circuit-request='#{request.id}']", text: /#{@event.name}/
 
       patch approve_organizer_circuit_request_path(request)
-      assert_redirected_to organizer_circuit_path(@circuit)
+      assert_redirected_to organizer_circuit_path(@circuit, tab: "requests")
       assert_equal @circuit, @event.reload.circuit
 
       get organizer_circuit_path(@circuit)
@@ -88,7 +88,7 @@ module Organizer
 
       get notifications_path
 
-      assert_select "a[href=?]", organizer_circuit_path(@circuit), text: /#{@event.name}.*National/
+      assert_select "a[href=?]", organizer_circuit_path(@circuit, tab: "requests"), text: /#{@event.name}.*National/
     end
 
     test "the owner declines; the event stays out" do

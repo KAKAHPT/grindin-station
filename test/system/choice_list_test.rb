@@ -152,7 +152,8 @@ class ChoiceListTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     tap("#{LIST} [role=option]:nth-of-type(3)")
     assert_no_selector LIST
     assert_equal "ES", find(COUNTRY).value
-    assert_not page.evaluate_script("document.activeElement.matches('select')")
+    assert page.evaluate_script("document.activeElement === document.querySelector(\"#{COUNTRY}\")"),
+           "the next Tab goes on"
   ensure
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
   end
@@ -183,6 +184,89 @@ class ChoiceListTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
         })();
       JS
     end
+  end
+
+  test "a live refresh with the list open: the row picked is the choice made, not the one now in its place" do
+    open_account
+    find(PRONOUNS).click
+    assert_selector "#{LIST} [role=option]", text: "they/them"
+    page.execute_script(<<~JS, PRONOUNS)
+      const select = document.querySelector(arguments[0]), first = select.options[1];
+      const rest = [...select.options].slice(1).map((option) => [option.value, option.text]).slice(1);
+      rest.forEach(([value, text], n) => { select.options[n + 1].value = value; select.options[n + 1].text = text; });
+      select.options[select.options.length - 1].remove();
+    JS
+    assert_no_selector "#{LIST} [role=option]", text: "he/him", exact_text: true
+    pick "they/them"
+    assert_equal "they_them", find(PRONOUNS).value
+  end
+
+  test "the search finds a group by its name and the choice that stands for all" do
+    users(:organizer_user).update!(country: "PT")
+    sign_in_as users(:organizer_user)
+    visit new_organizer_tournament_path
+    find("select[name='tournament[time_zone]']").click
+    keys "portugal"
+    assert_selector "#{LIST} [role=option]", text: "Azores"
+    assert_selector "#{LIST} [role=option]", text: "Madeira"
+    keys :escape
+
+    page.execute_script(<<~JS)
+      const all = document.querySelector("select[name='tournament[country]']").options[0];
+      all.value = ""; all.label = "All countries";
+    JS
+    find("select[name='tournament[country]']").click
+    keys "all c"
+    assert_selector "#{LIST} [role=option]", count: 1, text: "All countries"
+  end
+
+  test "words selected in the search with the mouse let go outside keep the list open" do
+    open_account
+    find(COUNTRY).click
+    keys "port"
+    box = find("#{LIST} input").native
+    page.driver.browser.action.move_to(box).click_and_hold.move_by(0, -60).release.perform
+    assert_selector "#{LIST} [role=option]", text: "Portugal"
+  end
+
+  test "Back on Android closes the list and leaves the window and the page" do
+    open_account
+    find(PRONOUNS).click
+    assert_selector LIST
+    # What Back does there: a request to close that no key handler sees.
+    page.execute_script(<<~JS)
+      addEventListener("keydown", (event) => event.stopImmediatePropagation(), { capture: true, once: true });
+    JS
+    keys :escape
+    assert_no_selector LIST
+  end
+
+  test "on an iPhone the swipe from the side stays off with a list open; a finger that stops the page opens nothing" do
+    use_phone_viewport(width: 390, height: 844)
+    open_account
+    as_iphone
+    finger = <<~JS
+      window.finger = (target, name, x, y) => {
+        const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y });
+        const event = new TouchEvent(name, { bubbles: true, cancelable: true, touches: name === "touchend" ? [] : [touch], changedTouches: [touch] });
+        target.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+    JS
+    page.execute_script(finger)
+    show_field COUNTRY
+    page.execute_script(<<~JS, COUNTRY)
+      const select = document.querySelector(arguments[0]);
+      document.dispatchEvent(new Event("scroll"));
+      finger(select, "touchstart", 100, 100); finger(select, "touchend", 100, 100);
+    JS
+    assert_no_selector LIST
+    page.execute_script(<<~JS, COUNTRY)
+      const select = document.querySelector(arguments[0]);
+      setTimeout(() => { finger(select, "touchstart", 100, 100); finger(select, "touchend", 100, 100); }, 200);
+    JS
+    assert_selector LIST
+    assert page.evaluate_script("finger(document.querySelector('#{LIST}'), 'touchstart', 6, 400)")
   end
 
   private
