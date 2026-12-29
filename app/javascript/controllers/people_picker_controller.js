@@ -1,10 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { plain } from "plain_text"
 
 const SHOWN = 6
 const HEIGHT = 326 // of the list, at most
 const TOP_BAR = 76
 const ALIKE = 4 // letters: a shorter text is one letter away from too many names
-const PLAIN = { ø: "o", ł: "l", đ: "d", ð: "d", ħ: "h", ı: "i" }
 
 // A field where a person is picked by name (people/_picker, people/_select). The people come from the site while one
 // types (url), from the page (items) or from the options of a select. Up, down, Enter and Escape work, and so does a
@@ -395,10 +395,6 @@ function face(person) {
   picture.addEventListener("error", () => picture.replaceWith(initial))
   Object.assign(picture, { src: person.pic, alt: "", width: 32, height: 32 })
   return picture
-}
-
-function plain(text) {
-  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[øłđðħı]/g, (letter) => PLAIN[letter]).replace(/\s+/g, " ").trim()
 }
 
 // How many letters apart the text and the start of one of the name's words are; two swapped neighbours count once.

@@ -1,4 +1,1 @@
-<%# A nothing-yet note: no box around it, it floats on the background (2026-12-21). %>
-<section class="p-5 text-center" data-waiting-pairings data-empty-note>
-  <p class="font-display text-xl font-semibold"><%= t("play.tables.waiting") %></p>
-</section>
+<%= render "shared/nothing_yet", text: t("play.tables.waiting"), data: { waiting_pairings: true } %>

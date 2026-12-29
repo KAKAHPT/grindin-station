@@ -171,7 +171,7 @@ module Organizer
 
     test "Cancel on the form goes back to Settings; on a new circuit, to the list" do
       get edit_organizer_circuit_path(@circuit)
-      assert_select "a[href='#{organizer_circuit_path(@circuit, tab: "settings")}']", text: "Cancel"
+      assert_select "a[href='#{organizer_circuit_path(@circuit, tab: 'settings')}']", text: "Cancel"
       get new_organizer_circuit_path
       assert_select "a[href='#{organizer_circuits_path}']", text: "Cancel"
     end

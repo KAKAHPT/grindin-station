@@ -2,6 +2,7 @@
 import { Turbo } from "@hotwired/turbo-rails";
 import "controllers";
 import { ask } from "ask";
+import "choice_list";
 
 Turbo.config.forms.confirm = (message, _form, submitter) => ask(message, submitter);
 

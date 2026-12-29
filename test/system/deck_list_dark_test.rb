@@ -16,19 +16,22 @@ class DeckListDarkTest < ApplicationSystemTestCase
 
   teardown { ENV["MOXFIELD_USER_AGENT"] = @previous_agent }
 
-  # The list of My decks opens dark with white letters, under the field, in browsers that let a page style it
-  # (Safari and iPhones keep the system's list).
+  # The list of My decks is the site's own dark list, on every browser.
   test "the deck list opens dark under its field" do
     Registrations::Enroll.call(event: @event, player: @user.player)
     sign_in_as @user
     visit play_event_path(@event.slug)
     find("[data-you] .deck-pick select").click
+    assert_selector "[data-choice-list] [role=option]", text: "4CP"
     looks = page.evaluate_script(<<~JS)
-      [getComputedStyle(document.querySelector(".deck-pick select")).appearance,
-       getComputedStyle(document.querySelector(".deck-pick select"), "::picker(select)").backgroundColor,
-       getComputedStyle(document.querySelector(".deck-pick select"), "::picker(select)").color,
-       getComputedStyle(document.querySelectorAll(".deck-pick select option")[1]).outlineStyle]
+      (() => {
+        const list = document.querySelector("[data-choice-list] > div"), field = document.querySelector("[data-you] .deck-pick select");
+        const style = getComputedStyle(list);
+        return [style.backgroundColor, style.color, list.getBoundingClientRect().top >= field.getBoundingClientRect().bottom];
+      })()
     JS
-    assert_equal ["base-select", "rgb(30, 34, 39)", "rgb(255, 255, 255)", "none"], looks
+    assert_equal ["rgb(31, 35, 40)", "rgb(255, 255, 255)", true], looks
+    find("[data-choice-list] [role=option]", text: "4CP").click
+    assert_selector "[data-you] .deck-prev", text: "4CP"
   end
 end

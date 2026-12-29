@@ -1,0 +1,5 @@
+<%# A nothing-yet note (Waiting for pairings, No standings yet): no box around it, it floats on the background.
+    Locals: text, data (the note's own mark). %>
+<%= tag.section class: "p-5 text-center", data: { empty_note: true, **data } do %>
+  <p class="font-display text-base font-semibold text-ink"><%= text %></p>
+<% end %>

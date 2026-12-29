@@ -35,9 +35,7 @@
 <% end %>
 
 <% if @tournament.standings_hidden? %>
-  <section data-standings-hidden class="card p-4 text-[13px] text-muted">
-    <%= t("standings.hidden_until_finished") %>
-  </section>
+  <%= render "shared/nothing_yet", text: t("standings.hidden_until_finished"), data: { standings_hidden: true } %>
 <% elsif @standings.any? %>
   <%# Before the start: who is in, by name. From the start on: the feed's order (Feeds::Standings.ranked), final
       positions once finished, then playing, rank score, name. The page shows 20 players at a time (the modal all). %>
@@ -265,7 +263,7 @@
     <%= render "shared/player_path_dialog" %>
   <% end %>
 <% else %>
-  <p class="card p-4 text-center text-[13px] text-ink" data-standings-empty><%= t("lists.league.standings_empty") %></p>
+  <%= render "shared/nothing_yet", text: t("lists.league.standings_empty"), data: { standings_empty: true } %>
 <% end %>
 
 <% content_for :footer do %>

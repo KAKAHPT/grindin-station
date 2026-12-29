@@ -4,6 +4,8 @@
 
 pin "application"
 pin "ask"
+pin "choice_list"
+pin "plain_text"
 pin "apple_device", preload: false
 pin "organizer", preload: "organizer"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"

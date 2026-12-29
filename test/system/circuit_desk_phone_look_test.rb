@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The organizer's circuit page on a phone: the Menu button opens its pages one at a time, nothing leaves the screen,
 # an event's menu comes up from the bottom. On a computer every section shows, with the bar of shortcuts.
-class CircuitDeskPhoneLookTest < ApplicationSystemTestCase
+class CircuitDeskPhoneLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   LOOK = <<~JS
     (() => {
       const width = document.documentElement.clientWidth, seen = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 1;
@@ -112,7 +112,8 @@ class CircuitDeskPhoneLookTest < ApplicationSystemTestCase
     click_link "Points"
     assert_selector "[data-tabs-drawer-here]", text: "Points"
     sleep 0.3
-    assert_operator page.evaluate_script("document.querySelector('#circuit-points').getBoundingClientRect().top"), :>, 60
+    top = page.evaluate_script("document.querySelector('#circuit-points').getBoundingClientRect().top")
+    assert_operator top, :>, 60
   end
 
   test "a computer keeps every section, the bar of shortcuts and the tickets" do

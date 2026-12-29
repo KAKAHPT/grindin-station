@@ -5,7 +5,7 @@ require "application_system_test_case"
 # A sentence saying there is nothing here ("No upcoming events", "No table is waiting for
 # players", "Tables show here once the league starts", the Judge Center's notes…) never sits inside a box, on phones
 # as on computers. Every such note carries data-empty-note and floats on the page's background.
-class EmptyNotesNoBoxTest < ApplicationSystemTestCase
+class EmptyNotesNoBoxTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   LOOK = <<~JS
     (() => [...document.querySelectorAll("[data-empty-note]")].map((el) => {
       const s = getComputedStyle(el);
@@ -85,6 +85,21 @@ class EmptyNotesNoBoxTest < ApplicationSystemTestCase
       visit league_path(empty, tab: "standings")
       assert_selector "[data-league-standings][data-empty-note]"
       assert_no_box
+      assert_equal words_look(play_pairings_path(alone.slug), "[data-waiting-pairings] p"),
+                   words_look(league_path(empty, tab: "standings"), "[data-standings-empty] p"), "#{width} px"
+    end
+  end
+
+  test "a tournament's empty or unpublished standings look like Waiting for pairings" do
+    [[390, 844], [1280, 900]].each do |width, height|
+      page.driver.browser.manage.window.resize_to(width, height)
+      waiting = words_look(play_pairings_path(alone.slug), "[data-waiting-pairings] p")
+      alone.update!(hide_standings_until_finished: false)
+      assert_equal waiting, words_look(play_standings_path(alone.slug), "[data-standings-empty] p"), "#{width} px"
+      assert_no_box
+      alone.update!(hide_standings_until_finished: true)
+      assert_equal waiting, words_look(play_standings_path(alone.slug), "[data-standings-hidden] p"), "#{width} px"
+      assert_no_box
     end
   end
 
@@ -98,6 +113,22 @@ class EmptyNotesNoBoxTest < ApplicationSystemTestCase
       assert_selector "[data-tables-closed][data-empty-note]"
       assert_no_box
     end
+  end
+
+  # A tournament nobody is in yet.
+  def alone
+    @alone ||= TournamentBuilder.build(players: 0, organizer: @organizer.event_organizer, state: :registration_open)
+  end
+
+  def words_look(path, selector)
+    visit path
+    assert_selector selector
+    page.evaluate_script(<<~JS, selector)
+      (() => {
+        const s = getComputedStyle(document.querySelector(arguments[0]));
+        return [s.fontFamily, s.fontSize, s.fontWeight, s.color, s.textAlign];
+      })()
+    JS
   end
 
   def assert_no_box

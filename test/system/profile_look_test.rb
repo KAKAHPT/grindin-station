@@ -125,7 +125,9 @@ class ProfileLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     end
 
     visit profile_path(@user.handle, view: "judge")
-    page.execute_script("document.querySelector('.pp-figs').insertAdjacentHTML('afterend', '<p class=\"pp-line\" data-tried>a <b>1</b></p>')")
+    page.execute_script(<<~JS)
+      document.querySelector(".pp-figs").insertAdjacentHTML("afterend", "<p class='pp-line' data-tried>a <b>1</b></p>");
+    JS
     assert_equal %w[14px 14px], page.evaluate_script(<<~JS)
       ["[data-tried]", "[data-tried] b"].map((s) => getComputedStyle(document.querySelector(s)).fontSize)
     JS

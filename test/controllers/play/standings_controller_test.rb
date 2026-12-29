@@ -171,7 +171,7 @@ module Play
       get play_standings_path(@tournament.slug)
 
       assert_response :success
-      assert_select "[data-standings-hidden].card", text: /Standings are published when the tournament ends/
+      assert_select "[data-standings-hidden][data-empty-note]", text: /Standings are published when the tournament ends/
       assert_select "table", count: 0
       assert_select "nav[data-play-nav] a[href=?]", play_standings_path(@tournament.slug)
 

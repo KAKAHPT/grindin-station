@@ -2774,6 +2774,7 @@ en:
     no_network: "No network. Not sent: try again."
     cancel: "Cancel"
     ask_back: "Go back"
+    choice_none: "Nothing with that text"
   standings:
     search: "Search player"
     matches:
@@ -3923,7 +3924,7 @@ en:
       rounds: "Rounds"
       round: "Round %{number}"
       standings: "Standings"
-      standings_empty: "No standings yet."
+      standings_empty: "No standings yet"
   filters:
     toggle: "Filters"
     done: "Show results"

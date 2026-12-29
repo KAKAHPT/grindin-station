@@ -2774,6 +2774,7 @@ es:
     no_network: "Sin red. No se ha enviado: inténtalo de nuevo."
     cancel: "Cancelar"
     ask_back: "Volver"
+    choice_none: "Nada con ese texto"
   standings:
     search: "Buscar jugador"
     matches:
@@ -3923,7 +3924,7 @@ es:
       rounds: "Rondas"
       round: "Ronda %{number}"
       standings: "Clasificación"
-      standings_empty: "Aún no hay clasificación."
+      standings_empty: "Aún no hay clasificación"
   filters:
     toggle: "Filtros"
     done: "Ver resultados"
