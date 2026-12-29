@@ -34,6 +34,22 @@ module Eurostaff
       assert_equal users(:player_one), Euro::Role.order(:created_at).last.added_by
     end
 
+    test "an organizer picked from the list gets the role by their id, and the list shows no e-mail" do
+      picked = users(:player_six)
+      euro_sign_in users(:player_one)
+      get eurostaff_team_path
+      offered = css_select("form[data-euro-add-member] .pk").first["data-people-picker-items-value"]
+      assert_includes JSON.parse(offered).pluck("id"), picked.event_organizer.id
+      assert_no_match(/@example/, offered)
+
+      add(account: "pla", account_id: picked.event_organizer.id, role: "country_to", country: "FR")
+      assert_equal picked, Euro::Role.active.find_by!(country: "FR").user
+
+      assert_no_difference -> { Euro::Role.count } do
+        add(account: "pla", account_id: SecureRandom.uuid, role: "country_to", country: "IT")
+      end
+    end
+
     test "the Final TO adds a regional TO under a country TO, and never gives the Final role" do
       euro_sign_in users(:player_one)
 

@@ -77,7 +77,7 @@ module Organizer
         sign_in_as(role)
         assert_no_difference -> { EventStaff.count } do
           post organizer_tournament_staff_index_path(@tournament),
-               params: { event_staff: { email_address: users(:player_one).email_address, role: "judge" } }
+               params: { event_staff: { person: users(:player_one).email_address, role: "judge" } }
           assert_refused
           delete organizer_tournament_staff_path(@tournament, staff)
           assert_refused

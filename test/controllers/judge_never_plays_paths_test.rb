@@ -52,10 +52,10 @@ class JudgeNeverPlaysPathsTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { EventStaff.count } do
       post organizer_tournament_staff_index_path(@tournament),
-           params: { event_staff: { email_address: @judge_user.email_address, role: "judge" } }
+           params: { event_staff: { person: @judge_user.email_address, role: "judge" } }
       assert_includes flash[:alert], message
       post staff_organizer_league_path(@league),
-           params: { event_staff: { email_address: @judge_user.email_address, role: "judge" } }
+           params: { event_staff: { person: @judge_user.email_address, role: "judge" } }
       assert_includes flash[:alert], message
     end
   end

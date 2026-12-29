@@ -1,0 +1,6 @@
+<%# Who joins the staff (the tournament's Staff page and the league's Staff tab). Local: event. %>
+<div class="field w-full sm:w-64">
+  <label for="staff_person"><%= t("organizer.staff.name") %></label>
+  <%= render "people/picker", id: "staff_person", name: "event_staff[person]", id_name: "event_staff[person_id]", required: true,
+                              hint: t("people.name_or_email"), url: people_path(for: "staff", id: event.id) %>
+</div>

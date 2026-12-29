@@ -16,8 +16,8 @@ class InvitationsTest < ApplicationSystemTestCase
     click_on I18n.t("organizer.shell.tabs.invitations")
 
     fill_in I18n.t("invitations.search"), with: "Player"
-    click_on I18n.t("invitations.find")
-    within("[data-invite-search]") { first(:button, I18n.t("invitations.invite")).click }
+    first(".pk-row").click
+    within("[data-invite-search]") { click_on I18n.t("invitations.invite") }
 
     assert_selector "[data-invitations] tbody tr", count: 1
     assert_selector "[data-invitations]", text: I18n.t("invitations.waiting")

@@ -22,8 +22,10 @@
     <% end %>
     <% seg.call(:place, Announcement::PLACES, "places") %>
     <% seg.call(:audience, Announcement::AUDIENCES, "audiences") %>
-    <label class="field sm:w-96" data-announcement-form-target="organizersOnly"><%= t("admin.announcements.organizer") %>
-      <%= f.select :recipient_id, announcement_organizer_options, { include_blank: t("admin.announcements.all_organizers") }, class: "field-input", data: { announcement_form_target: "organizer" } %></label>
+    <div class="field sm:w-96" data-announcement-form-target="organizersOnly"><label for="announcement_recipient_id_text"><%= t("admin.announcements.organizer") %></label>
+      <%= render layout: "people/select", locals: { id: "announcement_recipient_id", hint: t("admin.announcements.all_organizers") } do %>
+        <%= f.select :recipient_id, announcement_organizer_options, { include_blank: t("admin.announcements.all_organizers") }, class: "field-input", data: { announcement_form_target: "organizer" } %>
+      <% end %></div>
     <div class="grid gap-4" data-announcement-form-target="stripOnly">
       <% seg.call(:kind, Announcement::KINDS.reverse, "kinds") %>
       <div class="grid gap-3 sm:grid-cols-2">

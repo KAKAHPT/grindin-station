@@ -6,12 +6,13 @@
   <% unless @tournament.invitation_only %>
     <p class="border-b border-line px-4 py-3 text-[13px] text-warn" data-invitations-off><%= t("invitations.off") %></p>
   <% end %>
-  <%= form_with url: organizer_tournament_invitations_path(@tournament), method: :get, class: "flex flex-wrap items-end gap-2 px-3.5 py-3" do |f| %>
-    <label class="field w-full sm:w-80">
-      <%= t("invitations.search") %>
-      <%= f.search_field :q, value: @q, autofocus: true, minlength: Registrations::PlayerSearch::MIN_LENGTH["name"], autocomplete: "off", placeholder: t("invitations.search_placeholder"), class: "field-input" %>
-    </label>
-    <%= f.submit t("invitations.find"), name: nil, class: button_classes(:primary, size: :xs) %>
+  <%= form_with url: organizer_tournament_invitations_path(@tournament), class: "flex flex-wrap items-end gap-2 px-3.5 py-3" do |f| %>
+    <div class="field w-full sm:w-80">
+      <label for="invite_person"><%= t("invitations.search") %></label>
+      <%= render "people/picker", id: "invite_person", name: "q", id_name: "player_id", value: @q, required: true, hint: t("invitations.search_placeholder"), mode: "both",
+                                  url: search_organizer_tournament_event_participants_path(@tournament, for: "invite") %>
+    </div>
+    <%= f.submit t("invitations.invite"), name: nil, class: button_classes(:primary, size: :xs) %>
   <% end %>
   <p class="px-4 pb-3 text-[12px] text-muted"><%= t("invitations.search_help") %></p>
   <% if @q.present? %>

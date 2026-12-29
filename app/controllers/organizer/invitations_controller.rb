@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Organizer
-  # The invitations of an invitation-only event: the organizer looks accounts up by name (or by the full
-  # e-mail), invites them (an e-mail with the event's link goes out) and can take an invitation back.
+  # The invitations of an invitation-only event: the organizer picks an account by name (or by the full e-mail) from the
+  # list under the field, invites it (an e-mail with the event's link goes out) and can take an invitation back. A text
+  # sent without picking anybody shows who it finds, each with its own button.
   class InvitationsController < OrganizerController
     allow_roles :organizer
 
@@ -19,11 +20,14 @@ module Organizer
 
     # Inviting again sends the e-mail again.
     def create
+      return redirect_to(invitations_path) if params[:player_id].blank?
+
       user = invitable_user
       return redirect_to(invitations_path, alert: t("invitations.no_account")) if user.nil?
 
       again = invite(user)
-      redirect_to invitations_path, notice: t(again ? "invitations.sent_again" : "invitations.sent", name: user.name)
+      redirect_to organizer_tournament_invitations_path(@load_tournament),
+                  notice: t(again ? "invitations.sent_again" : "invitations.sent", name: user.name)
     end
 
     def destroy
@@ -43,7 +47,7 @@ module Organizer
     end
 
     def search(text)
-      Registrations::PlayerSearch.new(@tournament, mode: text.include?("@") ? "email" : "name", text: text).call
+      Registrations::PlayerSearch.new(@tournament, mode: nil, text: text).call
     end
 
     # Saves the invitation and sends its e-mail; true when the user was already invited. Sending again clears a

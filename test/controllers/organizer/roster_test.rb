@@ -62,6 +62,46 @@ module Organizer
       end
     end
 
+    test "a line of Several with an @handle adds that account, the others stay guests; an unknown handle adds nobody" do
+      sign_in_as("organizer")
+      account = User.create!(name: "Pedro Alves", email_address: "pa@example.org", password: "password123")
+      hidden = User.create!(name: "Ana Oculta", email_address: "ao@example.org", password: "password123",
+                            visibility: "private")
+      add =
+        lambda do |names|
+          post organizer_tournament_event_participants_path(@tournament),
+               params: { mode: "list", names: names, event_participant: { accepted_terms: "1" } }
+        end
+
+      ["Rui Costa\nAna @nobody-here", "Ana Oculta @#{hidden.handle}"].each do |names|
+        assert_no_difference(-> { EventParticipant.count }) { add.call(names) }
+        assert_select "[data-errors]", text: /@(nobody-here|#{hidden.handle})/
+      end
+
+      assert_difference(-> { @tournament.event_participants.count }, 2) do
+        add.call("Rui Costa\nPedro Alves @#{account.handle.upcase}\n@#{account.handle}\n")
+      end
+      entry = @tournament.event_participants.find_by!(player: account.player)
+      assert entry.added_by_organizer?, "the organizer does not know their e-mail"
+      assert_equal 1, @tournament.event_participants.joins(:player).where(players: { guest_name: "Rui Costa" }).count
+    end
+
+    test "on Manually a name picked from the list is that account, a name only typed is a guest" do
+      sign_in_as("organizer")
+      account = User.create!(name: "Pedro Alves", email_address: "pa@example.org", password: "password123")
+      add =
+        lambda do |**entry|
+          post organizer_tournament_event_participants_path(@tournament),
+               params: { mode: "manual", event_participant: { accepted_terms: "1" }.merge(entry) }
+        end
+
+      add.call(player_name: "Pedro Alves", player_id: "")
+      assert_equal "Pedro Alves", @tournament.event_participants.order(:created_at).last.player.guest_name
+      add.call(player_name: "ped", player_id: account.player.id)
+      entry = @tournament.event_participants.find_by!(player: account.player)
+      assert_equal ["Pedro Alves", true], [entry.name, entry.added_by_organizer?]
+    end
+
     test "a scorekeeper checks a player in and out and marks them paid" do
       sign_in_as("scorekeeper")
 

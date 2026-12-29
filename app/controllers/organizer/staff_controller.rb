@@ -3,6 +3,8 @@
 module Organizer
   # The event owner names who works the event and in which role.
   class StaffController < OrganizerController
+    include AddsStaff
+
     require_owner
 
     def index
@@ -11,10 +13,7 @@ module Organizer
     end
 
     def create
-      user = User.find_by(email_address: staff_params[:email_address]) # normalized by User
-      return redirect_to(staff_path, alert: t("flash.alert.staff_user_not_found")) unless user
-
-      redirect_to staff_path, **add_staff(user)
+      redirect_to staff_path, **add_to_staff(load_tournament)
     end
 
     # The head judge mark (judge profile, 2026-12-09): on=1 marks this judge, on=0 removes the mark.
@@ -31,15 +30,6 @@ module Organizer
 
     private
 
-    def add_staff(user)
-      staff = load_tournament.event_staff.new(user: user, role: staff_params[:role])
-      return { alert: staff.errors.full_messages.to_sentence } unless staff.save
-
-      audit_staff(:staff_added, staff)
-      Notify.create_for([user.id], kind: "staff_added", subject: staff)
-      { notice: t("flash.notice.staff_added", name: user.name) }
-    end
-
     def audit_staff(action, staff)
       Audit.record(action, subject: staff, event: load_tournament, user_id: staff.user_id, role: staff.role)
     end
@@ -51,10 +41,6 @@ module Organizer
 
     def staff_path
       organizer_tournament_staff_index_path(params.expect(:tournament_id))
-    end
-
-    def staff_params
-      params.expect(event_staff: %i[email_address role])
     end
   end
 end

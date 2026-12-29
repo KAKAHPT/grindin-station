@@ -66,6 +66,8 @@ class AccountPagesTest < ApplicationSystemTestCase
     use_phone_viewport(width: 390, height: 844)
     visit account_path
     assert_selector "[data-tabs-drawer-here]", text: "Edit profile"
+    assert_equal ["rgba(0, 0, 0, 0)", "0px"],
+                 [style(".tabs-drawer-bar", "backgroundColor"), style(".tabs-drawer-bar", "borderTopWidth")]
     find("[data-tabs-drawer-open]").click
     within(".tabs-drawer") { click_link "Visibility" }
     assert_selector "[data-tabs-drawer-here]", text: "Visibility"

@@ -1,0 +1,8 @@
+<%# The person picked and the list, both filled by people_picker_controller.js. Local: id (the field's). %>
+<span class="field-input pk-chosen" data-people-picker-target="chosen" hidden>
+  <span class="pk-face" data-people-picker-target="face"></span><%= tag.b id: "#{id}_picked", data: { people_picker_target: "name" } %>
+  <%= tag.button icon("x"), type: "button", class: "close-x pk-clear", aria: { label: t("people.change"), describedby: "#{id}_picked" },
+                            data: { action: "people-picker#clear", people_picker_target: "again" } %>
+</span>
+<%= tag.div id: "#{id}_list", class: "pk-list", role: "listbox", popover: "manual", hidden: true, aria: { label: t("people.list") }, data: { people_picker_target: "list" } %>
+<span class="sr-only" role="status" data-people-picker-target="status"></span>

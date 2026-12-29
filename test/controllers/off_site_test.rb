@@ -109,9 +109,7 @@ class OffSiteTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/Cl
     sign_in_as @real.event_organizer.user
     offered =
       lambda {
-        css_select("[data-collaborations] datalist option").any? do |option|
-          option.to_s.include?("Loja Teste")
-        end
+        css_select("[data-collaborations] .pk").first["data-people-picker-items-value"].include?("Loja Teste")
       }
     [true, false].each do |on|
       Events::OnSite.switch(@tester.reload, on: on)

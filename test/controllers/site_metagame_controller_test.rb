@@ -34,6 +34,7 @@ class SiteMetagameControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[data-filter-bar] select[name=country] option[value=PT]"
     assert_select "[data-meta-totals] [data-total=events] b", text: "2"
     assert_select "[data-meta-podium] [data-podium-place]", 3
+    assert_select "[data-podium-place] > em", 0
     assert_select "[data-podium-place='1'] [data-meta-name]", text: KINNAN
     assert_select "[data-podium-place='1'] img[alt='{U}']"
     assert_select "[data-podium-place='1'] img[src='https://img/kinnan.jpg']"

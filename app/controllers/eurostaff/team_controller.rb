@@ -15,9 +15,9 @@ module Eurostaff
     def index; end
 
     def create
-      answers = params.expect(member: %i[account role country region parent_id])
+      answers = params.expect(member: %i[account account_id role country region parent_id])
       place = place_for(answers) or return not_found
-      user = Euro::Roles::FindAccount.call(answers[:account])
+      user = Euro::Roles::FindAccount.call(answers[:account], id: answers[:account_id])
       return refused([t("admin.euro.roles.no_account")]) unless user
 
       give(user, place)

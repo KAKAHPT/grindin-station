@@ -1868,53 +1868,6 @@
   }
 
   /* The native option list of a select follows the site: dark surface, ink text. */
-  /* Add player dialog: the account list under the e-mail or name field. */
-  .ap-results {
-    position: absolute;
-    top: calc(100% - 12px);
-    left: 0;
-    right: 0;
-    z-index: 20;
-    max-height: 220px;
-    overflow-y: auto;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 8px;
-    background: var(--color-surface);
-    box-shadow: 0 12px 28px -12px #000;
-  }
-
-  .ap-results button,
-  .ap-empty {
-    display: flex;
-    width: 100%;
-    align-items: baseline;
-    gap: 8px;
-    padding: 8px 10px;
-    text-align: left;
-    font-size: 13px;
-    color: var(--color-ink);
-  }
-
-  .ap-results button:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.05);
-  }
-
-  .ap-results button:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  .ap-results button span,
-  .ap-empty {
-    color: var(--color-muted);
-  }
-
-  .ap-results button em {
-    margin-left: auto;
-    font: 600 12px var(--font-body);
-    color: var(--color-warn);
-  }
-
   select.field-input option {
     background-color: var(--color-surface);
     color: var(--color-ink);
@@ -8908,13 +8861,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .sm-pod-3 .sm-pc-3 { order: 3; transform: rotateY(-5deg); }
 .sm-pc .mg-art img + img { box-shadow: -2px 0 0 rgb(27 30 34 / 0.9); }
 .sm-pc::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(27 30 34 / 0.05) 35%, rgb(27 30 34 / 0.75) 78%); }
-.sm-pc > em {
-  position: absolute; z-index: 2; top: 14px; left: 14px; width: 34px; height: 34px; border-radius: 99px;
-  display: grid; place-items: center; font: 800 16px var(--font-display); font-style: normal;
-  background: rgb(27 30 34 / 0.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
-}
-.sm-pc-1 > em { background: #e9d58c; color: #1b1e22; box-shadow: none; }
 .sm-pc-mv {
   position: absolute; z-index: 2; top: 18px; right: 14px; padding: 5px 9px; border-radius: 9px;
   background: rgb(27 30 34 / 0.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
@@ -13271,4 +13217,36 @@ html body [data-auth-card] .field-input[data-same-password-target="again"][aria-
 @media (max-width: 767.98px) {
   .fr-rules { margin: 28px 0 32px; }
   .fr-rules dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* A person picked by name (people/_picker): the field, the list under it and the one picked in the field's place. The
+   list is a popover, so no box or window cuts it; people_picker_controller.js sets where it stands and how wide. */
+.pk { position: relative; display: block; min-width: 0; }
+.pk > .field-input { width: 100%; }
+.org-soft .field:has(> .pk) > label:not([class]) { color: inherit; } /* as the labels beside it */
+html body .pk > .pk-chosen { display: flex; align-items: center; gap: 9px; padding-inline: 6px 2px; }
+.pk-chosen b { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: inherit; }
+.pk-chosen .pk-pic { width: 24px; height: 24px; font-size: 12px; }
+html body .pk .pk-clear.close-x.close-x { width: 32px; height: 32px; color: inherit !important; }
+html body .pk .pk-clear.close-x.close-x:focus-visible { outline: none; background: rgb(255 255 255 / 0.14) !important; }
+html body .pk .pk-clear.close-x.close-x svg { width: 14px !important; height: 14px !important; }
+.pk-pic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #3a4047; color: #e3e6ea; font: 600 13px var(--font-display); }
+.pk-list { position: fixed; inset: auto; z-index: 90; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 10px; background: #1f2328; color: #fff; box-shadow: 0 14px 30px -12px #000; font-family: var(--font-body); text-align: start; }
+.pk-row { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 46px; padding: 4px 10px; border-radius: 7px; text-align: start; cursor: pointer; }
+.pk-row[aria-selected="true"] { background: rgb(255 255 255 / 0.08); }
+.pk-words { min-width: 0; flex: 1; line-height: 1.3; }
+.pk-row :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-row b { font-size: 14px; font-weight: 600; }
+.pk-row :is(small, em) { font-size: 12px; font-style: normal; color: #aab2bb; }
+.pk-row em { flex: none; }
+.pk-row[aria-disabled="true"] { cursor: default; }
+.pk-row[aria-disabled="true"] b { color: #aab2bb; }
+.pk-nobody { padding: 9px 10px; font-size: 13px; color: #cfd5db; }
+@media (hover: hover) { .pk-row:not([aria-disabled="true"]):hover { background: rgb(255 255 255 / 0.08); } }
+@media (max-width: 639.98px) { .pk-row { min-height: 52px; } }
+@media (scripting: enabled) { .pk-select { display: none; } }
+@media (scripting: none) { .pk-typed { display: none; } }
+/* The account's menu on phones: only its button, with no box round it. */
+@media (max-width: 639.98px) {
+  html body [data-account] .tabs-drawer-bar { padding: 0; border: 0; background: none; box-shadow: none; }
 }

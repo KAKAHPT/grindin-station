@@ -26,9 +26,35 @@ module Organizer
     end
 
     test "searching by name finds a registered player to invite" do
-      get organizer_tournament_invitations_path(@tournament, q: @guest.name.first(4))
+      get organizer_tournament_invitations_path(@tournament, q: @guest.name)
       assert_response :success
       assert_select "[data-result='#{@player.id}']", text: /#{@guest.name}/
+    end
+
+    test "the field offers names, says who was invited, and finds a private profile by the whole e-mail" do
+      get organizer_tournament_invitations_path(@tournament)
+      url = css_select("[data-invite-search] .pk").first["data-people-picker-url-value"]
+      look = ->(text) { get("#{url}&q=#{CGI.escape(text)}", as: :json) and response.parsed_body }
+
+      row = look.call(@guest.name).find { |one| one["id"] == @player.id }
+      assert_equal [nil, "@#{@guest.handle}"], row.values_at("note", "line")
+      @tournament.event_invitations.create!(user: @guest, invited_by: users(:organizer_user))
+      row = look.call(@guest.name).find { |one| one["id"] == @player.id }
+      assert_equal [I18n.t("people.invited"), true], row.values_at("note", "open"), "may be sent again"
+
+      @guest.update!(visibility: "private")
+      EventInvitation.delete_all
+      assert_not_includes look.call(@guest.name).pluck("id"), @player.id
+      assert_equal [@player.id], look.call(@guest.email_address).pluck("id")
+    end
+
+    test "a text sent without picking anybody goes to the search, and invites nobody" do
+      assert_no_difference -> { EventInvitation.count } do
+        post organizer_tournament_invitations_path(@tournament), params: { q: "player one", player_id: "" }
+      end
+      assert_redirected_to organizer_tournament_invitations_path(@tournament, q: "player one")
+      follow_redirect!
+      assert_select "[data-result='#{@player.id}']"
     end
 
     test "inviting sends one e-mail, inviting again sends it again, removing takes it back" do

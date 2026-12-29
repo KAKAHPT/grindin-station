@@ -12,8 +12,8 @@ module Admin
       def index; end
 
       def create
-        answers = params.expect(role: %i[account role country region parent_id])
-        user = ::Euro::Roles::FindAccount.call(answers[:account])
+        answers = params.expect(role: %i[account account_id role country region parent_id])
+        user = ::Euro::Roles::FindAccount.call(answers[:account], id: answers[:account_id])
         return refused([t("admin.euro.roles.no_account")]) unless user
 
         give(user, answers)

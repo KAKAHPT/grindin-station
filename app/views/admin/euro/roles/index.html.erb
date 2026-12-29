@@ -8,10 +8,11 @@
     </ul>
   <% end %>
   <%= form_with url: admin_euro_roles_path, scope: :role, class: "flex flex-wrap items-end gap-2 px-3.5 py-3" do |f| %>
-    <label class="field w-full sm:w-64">
-      <%= t("admin.euro.roles.account") %>
-      <%= f.text_field :account, value: params.dig(:role, :account), required: true, autocomplete: "off", class: "field-input", placeholder: t("admin.euro.roles.account_hint") %>
-    </label>
+    <div class="field w-full sm:w-64">
+      <label for="euro_account"><%= t("admin.euro.roles.account") %></label>
+      <%= render "people/picker", id: "euro_account", name: "role[account]", id_name: "role[account_id]", value: params.dig(:role, :account), chosen: params.dig(:role, :account_id),
+                                  required: true, hint: t("people.name_or_email"), items: organizer_rows(EventOrganizer.offered) %>
+    </div>
     <label class="field">
       <%= t("admin.euro.roles.role") %>
       <%= f.select :role, ::Euro::Role::ROLES.map { |role| [t("euro.roles.#{role}"), role] }, { selected: params.dig(:role, :role) || "country_to" }, class: "field-input" %>

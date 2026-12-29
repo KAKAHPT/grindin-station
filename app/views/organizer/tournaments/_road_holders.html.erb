@@ -37,10 +37,12 @@
       <div class="rd-rows">
         <% (1..tournament.road_ticket_count).each do |number| %>
           <div class="rd-row">
-            <label for="road_holder_<%= number %>"><%= icon("ticket") %><%= t("road.holders.ticket", number: number) %></label>
-            <%= select_tag "holders[#{number}]",
-                           options_for_select(options, holders[number]&.event_participant_id),
-                           include_blank: t("road.holders.not_given"), id: "road_holder_#{number}", class: "field-input" %>
+            <label for="road_holder_<%= number %>_text"><%= icon("ticket") %><%= t("road.holders.ticket", number: number) %></label>
+            <%= render layout: "people/select", locals: { id: "road_holder_#{number}", hint: t("road.holders.not_given") } do %>
+              <%= select_tag "holders[#{number}]",
+                             options_for_select(options, holders[number]&.event_participant_id),
+                             include_blank: t("road.holders.not_given"), id: "road_holder_#{number}", class: "field-input" %>
+            <% end %>
           </div>
         <% end %>
       </div>

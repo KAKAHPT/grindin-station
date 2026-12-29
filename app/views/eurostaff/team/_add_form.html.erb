@@ -10,8 +10,11 @@
     <% end %>
     <%= form_with url: eurostaff_team_members_path, scope: :member, class: "es-form", data: { euro_add_member: true } do |f| %>
       <%= hidden_field_tag :from, from if from %>
-      <label><%= t("admin.euro.roles.account") %>
-        <%= f.text_field :account, value: params.dig(:member, :account), required: true, autocomplete: "off", class: "field-input", placeholder: t("admin.euro.roles.account_hint") %></label>
+      <div class="field">
+        <label for="euro_account"><%= t("admin.euro.roles.account") %></label>
+        <%= render "people/picker", id: "euro_account", name: "member[account]", id_name: "member[account_id]", value: params.dig(:member, :account), chosen: params.dig(:member, :account_id),
+                                    required: true, hint: t("people.name_or_email"), items: organizer_rows(EventOrganizer.offered) %>
+      </div>
       <% if manages %>
         <label><%= t("admin.euro.roles.role") %>
           <%= f.select :role, %w[country_to regional_to].map { |role| [t("euro.roles.#{role}"), role] }, { selected: params.dig(:member, :role) || "country_to" }, class: "field-input" %></label>

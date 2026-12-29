@@ -37,6 +37,10 @@ class EventOrganizer < ApplicationRecord
   scope :suspended, -> { where.not(suspended_at: nil) }
   # Kept off the public site by an admin with everything of theirs (Event.shown); they work as always.
   scope :hidden_by_admin, -> { where(hidden_by_admin: true) }
+  # Whom a form offers by name to work with: active, on the site, the person still there.
+  scope :offered, lambda {
+    joins(:user).where(suspended_at: nil, hidden_by_admin: false, users: { anonymized_at: nil, blocked_at: nil })
+  }
 
   # The ids of whoever created one of these events or organizes it with its owner (never a suspended account there).
   def self.ids_of(events)

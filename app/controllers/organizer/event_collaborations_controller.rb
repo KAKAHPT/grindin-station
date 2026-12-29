@@ -8,9 +8,9 @@ module Organizer
 
     def create
       event = role_event
-      form = params.expect(collaboration: %i[organizer give_access])
-      Collaborations::Invite.call(event: event, organizer: find_organizer(form[:organizer]),
-                                  give_access: form[:give_access], by: current_user)
+      form = params.expect(collaboration: %i[organizer organizer_id give_access])
+      Collaborations::Invite.call(event: event, organizer: chosen_organizer(form), give_access: form[:give_access],
+                                  by: current_user)
       redirect_to back(event), notice: t("organizer.collaborations.invited")
     rescue Collaborations::Refused => e
       redirect_to back(event), alert: t("organizer.collaborations.refused.#{e.message}")
@@ -26,7 +26,14 @@ module Organizer
 
     private
 
-    # By "@handle", else by the organization's shown name (its own, else its person's) as the Staff's list offers
+    # Picked from the list of names, else typed.
+    def chosen_organizer(form)
+      return EventOrganizer.offered.find_by(id: form[:organizer_id]) if form[:organizer_id].present?
+
+      find_organizer(form[:organizer])
+    end
+
+    # Typed: by "@handle", else by the organization's shown name (its own, else its person's) as the Staff's list offers
     # it: compared with spaces squeezed (also a no-break space or a person's name saved with extra spaces) and capitals
     # ignored, so whatever the list offers is found (2026-12-21); two with the same name ask for the
     # handle. Active organizations are few, so they are compared here rather than in SQL.

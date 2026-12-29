@@ -37,7 +37,6 @@
         <% podium.each_with_index do |row, i| %>
           <article class="sm-pc sm-pc-<%= i + 1 %>" data-podium-place="<%= i + 1 %>" data-controller="tilt">
             <%= metagame_art(row.name, @arts) %>
-            <em><%= i + 1 %></em>
             <%= site_metagame_move(row.move, "sm-pc-mv") %>
             <div class="sm-glass">
               <b data-meta-name><%= row.name %></b>

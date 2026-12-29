@@ -18,7 +18,7 @@ module Organizer
     allow_roles :organizer, :judge, except: [:index, *DESK_ACTIONS]
 
     # The Add player lookup is for an organizer typing, not for listing accounts.
-    rate_limit to: 60, within: 1.minute, only: :search, by: -> { current_user.id },
+    rate_limit to: 120, within: 1.minute, only: :search, by: -> { current_user.id },
                with: -> { render json: [], status: :too_many_requests }
 
     # Each player added by e-mail gets one from the site.
@@ -64,7 +64,8 @@ module Organizer
     # The Add player dialog's lookup (JSON): accounts by name or e-mail, flagged when already in the event.
     def search
       rows = Registrations::PlayerSearch.new(load_tournament, mode: params[:mode], text: params[:q]).call
-      render json: rows
+      invited = params[:for] == "invite" ? load_tournament.event_invitations.pluck(:user_id) : []
+      render json: rows.map { |row| player_row(invited: invited, **row) }
     end
 
     def create # rubocop:disable Metrics/PerceivedComplexity
@@ -205,11 +206,12 @@ module Organizer
       @event.single_elimination? && round.published? && !@event_participant.seated_in?(round)
     end
 
-    # Adds one guest per pasted line, all or none: a refused name comes back in the dialog with its reason.
+    # Adds one player per pasted line, all or none: a refused name comes back in the dialog with its reason. A line that
+    # ends in an @handle (the list of names writes it) is that account, any other a guest.
     def create_list
       event = @event_participant.event
       @names = params[:names].to_s
-      names = @names.lines.map(&:squish).compact_blank.uniq
+      names = @names.lines.map(&:squish).compact_blank.uniq { |line| line_handle(line) || line }
       refused = list_refusal(event, names) || add_guests(event, names)
       added = t("flash.notice.players_added", count: names.size)
       return redirect_to(roster_path(event), notice: late_notice || added) unless refused
@@ -234,8 +236,8 @@ module Organizer
         next refused = t("flash.alert.registration_closed") unless event.adds_players?
 
         names.each do |name|
-          guest = EventParticipant.new(event: event, player_name: name, accepted_terms: terms)
-          next (last = guest) if guest.save
+          guest = listed_entry(event, name, terms)
+          next (last = guest) if guest.errors.empty? && guest.save
 
           refused = "#{name}: #{guest.errors.full_messages.to_sentence}"
           raise ActiveRecord::Rollback
@@ -245,6 +247,26 @@ module Organizer
       refused
     ensure
       Prosopite.resume
+    end
+
+    def listed_entry(event, line, terms)
+      entry = EventParticipant.new(event: event, player_name: line, accepted_terms: terms)
+      return entry unless (handle = line_handle(line))
+
+      user = User.where(anonymized_at: nil).where.not(visibility: "private").find_by(handle: handle)
+      entry.assign_attributes(player: user&.player, added_by_organizer: true)
+      entry.errors.add(:base, t("organizer.roster.add.no_handle", handle: "@#{handle}")) unless entry.player
+      entry
+    end
+
+    def line_handle(line) = line[/(?:\A|\s)@([\w-]+)\z/, 1]&.downcase
+
+    # A row of the list of names (people_picker_controller.js).
+    def player_row(player_id:, in_event:, user:, invited:, **row)
+      again = !in_event && invited.include?(user.id)
+      note = in_event ? t("organizer.roster.add.in_event") : (t("people.invited") if again)
+      helpers.person_row(user, id: player_id, note: note)
+        .merge(player_id: player_id, in_event: in_event, open: again, **row)
     end
 
     # The "by name" tab adds only a player picked from the list; a typed name alone would be a guest. The list never

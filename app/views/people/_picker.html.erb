@@ -1,0 +1,22 @@
+<%# A field where a person is picked by name: the names come under it while one types (people_picker_controller.js) and
+    the one picked takes the field's place, with a cross to choose again. Without JavaScript it is a plain text field.
+    Locals: id, name (what was typed), id_name (the account picked), label (its aria-label, when no <label for> names
+    it), hint (placeholder), mode ("email": only a whole e-mail is looked up; "both": that or a name), url (the site is
+    asked) or items (the rows are here), required, value, chosen (the id picked among the items, when a refused form is
+    drawn again), free (what is typed is an answer too: a player with no account), lines (free, one per line: the one
+    picked is written in its line, with the @handle). %>
+<% lines = local_assigns[:lines] %>
+<%= tag.div class: "pk", data: { controller: "people-picker", people_picker_url_value: local_assigns[:url], people_picker_items_value: local_assigns[:items]&.to_json,
+                                 people_picker_mode_value: local_assigns[:mode], people_picker_was_value: local_assigns[:chosen].presence,
+                                 people_picker_free_value: (true if lines || local_assigns[:free]), people_picker_lines_value: lines,
+                                 people_picker_pick_value: t("people.pick"), people_picker_empty_value: t("people.nobody"), people_picker_found_value: t("people.found") } do %>
+  <% field = { id: id, name: name, placeholder: local_assigns[:hint], required: local_assigns[:required], autocomplete: "off", autocapitalize: "none", spellcheck: "false",
+               aria: { label: local_assigns[:label], autocomplete: "list", expanded: "false", controls: "#{id}_list" }, data: { people_picker_target: "input" } } %>
+  <% if lines %>
+    <%= tag.textarea local_assigns[:value], **field, autocapitalize: "words", rows: 8, class: "field-input h-auto py-2" %>
+  <% else %>
+    <%= tag.input type: (local_assigns[:mode] == "email" ? "email" : "text"), value: local_assigns[:value], maxlength: 254, role: "combobox", class: "field-input", **field %>
+  <% end %>
+  <%= tag.input type: "hidden", name: id_name, autocomplete: "off", data: { people_picker_target: "id" } if local_assigns[:id_name] %>
+  <%= render "people/chosen", id: id %>
+<% end %>

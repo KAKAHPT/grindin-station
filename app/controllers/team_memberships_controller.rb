@@ -12,7 +12,7 @@ class TeamMembershipsController < ApplicationController
 
   def create
     team = Team.find(params.expect(:team_id))
-    membership = params[:handle].present? ? invite(team) : request_place(team)
+    membership = inviting? ? invite(team) : request_place(team)
     return failed(membership) unless membership.persisted?
 
     notify(membership)
@@ -75,10 +75,19 @@ class TeamMembershipsController < ApplicationController
   def invite(team)
     return refused(:not_owner) unless team.owned_by?(current_user)
 
-    user = User.find_by(handle: params[:handle].to_s.strip.delete_prefix("@").downcase)
-    return refused(:no_such_handle) unless user&.profile_visible_to?(current_user)
-
+    user = invited_user(team) or return refused(:no_such_handle)
     give_place(team, user, "invited")
+  end
+
+  def inviting? = params[:handle].present? || params[:user_id].present?
+
+  # Picked from the list of names; else the @handle typed, of anyone whose profile the captain may open.
+  def invited_user(team)
+    id, handle = params.values_at(:user_id, :handle)
+    return People::TeamPlace.new(team, current_user).users.find_by(id: id) if id.present?
+
+    user = User.find_by(handle: handle.to_s.strip.delete_prefix("@").downcase)
+    user if user&.profile_visible_to?(current_user)
   end
 
   def give_place(team, user, status)

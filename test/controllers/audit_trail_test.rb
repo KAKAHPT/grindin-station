@@ -137,7 +137,7 @@ class AuditTrailTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics
 
     audited("staff_added", actor: @organizer, event: tournament, data: data) do
       post organizer_tournament_staff_index_path(tournament),
-           params: { event_staff: { email_address: @player.email_address, role: "judge" } }
+           params: { event_staff: { person: @player.email_address, role: "judge" } }
     end
     audited("staff_removed", actor: @organizer, event: tournament, data: data) do
       delete organizer_tournament_staff_path(tournament, tournament.event_staff.sole)

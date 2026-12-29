@@ -2,6 +2,7 @@
 
 module Organizer
   class LeaguesController < OrganizerController # rubocop:disable Metrics/ClassLength -- the league and its desk
+    include AddsStaff
     include NewEventForm
     include SameMoment
 
@@ -235,19 +236,10 @@ module Organizer
       redirect_to [:organizer, @league], alert: (t("rounds.cannot_close", tables: tables) unless round.past?)
     end
 
-    # The owner names who works the league and in which role (by the e-mail of their account).
-    def add_staff # rubocop:disable Metrics/AbcSize
+    # The owner names who works the league and in which role.
+    def add_staff
       @league = League.for_organizer(current_organizer).find(params[:id])
-      back = organizer_league_path(@league, tab: "staff")
-      user = User.find_by(email_address: params.expect(event_staff: %i[email_address role])[:email_address])
-      return redirect_to(back, alert: t("flash.alert.staff_user_not_found")) unless user
-
-      staff = @league.event_staff.new(user: user, role: params[:event_staff][:role])
-      return redirect_to(back, alert: staff.errors.full_messages.to_sentence) unless staff.save
-
-      Audit.record(:staff_added, subject: staff, event: @league, user_id: staff.user_id, role: staff.role)
-      Notify.create_for([user.id], kind: "staff_added", subject: staff)
-      redirect_to back, notice: t("flash.notice.staff_added", name: user.name)
+      redirect_to organizer_league_path(@league, tab: "staff"), **add_to_staff(@league)
     end
 
     def head_judge_staff

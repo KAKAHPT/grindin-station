@@ -53,8 +53,10 @@ class AdminAnnouncementsTest < ApplicationSystemTestCase # rubocop:disable Metri
     assert_no_field "announcement[recipient_id]"
     find("label", text: "Bell", exact_text: true).click
     find("label", text: "Organizers", exact_text: true).click
-    option = find_field("announcement[recipient_id]").all("option").find { |one| one.text.start_with?("Coimbra Cup") }
-    option.select_option
+    find_by_id("announcement_recipient_id_text").click
+    assert_operator all(".pk-row").size, :>, 1, "every organizer, before anything is typed"
+    find_by_id("announcement_recipient_id_text").send_keys("coimbar")
+    find(".pk-row", text: "Coimbra Cup").click
     fill_in "announcement[body_en]", with: "Your event is on the home page."
     accept_confirm("Send this notice to Coimbra Cup") { click_button "Send to 1 organizer" }
 

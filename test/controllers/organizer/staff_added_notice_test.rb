@@ -18,7 +18,7 @@ module Organizer
 
       assert_difference -> { @helper.notifications.where(kind: "staff_added").count }, 1 do
         post organizer_tournament_staff_index_path(tournament),
-             params: { event_staff: { email_address: @helper.email_address, role: "organizer" } }
+             params: { event_staff: { person: @helper.email_address, role: "organizer" } }
       end
       assert_equal tournament.event_staff.find_by!(user: @helper),
                    @helper.notifications.find_by!(kind: "staff_added").subject
@@ -29,7 +29,7 @@ module Organizer
 
       assert_difference -> { @helper.notifications.where(kind: "staff_added").count }, 1 do
         post staff_organizer_league_path(league),
-             params: { event_staff: { email_address: @helper.email_address, role: "judge" } }
+             params: { event_staff: { person: @helper.email_address, role: "judge" } }
       end
     end
 
@@ -39,7 +39,7 @@ module Organizer
 
       assert_no_difference -> { Notification.where(kind: "staff_added").count } do
         post organizer_tournament_staff_index_path(tournament),
-             params: { event_staff: { email_address: @helper.email_address, role: "judge" } }
+             params: { event_staff: { person: @helper.email_address, role: "judge" } }
       end
     end
   end

@@ -48,8 +48,7 @@ module RoadHelper
   # The holders card's options: "3rd · Name" for a player with a final place, the name alone otherwise.
   def road_choice_options(event)
     Road::Tickets.choices(event).map do |entry|
-      label = entry.final_position ? "#{my_ordinal(entry.final_position)} · #{entry.player.name}" : entry.player.name
-      [label, entry.id]
+      person_option(entry.id, entry.player.name, (my_ordinal(entry.final_position) if entry.final_position))
     end
   end
 

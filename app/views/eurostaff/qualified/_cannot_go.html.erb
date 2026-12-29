@@ -5,8 +5,11 @@
   <%= form_with url: eurostaff_qualified_change_path(ticket), scope: :change, class: "es-step", data: { euro_change_form: true } do |f| %>
     <label><%= t("eurostaff.changes.what") %>
       <%= f.select :kind, [[t("eurostaff.changes.kinds.replace"), "replace"], [t("eurostaff.changes.kinds.release"), "release"]], {}, class: "field-input" %></label>
-    <label><%= t("eurostaff.changes.who") %>
-      <%= f.select :participant_id, candidates.map { |participant| ["#{my_ordinal(participant.final_position)} · #{euro_player_name(participant.player)}", participant.id] }, { include_blank: t("eurostaff.changes.nobody") }, class: "field-input" %></label>
+    <% field = "euro_change_#{ticket.id}" %>
+    <div class="field"><label for="<%= field %>_text"><%= t("eurostaff.changes.who") %></label>
+      <%= render layout: "people/select", locals: { id: field, hint: t("eurostaff.changes.nobody") } do %>
+        <%= f.select :participant_id, candidates.map { |participant| person_option(participant.id, euro_player_name(participant.player), my_ordinal(participant.final_position)) }, { include_blank: t("eurostaff.changes.nobody") }, id: field, class: "field-input" %>
+      <% end %></div>
     <label class="es-grow"><%= t("eurostaff.events.reason") %>
       <%= f.text_area :note, rows: 1, maxlength: 1000, minlength: 10, required: true, class: "field-input", placeholder: t("eurostaff.events.reason_hint") %></label>
     <%= f.submit t("eurostaff.changes.ask_button"), class: "eu-btn eu-btn-w" %>

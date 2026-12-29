@@ -6,7 +6,7 @@ module Organizer
   # On an event's Staff (tournament page, league tab) the owner invites another organization by
   # its name to organize the event together; the organization answers on Organizer mode → Organize together (the
   # bell opens it); accepted, it shows on the public event beside the host and the event on its organizer page.
-  class EventCollaborationsTest < ActionDispatch::IntegrationTest
+  class EventCollaborationsTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
     include Collaborators
 
     setup do
@@ -29,14 +29,29 @@ module Organizer
 
       assert_select "[data-collaborations] form[action=?]", organizer_tournament_collaborations_path(@event) do
         assert_select "input[name='collaboration[give_access]'][type=checkbox][checked]"
-        assert_select "datalist option[value=?]", @guest.name
+        assert_select "input[type=hidden][name='collaboration[organizer_id]']"
       end
+      offered = JSON.parse(css_select("[data-collaborations] .pk").first["data-people-picker-items-value"])
+      assert_includes offered.map { |row| row.values_at("id", "name") }, [@guest.id, @guest.name]
+      assert_not_includes offered.pluck("id"), @host.id
 
       invite
 
       assert_redirected_to organizer_tournament_staff_index_path(@event)
       follow_redirect!
       assert_select "[data-collab-row][data-state=pending]", text: /#{Regexp.escape(@guest.name)}/
+    end
+
+    test "the organization picked from the list is invited by its id, whatever was typed; one off the site is not" do
+      sign_in @host.user
+      picked = { organizer: "loj", organizer_id: @guest.id, give_access: "1" }
+      @guest.update!(suspended_at: Time.current)
+      post organizer_tournament_collaborations_path(@event), params: { collaboration: picked }
+      assert_not EventCollaboration.exists?
+
+      @guest.update!(suspended_at: nil)
+      post organizer_tournament_collaborations_path(@event), params: { collaboration: picked }
+      assert_equal @guest, @event.event_collaborations.sole.event_organizer
     end
 
     test "a name nobody has, or the host's own, comes back as an alert" do

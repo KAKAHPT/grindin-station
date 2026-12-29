@@ -19,12 +19,12 @@ module Organizer
       assert_select "[data-league-staff] form[action=?]", staff_organizer_league_path(@league)
 
       post staff_organizer_league_path(@league),
-           params: { event_staff: { email_address: "nobody@example.com", role: "judge" } }
+           params: { event_staff: { person: "nobody@example.com", role: "judge" } }
       assert_equal I18n.t("flash.alert.staff_user_not_found"), flash[:alert]
 
       assert_difference -> { @league.event_staff.count }, 1 do
         post staff_organizer_league_path(@league),
-             params: { event_staff: { email_address: @helper.email_address, role: "judge" } }
+             params: { event_staff: { person: @helper.email_address, role: "judge" } }
       end
       assert_redirected_to organizer_league_path(@league, tab: "staff")
       staff = @league.event_staff.sole
@@ -66,7 +66,7 @@ module Organizer
       assert_not_equal "Taken over", @league.reload.name
       assert_no_difference -> { EventStaff.count } do
         post staff_organizer_league_path(@league),
-             params: { event_staff: { email_address: @helper.email_address, role: "organizer" } }
+             params: { event_staff: { person: @helper.email_address, role: "organizer" } }
       end
     end
 

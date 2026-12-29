@@ -44,7 +44,7 @@ class AccountCareTest < ActionDispatch::IntegrationTest
     assert_redirected_to organizer_root_url
     assert_no_difference(-> { EventStaff.count }) do
       post organizer_tournament_staff_index_path(mine),
-           params: { event_staff: { email_address: users(:player_three).email_address, role: "organizer" } }
+           params: { event_staff: { person: users(:player_three).email_address, role: "organizer" } }
     end
   end
 end

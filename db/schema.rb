@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "pg_trgm"
   enable_extension "pgcrypto"
   enable_extension "postgis"
 
@@ -546,6 +547,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "head_judge", default: false, null: false
+    t.boolean "by_name", default: false, null: false
     t.index ["event_id", "user_id"], name: "index_event_staff_on_event_id_and_user_id", unique: true
     t.index ["event_id"], name: "index_event_staff_on_event_id"
     t.index ["event_id"], name: "index_event_staff_one_head_judge", unique: true, where: "head_judge"
@@ -1235,9 +1237,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.string "pronouns"
     t.jsonb "banner_position"
     t.boolean "show_team", default: true, null: false
+    t.virtual "search_text", type: :string, as: "translate(lower(regexp_replace(NORMALIZE((((name)::text || ' '::text) || (COALESCE(handle, ''::character varying))::text), NFD), '[\\u0300-\\u036f]'::text, ''::text, 'g'::text)), 'øłđðħıØŁĐÐĦ'::text, 'olddhiolddh'::text)", stored: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["organizes_as_id"], name: "index_users_on_organizes_as_id"
+    t.index ["search_text"], name: "index_users_on_search_text", opclass: :gin_trgm_ops, using: :gin
   end
 
   create_table "waitlist_signups", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

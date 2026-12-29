@@ -31,7 +31,8 @@ module Collaborations
       return unless @collab.give_access?
       return if @collab.event.event_staff.exists?(user_id: @by.id)
 
-      staff = @collab.event.event_staff.new(user: @by, role: "organizer")
+      # Invited by name: their e-mail stays theirs on the Staff page.
+      staff = @collab.event.event_staff.new(user: @by, role: "organizer", by_name: true)
       staff.save ? staff : nil
     end
 

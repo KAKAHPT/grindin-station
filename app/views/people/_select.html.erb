@@ -1,0 +1,8 @@
+<%# A list of people one can also type into: the select itself stays (hidden while JavaScript runs) and holds the
+    choice. Block: the select. Locals: id (the select's), hint (what no choice reads), required. %>
+<%= tag.div class: "pk", data: { controller: "people-picker", people_picker_min_value: 0, people_picker_pick_value: t("people.pick"), people_picker_empty_value: t("people.nobody"), people_picker_found_value: t("people.found") } do %>
+  <span class="pk-select"><%= yield %></span>
+  <%= tag.input type: "text", id: "#{id}_text", placeholder: hint, required: local_assigns[:required], class: "field-input pk-typed", role: "combobox", autocomplete: "off", autocapitalize: "none", spellcheck: "false",
+                aria: { autocomplete: "list", expanded: "false", controls: "#{id}_text_list" }, data: { people_picker_target: "input" } %>
+  <%= render "people/chosen", id: "#{id}_text" %>
+<% end %>

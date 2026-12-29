@@ -55,14 +55,14 @@ module Organizer
       end
     end
 
-    test "Add player by name has no line of its own and Invitations asks for two letters" do
+    test "Add player by name has no line of its own and Invitations has the list of names" do
       tournament = TournamentBuilder.build(players: 4, organizer: @organizer)
       get new_organizer_tournament_event_participant_path(tournament)
       assert_select "[data-mode=name] .form-help:not([hidden])", 0
       assert_select "[data-mode=manual] .form-help", 1
 
       get organizer_tournament_invitations_path(tournament)
-      assert_select "[data-invite-search] input[type=search][minlength='2']", 1
+      assert_select "[data-invite-search] input[role=combobox]", 1
     end
 
     test "Settings, My Subscription and Organize together open with the title alone" do

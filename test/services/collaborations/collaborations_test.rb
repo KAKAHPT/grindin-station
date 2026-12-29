@@ -21,6 +21,11 @@ class CollaborationsTest < ActiveSupport::TestCase
     Collaborations::Invite.call(event: @event, organizer: organizer, give_access: give_access, by: @by)
   end
 
+  test "whoever joins the staff for it was invited by name: their e-mail stays hidden" do
+    Collaborations::Answer.call(collaboration: invite, accept: true, by: @guest.user)
+    assert_predicate @event.event_staff.find_by!(user: @guest.user), :by_name?
+  end
+
   test "an invitation waits, is audited and rings the organization" do
     collab = invite
 

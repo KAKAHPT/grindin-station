@@ -1,12 +1,10 @@
 <%# The Add player dialog: four tabs (the fourth, Several, adds one guest per pasted line). By e-mail (an existing account, or a new one with the name given), by name
-    (an existing account picked from the list) or manually (a guest with no account). add_player_controller looks
-    accounts up as the organizer types and submits only the active tab's fields. Locals: event_participant, mode. %>
+    (an existing account picked from the list) or manually (a guest with no account, or the account picked while typing). The names come under the field as
+    the organizer types (people/_picker); add_player_controller submits only the active tab's fields. Locals: event_participant, mode. %>
 <% event = event_participant.event %>
 <%= modal_form_for [:organizer, event, event_participant],
-                   html: { data: { turbo: false, controller: "add-player",
-                                   add_player_url_value: search_organizer_tournament_event_participants_path(event),
-                                   add_player_mode_value: mode, add_player_in_event_value: t("organizer.roster.add.in_event"),
-                                   add_player_empty_value: t("organizer.roster.add.no_results") } } do |f| %>
+                   html: { data: { turbo: false, controller: "add-player", add_player_mode_value: mode,
+                                   action: "people-picker:changed->add-player#picked" } } do |f| %>
   <% content_for :title do %>
     <%= t("organizer.roster.add.title", event: event.name) %>
   <% end %>
@@ -27,38 +25,37 @@
 
   <%= tag.div data: { add_player_target: "panel", mode: "email" }, hidden: mode != "email" do %>
     <p class="form-help mb-3"><%= t("organizer.roster.add.help.email") %></p>
-    <div class="relative">
-      <%= f.email_field_with_label :player_email, placeholder: "player@example.com", autocomplete: "off",
-                                   label: { text: t("organizer.roster.add.email") },
-                                   data: { add_player_target: "input", action: "input->add-player#search" } %>
-      <ul class="ap-results" data-add-player-target="results" hidden></ul>
+    <div class="field mb-4">
+      <label for="event_participant_player_email" class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.roster.add.email") %></label>
+      <%= render "people/picker", id: "event_participant_player_email", name: "event_participant[player_email]", value: event_participant.player_email,
+                                  hint: "player@example.com", mode: "email", url: search_organizer_tournament_event_participants_path(event, mode: "email") %>
     </div>
     <%= f.text_field_with_label :player_name, placeholder: "John Smith", label: { text: t("organizer.roster.add.name_for_account") } %>
   <% end %>
 
   <%= tag.div data: { add_player_target: "panel", mode: "name" }, hidden: mode != "name" do %>
-    <div class="relative">
-      <div class="field mb-4">
-        <label for="player_search" class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.roster.add.search_name") %></label>
-        <input type="text" id="player_search" autocomplete="off" placeholder="John Smith" class="field-input"
-               data-add-player-target="input" data-action="input->add-player#search">
-      </div>
-      <ul class="ap-results" data-add-player-target="results" hidden></ul>
+    <div class="field mb-4">
+      <label for="player_search" class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.roster.add.search_name") %></label>
+      <%= render "people/picker", id: "player_search", name: nil, hint: t("people.name_or_handle"),
+                                  url: search_organizer_tournament_event_participants_path(event, mode: "name") %>
     </div>
-    <p class="form-help -mt-2 mb-4 text-ink" data-add-player-target="chosen" hidden></p>
   <% end %>
 
   <%= tag.div data: { add_player_target: "panel", mode: "manual" }, hidden: mode != "manual" do %>
     <p class="form-help mb-3"><%= t("organizer.roster.add.help.manual") %></p>
-    <%= f.text_field_with_label :player_name, placeholder: "John Smith", id: "guest_name",
-                                label: { for: "guest_name", text: t("organizer.roster.add.guest_name") } %>
+    <div class="field mb-4">
+      <label for="guest_name" class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.roster.add.guest_name") %></label>
+      <%= render "people/picker", id: "guest_name", name: "event_participant[player_name]", value: event_participant.player_name, hint: "John Smith", free: true,
+                                  url: search_organizer_tournament_event_participants_path(event, mode: "name") %>
+    </div>
   <% end %>
 
   <%= tag.div data: { add_player_target: "panel", mode: "list" }, hidden: mode != "list" do %>
     <p class="form-help mb-3"><%= t("organizer.roster.add.help.list") %></p>
     <div class="field mb-4">
       <label for="guest_names" class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.roster.add.names") %></label>
-      <%= text_area_tag :names, local_assigns[:names], id: "guest_names", rows: 8, class: "field-input h-auto py-2", placeholder: "John Smith\nJane Doe" %>
+      <%= render "people/picker", id: "guest_names", name: "names", value: local_assigns[:names], hint: "John Smith\nJane Doe", lines: true,
+                                  url: search_organizer_tournament_event_participants_path(event, mode: "name") %>
     </div>
   <% end %>
 

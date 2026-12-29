@@ -19,9 +19,9 @@ module AnnouncementsHelper
   def announcement_organizer_options
     organizers =
       Announcement.recipients("organizers").includes(:event_organizer).map do |user|
-        [[user.event_organizer.name, ("@#{user.handle}" if user.handle)].compact.join(" · "), user.id]
+        organizer_option(user.event_organizer, user.id)
       end
-    organizers.sort_by { |label, _| label.downcase }
+    organizers.sort_by { |label,| label.downcase }
   end
 
   # "Top of the site · Notice · Everyone · 26 Dec, 21:30 to 26 Dec, 23:30".

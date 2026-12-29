@@ -55,7 +55,8 @@
         <% else %>
           <%= form_with url: team_memberships_path(locale: locale), class: "tm-line", data: { team_invite: true } do |f| %>
             <%= f.hidden_field :team_id, value: team.id %>
-            <%= f.text_field :handle, placeholder: "@handle", required: true, autocapitalize: "none", autocomplete: "off", spellcheck: false, class: "field-input", "aria-label": t("teams.handle") %>
+            <%= render "people/picker", id: "team_person", name: "handle", id_name: "user_id", required: true, label: t("teams.handle"),
+                                        hint: t("people.name_or_handle"), url: people_path(for: "team", id: team.id) %>
             <%= f.button t("teams.invite"), class: button_classes(:primary) %>
           <% end %>
         <% end %>

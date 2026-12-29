@@ -574,6 +574,7 @@ Rails.application.routes.draw do
 
   post "waitlist", to: "waitlist_signups#create", as: :waitlist_signups
   get "commanders", to: "commanders#index", defaults: { format: :json }
+  get "people", to: "people#index", defaults: { format: :json }
 
   root "pages#home"
 end

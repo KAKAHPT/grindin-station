@@ -93,9 +93,9 @@ module Organizer
       assert_select "[data-add-tabs] [aria-selected=true]", text: "By name"
     end
 
-    test "the search allows sixty lookups a minute per organizer" do
+    test "the search allows a hundred and twenty lookups a minute per organizer" do
       with_memory_rate_limit_store do
-        60.times do
+        120.times do
           get search_organizer_tournament_event_participants_path(@tournament, mode: "name", q: "load"), as: :json
           assert_response :success
         end

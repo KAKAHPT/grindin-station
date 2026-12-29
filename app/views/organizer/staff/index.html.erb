@@ -7,7 +7,7 @@
     <thead>
       <tr>
         <th><%= t("organizer.staff.name") %></th>
-        <th class="hidden sm:table-cell"><%= t("organizer.staff.email") %></th>
+        <th class="hidden sm:table-cell"><%= t("organizer.staff.contact") %></th>
         <th><%= t("organizer.staff.role") %></th>
         <th class="r"><span class="sr-only"><%= t("organizer.staff.remove") %></span></th>
       </tr>
@@ -21,8 +21,8 @@
       </tr>
       <% @staff.each do |staff| %>
         <tr>
-          <td class="font-semibold"><%= staff.user.name %><span class="block break-all text-[12px] font-normal text-muted sm:hidden"><%= staff.user.email_address %></span></td>
-          <td class="hidden text-muted break-all sm:table-cell"><%= staff.user.email_address %></td>
+          <td class="font-semibold"><%= staff.user.name %><span class="block break-all text-[12px] font-normal text-muted sm:hidden"><%= staff_contact(staff) %></span></td>
+          <td class="hidden text-muted break-all sm:table-cell"><%= staff_contact(staff) %></td>
           <td>
             <%= staff_role_chip(staff.role) %>
             <% if staff.head_judge? && Features.on?(:judges) %><span class="role-chip ml-1" data-role="head-judge" data-head-judge><%= t("organizer.staff.head_judge") %></span><% end %>
@@ -43,10 +43,7 @@
   <% end %>
 
   <%= form_with scope: :event_staff, url: organizer_tournament_staff_index_path(@tournament), class: "flex flex-wrap items-end gap-2 border-t border-line px-3.5 py-3" do |f| %>
-    <label class="field w-full sm:w-64">
-      <%= t("organizer.staff.email") %>
-      <%= f.email_field :email_address, required: true, class: "field-input" %>
-    </label>
+    <%= render "people/staff_field", event: @tournament %>
     <label class="field">
       <%= t("organizer.staff.role") %>
       <%= f.select :role, EventStaff::ROLES.map { |role| [t("organizer.staff.roles.#{role}"), role] }, {}, class: "field-input" %>
