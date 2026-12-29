@@ -269,6 +269,69 @@ class ChoiceListTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     assert page.evaluate_script("finger(document.querySelector('#{LIST}'), 'touchstart', 6, 400)")
   end
 
+  test "the answer to an earlier filter leaves the list open" do
+    visit events_path
+    find("[data-filter-fold-toggle]").click
+    find("form[data-filter-bar] select[name=players]").click
+    assert_selector LIST
+    page.execute_script("document.dispatchEvent(new CustomEvent('turbo:before-cache'))")
+    pick "20+ players"
+    assert_current_path(/players=20/)
+  end
+
+  test "Tab takes the choice reached and goes on; a key held down is one press" do
+    open_account
+    focus_on PRONOUNS
+    page.execute_script(<<~JS)
+      window.hold = (key) => [false, true, true, true].forEach((repeat) =>
+        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key, repeat, bubbles: true, cancelable: true })));
+      hold(" ");
+    JS
+    assert_selector LIST
+    keys :home, :arrow_down, :tab
+    assert_no_selector LIST
+    assert_equal User::PRONOUNS.first, find(PRONOUNS).value
+    assert_not page.evaluate_script(<<~JS, PRONOUNS)
+      [document.body, document.querySelector(arguments[0])].includes(document.activeElement)
+    JS
+  end
+
+  test "drawn over its field on a low screen, the second tap of a double one chooses nothing" do
+    use_phone_viewport(width: 844, height: 300)
+    open_account
+    show_field COUNTRY
+    rows = page.evaluate_script(<<~JS, COUNTRY)
+      ((select) => {
+        const press = (el) => ["mousedown", "click"].forEach((name) => el.dispatchEvent(new MouseEvent(name, { bubbles: true, cancelable: true })));
+        press(select);
+        const rows = document.querySelectorAll("#{LIST} [role=option]");
+        rows[4].click();
+        return rows.length;
+      })(document.querySelector(arguments[0]))
+    JS
+    assert_operator rows, :>, 100
+    assert_equal "PT", find(COUNTRY, visible: :all).value
+    sleep 0.45
+    find("#{LIST} [role=option]", match: :first, text: "Spain").click
+    assert_equal "ES", find(COUNTRY).value
+  end
+
+  test "an iPad's keyboard goes on from the field after a choice" do
+    open_account
+    as_iphone
+    focus_on PRONOUNS
+    keys :space
+    assert_selector LIST
+    keys :arrow_down, :enter
+    assert_no_selector LIST
+    assert_not page.evaluate_script("document.activeElement === document.body")
+    keys :tab
+    follows = page.evaluate_script(<<~JS, PRONOUNS)
+      !!(document.querySelector(arguments[0]).compareDocumentPosition(document.activeElement) & Node.DOCUMENT_POSITION_FOLLOWING)
+    JS
+    assert follows
+  end
+
   private
 
   def open_account

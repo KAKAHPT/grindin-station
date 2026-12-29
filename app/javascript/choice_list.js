@@ -10,6 +10,7 @@ const EDGE = 8;
 const GAP = 4;
 const TAP = 10; // px a finger may move and still be a tap
 const LETTERS = 700; // ms between the letters of one word
+const DOUBLE = 400; // ms in which a second tap still belongs to the one that opened the list
 const STOP = 100; // ms: a tap this soon after the page moved only stops it
 const canOpen = "popover" in HTMLElement.prototype;
 // On an iPhone or iPad a select that gets the focus opens the phone's own list.
@@ -64,24 +65,27 @@ document.addEventListener("click", (event) => {
 }, true);
 
 document.addEventListener("keydown", (event) => {
-  if (open || event.ctrlKey || event.metaKey || ![" ", "ArrowDown", "ArrowUp", "F4"].includes(event.key)) return;
+  if (event.ctrlKey || event.metaKey || ![" ", "ArrowDown", "ArrowUp", "F4"].includes(event.key)) return;
   const select = fieldIn(event.target);
   if (!select) return;
   event.preventDefault();
-  show(select);
+  if (!event.repeat) show(select, { keys: true }); // a key held down is one press
 }, true);
 
-document.addEventListener("turbo:before-cache", () => open?.close());
+// Inside a window the list would be stored with the page. Elsewhere it stays: a filter's answer only draws the page again.
+document.addEventListener("turbo:before-cache", () => { if (document.body.contains(open?.layer)) open.close(); });
 
-function show(select, { touch = false } = {}) {
+function show(select, { touch = false, keys = false } = {}) {
   open?.close();
-  open = new ChoiceList(select, touch);
+  open = new ChoiceList(select, { touch, keys });
   open.follow();
 }
 
 class ChoiceList {
-  constructor(select, touch) {
+  constructor(select, { touch, keys }) {
     this.select = select;
+    this.keys = keys;
+    this.born = performance.now();
     this.typed = "";
     this.draw();
     // In a window over the page the rest of the page is out of reach, so the list goes inside it.
@@ -172,7 +176,8 @@ class ChoiceList {
     this.layer.addEventListener("click", (event) => {
       if (event.target === this.layer) return began === this.layer && this.close();
       const row = event.target.closest(".cl-row");
-      if (row) this.choose(row);
+      // Drawn over its field, it is under the second tap of a double one.
+      if (row && !(this.over && performance.now() - this.born < DOUBLE)) this.choose(row);
     }, { signal });
     // Safari also tells of a mouse that stands still while the list moves under it.
     let at = "";
@@ -226,8 +231,8 @@ class ChoiceList {
     const above = field.top - top - GAP - EDGE;
     const under = below >= wanted || below >= above;
     const room = under ? below : above;
-    const over = room < Math.min(wanted, ROOM);
-    style.maxHeight = `${Math.min(HEIGHT, over ? bottom - top - 2 * EDGE : room)}px`;
+    this.over = room < Math.min(wanted, ROOM);
+    style.maxHeight = `${Math.min(HEIGHT, this.over ? bottom - top - 2 * EDGE : room)}px`;
     const height = this.box.offsetHeight;
     const at = under ? field.bottom + GAP : field.top - GAP - height;
     style.top = `${Math.max(top + EDGE, Math.min(at, bottom - EDGE - height))}px`;
@@ -289,10 +294,12 @@ class ChoiceList {
       event.preventDefault();
       this.close();
     } else if (event.key === "Tab") {
-      this.close(); // the field has the focus again, and Tab goes on from it
+      // The line reached is chosen; the field has the focus again, and Tab goes on from it.
+      if (this.active) this.choose(this.active);
+      else this.close();
     } else if (event.key === "Enter" || (event.key === " " && !typing && !this.typed)) {
       event.preventDefault();
-      if (this.active) this.choose(this.active);
+      if (this.active && !event.repeat) this.choose(this.active);
     } else if (event.key.length === 1 && !typing) {
       if (this.search) return this.search.focus({ preventScroll: true }); // the letter goes there
       event.preventDefault();
@@ -333,11 +340,24 @@ class ChoiceList {
     cancelAnimationFrame(this.frame);
     clearTimeout(this.timer);
     this.layer.remove();
-    if (!iphone() && this.select.isConnected) this.select.focus({ preventScroll: true });
+    if (!this.select.isConnected) return;
+    if (!iphone()) this.select.focus({ preventScroll: true });
+    else if (this.keys) afterField(this.select);
   }
 }
 
 const chosen = (row) => row.getAttribute("aria-selected") === "true";
+
+// An iPad's keyboard: Tab goes on from a place right after the field, whose own focus would open the system's list.
+function afterField(select) {
+  const place = element("span");
+  place.tabIndex = -1;
+  place.style.position = "absolute";
+  select.after(place);
+  place.focus({ preventScroll: true });
+  place.addEventListener("blur", () => setTimeout(() => place.remove()), { once: true });
+}
+
 const unusable = (row) => row.getAttribute("aria-disabled") === "true";
 
 function element(tag, name, words) {
