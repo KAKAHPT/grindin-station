@@ -1,14 +1,17 @@
-<%# Wins (gold once there is one), finals and top cuts, then the rest in one line. A win from the cut is also one of
-    the finals and of the cuts. profile_events_controller works them out again when the year or the kind changes.
-    Locals: summary (Profiles::Summary::Result), kind. %>
+<%# Events, win rate and conversion (events that reached the top cut, as in the rankings), the games won, lost and drawn,
+    then a mark each for wins, finals and top cuts, only the ones there are. A win from the cut is also one of the finals
+    and of the cuts. What has no sum yet is left out. profile_events_controller works them out again when the year or the
+    kind changes. Locals: summary (Profiles::Summary::Result), kind. %>
 <div class="pp-figs" data-profile-figures>
-  <% { wins: [summary.wins, :win], finals: [summary.finals, :top4], cuts: [summary.top_cuts, :cut] }.each do |key, (value, mark)| %>
-    <%= tag.div class: ("pp-gold" if key == :wins && value.positive?), data: { figure: key } do %>
-      <b><%= value %></b>
-      <span><%= profile_achievement_icon(mark, "pp-mark") %><%= tag.i t("profiles.figures.#{key}", count: value), data: { one: t("profiles.figures.#{key}.one"), other: t("profiles.figures.#{key}.other") } %></span>
-    <% end %>
+  <div data-figure="events"><b><%= summary.events %></b><span><%= t("profiles.nouns.#{kind}", count: summary.events).upcase_first %></span></div>
+  <% { win_rate: [summary.win_rate, t("profiles.games_won")], conversion: [summary.conversion_rate, t("profiles.conversion")] }.each do |key, (value, label)| %>
+    <%= tag.div hidden: value.nil?, data: { figure: key } do %><b><%= profile_percent(value) %></b><span><%= label.upcase_first %></span><% end %>
   <% end %>
 </div>
-<%= tag.p class: "pp-line", data: { profile_line: true } do %>
-  <span><b data-stat="events"><%= summary.events %></b> <i data-noun><%= t("profiles.nouns.#{kind}", count: summary.events) %></i></span><%= tag.i hidden: summary.record.sum.zero?, data: { played: true } do %> · <span><b data-stat="win_rate"><%= profile_percent(summary.win_rate) %></b> <%= t("profiles.games_won") %></span> · <span><b data-stat="record"><%= summary.record.join("-") %></b> <small><%= t("profiles.record") %></small></span><% end %>
+<%= tag.p class: "pp-line", hidden: summary.record.sum.zero?, data: { profile_line: true } do %><b data-stat="record"><%= summary.record.join("-") %></b> <small><%= t("profiles.record") %></small><% end %>
+<% marks = { wins: summary.wins, finals: summary.finals, cuts: summary.top_cuts } %>
+<%= tag.ul class: "pp-marks", hidden: marks.values.none?(&:positive?), data: { profile_marks: true } do %>
+  <% marks.each do |key, count| %>
+    <%= tag.li hidden: count.zero?, data: { mark: key } do %><%= profile_mark_icon(key) %><%= tag.span t("profiles.figures.#{key}", count: count).upcase_first, data: { one: t("profiles.figures.#{key}.one").upcase_first, other: t("profiles.figures.#{key}.other").upcase_first } %><b><%= count %></b><% end %>
+  <% end %>
 <% end %>

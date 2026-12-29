@@ -24,7 +24,7 @@ class ProfileLookTest < ApplicationSystemTestCase
         clear: !pill || [...document.querySelectorAll("h1, .pp-who, .pp-avatar")].every((el) => apart(box(el), box(pill))),
         figures: new Set([...document.querySelectorAll(".pp-figs > div")].map((el) => Math.round(box(el).top))).size,
         beside: !months || (wide ? box(months).left >= box(list).right : box(months).bottom <= box(list).top),
-        follow: getComputedStyle(q("[data-follow]")).backgroundColor,
+        follow: [getComputedStyle(q("[data-follow]")).backgroundColor, Math.round(box(q("[data-follow]")).height)],
         boxes: [...document.querySelectorAll(".pp-in section, .pp-head, .pp-facts, .pp-rows > li")]
           .filter((el) => getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)" || getComputedStyle(el).boxShadow !== "none").length
       };
@@ -78,7 +78,7 @@ class ProfileLookTest < ApplicationSystemTestCase
     visit profile_path(@user.handle, view: (view if view == "judge"), locale: locale)
     assert_selector ".pp-figs"
     expected = { "out" => [], "cover" => (banner ? [0, 0, 0] : true), "clear" => true, "figures" => 1,
-                 "beside" => true, "follow" => "rgb(238, 240, 242)", "boxes" => 0 }
+                 "beside" => true, "follow" => ["rgba(255, 255, 255, 0.08)", 36], "boxes" => 0 }
 
     assert_equal expected, page.evaluate_script(LOOK), "#{size&.first || 'computer'} px, #{locale}"
   end

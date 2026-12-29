@@ -36,7 +36,7 @@ class FollowsControllerTest < ActionDispatch::IntegrationTest
     post follow_path("ana-grind")
     assert @me.reload.following?(@friend)
     get profile_path("ana-grind")
-    assert_select "[data-profile-follow] form button", text: "Unfollow"
+    assert_select "[data-profile-follow] form button[aria-pressed=true][title=Unfollow]", text: "Following"
 
     get feed_path(scope: "following")
     assert_select "[data-feed-scope] a[aria-current]", text: "Following"

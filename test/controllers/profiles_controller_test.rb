@@ -102,7 +102,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  # Wins, finals and top cuts large, the rest one line.
+  # Events, win rate and conversion large, the record under them, then the marks.
   test "three events: the figures, the line under them and the commanders" do
     three_events
 
@@ -113,11 +113,15 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     record = %i[wins losses draws].map { |key| rows.sum(&key) }
     assert_operator record.sum, :>, 0, "the events have games"
     assert_select "[data-profile-figures]" do
-      assert_select "[data-figure=wins]", text: /\A\s*1\s*win\s*\z/
-      assert_select "[data-figure=finals]", text: /\A\s*1\s*final\s*\z/
-      assert_select "[data-figure=cuts]", text: /\A\s*1\s*top cut\s*\z/
+      assert_select "[data-figure=events]", text: /\A3\s*Tournaments\z/
+      assert_select "[data-figure=win_rate]", text: /\A#{Profiles::Summary.call(rows).win_rate}%\s*Win rate\z/
+      assert_select "[data-figure=conversion]", text: /\A33%\s*Conversion\z/
     end
-    assert_select "[data-profile-line]", text: /3 tournaments · #{Profiles::Summary.call(rows).win_rate}% win rate/
+    assert_select "[data-profile-marks]:not([hidden])" do
+      assert_select "[data-mark=wins]:not([hidden])", text: /\AWin\s*1\z/
+      assert_select "[data-mark=finals]:not([hidden])", text: /\AFinal\s*1\z/
+      assert_select "[data-mark=cuts]:not([hidden])", text: /\ATop cut\s*1\z/
+    end
     assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (2026-12-05)
     assert_select "[data-profile-line] small", text: "W-L-D"
     assert_select "[data-commanders] li", 2
@@ -134,8 +138,8 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "button[data-kind=tournament][aria-pressed=true]", text: /Tournaments\s*1/
       assert_select "button[data-kind=league][aria-pressed=false]", text: /Leagues\s*1/
     end
-    assert_select "[data-stat=events]", text: "1"
-    assert_select "[data-figure=wins] b", text: "0"
+    assert_select "[data-figure=events]", text: /\A1\s*Tournament\z/
+    assert_select "[data-mark=wins][hidden]"
     assert_select "[data-months-title]", text: "Monthly tournaments"
     assert_select "li[data-event][data-kind=league][hidden]", 1
     assert_select "li[data-event][data-kind=tournament]:not([hidden])", 1
@@ -174,7 +178,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get profile_path("rita")
 
     assert_select "[data-profile-kinds]", 0
-    assert_select "[data-profile-line]", text: /1 league/
+    assert_select "[data-figure=events]", text: /\A1\s*League\z/
     assert_select "[data-profile-events-box] h2", text: /Leagues\s*1/
     assert_select "[data-months-title]", text: "Monthly leagues"
     assert_select "li[data-event][data-kind=league]:not([hidden])", 1
@@ -256,15 +260,17 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-who] [data-team]", text: "Porto Grinders"
   end
 
-  test "a user without finished events: the figures at zero, the note, no list, months or commanders" do
+  test "a user without finished events: no events, no rates nor marks, the note, no list, months or commanders" do
     @stranger.update!(handle: "outra")
 
     get profile_path("outra")
 
     assert_response :success
-    assert_select "[data-figure=wins]", text: /0\s*wins/
-    assert_select "[data-profile-line] > span", text: "0 tournaments"
-    assert_select "[data-played][hidden]", 1
+    assert_select "[data-figure=events]", text: /\A0\s*Tournaments\z/
+    assert_select "[data-figure=win_rate][hidden]"
+    assert_select "[data-figure=conversion][hidden]"
+    assert_select "[data-profile-line][hidden]"
+    assert_select "[data-profile-marks][hidden]"
     assert_select "[data-months], [data-commanders], [data-profile-events], select", 0
     assert_select "[data-profile-empty] p", text: "No events played yet."
   end

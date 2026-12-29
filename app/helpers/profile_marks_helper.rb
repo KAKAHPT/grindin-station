@@ -1,38 +1,22 @@
 # frozen_string_literal: true
 
 module ProfileMarksHelper
-  STAR = "l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z"
-  RIBBON = "M15 3h7l5 14M33 3h-7l-5 14"
-  FILL = { fill: "currentColor", "fill-opacity": "0.17" }.freeze
-  # Fine-line drawings (48x48) of the achievements, lightly filled: a trophy for a win, a medal with laurels and a
-  # star for 2nd to 4th, and a plain medal for another top cut. The marks of the profile's three figures.
-  PROFILE_ACHIEVEMENT_SHAPES = {
-    win: [
-      [:path, { d: "M14 9H9.5c-1 6 1.3 11 6.8 13.2M34 9h4.5c1 6-1.3 11-6.8 13.2" }],
-      [:path, { d: "M14 5.5h20V15c0 7.4-4.3 12.6-10 13.2C18.3 27.6 14 22.4 14 15z", **FILL }],
-      [:path, { d: "M24 10.4#{STAR}", fill: "currentColor", "stroke-width": "1" }],
-      [:path, { d: "M22 28.2v5h4v-5M18.5 33.2h11M16 36.5h16l1.6 5.5H14.4zM12.5 44.5h23" }]
-    ],
-    top4: [
-      [:path, { d: RIBBON }],
-      [:path, { d: "M18.5 3l5 14M29.5 3l-5 14", "stroke-width": "1", "stroke-opacity": "0.7" }],
-      [:circle, { cx: 24, cy: 31, r: 12.5, **FILL }],
-      [:circle, { cx: 24, cy: 31, r: 9, "stroke-width": "1.2", "stroke-opacity": "0.8" }],
-      [:path, { d: "M17.2 35.5c-1.6-2.8-1.4-6.4.6-9M30.8 35.5c1.6-2.8 1.4-6.4-.6-9", "stroke-width": "1.2" }],
-      [:path, { d: "M24 26#{STAR}", fill: "currentColor", "stroke-width": "1" }]
-    ],
-    cut: [
-      [:path, { d: RIBBON }],
-      [:circle, { cx: 24, cy: 31, r: 11, **FILL }],
-      [:circle, { cx: 24, cy: 31, r: 7.6, "stroke-width": "1.2", "stroke-opacity": "0.8" }]
-    ]
+  # Filled drawings (24x24) of the profile's marks: a cup for the wins, a medal on its ribbon for the finals and a
+  # rosette for the top cuts.
+  PROFILE_MARKS = {
+    wins: ["M6.4 3h11.2v1.6h3.2v2.7c0 2.7-1.7 4.6-4.2 5-.8 1.3-2 2.2-3.5 2.6v2.6h2.5a1 1 0 0 1 1 1V21H7.4" \
+           "v-2.5a1 1 0 0 1 1-1h2.5v-2.6c-1.5-.4-2.7-1.3-3.5-2.6-2.5-.4-4.2-2.3-4.2-5V4.6h3.2z" \
+           "m0 3.4H5v.9c0 1.4.6 2.4 1.7 2.9a9 9 0 0 1-.3-2.2zm11.2 0V8a9 9 0 0 1-.3 2.2c1.1-.5 1.7-1.5 1.7-2.9v-.9z"],
+    finals: ["M4.6 2.5h4.9L12 7.2l2.5-4.7h4.9l-4 7.2a6.6 6.6 0 1 1-6.8 0z" \
+             "M12 11.6l-1.15 2.33-2.57.37 1.86 1.8-.44 2.56L12 17.45l2.3 1.21-.44-2.56 1.86-1.8-2.57-.37z"],
+    cuts: ["M12 1.8l1.9 1.4 2.35-.2.95 2.15 2.15.95-.2 2.35L20.6 10.4l-1.45 1.9.2 2.35-2.15.95-.95 2.15-2.35-.2" \
+           "L12 19l-1.9-1.45-2.35.2-.95-2.15-2.15-.95.2-2.35L3.4 10.4l1.45-1.95-.2-2.35L6.8 5.15 7.75 3l2.35.2z" \
+           "M12 6.9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+           "M7.6 19.1l2.3-.2.9.7-1.2 3.2-1.6-1.5-2.1.5zM16.4 19.1l-2.3-.2-.9.7 1.2 3.2 1.6-1.5 2.1.5z"]
   }.freeze
 
-  def profile_achievement_icon(kind, css)
-    shapes = PROFILE_ACHIEVEMENT_SHAPES.fetch(kind).map { |name, attrs| tag.public_send(name, **attrs) }
-    tag.svg(viewBox: "0 0 48 48", fill: "none", stroke: "currentColor", "stroke-width": "2",
-            "stroke-linecap": "round", "stroke-linejoin": "round", class: css, "aria-hidden": "true") do
-      safe_join(shapes)
-    end
+  def profile_mark_icon(key)
+    shapes = PROFILE_MARKS.fetch(key).map { |path| tag.path(d: path, "fill-rule": "evenodd") }
+    tag.svg(safe_join(shapes), viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true")
   end
 end

@@ -6411,15 +6411,6 @@ a.adm-end:hover { text-decoration: underline; }
   .cx-name h1 { white-space: nowrap; }
 }
 
-/* Follow (Unfollow, a visitor's sign-in link) on a profile is a white button with dark text (2026-12-07). */
-[data-profile-follow] :is(a, button) {
-  border-color: transparent;
-  background: #eef0f2;
-  color: #1f2328;
-  text-shadow: none;
-}
-[data-profile-follow] :is(a, button):hover { background: #fff; }
-
 /* Event tickets (option B): a very thin grey line round the banner part, top and sides, none
    under it, to lift it a little; phones and computers alike. */
 .lp-evr-cov::after {
@@ -9521,8 +9512,8 @@ input[data-pairings-search]::placeholder { color: #9aa3ad !important; }
    look (the clock and the live counter must not change), and so do the deck cards' Refresh and Open on Moxfield
    (2026-12-09). The Filters button wears the bar's glass. Those exceptions sit in :where so the rule keeps
    the weight it had in the mockup. */
-.btn-secondary:not(.lp-evr-stub *):where(:not([data-profile-follow] *, [data-organizer-actions] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)) { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; box-shadow: none !important; color: #fff !important; }
-.btn-secondary:not(.lp-evr-stub *):where(:not([data-profile-follow] *, [data-organizer-actions] *, [data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)):hover { background: rgb(255 255 255 / 0.12) !important; }
+.btn-secondary:not(.lp-evr-stub *):where(:not([data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)) { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; box-shadow: none !important; color: #fff !important; }
+.btn-secondary:not(.lp-evr-stub *):where(:not([data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)):hover { background: rgb(255 255 255 / 0.12) !important; }
 
 /* Page background (option E, sharp mosaic; the TV screen keeps its own) */
 /* The page as under a dark glass, 19 %
@@ -11046,15 +11037,21 @@ span.ac-edit { display: grid; }
 .pp-figs b { display: block; font: 700 32px/38px var(--font-display); font-variant-numeric: tabular-nums; }
 .pp-figs span { display: flex; align-items: center; gap: 8px; margin-top: 4px; font: 600 16px/22px var(--font-body); white-space: nowrap; }
 .pp-figs i, .pp-line i { font-style: normal; }
-.pp-gold b { color: #f3cf5b; }
+.pp-gold b { color: #e9d58c; }
 .pp-mark { flex: none; width: 20px; height: 20px; color: #c3c9d0; opacity: 0.85; }
 .pp-line { grid-column: 1 / -1; grid-row: 2; color: #aab2bb; font-size: 16px; line-height: 24px; }
 .pp-line b { color: #fff; font: 600 16px var(--font-display); font-variant-numeric: tabular-nums; }
 .pp-line span { white-space: nowrap; }
 .pp-line small { font-size: 12px; }
+.pp-marks { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.pp-marks li { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 11px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 18px; background: rgb(255 255 255 / 0.06); color: #c3c9d0; font: 600 14px/20px var(--font-body); white-space: nowrap; }
+.pp-marks svg { flex: none; width: 20px; height: 20px; }
+.pp-marks b { color: #fff; font: 600 14px/20px var(--font-display); font-variant-numeric: tabular-nums; }
+.pp-marks [data-mark="wins"] { border-color: rgb(243 207 91 / 0.34); background: rgb(243 207 91 / 0.1); color: #e3c778; }
+.pp-marks [data-mark="cuts"] { border-color: rgb(147 180 220 / 0.34); background: rgb(147 180 220 / 0.1); color: #93b4dc; }
+:is(.pp-figs > div, .pp-line, .pp-marks, .pp-marks li)[hidden] { display: none; }
 .pp-act { display: flex; align-items: center; gap: 14px; }
 .pp-act:first-child { grid-column: 1; }
-.pp-act :is(a, button) { height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; }
 .pp-act [data-follow-counts] { font-size: 14px; }
 
 .pp-cols {
@@ -11090,10 +11087,12 @@ span.ac-edit { display: grid; }
 .pp-bar li { min-width: 0; }
 .pp-bar b { display: flex; gap: 2px; height: 34px; margin-bottom: 6px; overflow: hidden; border-radius: 5px; }
 .pp-bar b:empty { background: rgb(255 255 255 / 0.07); }
-.pp-bar i { flex: 1; background: rgb(255 255 255 / 0.34); }
-.pp-bar i.won { background: #f3cf5b; }
+.pp-bar i { flex: 1; border: 1px solid rgb(255 255 255 / 0.17); background: rgb(255 255 255 / 0.13); }
+.pp-bar i.won { border-color: rgb(243 207 91 / 0.45); background: rgb(243 207 91 / 0.2); }
+.pp-bar i:first-child { border-start-start-radius: 5px; border-end-start-radius: 5px; }
+.pp-bar i:last-child { border-start-end-radius: 5px; border-end-end-radius: 5px; }
 .pp-bar:not([data-span="6"]) { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 4px; font-size: 12px; }
-.pp-bar:not([data-span="6"]) b { gap: 1px; border-radius: 4px; }
+.pp-bar:not([data-span="6"]) b { gap: 1px; }
 .pp-bar[data-span="6"] li:nth-last-child(n + 7),
 .pp-bar[data-span="12"] li:nth-last-child(n + 13) { display: none; }
 @media (scripting: none) { .pp-months .pp-select, select[data-year] { display: none; } }
@@ -11165,7 +11164,11 @@ span.ac-edit { display: grid; }
   .pp-figs { gap: 26px; }
   .pp-figs span { gap: 6px; font-size: 14px; }
   .pp-mark { width: 18px; height: 18px; }
-  .pp-line { grid-row: auto; font-size: 14px; line-height: 22px; }
+  .pp-line, .pp-marks { grid-row: auto; }
+  .pp-line { font-size: 14px; line-height: 22px; }
+  .pp-marks { gap: 6px; }
+  .pp-marks li { gap: 6px; height: 34px; padding: 0 11px 0 8px; }
+  .pp-marks svg { width: 18px; height: 18px; }
   .pp-line b { font-size: 14px; }
   .pp-cols { margin-top: 36px; }
   .pp-tabs { gap: 14px; }
@@ -12968,9 +12971,16 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
 .og-links { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -10px; }
 .og-links a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #e3e7eb; font-size: 20px; }
 .og-links a:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
-/* Follow (and Unfollow, and the visitor's sign-in link) is a white button with dark text. */
-.og [data-organizer-actions] :is(a, button) { height: 40px; padding: 0 18px; border-color: transparent; border-radius: 8px; background: #eef0f2; color: #1f2328; font-size: 14px; }
-.og [data-organizer-actions] :is(a, button):hover { background: #fff; }
+/* Follow, on a profile and on an organizer's page: dark glass with a plus; Following is darker with a gold edge and
+   tick, as Saved on a circuit. */
+.follow-btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 11px; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 8px; background: rgb(255 255 255 / 0.08); color: #fff; font: 600 14px/20px var(--font-body); white-space: nowrap; cursor: pointer; }
+.follow-btn:hover { background: rgb(255 255 255 / 0.14); }
+.follow-btn svg { flex: none; width: 16px; height: 16px; }
+.follow-btn[aria-pressed="true"] { border-color: rgb(var(--search-gold) / 0.75); background: rgb(20 22 25 / 0.88); }
+.follow-btn[aria-pressed="true"]:hover { background: rgb(38 42 47 / 0.92); }
+.follow-btn[aria-pressed="true"] svg { color: rgb(var(--search-gold)); }
+.follow-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.follow-btn:active { transform: scale(0.97); }
 .og-more { flex-basis: 100%; min-width: 0; }
 .og-desc { display: grid; gap: 8px; max-width: 70ch; margin-bottom: 6px; overflow-wrap: anywhere; }
 .og-facts { color: #aab2bb; }
@@ -12987,7 +12997,10 @@ dialog.card.ak-made.ak-made { background: #1f2327; }
   .og-covered .og-id { padding-top: 28px; }
   .og h1 { font-size: 24px; line-height: 30px; }
   .og-more { order: 1; }
-  .og-act { order: 2; flex-basis: 100%; justify-content: space-between; }
+  .og-act { order: 2; flex-basis: 100%; justify-content: space-between; gap: 10px; }
+  /* Six links and Following on one line, down to 360 px. */
+  .og-links { --link: clamp(30px, 8.6vw, 40px); gap: 0; margin-left: calc((20px - var(--link)) / 2); }
+  .og-links a { width: var(--link); }
   .og-facts b { font-size: 14px; }
 }
 

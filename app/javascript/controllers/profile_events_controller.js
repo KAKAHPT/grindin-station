@@ -73,23 +73,29 @@ export default class extends Controller {
 
   renderFigures(rows, words) {
     const sum = (key) => rows.reduce((total, row) => total + Number(row[key]), 0);
-    const count = (test) => rows.filter(test).length;
-    const figures = { wins: count((row) => row.position === "1"), finals: sum("final"), cuts: sum("cut") };
-    Object.entries(figures).forEach(([key, value]) => {
+    const show = (key, hidden, value, label) => {
       const figure = this.element.querySelector(`[data-figure=${key}]`);
-      const label = figure.querySelector("i");
+      figure.hidden = hidden;
       figure.querySelector("b").textContent = value;
-      label.textContent = value === 1 ? label.dataset.one : label.dataset.other;
-      if (key === "wins") figure.classList.toggle("pp-gold", value > 0);
-    });
-    const line = this.element.querySelector("[data-profile-line]");
+      if (label) figure.querySelector("span").textContent = label[0].toUpperCase() + label.slice(1);
+    };
     const record = [sum("wins"), sum("losses"), sum("draws")];
     const games = record.reduce((a, b) => a + b, 0);
-    line.querySelector("[data-stat=events]").textContent = rows.length;
-    line.querySelector("[data-noun]").textContent = rows.length === 1 ? words.one : words.other;
-    line.querySelector("[data-played]").hidden = games === 0;
-    line.querySelector("[data-stat=win_rate]").textContent = percent(record[0], games);
+    show("events", false, rows.length, rows.length === 1 ? words.one : words.other);
+    show("win_rate", games === 0, percent(record[0], games));
+    show("conversion", rows.length === 0, percent(sum("cut"), rows.length));
+    const line = this.element.querySelector("[data-profile-line]");
+    line.hidden = games === 0;
     line.querySelector("[data-stat=record]").textContent = record.join("-");
+
+    const marks = { wins: rows.filter((row) => row.position === "1").length, finals: sum("final"), cuts: sum("cut") };
+    this.element.querySelector("[data-profile-marks]").hidden = Object.values(marks).every((count) => count === 0);
+    Object.entries(marks).forEach(([key, count]) => {
+      const mark = this.element.querySelector(`[data-mark=${key}]`), label = mark.querySelector("span");
+      mark.hidden = count === 0;
+      mark.querySelector("b").textContent = count;
+      label.textContent = count === 1 ? label.dataset.one : label.dataset.other;
+    });
   }
 
   renderMonths(rows, words) {

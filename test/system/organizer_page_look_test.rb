@@ -95,12 +95,6 @@ class OrganizerPageLookTest < ApplicationSystemTestCase
     assert_current_path circuit_path(@circuit)
   end
 
-  test "Follow is a white button" do
-    visit organizer_profile_path(@user.handle)
-    follow = find("[data-organizer-actions] [data-follow]")
-    assert_equal "rgb(238, 240, 242)", follow.evaluate_script("getComputedStyle(this).backgroundColor")
-  end
-
   private
 
   def attach_banner

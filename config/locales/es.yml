@@ -3369,6 +3369,7 @@ es:
     following_count:
       one: "siguiendo a %{count}"
       other: "siguiendo a %{count}"
+    followed: "Siguiendo"
     unfollow: "Dejar de seguir"
     following: "Ahora sigues a %{name}."
     unfollowed: "Ya no sigues a %{name}."
@@ -3555,6 +3556,7 @@ es:
       league:
         one: "liga"
         other: "ligas"
+    conversion: "conversión"
     games_won: "win rate"
     record: "V-D-E"
     commanders: "Comandantes más jugados"

@@ -3369,6 +3369,7 @@ pt:
     following_count:
       one: "a seguir %{count}"
       other: "a seguir %{count}"
+    followed: "A seguir"
     unfollow: "Deixar de seguir"
     following: "Passaste a seguir %{name}."
     unfollowed: "Deixaste de seguir %{name}."
@@ -3555,6 +3556,7 @@ pt:
       league:
         one: "liga"
         other: "ligas"
+    conversion: "conversão"
     games_won: "win rate"
     record: "V-D-E"
     commanders: "Comandantes mais jogados"

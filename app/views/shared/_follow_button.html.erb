@@ -1,14 +1,15 @@
-<%# Follow / Unfollow for the person `user` (nothing for yourself; a sign-in link for visitors), with how many
-    follow them and how many they follow (counts: false leaves the counts to the page). %>
+<%# Follow for the person `user` (nothing for yourself; a sign-in link for visitors): with a plus, then Following with a
+    tick and a gold edge, which unfollows when pressed (CSS .follow-btn). With how many follow them and how many they
+    follow (counts: false leaves the counts to the page). %>
 <% url_locale = params[:locale] %>
 <div class="flex flex-col items-end gap-1">
 <% if !authenticated? %>
-  <%= link_to t("profiles.follow"), sign_in_path, class: button_classes(:secondary, size: :xs), title: follow_hint(user), data: { follow: "sign_in" } %>
+  <%= link_to sign_in_path, class: "follow-btn", title: follow_hint(user), data: { follow: "sign_in" } do %><%= icon("plus") %><%= t("profiles.follow") %><% end %>
 <% elsif current_user != user %>
   <% if current_user.following?(user) %>
-    <%= button_to t("follows.unfollow"), follow_path(user.handle, locale: url_locale), method: :delete, class: button_classes(:secondary, size: :xs), "aria-pressed": true, data: { follow: "off" } %>
+    <%= button_to follow_path(user.handle, locale: url_locale), method: :delete, class: "follow-btn", "aria-pressed": true, title: t("follows.unfollow"), data: { follow: "off" } do %><%= icon("check") %><%= t("follows.followed") %><% end %>
   <% else %>
-    <%= button_to t("profiles.follow"), follow_path(user.handle, locale: url_locale), method: :post, class: button_classes(:primary, size: :xs), "aria-pressed": false, title: follow_hint(user), data: { follow: "on" } %>
+    <%= button_to follow_path(user.handle, locale: url_locale), method: :post, class: "follow-btn", "aria-pressed": false, title: follow_hint(user), data: { follow: "on" } do %><%= icon("plus") %><%= t("profiles.follow") %><% end %>
   <% end %>
 <% end %>
 <%= render "shared/follow_counts", user: user if local_assigns.fetch(:counts, true) %>
