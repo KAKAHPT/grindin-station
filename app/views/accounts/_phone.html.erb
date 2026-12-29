@@ -1,5 +1,5 @@
 <%# Phone notices (Push): the switch for this device, which phone_notices_controller.js puts in the state the browser is
-    really in, with the reason under it when it cannot be turned on; then the person's other devices. Local: user. %>
+    really in, with the reason under it when it cannot be turned on; then the site on the Home screen and the person's other devices. Local: user. %>
 <% here = push_device %>
 <% others = user.push_subscriptions.where.not(id: here&.id).order(updated_at: :desc).to_a %>
 <div data-account-phone-notices data-controller="phone-notices" data-action="turbo:submit-end->phone-notices#sent"
@@ -12,11 +12,21 @@
   <% end %>
   <% if here %><%= form_with url: phone_notice_path(here, locale: params[:locale]), method: :delete, data: { phone_notices_target: "off" } do %><% end %><% end %>
   <div role="status">
-    <% %w[install blocked unsupported].each do |state| %>
+    <% %w[blocked unsupported].each do |state| %>
       <p class="mt-3 text-sm" data-phone-notices-target="state" data-state="<%= state %>" hidden><%= t("phone_notices.#{state}") %></p>
     <% end %>
   </div>
   <p class="mt-3 text-sm text-danger" role="status" data-phone-notices-target="failed" hidden><%= t("phone_notices.failed") %></p>
+  <%# How to have the site on the Home screen: the words for the phone in hand (both on a computer), and on an Android
+      whose browser offers it a button that asks the phone itself. Nothing once it was opened from there. %>
+  <div class="mt-8" data-controller="home-screen" data-home-screen hidden>
+    <h2 class="ac-sub"><%= t("phone_notices.home.title") %></h2>
+    <p class="text-sm"><%= t("phone_notices.home.lead") %></p>
+    <p class="mt-2 text-sm" data-home-screen-target="android"><%= t("phone_notices.home.android") %></p>
+    <p class="mt-2 text-sm" data-home-screen-target="iphone"><%= t("phone_notices.home.iphone") %></p>
+    <button type="button" class="<%= button_classes(:secondary, "mt-4") %>" data-home-screen-target="button" data-action="home-screen#add" hidden><%= t("phone_notices.home.add") %></button>
+    <p class="mt-2 text-sm" role="status" data-home-screen-target="done" hidden><%= t("phone_notices.home.done") %></p>
+  </div>
   <% if others.any? %>
     <div class="mt-8" data-phone-notices-others>
       <h2 class="ac-sub"><%= t("phone_notices.also_on") %></h2>

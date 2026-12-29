@@ -17,7 +17,7 @@ module Staging
     # never played there.
     FILM = %r{\A/videos/[a-z0-9-]+\.(?:mp4|jpg)\z}
     # What a phone asks for by itself to put the site on its Home Screen and show notices, without the password.
-    PHONE = %r{\A/(?:manifest\.webmanifest|service-worker\.js|icon\.png|apple-touch-icon\.png)\z}
+    PHONE = %r{\A/(?:manifest\.webmanifest|service-worker\.js|icon(?:-192)?\.png|apple-touch-icon\.png)\z}
     # Discord posts the bot's interactions without the password; the app verifies Discord's signature itself.
     DISCORD = "/discord/interactions"
     # OBS has nowhere to type the password (2026-12-24). The addresses the site gives it carry an entry

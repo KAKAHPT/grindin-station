@@ -46,7 +46,7 @@ class StagingGateTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassL
   # Discord posts the bot's interactions without the password; the app checks Discord's signature itself
   # (Discord::Signature), so only that one address passes (2026-12-14).
   test "what a phone asks for by itself passes without the password; pages and other files do not" do
-    %w[/manifest.webmanifest /service-worker.js /icon.png /apple-touch-icon.png].each do |path|
+    %w[/manifest.webmanifest /service-worker.js /icon.png /icon-192.png /apple-touch-icon.png].each do |path|
       assert_equal 200, @request.get(path).status, path
     end
     %w[/manifest.webmanifest/x /account /icon.svg /account/phone-notices].each do |path|

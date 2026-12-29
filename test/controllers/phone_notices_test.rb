@@ -150,6 +150,7 @@ class PhoneNoticesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     get "/manifest.webmanifest"
     manifest = JSON.parse(response.body) # rubocop:disable Rails/ResponseParsedBody -- its type is not JSON's
     assert_equal "standalone", manifest["display"]
+    assert_equal %w[192x192 512x512], manifest["icons"].reject { |icon| icon["purpose"] }.pluck("sizes") - ["180x180"]
     manifest["icons"].each do |icon|
       path, version = icon["src"].split("?v=")
       assert_equal Digest::SHA256.file(Rails.public_path.join(path.delete_prefix("/"))).hexdigest.first(8), version

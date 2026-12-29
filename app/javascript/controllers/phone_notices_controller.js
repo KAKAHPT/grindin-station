@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { onApple } from "apple_device";
 
 // The account's Phone notices switch (Push): it shows what this browser is really in, with the reason under it when the
 // notices cannot be turned on here, and turns them on and off at once. Turning on asks for the permission first,
@@ -28,11 +29,10 @@ export default class extends Controller {
     return this.onValue && subscription ? "on" : "off";
   }
 
-  // An iPhone or iPad (which calls itself a Mac) gives notices only to a site opened from its Home Screen.
+  // An iPhone or iPad gives notices only to a site opened from its Home Screen: the words under the switch say how
+  // (home_screen_controller.js).
   get needsHomeScreen() {
-    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    return apple && !navigator.standalone;
+    return onApple() && !navigator.standalone;
   }
 
   turn() {

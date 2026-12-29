@@ -8,6 +8,8 @@ module Push
     NAME = 80
     MESSAGE = 300
     ICON = "/icon.png?v=#{Digest::SHA256.file(Rails.public_path.join('icon.png')).hexdigest.first(8)}".freeze
+    # Chrome on Android offers the Home screen only to a site with an icon of 192 px and one of 512.
+    SMALL_ICON = "/icon-192.png?v=#{Digest::SHA256.file(Rails.public_path.join('icon-192.png')).hexdigest.first(8)}".freeze
 
     def self.for(notification, locale) = I18n.with_locale(locale) { new(notification, locale).to_h }
 

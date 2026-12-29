@@ -10,6 +10,9 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics
 
   IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"
 
+  ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36"
+  HOME = "[data-home-screen]"
+
   SUBSCRIBE = <<~JS
     window.PushManager.prototype.subscribe = async (options) => {
       window.__key = options.applicationServerKey.length;
@@ -28,6 +31,9 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics
 
   teardown do
     ENV.delete("VAPID_PRIVATE_KEY")
+    if @before_page
+      page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: @before_page)
+    end
     page.execute_script(<<~JS)
       navigator.serviceWorker?.getRegistrations().then((all) => all.forEach((one) => one.unregister()));
     JS
@@ -126,13 +132,74 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics
   test "an iPhone in a browser tab is told to add the site to the Home Screen, and the switch stays off" do
     page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: IPHONE)
     visit account_path(section: "phone")
-    assert_selector reason("install"), text: "Add to Home Screen"
+    assert_selector HOME, text: /tap Share, then Add to Home Screen\. Notices only work from that icon/
+    assert_no_selector HOME, text: "Android"
+    assert_no_selector "#{HOME} button"
     assert_selector "#{SWITCH}:disabled"
   ensure
     page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: "")
   end
 
+  test "an Android phone reads where it is in the browser's menu, and gets a button once the browser offers it" do
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: ANDROID)
+    # This Chrome offers the site by itself too: only the test's own offers count here.
+    before_page(<<~JS)
+      addEventListener("beforeinstallprompt", (event) => { if (event.isTrusted) event.stopImmediatePropagation(); });
+    JS
+    visit account_path(section: "phone")
+    assert_selector HOME, text: "On Android, open the browser menu and tap Add to Home screen or Install app."
+    assert_no_selector HOME, text: "iPhone"
+    assert_no_selector "#{HOME} button"
+
+    %w[dismissed accepted].each do |outcome|
+      page.execute_script(<<~JS)
+        const offer = new Event("beforeinstallprompt", { cancelable: true });
+        offer.prompt = async () => { window.__asked = (window.__asked || 0) + 1; };
+        offer.userChoice = Promise.resolve({ outcome: "#{outcome}" });
+        window.dispatchEvent(offer);
+        window.__quiet = offer.defaultPrevented;
+      JS
+      assert_no_selector HOME, text: "browser menu"
+      click_button "Add to Home screen"
+      assert_no_selector "#{HOME} button"
+    end
+    assert_equal [2, true], page.evaluate_script("[window.__asked, window.__quiet]")
+    assert_selector HOME, text: "Added. Open Grindin Station from the new icon."
+    assert_no_selector HOME, text: "browser menu"
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: "")
+  end
+
+  test "a computer reads both, and nothing passes the screen in the three languages" do
+    visit account_path(section: "phone")
+    assert_selector HOME, text: /Android.*iPhone/m
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: ANDROID)
+    %w[en pt es].each do |locale|
+      use_phone_viewport(width: 360)
+      visit account_path(section: "phone", locale: locale)
+      assert_selector HOME
+      assert_equal 0, page.evaluate_script(<<~JS), locale
+        [...document.querySelectorAll("#{HOME}, #{HOME} *")].filter((el) => el.getBoundingClientRect().right > innerWidth).length
+      JS
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: "")
+  end
+
+  test "opened from the Home screen it says nothing more about it" do
+    before_page("Object.defineProperty(navigator, 'standalone', { value: true })")
+    visit account_path(section: "phone")
+    assert_selector SWITCH
+    assert_no_selector HOME
+  end
+
   private
+
+  # Runs in every page before its own scripts, until the test ends.
+  def before_page(script)
+    added = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: script)
+    @before_page = added["identifier"]
+  end
 
   # Turned on through the page, as a person does.
   def push_here

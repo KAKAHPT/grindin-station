@@ -524,6 +524,15 @@ document.addEventListener("gesturestart", (event) => {
   if (CSS.supports("-webkit-touch-callout", "none")) event.preventDefault();
 });
 
+// Android: the browser's question about putting the site on the Home screen is kept for the account's button
+// (home_screen_controller.js) and never shows by itself over a page. It comes once per page load, before any controller.
+window.addEventListener("beforeinstallprompt", (event) => {
+  if (!/Android/.test(navigator.userAgent)) return;
+  event.preventDefault();
+  window.grindinInstall = event;
+  document.dispatchEvent(new Event("install:ready"));
+});
+
 // A tapped phone notice brings this window to its page (app/views/pwa/service-worker.js).
 navigator.serviceWorker?.addEventListener("message", (event) => {
   if (event.data?.visit) Turbo.visit(event.data.visit);
