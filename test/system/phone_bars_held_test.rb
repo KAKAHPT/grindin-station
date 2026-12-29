@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# The search and what stands beside it (Grid · List on My events, Filters on Rankings and
-# Circuits, the country on Organizers) stay under the top bar on the way down, as on /events. Computers are unchanged.
+# The search and what stands beside it (Filters on Rankings and Circuits, the country on Organizers; nothing on My
+# events, a single list on a phone) stay under the top bar on the way down, as on /events. Computers are unchanged.
 class PhoneBarsHeldTest < ApplicationSystemTestCase
   setup do
     @event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss)
@@ -11,7 +11,7 @@ class PhoneBarsHeldTest < ApplicationSystemTestCase
     @user.update!(password: "password123")
   end
 
-  BESIDE = { my_events: "[data-view-switch]", rankings: "[data-filter-fold-toggle]",
+  BESIDE = { my_events: "input[type=search]", rankings: "[data-filter-fold-toggle]",
              circuits: "[data-filter-fold-toggle]", organizers: "select[name=country]" }.freeze
   PHONES = [[390, "en"], [360, "pt"], [360, "es"]].freeze
 

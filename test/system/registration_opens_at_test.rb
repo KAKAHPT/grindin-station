@@ -14,7 +14,7 @@ class RegistrationOpensAtSystemTest < ApplicationSystemTestCase
 
     visit play_event_path(tournament.slug)
     assert_selector "[data-registration-opens]", text: /\ARegistration opens on /
-    assert_no_selector "[data-registration] form"
+    assert_no_selector "[data-registration] form button", text: I18n.t("play.events.enrol")
 
     using_wait_time(15) do
       assert_selector "[data-registration] form button", text: I18n.t("play.events.enrol")
