@@ -276,14 +276,14 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
-    when "result_contested", "round_published" then event && own_table_path(event, locale)
+    when "result_contested", "round_published" then (own_table_path(event, locale) if page_there?(event))
     when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when /\Aroad_/ then road_notification_path(event, locale)
     when /\Astream_kit_/ then stream_kit_notification_path(notification.kind, locale)
     when /\Aapi_/ then api_notification_path(notification.kind, locale)
     when "featured_requested" then admin_events_path(featured: "requested", locale: locale)
     when "invitation_declined" then invitation_declined_path(event, locale, notification.user_id)
-    when *EVENT_PAGE_KINDS then event && event_page_path(event, locale)
+    when *EVENT_PAGE_KINDS then (event_page_path(event, locale) if page_there?(event))
     end
   end
 
@@ -372,6 +372,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     organizer_tournament_invitations_path(event, locale: locale)
   end
 
+  # Whether players can open the event's pages: not a draft nor a canceled one, nor a league while leagues are off.
+  def page_there?(event)
+    return false if event.nil? || event.state.in?(Event::HIDDEN_STATES)
+
+    !event.is_a?(League) || Features.on?(:leagues)
+  end
+
   # The player's table: My table in a tournament, My round on a league's page.
   def own_table_path(event, locale)
     return league_path(event.slug, tab: "mine", locale: locale) if event.is_a?(League)
@@ -410,6 +417,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     return unless league && Features.on?(:leagues)
 
     return organizer_league_path(league, locale: locale) if kind.in?(STAFF_LEAGUE_KINDS)
+    return unless page_there?(league)
 
     tab =
       if kind.start_with?("league_correction", "league_result") then "played"

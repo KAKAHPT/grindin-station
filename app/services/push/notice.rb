@@ -89,7 +89,11 @@ module Push
       routes.organizer_tournament_judge_calls_path(@event, locale: @locale)
     end
 
-    def table_page = league? ? event_page : routes.play_me_path(@event.slug, locale: @locale)
+    def table_page
+      return routes.league_path(@event.slug, tab: "mine", locale: @locale) if league?
+
+      routes.play_me_path(@event.slug, locale: @locale)
+    end
 
     def event_page
       league? ? routes.league_path(@event.slug, locale: @locale) : routes.play_event_path(@event.slug, locale: @locale)

@@ -43,6 +43,18 @@ class PushNoticeTest < ActiveSupport::TestCase
                  notice("round_published", @round, user).values_at(:title, :body)
   end
 
+  test "a league's cut round opens the player's own table on the league page" do
+    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), min_games_for_cut: 1,
+                                 top_cut_size: 4)
+    players = league.event_participants.order(:created_at).to_a
+    Results::Apply.call(pod: LeagueBuilder.fill_table!(league, players), type: "Win", winner: players.first)
+    Leagues::Lifecycle.close(league, by: nil)
+    Leagues::Lifecycle.make_cut(league.reload, by: nil)
+
+    words = notice("round_published", LeagueCutRound.find_by!(event: league), players.first.player.user)
+    assert_equal "/leagues/#{league.slug}?locale=en&tab=mine", words[:url]
+  end
+
   test "messages, calls and places on the list" do
     owner = @event.event_organizer.user
     message = @event.event_messages.create!(user: owner, body: "Lunch until 14:00")
