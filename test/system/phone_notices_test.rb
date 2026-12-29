@@ -22,6 +22,21 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics
     Notification.requestPermission = async () => "%<answer>s";
   JS
 
+  # This Chrome offers the Home screen by itself too: only what offer() sends counts.
+  OFFERS = <<~JS
+    addEventListener("beforeinstallprompt", (event) => { if (event.isTrusted) event.stopImmediatePropagation(); });
+    window.offer = (outcome) => {
+      const event = new Event("beforeinstallprompt", { cancelable: true });
+      event.prompt = async () => {
+        if (outcome === "broken") throw new Error("used");
+        window.asked = (window.asked || 0) + 1;
+      };
+      event.userChoice = Promise.resolve({ outcome });
+      window.dispatchEvent(event);
+      window.quiet = event.defaultPrevented;
+    };
+  JS
+
   setup do
     ENV["VAPID_PRIVATE_KEY"] = VAPID
     @user = users(:player_one)
@@ -132,7 +147,7 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics
   test "an iPhone in a browser tab is told to add the site to the Home Screen, and the switch stays off" do
     page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: IPHONE)
     visit account_path(section: "phone")
-    assert_selector HOME, text: /tap Share, then Add to Home Screen\. Notices only work from that icon/
+    assert_selector HOME, text: "tap Share, then Add to Home Screen. For notices, open the new icon and turn them on"
     assert_no_selector HOME, text: "Android"
     assert_no_selector "#{HOME} button"
     assert_selector "#{SWITCH}:disabled"
@@ -142,30 +157,44 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase # rubocop:disable Metrics
 
   test "an Android phone reads where it is in the browser's menu, and gets a button once the browser offers it" do
     page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: ANDROID)
-    # This Chrome offers the site by itself too: only the test's own offers count here.
-    before_page(<<~JS)
-      addEventListener("beforeinstallprompt", (event) => { if (event.isTrusted) event.stopImmediatePropagation(); });
-    JS
+    before_page(OFFERS)
     visit account_path(section: "phone")
     assert_selector HOME, text: "On Android, open the browser menu and tap Add to Home screen or Install app."
     assert_no_selector HOME, text: "iPhone"
     assert_no_selector "#{HOME} button"
 
     %w[dismissed accepted].each do |outcome|
-      page.execute_script(<<~JS)
-        const offer = new Event("beforeinstallprompt", { cancelable: true });
-        offer.prompt = async () => { window.__asked = (window.__asked || 0) + 1; };
-        offer.userChoice = Promise.resolve({ outcome: "#{outcome}" });
-        window.dispatchEvent(offer);
-        window.__quiet = offer.defaultPrevented;
-      JS
+      page.execute_script("offer('#{outcome}')")
       assert_no_selector HOME, text: "browser menu"
       click_button "Add to Home screen"
       assert_no_selector "#{HOME} button"
     end
-    assert_equal [2, true], page.evaluate_script("[window.__asked, window.__quiet]")
+    assert_equal [2, true], page.evaluate_script("[window.asked, window.quiet]")
     assert_selector HOME, text: "Added. Open Grindin Station from the new icon."
     assert_no_selector HOME, text: "browser menu"
+    # Still so when the page comes back, as after turning the notices on.
+    browser_answers("granted")
+    find(SWITCH).click
+    assert_selector "[data-flash=bell_notice]", text: "Notices are on for this device."
+    assert_selector HOME, text: "Added. Open Grindin Station from the new icon."
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: "")
+  end
+
+  test "added from the browser's own menu, or with a question that no longer works, the button goes" do
+    page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: ANDROID)
+    before_page(OFFERS)
+    visit account_path(section: "phone")
+    page.execute_script("offer('broken')")
+    click_button "Add to Home screen"
+    assert_selector HOME, text: "On Android, open the browser menu"
+    assert_no_selector "#{HOME} button"
+
+    page.execute_script("offer('accepted')")
+    assert_selector "#{HOME} button"
+    page.execute_script("window.dispatchEvent(new Event('appinstalled'))")
+    assert_no_selector "#{HOME} button"
+    assert_selector HOME, text: "Added."
   ensure
     page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: "")
   end

@@ -3342,7 +3342,7 @@ es:
       title: "Grindin Station en tu pantalla de inicio"
       lead: "Se abre a pantalla completa, como una app."
       android: "En Android, abre el menú del navegador y toca Añadir a pantalla de inicio o Instalar aplicación."
-      iphone: "En un iPhone o iPad, toca Compartir y Añadir a pantalla de inicio. Los avisos solo funcionan desde ese icono (iOS 16.4 o posterior)."
+      iphone: "En un iPhone o iPad, toca Compartir y Añadir a pantalla de inicio. Para recibir avisos, abre el icono nuevo y actívalos aquí (iOS 16.4 o posterior)."
       add: "Añadir a pantalla de inicio"
       done: "Añadida. Abre Grindin Station desde el icono nuevo."
     blocked: "Los avisos de Grindin Station están bloqueados en este dispositivo. Permítelos en los ajustes y vuelve aquí."

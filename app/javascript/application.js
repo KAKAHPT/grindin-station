@@ -530,6 +530,13 @@ window.addEventListener("beforeinstallprompt", (event) => {
   if (!/Android/.test(navigator.userAgent)) return;
   event.preventDefault();
   window.grindinInstall = event;
+  window.grindinInstalled = false;
+  document.dispatchEvent(new Event("install:ready"));
+});
+// Added, from the button or from the browser's own menu: the question is of no more use.
+window.addEventListener("appinstalled", () => {
+  window.grindinInstall = null;
+  window.grindinInstalled = true;
   document.dispatchEvent(new Event("install:ready"));
 });
 
