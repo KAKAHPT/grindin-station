@@ -168,5 +168,12 @@ module Organizer
                                   start_time: 15.days.from_now, end_time: 16.days.from_now)
       CircuitRequest.create!(circuit: @circuit, event: asking, requested_by: asking.event_organizer.user)
     end
+
+    test "Cancel on the form goes back to Settings; on a new circuit, to the list" do
+      get edit_organizer_circuit_path(@circuit)
+      assert_select "a[href='#{organizer_circuit_path(@circuit, tab: "settings")}']", text: "Cancel"
+      get new_organizer_circuit_path
+      assert_select "a[href='#{organizer_circuits_path}']", text: "Cancel"
+    end
   end
 end

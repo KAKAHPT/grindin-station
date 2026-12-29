@@ -108,6 +108,29 @@ class ProfileLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     end
   end
 
+  test "the marks stay on one row of a phone with counts of two digits, and the judge's line keeps one size" do
+    [[390, :pt], [375, :pt], [375, :es], [360, :es], [320, :pt]].each do |width, locale|
+      use_phone_viewport(width: width, height: 780)
+      visit profile_path(@user.handle, locale: locale)
+      assert_selector ".pp-marks li"
+      rows = page.evaluate_script(<<~JS)
+        (() => {
+          const marks = [...document.querySelectorAll(".pp-marks li")];
+          marks.forEach((mark, i) => { mark.hidden = false; mark.querySelector("b").textContent = [12, 18, 25][i]; });
+          const seen = marks.map((mark) => mark.getBoundingClientRect());
+          return [new Set(seen.map((r) => Math.round(r.top))).size, Math.max(...seen.map((r) => r.right)) <= innerWidth - 15];
+        })()
+      JS
+      assert_equal [1, true], rows, "#{width} px, #{locale}"
+    end
+
+    visit profile_path(@user.handle, view: "judge")
+    page.execute_script("document.querySelector('.pp-figs').insertAdjacentHTML('afterend', '<p class=\"pp-line\" data-tried>a <b>1</b></p>')")
+    assert_equal %w[14px 14px], page.evaluate_script(<<~JS)
+      ["[data-tried]", "[data-tried] b"].map((s) => getComputedStyle(document.querySelector(s)).fontSize)
+    JS
+  end
+
   test "a month of many events shows every one of them, in the view of two years too" do
     visit profile_path(@user.handle)
     find(".pp-months select").select("2 years")

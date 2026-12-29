@@ -21,7 +21,7 @@ module Organizer
       assert_select "a[data-circuit='#{@circuit.id}'] [data-card-season] b", text: "–"
 
       patch organizer_circuit_path(@circuit), params: { circuit: { starts_on: "2027-01-10", ends_on: "2027-11-30" } }
-      assert_redirected_to organizer_circuit_path(@circuit)
+      assert_redirected_to organizer_circuit_path(@circuit, tab: "settings")
       get circuits_path
       assert_select "a[data-circuit='#{@circuit.id}'] [data-card-season] b", text: "2027"
 

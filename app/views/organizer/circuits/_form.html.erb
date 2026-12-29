@@ -48,6 +48,6 @@
 
   <% content_for :footer do %>
     <%= f.submit data: { sending: t("helpers.saving") } %>
-    <%= link_to t("common.cancel"), [:organizer, circuit], class: "ms-3 #{small_button_classes(:ghost)}" %>
+    <%= link_to t("common.cancel"), circuit.persisted? ? organizer_circuit_path(circuit, tab: "settings") : organizer_circuits_path, class: "ms-3 #{small_button_classes(:ghost)}" %>
   <% end %>
 <% end %>

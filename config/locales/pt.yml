@@ -1978,7 +1978,7 @@ pt:
           finished: "Terminados"
           canceled: "Cancelados"
         summary: "%{events}, %{players}."
-        next_on: "Próximo a %{date}."
+        next_on: "O próximo é a %{date}."
         open_event: "Abrir o evento"
         split_done: "A final foi dividida"
         add_hint: "Um que já criaste"

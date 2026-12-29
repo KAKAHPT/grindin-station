@@ -46,7 +46,7 @@ class CircuitFinalLookTest < ApplicationSystemTestCase
       else
         use_phone_viewport(width: width, height: height)
       end
-      visit organizer_circuit_path(@circuit, anchor: "circuit-final")
+      visit organizer_circuit_path(@circuit, tab: "final", anchor: "circuit-final")
       assert_selector "[data-circuit-final-section] [data-final-seat]", count: 4
       assert_selector "[data-circuit-final-section] .cf-name", text: /Bartholomew Montgomery/
 

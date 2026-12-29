@@ -82,6 +82,39 @@ class CircuitDeskPhoneLookTest < ApplicationSystemTestCase
     assert_equal ["circuit-points"], page.evaluate_script(LOOK)["sections"]
   end
 
+  test "a circuit with no events: the whole Actions menu can be reached" do
+    empty = Circuit.create!(name: "Novo", event_organizer: @organizer)
+    use_phone_viewport(width: 390, height: 844)
+    visit organizer_circuit_path(empty)
+    find("[data-hero-menu] > summary", visible: :visible).click
+    find("[data-phone-add-existing] > summary").click
+    assert_selector ".co-phone [data-addable-event]"
+    assert_empty page.evaluate_script(<<~JS), "covered or cut"
+      [...document.querySelectorAll(".co-phone .hero-menu-panel :is(a, button, summary)")].filter((el) => {
+        el.scrollIntoView({ block: "center" });
+        const r = el.getBoundingClientRect(), seen = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !(seen && (el.contains(seen) || seen.contains(el)));
+      }).map((el) => el.textContent.trim())
+    JS
+  end
+
+  test "a page picked from Menu opens at its start after a Remove that was not confirmed" do
+    12.times { |i| made("Stage #{i}", (30 + i).days.from_now) }
+    use_phone_viewport(width: 390, height: 700)
+    visit organizer_circuit_path(@circuit)
+    row = "[data-circuit-row='#{@played.id}']"
+    page.execute_script("document.querySelector(\"#{row}\").scrollIntoView({ block: 'center' })")
+    find("#{row} summary").click
+    dismiss_confirm { find("#{row} .ce-out").click }
+    find("#{row} .seat-menu-head").click if page.has_selector?("#{row} details[open]", wait: 0)
+    page.driver.browser.action.send_keys(:escape).perform
+    find(".lg-tabs .tabs-drawer-btn").click
+    click_link "Points"
+    assert_selector "[data-tabs-drawer-here]", text: "Points"
+    sleep 0.3
+    assert_operator page.evaluate_script("document.querySelector('#circuit-points').getBoundingClientRect().top"), :>, 60
+  end
+
   test "a computer keeps every section, the bar of shortcuts and the tickets" do
     page.driver.browser.manage.window.resize_to(1280, 900)
     visit organizer_circuit_path(@circuit, tab: "points")

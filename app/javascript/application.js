@@ -583,6 +583,7 @@ document.addEventListener("click", (event) => {
   const link = event.target instanceof Element && event.target.closest(MENU_LINKS);
   if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
   menuJumpTo = pathOf(new URL(link.href, location.href));
+  sessionStorage.removeItem("keep-scroll"); // another page of the same address starts at its own start
 }, true);
 document.addEventListener("turbo:visit", () => {
   if (!inLiveRefresh()) document.documentElement.classList.remove("menu-jump");
