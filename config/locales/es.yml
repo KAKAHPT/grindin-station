@@ -3058,7 +3058,9 @@ es:
       repeat_password: "Repite la contraseña"
   my_events:
     lists: "Mis listas"
-    playing: "Eventos en los que juego"
+    registered:
+      one: "Inscrito en %{count} evento"
+      other: "Inscrito en %{count} eventos"
     playing_now: "Jugando ahora"
     league_in_play: "Liga en juego"
     not_started: "Las fechas ya pasaron; el organizador aún no lo ha empezado."

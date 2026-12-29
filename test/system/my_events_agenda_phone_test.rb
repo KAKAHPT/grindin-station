@@ -23,7 +23,7 @@ class MyEventsAgendaPhoneTest < ApplicationSystemTestCase
       assert_no_selector "[data-my-row], [data-upcoming-event], .me-tools [data-view-switch]"
       look = page.evaluate_script(<<~JS)
         (() => { const rows = [...document.querySelectorAll("[data-agenda-row]")], box = (el) => el.getBoundingClientRect();
-                 const name = (row) => row.querySelector("h4"), end = (row) => row.lastElementChild;
+                 const name = (row) => row.querySelector("h3"), end = (row) => row.lastElementChild;
                  return { screens: (box(rows.at(-1)).bottom + scrollY) / innerHeight,
                           cut: rows.filter((r) => name(r).scrollWidth > name(r).clientWidth + 1).length,
                           over: rows.filter((r) => box(name(r)).right > box(end(r)).left + 1 || box(end(r)).right > innerWidth - 15).length,

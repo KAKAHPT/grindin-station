@@ -1,5 +1,6 @@
 <div class="col-span-full" data-my-events>
-  <%= render "shared/list_header", title: t("my_events.title"), bare_on_computers: true %>
+  <%= render "shared/list_header", title: t("my_events.title"), lead: my_events_registered(@registered), bare_on_computers: true,
+                                   action: (my_agenda_share(@upcoming) if @upcoming.any? && !@past_tab && !@saved_tab) %>
 </div>
 
 <%# Check-in is open in one of the player's events: the event page's prompt, one per event, soonest first

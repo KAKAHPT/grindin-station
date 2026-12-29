@@ -120,10 +120,12 @@ class MyEventsController < ApplicationController
     end
   end
 
-  # The Saved tab and the players counted on every event of the page.
+  # How many events still to play the viewer is registered for, the Saved tab and the players counted on every event
+  # of the page.
   # Also the events whose check-in is open and not done yet, soonest first, whatever the tab or the search: the
   # prompt at the top of the page (2026-12-13).
   def load_saved(events)
+    @registered = (@running + @upcoming).count { |event| @participants[event.id]&.enrolled? }
     @saved = saved_events
     @enrolled = enrolled_counts(events + @saved)
     @check_ins = events.select { |event| @participants[event.id]&.check_in_waiting?(event) }.sort_by(&:start_time)

@@ -2,11 +2,11 @@
     as rows (default) or as the event tickets, and a search by name. %>
 <% shown = @past_tab ? "past" : ("saved" if @saved_tab) %>
 <% here = ->(extra = {}) { my_events_path({ show: shown, view: @view, q: @q.presence, locale: params[:locale] }.merge(extra).compact) } %>
-<% total = @running.size + @upcoming.size + @past.size %>
 <section class="col-span-full me-zone" data-my-playing>
   <%# Computers: held under the top bar while the list scrolls (2026-12-15). %>
   <div class="me-head desk-bar" data-controller="stuck">
-    <h2><%= t("my_events.playing") %> <span class="me-count"><%= total %></span><%= my_agenda_share(@upcoming) if shown.nil? && @upcoming.any? %></h2>
+    <%# The page's head, on the bar's own line where the head above is for screen readers only (from 1280 px). %>
+    <p class="me-id" aria-hidden="true"><b><%= t("my_events.title") %></b> <span><%= my_events_registered(@registered) %></span></p>
     <%# On a phone the search and Grid · List are held under the top bar, without the title (2026-12-23). %>
     <div class="me-tools phone-bar" data-controller="stuck results-start"
          data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">

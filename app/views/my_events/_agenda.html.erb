@@ -5,7 +5,7 @@
     Locals: events, list ("upcoming", "past" or "saved"). %>
 <div class="ag" data-agenda="<%= list %>">
   <% my_agenda_months(events).each do |month, of_month| %>
-    <h3 class="ag-m" data-agenda-month><%= month %></h3>
+    <h2 class="ag-m" data-agenda-month><%= month %></h2>
     <% of_month.each do |event| %>
       <% participant = @participants[event.id] %>
       <%= tag.div class: "ag-r", data: { agenda_row: event.slug } do %>
@@ -17,7 +17,7 @@
           <% end %>
         </span>
         <div class="ag-n">
-          <h4><%= link_to event.name, ticket_href(event) %></h4>
+          <h3><%= link_to event.name, ticket_href(event) %></h3>
           <% line = list == "past" ? my_agenda_past_line(event, @results[event.id]) : my_agenda_line(event) %>
           <% if line.present? %><p data-agenda-line><%= line %></p><% end %>
         </div>

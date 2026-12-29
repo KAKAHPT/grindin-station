@@ -12312,7 +12312,6 @@ html body [data-auth-card] .btn.btn.btn-secondary:hover { background: rgb(255 25
   .phone-bar[data-stuck]::before { opacity: 1; }
   /* Held inside the whole list, not inside the short head they come from. */
   .me-head.desk-bar { display: contents; }
-  .me-head.desk-bar h2 { margin-bottom: 4px; }
   .phone-bar[data-stuck-now]::before { transition: none; }
   .phone-bar > :has(> form[data-filter-fold]) { margin: 0; }
   /* Many filters chosen: one row to slide, not half a screen held. */
@@ -13186,11 +13185,16 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
 .save-btn:not([aria-pressed="true"]) .save-words > span:last-child,
 .save-btn[aria-pressed="true"] .save-words > span:first-child { visibility: hidden; }
 
+/* My events' title and its count, on the held bar of a wide computer (a phone and a tablet have the page's head). */
+.me-id { display: none; margin: 0; color: #fff; }
+.me-id b { margin-right: 10px; font: 700 20px/28px var(--font-display); }
+.me-id span { font-size: 14px; color: #c9ced5; }
+@media (min-width: 1280px) { .me-id { display: block; } }
+
 /* The phone's My events (my_events/_agenda): one line per event. */
 .ag, .ag-lives, .ag-share { display: none; }
 @media (max-width: 639.98px) {
   [data-my-playing] :is(.me-lives, .me-rows, [data-ticket-grid], .me-tools > .seg) { display: none; }
-  [data-my-playing] .me-head h2 { display: flex; align-items: center; gap: 8px; width: 100%; }
   .ag { display: block; }
   .ag-m { margin: 22px 0 2px; font: 600 16px/24px var(--font-display); color: #fff; }
   .ag-m:first-child { margin-top: 8px; }
@@ -13203,8 +13207,8 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
   .ag-d b { display: block; font: 600 20px/24px var(--font-display); }
   .ag-d small { display: block; font-size: 12px; line-height: 16px; color: #c9ced5; }
   .ag-n { min-width: 0; }
-  .ag-n :is(h3, h4) { font: 600 16px/21px var(--font-body); color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
-  .ag-n :is(h3, h4) a::after { content: ""; position: absolute; inset: 0; }
+  .ag-n :is(h2, h3) { font: 600 16px/21px var(--font-body); color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+  .ag-n :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; }
   .ag-n p { font-size: 14px; line-height: 19px; color: #c9ced5; }
   .ag-go { font-size: 16px; color: #aeb5bd; }
   .ag-todo { position: relative; z-index: 1; margin-block: -9px; padding-block: 12px; font: 600 14px/20px var(--font-body); color: #ffbd7a; }

@@ -21,7 +21,7 @@ class MyEventsAgendaTest < ActionDispatch::IntegrationTest
     assert_equal "9", row.at_css("[data-agenda-day] b").text
     assert_equal "Sat", row.at_css("[data-agenda-day] small").text
     assert_equal "10:00, Lisboa", row.at_css("[data-agenda-line]").text
-    assert_equal play_event_path(@january.slug), row.at_css("h4 a")["href"]
+    assert_equal play_event_path(@january.slug), row.at_css("h3 a")["href"]
   end
 
   test "a missing decklist is asked for on the line, and leads to the You card" do
@@ -78,6 +78,17 @@ class MyEventsAgendaTest < ActionDispatch::IntegrationTest
     assert_equal ["Sat 9 Jan, 10:00, Lisboa", "January Open", "http://www.example.com#{play_event_path(@january.slug)}"],
                  text.split("\n\n").first.split("\n")
     assert_equal 2, text.split("\n\n").size
+  end
+
+  test "the head says how many events the player is registered for, the waiting list left out" do
+    entry = @january.event_participants.find_by!(player: @user.player)
+    entry.update_columns(waitlisted: true, waitlist_position: 1) # rubocop:disable Rails/SkipsModelValidations
+    get my_events_path(q: "february")
+    assert_select "[data-list-header] p", text: "Registered for 1 event"
+    entry.update_columns(waitlisted: false) # rubocop:disable Rails/SkipsModelValidations
+    get my_events_path
+    assert_select "[data-list-header] p", text: "Registered for 2 events"
+    assert_select "body", text: /Events I play in/, count: 0
   end
 
   test "nothing to share when nothing is coming" do

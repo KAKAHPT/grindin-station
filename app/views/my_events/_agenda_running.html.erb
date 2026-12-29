@@ -7,7 +7,7 @@
     <% seated = started && event.is_a?(Tournament) && participant&.playing? && !@knocked_out.include?(participant.id) %>
     <%= tag.article class: "ag-live", data: { agenda_live: event.slug } do %>
       <div class="ag-n">
-        <h3><%= link_to event.name, ticket_href(event) %></h3>
+        <h2><%= link_to event.name, ticket_href(event) %></h2>
         <p><span class="ag-now"><%= t(started ? "my_events.playing_now" : "my_events.ongoing") %></span>
           <span><%= my_agenda_running_line(event, @tables[event.id], started) %></span></p>
       </div>
@@ -26,7 +26,7 @@
   <% Array(@league_tables).each do |table| %>
     <%= tag.article class: "ag-live", data: { agenda_league_table: table.id } do %>
       <div class="ag-n">
-        <h3><%= link_to table.league.name, league_path(table.league.slug, tab: "mine", locale: params[:locale]) %></h3>
+        <h2><%= link_to table.league.name, league_path(table.league.slug, tab: "mine", locale: params[:locale]) %></h2>
         <p><span class="ag-now"><%= t("my_events.league_table_#{table.state}").upcase_first %></span>
           <span><%= table.participants.map(&:name).join(", ") %></span></p>
       </div>

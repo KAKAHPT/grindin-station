@@ -13,11 +13,10 @@ class PlayerTextsTest < ActionDispatch::IntegrationTest
 
   teardown { %w[GOOGLE_CLIENT_ID DISCORD_CLIENT_ID].each { |key| ENV.delete(key) } }
 
-  test "My events and My decks have no line under the title; the number of events stays" do
+  test "My events says how many events under its title, My decks nothing" do
     get my_events_path
     assert_select "[data-list-header] h1", text: "My events"
-    assert_select "[data-list-header] p", 0
-    assert_select "[data-my-playing] h2 .me-count", 1
+    assert_select "[data-list-header] p", text: /\ARegistered for \d+ events?\z/
 
     get decks_path
     assert_select "[data-list-header] h1", text: "My decks"

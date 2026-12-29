@@ -3,6 +3,9 @@
 # The phone's list of /my-events (my_events/_agenda): one line per event under its month, and the same list as text to
 # send to a friend.
 module MyAgendaHelper
+  # "Registered for 9 events", under the page's title: the ones still to play, never the waiting list's.
+  def my_events_registered(count) = (t("my_events.registered", count: count) if count.positive?)
+
   # [["January 2027", events], …] in the order given, the year only when it is not this one; the events without a date
   # last, under Date to be announced.
   def my_agenda_months(events)
