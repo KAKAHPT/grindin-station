@@ -34,6 +34,6 @@ module Organizer
     private
 
     def circuit = @circuit ||= Circuit.for_organizer(current_organizer).find(params.expect(:circuit_id))
-    def back = organizer_circuit_path(circuit, anchor: "circuit-final")
+    def back = organizer_circuit_path(circuit, tab: "final", anchor: "circuit-final")
   end
 end

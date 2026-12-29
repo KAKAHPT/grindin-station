@@ -32,7 +32,7 @@ class ProfilePageTest < ApplicationSystemTestCase
     assert_no_selector "button[data-more]"
     assert_selector "[data-kind-count=tournament]", text: "2"
     assert_selector "[data-mark=wins]", text: /\AWin\s*1\z/
-    assert_selector "[data-figure=events]", text: /\A2\s*Tournaments\z/
+    assert_selector "[data-figure=events]", text: /\A2\s*Tournaments\b/
     assert_selector "[data-figure=conversion]", text: /\A\d+%\s*Conversion\z/
     assert_selector "[data-commanders] li", count: 1, text: "Kinnan, Bonder Prodigy"
     assert_equal %w[Jun Jul Aug Sep Oct Nov], all("[data-months] li").map(&:text)
@@ -45,13 +45,13 @@ class ProfilePageTest < ApplicationSystemTestCase
     assert_selector "[data-profile-kinds] button[aria-pressed=true]", text: /Leagues\s*1/
     assert_selector "li[data-event]", count: 1, text: "Liga de Inverno"
     assert_no_selector "[data-mark=wins]"
-    assert_selector "[data-figure=events]", text: /\A1\s*League\z/
+    assert_selector "[data-figure=events]", text: /\A1\s*League\b/
     assert_selector "[data-months-title]", text: "Monthly leagues"
     assert_no_selector "[data-commanders-box]"
 
     find("[data-profile-kinds] button", text: "Tournaments").click
     assert_selector "li[data-event]", count: 6
-    assert_selector "[data-figure=events]", text: /\A7\s*Tournaments\z/
+    assert_selector "[data-figure=events]", text: /\A7\s*Tournaments\b/
   end
 
   test "the whole line opens the detail, from the keyboard too, and leads to the event" do

@@ -13,7 +13,8 @@ module Organizer
     def show
       @circuit = find_for_show
       load_show_lists
-      Event.load_players_counts(@circuit.events + @requests.map(&:event))
+      load_players_counts
+      @tab = desk_tab
     rescue ActiveRecord::RecordNotFound
       redirect_to [:organizer, :circuits], alert: t("flash.alert.not_authorized_circuit")
     end
@@ -45,7 +46,7 @@ module Organizer
 
       if @circuit.save
         Circuits::Final::Linked.call(@circuit, by: current_user)
-        redirect_to [:organizer, @circuit], notice: t("flash.notice.circuit_updated")
+        redirect_to organizer_circuit_path(@circuit, tab: "settings"), notice: t("flash.notice.circuit_updated")
       else
         refuse :edit
       end
@@ -58,7 +59,7 @@ module Organizer
       @circuit.points_rules = params[:reset].present? ? Circuits::Rules::DEFAULT : submitted_rules
       return refuse_rules unless @circuit.save
 
-      rules_changed!(t(".saved"), rules: @circuit.points_rules)
+      rules_changed!(t(".saved"), tab: "points", rules: @circuit.points_rules)
     end
 
     # A finished event of the circuit whose final table split by agreement (or not, again).
@@ -107,15 +108,25 @@ module Organizer
       @final_list = Circuits::FinalList.new(@circuit) if @circuit.final? && @circuit.final_event
     end
 
+    def load_players_counts
+      Event.load_players_counts(@circuit.events + @requests.map(&:event))
+    end
+
+    # On a phone the page shows one section at a time (CircuitDeskHelper): Events, unless the address asks for another.
+    def desk_tab
+      tabs = CircuitDeskHelper::CIRCUIT_TAB_ICONS.keys - (@final_list ? [] : ["final"])
+      tabs.include?(params[:tab]) ? params[:tab] : "events"
+    end
+
     def guest_event
       @circuit = Circuit.for_organizer(current_organizer).find(params[:id])
       @circuit.events.where.not(event_organizer: current_organizer).find(params.expect(:event_id))
     end
 
-    def rules_changed!(notice, event: nil, **data)
+    def rules_changed!(notice, tab: nil, event: nil, **data)
       Circuits::RebuildStandings.call(@circuit)
       Audit.record("circuit_rules_changed", event: event, circuit_id: @circuit.id, **data)
-      redirect_to organizer_circuit_path(@circuit), notice: notice
+      redirect_to organizer_circuit_path(@circuit, tab: tab), notice: notice
     end
 
     # The refused rules stay in the form, with the page around them.
@@ -125,6 +136,8 @@ module Organizer
       @circuit.points_rules = refused
       @circuit.validate
       load_show_lists
+      load_players_counts
+      @tab = "points"
       render :show, status: :unprocessable_content
     end
 

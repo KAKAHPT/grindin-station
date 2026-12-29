@@ -9,11 +9,9 @@
 <% finished = on.count(&:finished?) %>
 <% next_event = on.reject(&:finished?).select { |event| event.start_time && event.start_time > Time.current }.min_by(&:start_time) %>
 <% banner = @circuit.banner.attached? && @circuit.banner.blob.persisted? %>
-<% sections = [["requests", t("organizer.circuits.page.nav.requests")], ["events", t("organizer.circuits.page.nav.events")],
-               ["points", t("organizer.circuits.page.nav.points")], ["standings", t("organizer.circuits.page.nav.standings")],
-               ["settings", t("organizer.circuits.page.nav.settings")]] %>
-<%# A circuit that ends in a final has its section after Points (2026-12-17). %>
-<% sections.insert(3, ["final", t("organizer.circuits.final.nav")]) if @final_list %>
+<% sections = circuit_desk_sections(final: @final_list) %>
+<% players = Circuit.card_figures(@circuit.events)[:players].fetch(@circuit.id, 0) %>
+<% next_day = l(next_event.start_time.to_date, format: :short) if next_event %>
 
 <section class="col-span-full co-hero" data-circuit-hero>
   <% if banner %>
@@ -25,9 +23,14 @@
     <%= link_to safe_join([icon("caret-left"), t("organizer.circuits.title")]), organizer_circuits_path, class: "co-back" %>
     <h1 class="co-title"><%= @circuit.name %></h1>
     <% if @circuit.event_organizer %>
-      <p class="co-sub"><%= t("organizer.circuits.organized_by", name: @circuit.event_organizer.name) %></p>
+      <p class="co-sub co-wide"><%= t("organizer.circuits.organized_by", name: @circuit.event_organizer.name) %></p>
     <% end %>
-    <div class="co-acts">
+    <% if on.any? %>
+      <p class="co-sub co-phone" data-circuit-summary><%= [t("organizer.circuits.page.summary", events: t("organizer.circuits.events", count: on.size), players: t("organizer.circuit_requests.players", count: players)),
+                                                           (t("organizer.circuits.page.next_on", date: next_day) if next_day)].compact.join(" ") %></p>
+    <% end %>
+    <div class="co-phone mt-4"><%= render "organizer/circuits/phone_actions", circuit: @circuit, addable_events: @addable_events %></div>
+    <div class="co-acts co-wide">
       <%# New events start in this circuit (the form opens with it chosen). %>
       <%= link_to t("organizer.tournaments.new"), new_organizer_tournament_path(circuit_id: @circuit.id), class: button_classes(:primary, size: :sm), data: { circuit_new: "tournament" } %>
       <% if Features.on?(:leagues) %>
@@ -36,16 +39,24 @@
       <%= render "organizer/circuits/add_existing", circuit: @circuit, addable_events: @addable_events %>
       <%= link_to t("organizer.shell.view_public"), circuit_path(@circuit), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
     </div>
-    <dl class="co-stats">
+    <dl class="co-stats co-wide">
       <div><dt><%= t("organizer.circuits.page.stats.events") %></dt><dd><%= on.size %></dd></div>
-      <div><dt><%= t("organizer.circuits.page.stats.players") %></dt><dd><%= Circuit.card_figures(@circuit.events)[:players].fetch(@circuit.id, 0) %></dd></div>
+      <div><dt><%= t("organizer.circuits.page.stats.players") %></dt><dd><%= players %></dd></div>
       <div><dt><%= t("organizer.circuits.page.stats.finished") %></dt><dd><%= t("organizer.circuits.page.stats.of", done: finished, total: on.size) %></dd></div>
-      <div><dt><%= t("organizer.circuits.page.stats.next") %></dt><dd><%= next_event ? l(next_event.start_time.to_date, format: :short) : "–" %></dd></div>
+      <div><dt><%= t("organizer.circuits.page.stats.next") %></dt><dd><%= next_day || "–" %></dd></div>
     </dl>
   </div>
 </section>
 
-<nav class="col-span-full co-jump" data-controller="section-nav" aria-label="<%= @circuit.name %>">
+<%# On a phone the sections are pages behind the Menu button, one at a time, as a tournament's tabs. %>
+<div class="col-span-full lg-tabs co-phone" data-controller="stuck"<% if @tab == "events" %> data-menu-jump="off"<% end %>>
+  <% waiting = capture do %>
+    <% if @requests.any? && @tab != "requests" %><%= link_to t("organizer.circuits.page.requests_waiting", count: @requests.size), circuit_desk_path(@circuit, "requests"), class: "co-waiting", data: { circuit_waiting: true } %><% end %>
+  <% end %>
+  <%= render "shared/tabs_drawer", title: @circuit.name, trailing: waiting.strip.presence&.html_safe,
+             tabs: circuit_desk_tabs(@circuit, sections, open: @tab, counts: { "requests" => @requests.size, "events" => events.size }) %>
+</div>
+<nav class="col-span-full co-jump co-wide" data-controller="section-nav" aria-label="<%= @circuit.name %>">
   <% sections.each_with_index do |(id, label), index| %>
     <a href="#circuit-<%= id %>" class="<%= "on" if index.zero? %>" data-section-nav-target="link">
       <%= label %>
@@ -60,10 +71,10 @@
 <%= render "organizer/circuits/points", circuit: @circuit %>
 <%= render "organizer/circuits/final", circuit: @circuit, list: @final_list if @final_list %>
 
-<section id="circuit-standings" class="col-span-full co-sec" data-circuit-standings data-section-nav-target="section">
+<section id="circuit-standings" class="<%= circuit_section_class("standings", @tab) %>" data-circuit-standings data-section-nav-target="section">
   <div class="co-sec-t">
     <div>
-      <h2><%= t("organizer.circuits.standings") %></h2>
+      <h2 class="max-sm:sr-only"><%= t("organizer.circuits.standings") %></h2>
       <% if @circuit.circuit_standings.any? %><p><%= t("organizer.circuits.page.standings_help", count: @circuit.circuit_standings.size) %></p><% end %>
     </div>
   </div>
@@ -112,7 +123,7 @@
                 </span>
               </td>
               <td class="r font-display font-semibold tabular"><%= number_with_precision(standing.points, precision: 2, strip_insignificant_zeros: true) %></td>
-              <td class="r tabular"><%= circuit_events(standing) %></td>
+              <td class="r tabular"><span class="co-wide"><%= circuit_events(standing) %></span><span class="co-phone"><%= standing.events_count %></span></td>
             </tr>
           <% end %>
         </tbody>
@@ -124,9 +135,9 @@
 </section>
 
 
-<section id="circuit-settings" class="col-span-full co-sec" data-circuit-settings data-section-nav-target="section">
+<section id="circuit-settings" class="<%= circuit_section_class("settings", @tab) %>" data-circuit-settings data-section-nav-target="section">
   <div class="co-sec-t">
-    <h2><%= t("organizer.circuits.page.nav.settings") %></h2>
+    <h2 class="max-sm:sr-only"><%= t("organizer.circuits.page.nav.settings") %></h2>
     <%= link_to t("organizer.circuits.page.edit"), edit_organizer_circuit_path(@circuit), class: button_classes(:primary, size: :sm) %>
   </div>
   <div class="card co-settings">

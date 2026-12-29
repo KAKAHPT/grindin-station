@@ -113,7 +113,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     record = %i[wins losses draws].map { |key| rows.sum(&key) }
     assert_operator record.sum, :>, 0, "the events have games"
     assert_select "[data-profile-figures]" do
-      assert_select "[data-figure=events]", text: /\A3\s*Tournaments\z/
+      assert_select "[data-figure=events]", text: /\A3\s*Tournaments\b/
       assert_select "[data-figure=win_rate]", text: /\A#{Profiles::Summary.call(rows).win_rate}%\s*Win rate\z/
       assert_select "[data-figure=conversion]", text: /\A33%\s*Conversion\z/
     end
@@ -123,7 +123,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "[data-mark=cuts]:not([hidden])", text: /\ATop cut\s*1\z/
     end
     assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (2026-12-05)
-    assert_select "[data-profile-line] small", text: "W-L-D"
+    assert_select "[data-figure=events] [data-profile-line] small", text: "W-L-D"
     assert_select "[data-commanders] li", 2
     assert_select "[data-commanders] li:first-child", text: /Kinnan, Bonder Prodigy\s*1 tournament/
     assert_select "[data-commanders] li:last-child", text: /Mono-U Tempo\s*1 tournament/
@@ -138,7 +138,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "button[data-kind=tournament][aria-pressed=true]", text: /Tournaments\s*1/
       assert_select "button[data-kind=league][aria-pressed=false]", text: /Leagues\s*1/
     end
-    assert_select "[data-figure=events]", text: /\A1\s*Tournament\z/
+    assert_select "[data-figure=events]", text: /\A1\s*Tournament\b/
     assert_select "[data-mark=wins][hidden]"
     assert_select "[data-months-title]", text: "Monthly tournaments"
     assert_select "li[data-event][data-kind=league][hidden]", 1
@@ -178,7 +178,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get profile_path("rita")
 
     assert_select "[data-profile-kinds]", 0
-    assert_select "[data-figure=events]", text: /\A1\s*League\z/
+    assert_select "[data-figure=events]", text: /\A1\s*League\b/
     assert_select "[data-profile-events-box] h2", text: /Leagues\s*1/
     assert_select "[data-months-title]", text: "Monthly leagues"
     assert_select "li[data-event][data-kind=league]:not([hidden])", 1
@@ -266,7 +266,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get profile_path("outra")
 
     assert_response :success
-    assert_select "[data-figure=events]", text: /\A0\s*Tournaments\z/
+    assert_select "[data-figure=events]", text: /\A0\s*Tournaments\b/
     assert_select "[data-figure=win_rate][hidden]"
     assert_select "[data-figure=conversion][hidden]"
     assert_select "[data-profile-line][hidden]"

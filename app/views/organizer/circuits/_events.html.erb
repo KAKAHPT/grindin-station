@@ -3,12 +3,13 @@
     the points) and Manage / Remove from circuit. Other organizers' events joined through a request follow, with "by X"
     and Remove. Locals: circuit, events (own tournaments and leagues), guest_events. %>
 <% rules = circuit.rules %>
-<section id="circuit-events" class="col-span-full co-sec" data-circuit-events-list data-section-nav-target="section">
-  <div class="co-sec-t">
+<section id="circuit-events" class="<%= circuit_section_class("events", @tab) %>" data-circuit-events-list data-section-nav-target="section">
+  <div class="co-sec-t co-wide">
     <h2><%= t("organizer.circuits.list.title", count: events.size + guest_events.size) %></h2>
   </div>
   <% if events.any? || guest_events.any? %>
-    <div class="co-tix">
+    <%= render "organizer/circuits/event_lines", circuit: circuit, events: events + guest_events %>
+    <div class="co-tix co-wide">
       <% events.each do |event| %>
         <% league = event.is_a?(League) %>
         <% page = league ? organizer_league_path(event) : organizer_tournament_path(event) %>

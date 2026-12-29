@@ -2,10 +2,10 @@
     the seats from the standings (Circuits::FinalList) with their invitations, Invite N once every event is over, the
     players out of the list (taken out ones with Put back) and those invited before the standings changed. %>
 <% final = circuit.final_event %>
-<section id="circuit-final" class="col-span-full co-sec cf-sec" data-circuit-final-section data-section-nav-target="section">
+<section id="circuit-final" class="<%= circuit_section_class("final", @tab) %> cf-sec" data-circuit-final-section data-section-nav-target="section">
   <div class="co-sec-t">
     <div data-final-head>
-      <h2><%= t("organizer.circuits.final.title") %></h2>
+      <h2 class="max-sm:sr-only"><%= t("organizer.circuits.final.title") %></h2>
       <p class="cf-meta">
         <%= link_to final.name, organizer_tournament_path(final) %>
         <% if final.start_time && !final.date_tba %><span>· <%= l(final.start_time.to_date, format: :short) %></span><% end %>

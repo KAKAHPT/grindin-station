@@ -1,10 +1,10 @@
 <%# Other organizers' requests to join the circuit: the pending ones to approve or decline, or a line saying there are
     none, or that the circuit takes none with the way to switch them on. Their events already in sit with the circuit's
     events (organizer/circuits/_events). Locals: circuit, requests (pending). %>
-<section id="circuit-requests" class="col-span-full co-sec" data-circuit-requests data-section-nav-target="section">
+<section id="circuit-requests" class="<%= circuit_section_class("requests", @tab) %>" data-circuit-requests data-section-nav-target="section">
   <div class="co-sec-t">
     <div>
-      <h2><%= t("organizer.circuit_requests.title") %></h2>
+      <h2 class="max-sm:sr-only"><%= t("organizer.circuit_requests.title") %></h2>
       <% if circuit.accepts_requests? %><p><%= t("organizer.circuit_requests.accepts_help") %></p><% end %>
     </div>
   </div>

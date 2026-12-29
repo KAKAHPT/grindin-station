@@ -1,0 +1,15 @@
+<%# The circuit banner's buttons on a phone, in the one Actions menu of the tournament and league desks. Locals: circuit,
+    addable_events. %>
+<% line = ->(symbol, label, hint) { safe_join([icon(symbol), tag.span(safe_join([tag.b(label), tag.small(hint)]))]) } %>
+<% items = capture do %>
+  <%= link_to line.call("trophy", t("organizer.tournaments.new"), t("organizer.dashboard.new_hint.tournaments")), new_organizer_tournament_path(circuit_id: circuit.id), class: "hero-menu-item", role: "menuitem" %>
+  <% if Features.on?(:leagues) %>
+    <%= link_to line.call("calendar-dots", t("organizer.leagues.new"), t("organizer.dashboard.new_hint.leagues")), new_organizer_league_path(circuit_id: circuit.id), class: "hero-menu-item", role: "menuitem" %>
+  <% end %>
+  <details class="co-add" data-phone-add-existing>
+    <summary class="hero-menu-item"><%= line.call("plus-circle", t("organizer.circuits.add_existing.button"), t("organizer.circuits.page.add_hint")) %></summary>
+    <%= render "organizer/circuits/addable_list", circuit: circuit, addable_events: addable_events %>
+  </details>
+  <%= link_to line.call("globe", t("organizer.shell.view_public"), t("organizer.shell.view_public_hint")), circuit_path(circuit), target: "_blank", rel: "noopener", class: "hero-menu-item", role: "menuitem" %>
+<% end %>
+<%= render "organizer/hero_menu", main: nil, items: items %>

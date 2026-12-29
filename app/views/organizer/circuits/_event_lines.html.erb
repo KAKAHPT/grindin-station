@@ -1,0 +1,49 @@
+<%# The circuit's events on a phone: a line each under Upcoming, Finished and Canceled. The line opens the event; its ⋯
+    menu marks a split final and takes the event out. Computers have the tickets (organizer/circuits/_events). Locals:
+    circuit, events (own and other organizers'). %>
+<div class="co-phone" data-keep-place>
+  <% circuit_event_groups(events).each do |group, list| %>
+    <h2 class="ce-head" data-circuit-group="<%= group %>"><%= t("organizer.circuits.page.groups.#{group}") %> <span><%= list.size %></span></h2>
+    <ul>
+      <% list.each do |event| %>
+        <% own = event.event_organizer_id == circuit.event_organizer_id %>
+        <% tier = circuit_event_tier(circuit.rules, event.players_count) if own %>
+        <% link = own ? { href: url_for([:organizer, event.becomes(event.class)]) } : { href: event_page_path(event, nil), target: "_blank", rel: "noopener" } %>
+        <li class="ce" data-circuit-row="<%= event.id %>">
+          <div class="min-w-0">
+            <%= tag.a event.name, class: "ce-name", **link %>
+            <p><%= [(event_date(event, "%-d %b %Y") if event.start_time), t("organizer.tournaments.enrolled", count: event.players_count)].compact.join(" · ") %></p>
+            <p>
+              <% if own %>
+                <%= safe_join([(tag.span(tier[:name], class: "tier-word", data: { tone: tier[:tone] }) if tier),
+                               (event.is_a?(League) ? organizer_state_word(event.state, event_state_label(event, nil)) : organizer_state_chip(event) if group == "upcoming")].compact, " · ") %>
+              <% else %>
+                <%= t("organizer.circuit_requests.by", name: event.event_organizer.name) %>
+              <% end %>
+            </p>
+          </div>
+          <details class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled">
+            <summary class="seat-more" aria-label="<%= t("organizer.dashboard.table.more_for", name: event.name) %>"><%= render "organizer/judge_calls/dots" %></summary>
+            <div class="seat-menu-panel" role="menu" data-action="click->seat-menu#picked">
+              <p class="seat-menu-head"><%= event.name %></p>
+              <%= tag.a t("organizer.circuits.page.open_event"), role: "menuitem", **link %>
+              <% if own && event.finished? %>
+                <%= button_to split_organizer_circuit_path(circuit), method: :patch, params: { event_id: event.id, split: event.split_final ? "0" : "1" },
+                              class: "ce-split", role: "menuitemcheckbox", aria: { checked: event.split_final ? true : false }, form: { role: "none" } do %>
+                  <%= t("organizer.circuits.page.split_done") %><span class="switch" aria-hidden="true"></span>
+                <% end %>
+              <% end %>
+              <% if own %>
+                <%= button_to t("organizer.circuits.list.remove"), organizer_circuit_event_path(circuit, event), method: :delete, class: "ce-out", role: "menuitem",
+                              form: { role: "none", data: { turbo_confirm: t("organizer.circuits.list.remove_confirm", event: event.name) } } %>
+              <% else %>
+                <%= button_to t("organizer.circuits.list.remove"), remove_event_organizer_circuit_path(circuit, event_id: event.id), method: :patch, class: "ce-out", role: "menuitem",
+                              form: { role: "none", data: { turbo_confirm: t("organizer.circuit_requests.remove_confirm", event: event.name) } } %>
+              <% end %>
+            </div>
+          </details>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

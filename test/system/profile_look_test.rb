@@ -5,7 +5,7 @@ require "application_system_test_case"
 # How the profile is drawn (2026-12-27): the banner from side to side right under the top bar, the name on it and
 # clear of the switch, the figures in one row, nothing past the screen, on computers, tablets and phones, for the
 # player and the judge, in the three languages; the grey light enough to read and Follow white.
-class ProfileLookTest < ApplicationSystemTestCase
+class ProfileLookTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include ProfilePeople
 
   SIZES = [[nil, :en], [[1024, 768], :pt], [[768, 1024], :es], [[640, 360], :en],
@@ -28,6 +28,25 @@ class ProfileLookTest < ApplicationSystemTestCase
         follow: [getComputedStyle(q("[data-follow]")).backgroundColor, Math.round(box(q("[data-follow]")).height)],
         boxes: [...document.querySelectorAll(".pp-in section, .pp-head, .pp-facts, .pp-rows > li")]
           .filter((el) => getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)" || getComputedStyle(el).boxShadow !== "none").length
+      };
+    })()
+  JS
+
+  FIGURES = <<~JS
+    (() => {
+      const box = (el) => el.getBoundingClientRect(), middle = (el) => (box(el).left + box(el).right) / 2;
+      const text = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r; };
+      const all = [...document.querySelectorAll(".pp-figs > div:not([hidden])")];
+      const facts = document.querySelector(".pp-facts"), marks = [...document.querySelectorAll(".pp-marks li")];
+      marks.forEach((el) => { el.hidden = false; });
+      const line = document.querySelector("[data-figure=events] .pp-line");
+      return {
+        off: Math.max(...all.flatMap((el) => [...el.children].map((part) => Math.abs(middle(text(part)) - middle(el))))),
+        under: box(line).top >= box(line.previousElementSibling).bottom,
+        touch: all.some((el, i) => i && box(text(all[i - 1].children[1])).right + 4 > box(text(el.children[1])).left),
+        rows: new Set(marks.map((el) => Math.round(box(el).top))).size,
+        edges: [box(marks[0]).left - box(facts).left, box(facts).right - box(marks.at(-1)).right].map(Math.round),
+        corner: getComputedStyle(marks[0]).borderRadius
       };
     })()
   JS
@@ -69,6 +88,23 @@ class ProfileLookTest < ApplicationSystemTestCase
                   innerWidth >= 1024 || Math.abs(counts.left - box(".pp-figs").left) < 1];
         })()
       JS
+    end
+  end
+
+  # Each figure stands in the middle of its column, the games under the events; the marks look like Follow and, on a
+  # phone, go from edge to edge.
+  test "the figures are centred and the marks go from edge to edge on a phone" do
+    [[1280, 900], [390, 844], [360, 780]].product(%i[en pt es]).each do |size, locale|
+      use_phone_viewport(width: size[0], height: size[1])
+      visit profile_path(@user.handle, locale: locale)
+      assert_selector ".pp-marks li"
+      seen = page.evaluate_script(FIGURES)
+      where = "#{size.first} px, #{locale}"
+      assert_operator seen["off"], :<=, 1, where
+      assert seen["under"], where
+      assert_not seen["touch"], where
+      assert_equal [1, "8px"], seen.values_at("rows", "corner"), where
+      assert_equal [0, 0], seen["edges"], where if size.first < 640
     end
   end
 

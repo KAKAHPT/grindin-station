@@ -366,7 +366,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
     circuit = event.final_circuit if Features.on?(:circuits)
     if circuit && circuit.event_organizer&.user_id == user_id
-      return organizer_circuit_path(circuit, anchor: "circuit-final", locale: locale)
+      return organizer_circuit_path(circuit, tab: "final", anchor: "circuit-final", locale: locale)
     end
 
     organizer_tournament_invitations_path(event, locale: locale)
@@ -381,7 +381,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   def circuit_request_notification_path(notification, event, locale)
     return unless Features.on?(:circuits)
     if notification.kind == "circuit_request_received"
-      return organizer_circuit_path(notification.subject.circuit_id, locale: locale)
+      return organizer_circuit_path(notification.subject.circuit_id, tab: "requests", locale: locale)
     end
     return unless event
 

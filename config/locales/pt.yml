@@ -1973,6 +1973,18 @@ pt:
       events_column: "Eventos"
       no_standings: "Ainda sem classificação."
       page:
+        groups:
+          upcoming: "Por jogar"
+          finished: "Terminados"
+          canceled: "Cancelados"
+        summary: "%{events}, %{players}."
+        next_on: "Próximo a %{date}."
+        open_event: "Abrir o evento"
+        split_done: "A final foi dividida"
+        add_hint: "Um que já criaste"
+        requests_waiting:
+          one: "1 pedido"
+          other: "%{count} pedidos"
         nav:
           events: "Eventos"
           points: "Pontos"

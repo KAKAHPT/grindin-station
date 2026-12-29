@@ -1973,6 +1973,18 @@ en:
       events_column: "Events"
       no_standings: "No standings yet."
       page:
+        groups:
+          upcoming: "Upcoming"
+          finished: "Finished"
+          canceled: "Canceled"
+        summary: "%{events}, %{players}."
+        next_on: "Next on %{date}."
+        open_event: "Open the event"
+        split_done: "The final was split"
+        add_hint: "One you already created"
+        requests_waiting:
+          one: "1 request"
+          other: "%{count} requests"
         nav:
           events: "Events"
           points: "Points"

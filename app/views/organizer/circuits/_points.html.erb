@@ -8,10 +8,10 @@
 <% fields = %w[first second_to_fourth rest_of_cut] %>
 <% base = "circuit[points_rules]" %>
 
-<section id="circuit-points" class="col-span-full co-sec" data-circuit-points data-section-nav-target="section">
+<section id="circuit-points" class="<%= circuit_section_class("points", @tab) %>" data-circuit-points data-section-nav-target="section">
   <%= form_with url: points_organizer_circuit_path(circuit), method: :patch, class: "card co-points", data: { controller: "circuit-tiers", circuit_tiers_max_value: Circuits::Rules::MAX_TIERS, turbo_confirm: t("organizer.circuits.points.confirm_save") } do %>
     <div class="co-points-h">
-      <h2><%= t("organizer.circuits.points.title") %></h2>
+      <h2 class="max-sm:sr-only"><%= t("organizer.circuits.points.title") %></h2>
       <fieldset class="co-seg">
         <legend class="sr-only"><%= t("organizer.circuits.points.mode") %></legend>
         <% [["by_size", by_size], ["fixed", !by_size]].each do |mode, checked| %>
