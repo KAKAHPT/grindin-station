@@ -109,11 +109,11 @@ module EuroHelper
   EURO_TAB_ICONS = { "overview" => "house", "about" => "info", "qualified" => "trophy", "organizers" => "users-three",
                      "metagame" => "cards", "news" => "newspaper" }.freeze
 
-  # The public page's tabs for the phones' drawer: each { label:, path:, active:, icon:, badge: }.
+  # The public page's tabs for the phones' drawer: each { label:, path:, active:, icon:, badge:, badge_class: }.
   def euro_public_tabs(open, counts)
     Euro::PagesController::TABS.map do |name|
       { label: t("euro.tabs.#{name}"), path: euro_path(tab: (name unless name == "overview")), active: name == open,
-        icon: EURO_TAB_ICONS[name], badge: counts[name].to_i.positive? ? counts[name] : nil }
+        icon: EURO_TAB_ICONS[name], badge: counts[name].to_i.positive? ? counts[name] : nil, badge_class: "eu-count" }
     end
   end
 
@@ -145,6 +145,6 @@ module EuroHelper
 
   def eurostaff_section(name, path, icon, count: 0)
     { label: t("eurostaff.nav.#{name}"), path: path, active: controller_path == "eurostaff/#{name}", icon: icon,
-      badge: (count if count.positive?) }
+      badge: (count if count.positive?), badge_class: "eu-count" }
   end
 end

@@ -13,7 +13,6 @@
       <% requests.each do |request| %>
         <% event = request.event %>
         <div class="co-req" data-circuit-request="<%= request.id %>">
-          <span class="co-req-dot" aria-hidden="true"></span>
           <div class="min-w-0 flex-1">
             <%= link_to event.name, event_page_path(event, nil), class: "font-semibold text-ink hover:underline", target: "_blank", rel: "noopener" %>
             <p class="co-req-line">

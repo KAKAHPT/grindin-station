@@ -51,7 +51,7 @@
       ticked (CSS .lo); unticked, the model keeps the site's Register and no invite. With the Discord bot the
       registration choice shows for every league, as before. %>
   <div class="lo" data-league-online>
-    <%= f.check_box_with_label :online, help: t("league_desk.online_help"), label: { text: t("league_desk.online") } %>
+    <%= f.check_box_with_label :online, label: { text: t("league_desk.online") } %>
     <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
       <div class="<%= "lo-only" unless Features.on?(:discord) %>">
         <%= f.select_with_label :registration_mode, League::REGISTRATION_MODES.map { |mode| [t("league_desk.registration_#{mode}"), mode] },

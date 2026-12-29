@@ -19,11 +19,11 @@
     </h3>
     <% if pod %>
       <span class="flex flex-wrap items-center justify-end gap-x-3 gap-y-0.5">
-        <% if drawn %><%= status_chip(:muted, data: { draw: true }, dot: false) { t("leagues.tables.draw") } %><% end %>
+        <% if drawn %><%= status_chip(:muted, data: { draw: true }) { t("leagues.tables.draw") } %><% end %>
         <%= pod_status_chip(pod) if unusual_pod?(pod) %>
       </span>
     <% else %>
-      <%= status_chip(:warn, data: { seats_left: free }, dot: false) { t("leagues.tables.seats_left", count: free) } %>
+      <%= status_chip(:warn, data: { seats_left: free }) { t("leagues.tables.seats_left", count: free) } %>
     <% end %>
   </div>
   <ol class="flex flex-col">

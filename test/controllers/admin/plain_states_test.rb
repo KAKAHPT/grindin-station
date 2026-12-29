@@ -22,7 +22,7 @@ module Admin
       assert_select "tr[data-module=leagues] button.switch[aria-checked=false]", 1
       assert_select "tr[data-module] #{BOX}", 0
       assert_select "tr[data-module=circuits] td:first-child span", 1
-      assert_select "tr[data-module=teams] td:first-child span", text: "Teams on accounts and profiles"
+      assert_select "tr[data-module=rankings] td:first-child span", text: "With the invitational table"
     end
 
     test "reported posts: Visible is a word, Hidden keeps its box" do

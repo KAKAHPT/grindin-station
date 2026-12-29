@@ -23,7 +23,7 @@
             </span>
           <% end %>
         </p>
-        <%= status_chip(pod_status_tone(status), data: { report_status: true }, dot: false) { status == :playing && !round.started? ? t("rounds.status.waiting") : t("play.status.#{status}") } %>
+        <%= status_chip(pod_status_tone(status), data: { report_status: true }) { status == :playing && !round.started? ? t("rounds.status.waiting") : t("play.status.#{status}") } %>
       </div>
       <div class="mt-num">
         <span class="px-lbl"><%= t("play.tables.table") %></span>

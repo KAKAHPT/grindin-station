@@ -42,6 +42,19 @@ module Organizer
       assert_operator page.index("data-organizer-unlisted"), :<, page.index("About you")
     end
 
+    test "in the forms a line of help says one thing: 16 words at most, in the three languages" do
+      %w[en pt es].each do |locale|
+        [edit_organizer_about_path(locale: locale), new_organizer_tournament_path(locale: locale),
+         new_organizer_league_path(locale: locale), new_organizer_circuit_path(locale: locale),
+         new_judge_request_path(locale: locale)].each do |path|
+          get path
+          assert_response :success
+          texts = css_select(".form-help, .cf-choice small").map { |line| line.text.squish }
+          assert_empty texts.select { |text| text.split.size > 16 }, path
+        end
+      end
+    end
+
     test "Add player by name has no line of its own and Invitations asks for two letters" do
       tournament = TournamentBuilder.build(players: 4, organizer: @organizer)
       get new_organizer_tournament_event_participant_path(tournament)

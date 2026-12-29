@@ -379,8 +379,8 @@ module Organizer
           assert_select "option[value=pods_of_three][selected]", text: "Pods of 3"
           assert_select "option[value=byes]", text: "Byes"
         end
-        assert_select ".form-help[data-option=pods_of_three]:not([hidden])", text: /\AWhen the field is not a multiple/
-        assert_select ".form-help[data-option=byes][hidden]", text: /\AOnly pods of four; one or two players left over/
+        assert_select ".form-help[data-option=pods_of_three]:not([hidden])", text: "The last tables seat three players."
+        assert_select ".form-help[data-option=byes][hidden]", text: /\AOne or two players left over get a bye/
       end
       assert_select "[data-format-fields-target=byeHelp]:not([hidden])", text: "Only used with byes."
 

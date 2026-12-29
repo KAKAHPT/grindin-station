@@ -34,7 +34,7 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
 
   def pod_status_chip(pod)
     status = pod_display_status(pod)
-    status_chip(pod_status_tone(status), dot: false) { t("rounds.status.#{status}") }
+    status_chip(pod_status_tone(status)) { t("rounds.status.#{status}") }
   end
 
   # Among many tables only what is out of the ordinary has a word: a result to confirm, in review or disputed (every

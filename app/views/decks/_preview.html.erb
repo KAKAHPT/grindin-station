@@ -21,7 +21,7 @@
       </div>
     </div>
   <% elsif deck.importing? %>
-    <div class="deck-body"><p class="deck-upd" data-deck-importing><span class="deck-wait-dot"></span><%= t("decks.waiting") %></p></div>
+    <div class="deck-body"><p class="deck-upd" data-deck-importing><%= t("decks.waiting") %></p></div>
   <% else %>
     <div class="deck-body">
       <p class="deck-err" data-deck-failure><%= t("decks.failure.#{deck.failure || 'unavailable'}") %></p>

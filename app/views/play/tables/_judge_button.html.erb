@@ -4,7 +4,7 @@
     without internet. %>
 <% if called %>
   <p data-judge-called class="flex h-12 items-center justify-center gap-2 rounded-md border border-warn/40 bg-warn/10 text-warn font-display text-[13px] font-semibold">
-    <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span><%= t("play.judge_called") %>
+    <%= t("play.judge_called") %>
   </p>
 <% elsif event.judge_center_enabled && !event.no_internet_held? %>
   <%# Small, centred, a muted orange and well below Open clock (2026-12-05): the full-width ghost button

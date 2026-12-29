@@ -12,7 +12,7 @@
     </h3>
     <% if report %>
       <% status = done ? :completed : :playing %>
-      <%= status_chip(pod_status_tone(status), dot: false) { t("rounds.status.#{status}") } %>
+      <%= status_chip(pod_status_tone(status)) { t("rounds.status.#{status}") } %>
     <% end %>
   </div>
   <ol class="flex flex-col">

@@ -75,18 +75,18 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
   test "under Pairing and Uneven field only the option picked is explained, also after a failed create" do
     sign_in_as(users(:organizer_user))
     visit new_organizer_tournament_path
-    assert_explained "Pods by record", "When the field is not", "Only used with byes."
+    assert_explained "Pods by record", "The last tables seat three", "Only used with byes."
 
     select "Random pods", from: "Pairing"
     select "Byes", from: "Uneven field"
-    assert_explained "Records are ignored", "Only pods of four"
+    assert_explained "Records are ignored", "One or two players left over"
 
     fill_in "Name", with: "Sorteio"
     fill_in "tournament[round_minutes]", with: "0"
     execute_script("document.getElementById('tournament_round_minutes').closest('form').noValidate = true")
     click_button "Create Tournament"
     assert_text "must be greater than or equal to 1"
-    assert_explained "Records are ignored", "Only pods of four"
+    assert_explained "Records are ignored", "One or two players left over"
 
     select "Legacy", from: "Format"
     assert_explained

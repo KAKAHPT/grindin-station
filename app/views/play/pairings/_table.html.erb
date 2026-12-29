@@ -23,9 +23,9 @@
     </h3>
     <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-0.5">
       <% if drawn %>
-        <%= status_chip(:muted, data: { draw: true }, dot: false) { t("play.draw") } %>
+        <%= status_chip(:muted, data: { draw: true }) { t("play.draw") } %>
       <% end %>
-      <%= status_chip(pod_status_tone(status), data: { pod_status: true }, dot: false) { t("rounds.status.#{status}") } if say_state %>
+      <%= status_chip(pod_status_tone(status), data: { pod_status: true }) { t("rounds.status.#{status}") } if say_state %>
     </div>
   </div>
   <ol class="pod-rows flex flex-col">

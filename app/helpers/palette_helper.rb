@@ -66,12 +66,9 @@ module PaletteHelper
     active ? "tab tab-on" : "tab"
   end
 
-  # Status chip: small dot plus label, coloured by tone (see CHIP_TONES).
-  def status_chip(tone, data: nil, dot: true, &block)
-    tag.span(class: "inline-flex items-center gap-1.5 text-[12px] font-semibold " \
-                    "#{CHIP_TONES.fetch(tone)}", data: data) do
-      concat tag.span(class: "size-1.5 rounded-full bg-current", "aria-hidden": true) if dot
-      concat capture(&block)
-    end
+  # Status word, coloured by tone (see CHIP_TONES); no dot beside it.
+  def status_chip(tone, data: nil, &block)
+    tag.span(capture(&block), data: data,
+                              class: "inline-flex items-center text-[12px] font-semibold #{CHIP_TONES.fetch(tone)}")
   end
 end

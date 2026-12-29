@@ -14,7 +14,7 @@
     <% if deck.importing? %>
       <h3><%= deck.name.presence || t("decks.importing") %></h3>
       <p class="deck-cm"><%= deck.url.delete_prefix("https://") %></p>
-      <p class="deck-upd" data-deck-importing><span class="deck-wait-dot"></span><%= t("decks.waiting") %></p>
+      <p class="deck-upd" data-deck-importing><%= t("decks.waiting") %></p>
     <% elsif deck.failed? %>
       <h3><%= deck.name.presence || t("decks.failed_title") %></h3>
       <p class="deck-err" data-deck-failure><%= t("decks.failure.#{deck.failure || 'unavailable'}") %></p>
