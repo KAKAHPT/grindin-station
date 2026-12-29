@@ -2438,7 +2438,7 @@
   }
 
   /* An event's share button (ShareHelper#share_button): a round glass button; on a ticket the symbol alone on the
-     cover's top-right corner, like save (.share-btn-cov), in the event header too (.evhead, the same corner). "Link copied" shows under it
+     cover's top-right corner, like save (.share-btn-cov). "Link copied" shows under it
      for a moment where the browser has no share sheet. */
   .share-btn {
     position: relative;
@@ -2496,28 +2496,6 @@
     width: 20px;
     height: 20px;
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9));
-  }
-
-  /* The event header's share and save: the bare symbols in the banner's top-right corner, as on a ticket (a round
-     dark button in the bottom-right corner before). The text keeps clear of them; the actions sit
-     under them. */
-  .evhead > .share-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 2;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    background: none;
-  }
-
-  .evhead > .share-btn:hover {
-    background: none;
-  }
-
-  .evhead-in > .min-w-0:last-child {
-    padding-right: 78px;
   }
 
   .lp-evr-ban {
@@ -7146,11 +7124,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .me-tools { margin-left: 0; width: 100%; }
   .me-search { flex: 1; }
   .me-search .field-input { width: 100%; }
-  .me-lives { grid-template-columns: 1fr; }
-  .me-live { grid-template-columns: 52px minmax(0, 1fr); }
-  .me-live .me-th { width: 52px; height: 52px; }
-  .me-live .me-acts { grid-column: 1 / -1; justify-content: stretch; }
-  .me-live .me-acts > * { flex: 1; }
 }
 
 /* League decklist and commanders (2026-12-08), on every screen: white labels and help (the fields are the You card's
@@ -7965,10 +7938,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .save-btn:hover, .save-btn:focus-visible { color: rgb(255 255 255 / 0.85); }
 .save-btn[aria-pressed="true"] { color: rgb(255 255 255 / 0.9); }
 .save-btn[aria-pressed="true"] svg path { fill: currentColor; }
-.save-at-head { position: absolute; top: 10px; right: 48px; z-index: 2; }
-.evhead :is(.save-btn, .share-btn) { color: rgb(255 255 255 / 0.72); }
-.evhead :is(.save-btn, .share-btn):is(:hover, :focus-visible) { color: #fff; }
-.evhead :is(.save-btn, .share-btn) svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9)); }
 .save-at-row { display: flex; align-items: center; }
 
 /* Metagame tab of a finished tournament (play/metagame/show): the champion over
@@ -10178,10 +10147,13 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
 .lp-evr-cnt .count-word { color: #d5dbe1; }
 /* Save on the cover, level with share and left of it: the bookmark alone, no ring (2026-12-23), with a shadow
    of its own so it reads on a light picture. Both a little see-through, white under the mouse (same day). */
-.lp-evr-cov .save-btn { position: absolute; top: 10px; right: 48px; z-index: 3; }
-.lp-evr-cov :is(.save-btn, .share-btn) { color: rgb(255 255 255 / 0.72); }
-.lp-evr-cov :is(.save-btn, .share-btn):is(:hover, :focus-visible) { color: #fff; }
-.lp-evr-cov .save-btn svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.9)); }
+/* White on one dark plate, so they read over any picture an organizer puts there. */
+.lp-evr-cov .save-btn { position: absolute; top: 10px; right: 50px; z-index: 3; }
+.lp-evr-cov :is(.save-btn, .share-btn) { width: 40px; height: 38px; border-radius: 0; background: rgb(14 17 21 / 0.88); color: #fff; }
+.lp-evr-cov .save-btn { border-start-start-radius: 10px; border-end-start-radius: 10px; }
+.lp-evr-cov .share-btn { border-start-end-radius: 10px; border-end-end-radius: 10px; }
+.lp-evr-cov :is(.save-btn, .share-btn):is(:hover, :focus-visible) { background: rgb(44 49 56 / 0.95); color: #fff; }
+.lp-evr-cov :is(.save-btn, .share-btn) svg { width: 22px; height: 22px; filter: none; }
 .lp-evr-c :is(.lp-evr-cov, .lp-evr-foot) :is(a, button, form, input, label, select, summary) { pointer-events: auto; }
 .lp-evr-c [data-my-panel], .lp-evr-c .lp-evr-mine { position: relative; z-index: 2; }
 .lp-evr-c .lp-evr-mine { justify-content: flex-end; margin: 0; padding: 0 16px 14px; }
@@ -10243,11 +10215,6 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   :where(body[data-look="event"]) .evhead .evhead-bg { inset: 0 !important; width: auto; height: auto; -webkit-mask-image: none; mask-image: none; }
   :where(body[data-look="event"]) .evhead .evhead-shade { display: block; background: linear-gradient(90deg, rgb(24 27 31 / 0.9), rgb(24 27 31 / 0.72) 65%, rgb(24 27 31 / 0.55)); }
   :where(body[data-look="event"]) .evhead .evhead-in { padding: 0 16px !important; }
-  /* Share and save beside the name, which wraps before them. */
-  .evhead > .share-btn, .evhead > .save-at-head { top: 6px; }
-  .evhead > .share-btn, .evhead > .save-at-head .save-btn { height: 32px; }
-  .evhead-in > .min-w-0:last-child { padding-right: 0; }
-  .evhead .evhead-in > .min-w-0 > :first-child { padding-right: 78px; }
 }
 
 /* Metagame tabs on a phone (2026-12-13): the row gives way to the pairings' round button (.round-menu), its
@@ -12578,12 +12545,6 @@ div:has(+ input[type="search"]:focus) svg { color: rgb(var(--search-gold) / 0.9)
   .cx-hero-in:has(> .cx-views) > .cx-name { max-width: calc(100% - 200px); }
 }
 
-/* The banner's actions (round clock, My table) stay under share and save in the corner; the text keeps to the middle. */
-@media (min-width: 768px) {
-  :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-actions { margin-top: 28px; }
-  :where(body[data-look="event"]) .evhead:has(> .share-btn) .evhead-in { align-items: center; }
-}
-
 /* Android phones, round of 2026-12-23. The iPhone was well already: a rule here either changes nothing
    where the thing already fitted, or sits in the block that iPhones skip. */
 
@@ -13207,4 +13168,59 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
 /* The menu of the account and of the organizer profile on phones: only its button, with no box round it. */
 @media (max-width: 639.98px) {
   html body :is([data-account], [data-organizer-profile]) .tabs-drawer-bar { padding: 0; border: 0; background: none; box-shadow: none; }
+}
+
+/* Save and Share in words, the last line of an event's registration card (shared/_save_share). */
+.act-row { display: flex; border-top: 1px solid rgb(255 255 255 / 0.10); }
+.act-row :is(.save-btn, .share-word) {
+  position: relative; display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; width: auto; height: 46px;
+  border: 0; border-radius: 0; background: none; color: #fff; font: 600 14px/20px var(--font-body); cursor: pointer;
+}
+.act-row :is(.save-btn, .share-word):is(:hover, :focus-visible) { background: rgb(255 255 255 / 0.06); color: #fff; }
+.act-row :is(.save-btn, .share-word):focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.act-row .save-wrap ~ .share-word { border-left: 1px solid rgb(255 255 255 / 0.10); }
+.act-row svg { flex: none; width: 18px; height: 18px; }
+.save-words { display: none; }
+.act-row .save-words { display: grid; text-align: start; }
+.save-words > span { grid-area: 1 / 1; }
+.save-btn:not([aria-pressed="true"]) .save-words > span:last-child,
+.save-btn[aria-pressed="true"] .save-words > span:first-child { visibility: hidden; }
+
+/* The phone's My events (my_events/_agenda): one line per event. */
+.ag, .ag-lives, .ag-share { display: none; }
+@media (max-width: 639.98px) {
+  [data-my-playing] :is(.me-lives, .me-rows, [data-ticket-grid], .me-tools > .seg) { display: none; }
+  [data-my-playing] .me-head h2 { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .ag { display: block; }
+  .ag-m { margin: 22px 0 2px; font: 600 16px/24px var(--font-display); color: #fff; }
+  .ag-m:first-child { margin-top: 8px; }
+  .ag-r {
+    position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 0 12px;
+    min-height: 62px; padding: 9px 0; border-bottom: 1px solid rgb(255 255 255 / 0.10);
+  }
+  .ag-r:active { background: rgb(255 255 255 / 0.04); }
+  .ag-d { font-variant-numeric: tabular-nums; color: #fff; }
+  .ag-d b { display: block; font: 600 20px/24px var(--font-display); }
+  .ag-d small { display: block; font-size: 12px; line-height: 16px; color: #c9ced5; }
+  .ag-n { min-width: 0; }
+  .ag-n :is(h3, h4) { font: 600 16px/21px var(--font-body); color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+  .ag-n :is(h3, h4) a::after { content: ""; position: absolute; inset: 0; }
+  .ag-n p { font-size: 14px; line-height: 19px; color: #c9ced5; }
+  .ag-go { font-size: 16px; color: #aeb5bd; }
+  .ag-todo { position: relative; z-index: 1; margin-block: -9px; padding-block: 12px; font: 600 14px/20px var(--font-body); color: #ffbd7a; }
+  .ag-note { max-width: 112px; text-align: end; font: 600 14px/18px var(--font-body); color: #fcd34d; }
+  .ag-note[data-agenda-note="dropped"] { color: #c9ced5; }
+  .ag-r .save-btn { z-index: 1; color: #fff; }
+  .ag-r .save-btn svg { width: 22px; height: 22px; }
+  .ag-lives { display: grid; gap: 10px; margin-bottom: 16px; }
+  .ag-live {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px;
+    border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10);
+  }
+  .ag-now { display: block; font-weight: 600; color: #94c9a8; }
+  .ag-acts { position: relative; z-index: 1; grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .ag-acts :is(a, form > button) { width: 100%; height: 40px; font-size: 14px; }
+  .ag-share { display: grid; margin-left: auto; height: 36px; align-items: center; justify-items: end; font: 600 14px/20px var(--font-body); color: #fff; }
+  .ag-share > span { grid-area: 1 / 1; }
+  .ag-share:not([data-copied]) > span:last-child, .ag-share[data-copied] > span:first-child { visibility: hidden; }
 }

@@ -3081,6 +3081,8 @@ pt:
       one: "jogador"
       other: "jogadores"
     decklist_missing: "Falta a decklist"
+    share: "Partilhar os meus eventos"
+    share_copied: "Copiado"
     kind:
       league: "Liga"
     league_table_waiting: "à espera de jogadores"

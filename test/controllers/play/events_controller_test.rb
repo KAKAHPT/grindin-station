@@ -310,8 +310,7 @@ module Play
       assert_select ".evhead-state", text: "Sold out"
       assert_select "[data-registration] [data-full]", text: "Registration is full."
       assert_select "[data-registration] [data-counters]", text: "4/4 registered"
-      assert_select "[data-registration] form", count: 0
-      assert_select "[data-registration] button", count: 0
+      assert_select "[data-registration] form[action*=event_participants]", count: 0
     end
 
     test "the state chip follows the event" do

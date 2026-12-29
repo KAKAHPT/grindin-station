@@ -3,8 +3,8 @@
 require "application_system_test_case"
 
 # On a phone the banner inside a tournament's and a league's pages took too much room. Half the
-# height: the picture lies behind the text (not above it), the name, the line with the players, share and bookmark at
-# the side, and no Grindin mark in its corner. Computers keep theirs.
+# height: the picture lies behind the text (not above it), the name, the line with the players, and nothing
+# in its corner. Computers keep theirs.
 class EventHeaderShortPhoneTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer),
@@ -21,8 +21,6 @@ class EventHeaderShortPhoneTest < ApplicationSystemTestCase
     assert_in_delta head["height"], picture["height"], 1, "the picture lies behind the whole banner"
     title = box("[data-event-header] .evhead-title")
     assert_operator title["top"], :<, head["top"] + 50, "the name starts near the top, not under the picture"
-    share = box("[data-event-header] > .share-btn")
-    assert_operator share["bottom"], :<=, head["bottom"], "share stays inside the banner"
   end
 
   test "on a phone the league's banner is short too" do

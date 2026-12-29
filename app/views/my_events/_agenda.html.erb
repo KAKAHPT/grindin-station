@@ -1,0 +1,32 @@
+<%# The phone's list of the viewer's events: one line each under its month, so ten events fit about a screen. The day, the
+    name (whole, never cut), the hour and the town, and at the end only what is still to be done or known: Add decklist,
+    the place on the waiting list, the final place, the bookmark of a saved one; else the arrow. The name's link covers
+    the line. Drop, check-in and the deck are on the event's own page. Computers keep the tickets and rows.
+    Locals: events, list ("upcoming", "past" or "saved"). %>
+<div class="ag" data-agenda="<%= list %>">
+  <% my_agenda_months(events).each do |month, of_month| %>
+    <h3 class="ag-m" data-agenda-month><%= month %></h3>
+    <% of_month.each do |event| %>
+      <% participant = @participants[event.id] %>
+      <%= tag.div class: "ag-r", data: { agenda_row: event.slug } do %>
+        <span class="ag-d" data-agenda-day>
+          <% if event.date_tba %>
+            <small><%= t("play.events.date_tba_short") %></small>
+          <% else %>
+            <b><%= event.start_time.day %></b><small><%= l(event.start_time, format: "%a") %></small>
+          <% end %>
+        </span>
+        <div class="ag-n">
+          <h4><%= link_to event.name, ticket_href(event) %></h4>
+          <% line = list == "past" ? my_agenda_past_line(event, @results[event.id]) : my_agenda_line(event) %>
+          <% if line.present? %><p data-agenda-line><%= line %></p><% end %>
+        </div>
+        <% if list == "saved" %>
+          <%= save_button(event) %>
+        <% else %>
+          <%= my_agenda_end(event, participant, past: list == "past", result: @results[event.id]) || icon("caret-right", class: "ag-go") %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

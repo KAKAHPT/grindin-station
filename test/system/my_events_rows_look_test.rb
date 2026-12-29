@@ -4,8 +4,7 @@ require "application_system_test_case"
 
 # The List rows of "Events I play in" look like the /events list rows. A 16:9 cover in
 # front, the viewer's state over the name (Registered in amber, Decklist missing in orange), the date, the players
-# large with a bar, the buttons stacked at the right. On a phone: cover beside the name, then date and players, then
-# the buttons in one row.
+# large with a bar, the buttons stacked at the right.
 class MyEventsRowsLookTest < ApplicationSystemTestCase
   setup do
     @user = User.create!(name: "Rows Look", email_address: "rows-look@example.com", password: "password123")
@@ -42,27 +41,6 @@ class MyEventsRowsLookTest < ApplicationSystemTestCase
     assert_no_selector ".me-rw-h"
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth")
-  end
-
-  test "on a phone: cover beside the name, then date and players, then the buttons in one row" do
-    use_phone_viewport
-    sign_in_as(@user)
-    visit my_events_path
-
-    look = row_look(@open)
-    assert_operator look["name"][0], :>=, look["cover"][2], "the name is beside the cover"
-    assert_operator look["date"][1], :>=, look["cover"][3] - 1, "the date is under the cover"
-    assert_in_delta look["date"][1], look["players"][1], 24, "the players are on the date's line"
-    assert_equal 1, look["buttons"].map { |box| box[1].round }.uniq.size, "the buttons are on one line"
-    assert_operator look["buttons"].first[1], :>=, look["date"][3], "under the date"
-    assert look["nameWhole"], "the long name wraps, it is never cut"
-    assert_equal page.evaluate_script("document.documentElement.clientWidth"),
-                 page.evaluate_script("document.documentElement.scrollWidth")
-    widths = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button:not(dialog *)")]
-        .map((el) => Math.round(el.getBoundingClientRect().width))
-    JS
-    assert_equal 1, widths.uniq.size, "every button has one width: #{widths.inspect}"
   end
 
   private

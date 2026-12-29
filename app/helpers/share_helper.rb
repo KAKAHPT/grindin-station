@@ -11,6 +11,13 @@ module ShareHelper
                               label: t("share.button"), html_class: ["share-btn", extra_class])
   end
 
+  # The same button with its word, beside Save at the foot of the registration card (shared/_save_share).
+  def share_word_button(event)
+    share_control(safe_join([share_icon, tag.span(t("share.button"))]), url: request.base_url + ticket_href(event),
+                                                                        title: event.name, label: t("share.button"),
+                                                                        html_class: "share-word")
+  end
+
   # Share table on My table: a QR of the page where that table is (2026-12-11). path: a path on this site,
   # made a full link in the browser (the table is also drawn by live broadcasts, outside any request).
   def table_share_button(path, title)

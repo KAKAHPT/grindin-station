@@ -24,9 +24,8 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
                           deck_snapshot: decks(:four_c_p).data, deck_snapshot_at: 1.day.ago)
   end
 
-  test "on a phone a submitted deck is one line with a + that opens the box" do
+  test "a submitted deck is one line with a + that opens the box, its Save centred" do
     submit_deck
-    use_phone_viewport
     sign_in_as(@user)
     visit my_events_path(view: "grid")
 
@@ -51,17 +50,6 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
     end
   end
 
-  test "on a phone without a decklist the box is open to submit it" do
-    use_phone_viewport
-    sign_in_as(@user)
-    visit my_events_path(view: "grid")
-
-    within @ticket do
-      assert_no_selector "[data-my-deck-summary]"
-      assert_selector "[data-my-decklist-form]", visible: :visible
-    end
-  end
-
   # On a computer too the open box (deck, commanders) took too much room.
   test "on a computer a submitted deck folds into one line with a + too" do
     submit_deck
@@ -74,28 +62,6 @@ class MyEventsDeckFoldTest < ApplicationSystemTestCase
       find("[data-my-deck-summary]").click
       assert_selector "[data-my-decklist-form]", visible: :visible
       assert_no_selector "[data-my-decklist]", visible: :visible
-      find("[data-my-deck-summary]").click
-      assert_no_selector "[data-my-decklist-form]", visible: :visible
-    end
-  end
-
-  # The league tickets fold the same way, with the + that turns into a - when open.
-  test "on a phone a league's submitted deck folds into one line with a + too" do
-    league = LeagueBuilder.build(players: 2, organizer: event_organizers(:standard_organizer),
-                                 state: :registration_open, start_time: 2.days.from_now, end_time: 1.month.from_now)
-    league.event_participants.first.update_columns( # rubocop:disable Rails/SkipsModelValidations
-      player_id: @user.player.id, decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg",
-      deck_snapshot: decks(:four_c_p).data, deck_snapshot_at: 1.day.ago
-    )
-    use_phone_viewport
-    sign_in_as(@user)
-    visit my_events_path(view: "grid")
-
-    within "[data-upcoming-event='#{league.slug}']" do
-      assert_selector "[data-my-deck-summary]", text: "Decklist submitted"
-      assert_no_selector "[data-my-decklist-form]", visible: :visible
-      find("[data-my-deck-summary]").click
-      assert_selector "[data-my-decklist-form]", visible: :visible
       find("[data-my-deck-summary]").click
       assert_no_selector "[data-my-decklist-form]", visible: :visible
     end

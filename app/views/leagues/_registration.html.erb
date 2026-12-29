@@ -67,4 +67,5 @@
     <% end %>
   <% end %>
   </div>
+  <%= render "shared/save_share", event: league, joined: registration.present? && !registration.dropped? if boxed %>
 </section>

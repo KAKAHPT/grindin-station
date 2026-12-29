@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# A share button on every event ticket (events, my events) and in the event page's header (2026-12-05). Since
+# A share button on every event ticket (events, my events) and under Register on the event's page. Since
 # 2026-12-11 it opens a dialog with a large QR code of the event's link, for a phone's camera, and under it
 # Share… (the phone's own share sheet) and Copy link.
 class EventShareTest < ApplicationSystemTestCase
@@ -34,14 +34,14 @@ class EventShareTest < ApplicationSystemTestCase
     assert_current_path events_path, ignore_query: true
   end
 
-  test "the event page's header has the share button; Copy link copies the link and the dialog closes" do
+  test "Share under Register opens it too; Copy link copies the link and the dialog closes" do
     visit play_event_path(@tournament.slug)
     page.execute_script(<<~JS)
       Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
       Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } },
                                                       configurable: true });
     JS
-    find("[data-event-header] [data-share-button]").click
+    find("[data-registration] [data-share-button]", text: "Share").click
 
     within "dialog[data-share-dialog][open]" do
       assert_no_selector "[data-share-native]", visible: :visible
@@ -67,32 +67,6 @@ class EventShareTest < ApplicationSystemTestCase
       path = Rack::Utils.parse_query(URI(find("img[data-share-qr]")[:src]).query)["path"]
       assert_equal play_pairings_path(@tournament.slug, round: 1, anchor: "pod_#{pod.id}"), path
     end
-  end
-
-  # It followed the title, so it moved with the title's length from page to page (2026-12-06); in the top-right
-  # corner without a circle, as on a ticket, since 2026-12-23.
-  test "the header's share button stays in the header's top-right corner on every page of the event" do
-    league = League.create!(name: "A league with quite a long name to wrap", state: :registration_open,
-                            event_organizer: event_organizers(:standard_organizer),
-                            start_time: 1.day.from_now, end_time: 30.days.from_now)
-    paths = [play_event_path(@tournament.slug), play_standings_path(@tournament.slug), league_path(league)]
-    offsets =
-      paths.map do |path|
-        visit path
-        assert_selector "[data-event-header] > [data-share-button]"
-        page.evaluate_script(<<~JS)
-          (() => {
-            const head = document.querySelector("[data-event-header]").getBoundingClientRect();
-            const button = document.querySelector("[data-event-header] [data-share-button]").getBoundingClientRect();
-            return [Math.round(head.right - button.right), Math.round(button.top - head.top)];
-          })()
-        JS
-      end
-
-    assert_equal 1, offsets.uniq.size, "the same place on every page: #{offsets.inspect}"
-    assert_operator offsets.first.max, :<=, 20
-    circle = "getComputedStyle(document.querySelector('[data-event-header] [data-share-button]')).borderTopWidth"
-    assert_equal "0px", page.evaluate_script(circle)
   end
 
   private

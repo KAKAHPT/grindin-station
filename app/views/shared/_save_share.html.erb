@@ -1,0 +1,7 @@
+<%# Save and Share in words, the last line of an event's registration card (tournament and league): the banner stays the
+    organizer's picture. Whoever is in the event has it in My events, and an event that is over cannot be saved: there it
+    is Share alone. Locals: event, joined (the viewer is in it). %>
+<div class="act-row" data-save-share>
+  <%= save_button(event) unless joined || event.over? %>
+  <%= share_word_button(event) %>
+</div>

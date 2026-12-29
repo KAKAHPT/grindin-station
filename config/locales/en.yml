@@ -3081,6 +3081,8 @@ en:
       one: "player"
       other: "players"
     decklist_missing: "Decklist missing"
+    share: "Share my events"
+    share_copied: "Copied"
     kind:
       league: "League"
     league_table_waiting: "waiting for players"

@@ -20,10 +20,18 @@ module SaveHelper
 
   private
 
+  # Shown only at the foot of the registration card (.act-row, CSS), where aria-pressed picks one of the two: both are
+  # there, so the word turns at the tap and the button keeps its width.
+  def save_words
+    tag.span(safe_join([tag.span(t("saves.save")), tag.span(t("saves.saved"))]), class: "save-words",
+                                                                                 "aria-hidden": "true")
+  end
+
   def save_control(event, saved, label)
     svg = tag.svg(tag.path(d: BOOKMARK), viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
                                          "stroke-width": 1.8, "stroke-linejoin": "round", "aria-hidden": "true")
     common = { class: "save-btn", title: label, "aria-label": label }
+    svg += save_words
     return link_to(svg, sign_in_path, **common) unless authenticated?
 
     button_to(event_save_path(event, locale: params[:locale]), method: saved ? :delete : :post,

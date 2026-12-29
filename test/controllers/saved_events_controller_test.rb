@@ -62,18 +62,16 @@ class SavedEventsControllerTest < ActionDispatch::IntegrationTest
     assert SavedEvent.exists?(user: @user, event: league)
   end
 
-  test "the ticket and the event page show the button, pressed once saved" do
+  test "the ticket shows the button, pressed once saved" do
     sign_in
     SavedEvent.create!(user: @user, event: @event)
     get events_path(view: "grid")
     assert_select ".lp-evr-cov [data-save-event='#{@event.id}'] [aria-pressed=true]"
-    get play_event_path(@event.slug)
-    assert_select ".evhead [data-save-event='#{@event.id}'] [aria-pressed=true]"
   end
 
   test "a visitor's button leads to sign in" do
     get play_event_path(@event.slug)
-    assert_select ".evhead [data-save-event='#{@event.id}'] a[href=?]",
+    assert_select "[data-save-share] [data-save-event='#{@event.id}'] a[href=?]",
                   new_session_path(return_to: play_event_path(@event.slug))
   end
 end

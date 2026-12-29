@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # On a phone a long event name uses the header's whole width (it was squeezed into a narrow
-# column because all the text kept clear of the share and save buttons), and nothing sits under those buttons.
+# column).
 class EventHeaderPhoneLongNameTest < ApplicationSystemTestCase
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
@@ -17,11 +17,7 @@ class EventHeaderPhoneLongNameTest < ApplicationSystemTestCase
                          "return [r.left, r.top, r.right, r.bottom]; })()")
   end
 
-  def overlap?(one, other)
-    one[0] < other[2] && other[0] < one[2] && one[1] < other[3] && other[1] < one[3]
-  end
-
-  test "the name takes the header's width and the buttons cover no text" do
+  test "the name takes the header's width" do
     use_phone_viewport
     visit play_event_path(@tournament.slug)
 
@@ -32,15 +28,6 @@ class EventHeaderPhoneLongNameTest < ApplicationSystemTestCase
                                  "parseFloat(getComputedStyle(document.querySelector('.evhead-title')).lineHeight))")
     assert_operator lines, :<=, 3
 
-    share = box("[data-event-header] > .share-btn")
-    text = page.evaluate_script(<<~JS)
-      (() => { const range = document.createRange(); const out = [];
-        for (const el of document.querySelectorAll('.evhead-title, .evhead-line, .evhead-state')) {
-          range.selectNodeContents(el);
-          for (const r of range.getClientRects()) out.push([r.left, r.top, r.right, r.bottom]); }
-        return out; })()
-    JS
-    assert(text.none? { |rect| overlap?(rect, share) })
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
   end
 end

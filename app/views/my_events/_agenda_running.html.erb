@@ -1,0 +1,36 @@
+<%# The phone's running events, over the agenda: the name, where the viewer sits, My table and the way out (once the
+    rounds are on, the only Drop there is). A league, or an event not started yet, opens from the whole card. %>
+<div class="ag-lives" data-agenda-running>
+  <% @running.each do |event| %>
+    <% participant = @participants[event.id] %>
+    <% started = event.is_a?(League) ? event.playing? : event.ongoing? %>
+    <% seated = started && event.is_a?(Tournament) && participant&.playing? && !@knocked_out.include?(participant.id) %>
+    <%= tag.article class: "ag-live", data: { agenda_live: event.slug } do %>
+      <div class="ag-n">
+        <h3><%= link_to event.name, ticket_href(event) %></h3>
+        <p><span class="ag-now"><%= t(started ? "my_events.playing_now" : "my_events.ongoing") %></span>
+          <span><%= my_agenda_running_line(event, @tables[event.id], started) %></span></p>
+      </div>
+      <% if seated %>
+        <div class="ag-acts">
+          <%= link_to t("play.nav.my_table"), play_me_path(event.slug, locale: params[:locale]), class: button_classes(:primary, size: :sm) %>
+          <%= render "shared/event_ticket_mine", event: event, participant: participant %>
+        </div>
+      <% elsif participant&.dropped? %>
+        <span class="ag-note" data-agenda-note="dropped"><%= t("my_events.dropped") %></span>
+      <% else %>
+        <%= icon("caret-right", class: "ag-go") %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% Array(@league_tables).each do |table| %>
+    <%= tag.article class: "ag-live", data: { agenda_league_table: table.id } do %>
+      <div class="ag-n">
+        <h3><%= link_to table.league.name, league_path(table.league.slug, tab: "mine", locale: params[:locale]) %></h3>
+        <p><span class="ag-now"><%= t("my_events.league_table_#{table.state}").upcase_first %></span>
+          <span><%= table.participants.map(&:name).join(", ") %></span></p>
+      </div>
+      <%= icon("caret-right", class: "ag-go") %>
+    <% end %>
+  <% end %>
+</div>

@@ -47,25 +47,23 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
   # save), the table line under the name, the state a green word at the organizer's right, and its buttons in one
   # row under the foot.
   test "in the Grid a running event's card is the event ticket" do
-    [false, true].each do |phone|
-      phone ? use_phone_viewport : page.driver.browser.manage.window.resize_to(1440, 900)
-      sign_in_as(@user) unless phone
-      visit my_events_path(view: "grid")
-      live = "[data-my-live='#{@running.slug}']"
-      assert_selector "#{live}.lp-evr.lp-evr-c"
-      within(live) do
-        assert_selector ".lp-evr-cov .share-btn"
-        assert_selector ".lp-evr-ovl .lp-evr-m", text: /Table \d/
-        assert_selector "[data-ticket-foot] [data-ticket-city]", text: "Lisboa"
-        assert_selector "[data-ticket-foot] [data-ticket-count]", text: "8/32"
-        assert_selector "[data-ticket-foot] [data-my-live-state]", text: I18n.t("my_events.playing_now")
-      end
-      assert_live_card_is_a_ticket(live_card_look(live), phone)
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    sign_in_as(@user)
+    visit my_events_path(view: "grid")
+    live = "[data-my-live='#{@running.slug}']"
+    assert_selector "#{live}.lp-evr.lp-evr-c"
+    within(live) do
+      assert_selector ".lp-evr-cov .share-btn"
+      assert_selector ".lp-evr-ovl .lp-evr-m", text: /Table \d/
+      assert_selector "[data-ticket-foot] [data-ticket-city]", text: "Lisboa"
+      assert_selector "[data-ticket-foot] [data-ticket-count]", text: "8/32"
+      assert_selector "[data-ticket-foot] [data-my-live-state]", text: I18n.t("my_events.playing_now")
     end
+    assert_live_card_is_a_ticket(live_card_look(live))
   end
 
   # In the List a running event's card is one of the new rows (pick A): cover, the state over the
-  # name, the buttons stacked at the right; on a phone the cover beside the name and the buttons in one row under.
+  # name, the buttons stacked at the right.
   test "in the List a running event's card is a row like the others" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     sign_in_as(@user)
@@ -75,14 +73,6 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert look["stateOverName"], "the state sits over the name"
     assert look["stacked"], "the buttons are one under the other, at the right of the name"
     assert_in_delta look["rowWidth"], look["width"], 2, "as wide as the rows under it"
-    assert_equal 0, look["sideways"]
-
-    use_phone_viewport
-    visit my_events_path(view: "list")
-    look = live_row_look("[data-my-live='#{@running.slug}']")
-    assert look["nameBeside"], "the name sits beside the cover"
-    assert look["oneRow"], "the buttons are one row under the cover"
-    assert_equal 1, look["widths"], "every button the same width"
     assert_equal 0, look["sideways"]
   end
 
@@ -105,21 +95,6 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
                  .every((b) => { const r = b.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right; }); })()
     JS
     assert inside, "every button sits inside the card"
-  end
-
-  test "on a phone nothing scrolls sideways and the rows keep the name and the buttons" do
-    use_phone_viewport
-    sign_in_as(@user)
-    visit my_events_path
-    assert_selector "[data-my-rows=upcoming] [data-my-row] .me-dt", visible: :visible, minimum: 1
-    assert_equal page.evaluate_script("document.documentElement.clientWidth"),
-                 page.evaluate_script("document.documentElement.scrollWidth")
-    # The buttons have one width on every row.
-    widths = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-my-rows=upcoming] .me-acts a, [data-my-rows=upcoming] .me-acts button:not(dialog *)")]
-        .map((el) => Math.round(el.getBoundingClientRect().width))
-    JS
-    assert_equal 1, widths.uniq.size, "button widths differ: #{widths.inspect}"
   end
 
   test "the search box's text and its Search hint are white, on a phone and a computer" do
@@ -209,8 +184,7 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
                         actsUnderFoot: acts.getBoundingClientRect().top >= foot.bottom - 1,
                         actsLast: Math.round(box.bottom - acts.getBoundingClientRect().bottom) <= 16,
                         oneRow: buttons.every((b) => Math.abs(b.top - buttons[0].top) < 2),
-                        inside: buttons.every((b) => b.left >= box.left && b.right <= box.right),
-                        widths: new Set(buttons.map((b) => Math.round(b.width))).size, count: buttons.length }; })()
+                        inside: buttons.every((b) => b.left >= box.left && b.right <= box.right), count: buttons.length }; })()
     JS
   end
 
@@ -226,15 +200,12 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
                         stateOverName: state.bottom <= name.top + 1 && state.left >= cover.right,
                         stacked: buttons.every((b, i) => i == 0 || b.top >= buttons[i - 1].bottom)
                                  && buttons.every((b) => b.left >= name.right),
-                        nameBeside: name.left >= cover.right && name.top < cover.bottom,
-                        oneRow: buttons.every((b) => Math.abs(b.top - buttons[0].top) < 1 && b.top >= cover.bottom),
-                        widths: new Set(buttons.map((b) => Math.round(b.width))).size,
                         width: box.width, rowWidth: row ? row.getBoundingClientRect().width : box.width,
                         sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()
     JS
   end
 
-  def assert_live_card_is_a_ticket(look, phone) # rubocop:disable Metrics/AbcSize
+  def assert_live_card_is_a_ticket(look) # rubocop:disable Metrics/AbcSize
     assert_equal look["ticketCoverHigh"], look["coverHigh"], "the tickets' cover"
     assert look["stateBesideOrg"], "the state sits at the organizer's right"
     assert_equal "rgb(74, 222, 128)", look["stateColour"], "the state is a green word"
@@ -244,7 +215,6 @@ class MyEventsLayoutTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_equal 3, look["count"], "My table, Pairings, Drop"
     assert look["oneRow"], "the buttons in one row"
     assert look["inside"], "every button inside the card"
-    assert_equal 1, look["widths"], "the buttons one width" if phone
   end
 
   def build_running

@@ -279,17 +279,17 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_in_delta 133, top, 12
   end
 
-  test "My events: every button holds its words, in Portuguese and Spanish, in both views" do
+  test "My events: every button holds its words, in Portuguese and Spanish" do
     running_event
     user = users(:player_one)
     @tournament.event_participants.first.update!(player: user.player)
     sign_in_as(user)
-    %w[pt es].product(%w[grid list], [320, 360, 393, 412]).each do |locale, view, width|
+    %w[pt es].product([320, 360, 393, 412]).each do |locale, width|
       use_phone_viewport(width: width, height: 760)
-      visit my_events_path(view: view, locale: locale)
-      assert_selector ".me-acts, .lp-evr-live-acts"
-      assert_empty page.evaluate_script(<<~JS), "#{locale} #{view} #{width}"
-        [...document.querySelectorAll(".me-acts a, .me-acts button, .lp-evr-live-acts a, .lp-evr-live-acts button")]
+      visit my_events_path(locale: locale)
+      assert_selector ".ag-acts"
+      assert_empty page.evaluate_script(<<~JS), "#{locale} #{width}"
+        [...document.querySelectorAll(".ag-acts a, .ag-acts button, .ag-share, .ag-todo")]
           .filter((el) => el.getClientRects().length && (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth || el.getBoundingClientRect().left < 0))
           .map((el) => el.textContent.trim())
       JS

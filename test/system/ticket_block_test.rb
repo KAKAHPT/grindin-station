@@ -3,10 +3,9 @@
 require "application_system_test_case"
 
 class TicketBlockTest < ApplicationSystemTestCase
-  # The organizer, the city and the date read as one block (their symbols on one left edge, evenly
-  # spaced); the players end the date's line. Since 2026-12-23 the save mark is on the cover, left of share: the bare
-  # bookmark, no ring; and the players' number is about as large as the limit after it, bold and white.
-  test "organizer, city and date are one block; the players end the date's line; the bare bookmark is beside share" do
+  # The organizer, the city and the date read as one block (their symbols on one left edge, evenly spaced); the players
+  # end the date's line, their number about as large as the limit after it. Save is on the cover, left of share.
+  test "organizer, city and date are one block; the players end the date's line; the bookmark is beside share" do
     events(:medium_tournament).update!(address: "Rua Augusta 100, Lisboa")
     [[390, 844], [1280, 900]].each do |width, height|
       page.driver.browser.manage.window.resize_to(width, height)
@@ -27,15 +26,15 @@ class TicketBlockTest < ApplicationSystemTestCase
                          Math.abs(mid(b) - mid(share)) <= 1, b.right <= share.left && share.left - b.right <= 8,
                          s.backgroundColor, s.borderTopWidth, number.color, parseFloat(number.fontSize) <= 16]; })()
       JS
-      assert_equal [1, true, true, true, true, true, "rgba(0, 0, 0, 0)", "0px", "rgb(255, 255, 255)", true], look,
+      assert_equal [1, true, true, true, true, true, "rgba(14, 17, 21, 0.88)", "0px", "rgb(255, 255, 255)", true], look,
                    "at #{width} px"
     end
   ensure
     page.driver.browser.manage.window.resize_to(1280, 960)
   end
 
-  # Share lost its circle, so both are the symbol alone, the same size and a little see-through.
-  test "save and share on the cover are the same kind of bare symbol" do
+  # They read over any picture an organizer puts there.
+  test "save and share on the cover are white on one dark plate" do
     visit events_path(view: "grid")
     assert_selector ".lp-evr-cov .share-btn"
     looks = page.evaluate_script(<<~JS)
@@ -43,7 +42,7 @@ class TicketBlockTest < ApplicationSystemTestCase
         const button = document.querySelector(`.lp-evr-cov ${name}`), own = getComputedStyle(button);
         return [own.backgroundColor, own.borderTopWidth, own.color, button.querySelector("svg").getBoundingClientRect().width] })
     JS
-    assert_equal [["rgba(0, 0, 0, 0)", "0px", "rgba(255, 255, 255, 0.72)", 20]], looks.uniq
+    assert_equal [["rgba(14, 17, 21, 0.88)", "0px", "rgb(255, 255, 255)", 22]], looks.uniq
   end
 
   # The open registration in gold; the viewer's Registered, amber then, in

@@ -68,4 +68,5 @@
     <% end %>
     <%= road if road_ended?(event) %>
   </div>
+  <%= render "shared/save_share", event: event, joined: false %>
 </section>

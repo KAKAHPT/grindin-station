@@ -6,7 +6,7 @@
 <section class="col-span-full me-zone" data-my-playing>
   <%# Computers: held under the top bar while the list scrolls (2026-12-15). %>
   <div class="me-head desk-bar" data-controller="stuck">
-    <h2><%= t("my_events.playing") %> <span class="me-count"><%= total %></span></h2>
+    <h2><%= t("my_events.playing") %> <span class="me-count"><%= total %></span><%= my_agenda_share(@upcoming) if shown.nil? && @upcoming.any? %></h2>
     <%# On a phone the search and Grid · List are held under the top bar, without the title (2026-12-23). %>
     <div class="me-tools phone-bar" data-controller="stuck results-start"
          data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
@@ -92,6 +92,7 @@
         <% end %>
       <% end %>
     </div>
+    <%= render "my_events/agenda_running" %>
   <% end %>
 
   <%# Phones (later that day): the three lists as three equal buttons with their icons in one glass
@@ -125,4 +126,6 @@
   <% else %>
     <%= render "my_events/upcoming_rows", events: list, rows: (@saved_tab ? "saved" : "upcoming") %>
   <% end %>
+  <%# On a phone, one line per event in place of the tickets and rows above, whatever the view (CSS). %>
+  <%= render "my_events/agenda", events: list, list: shown || "upcoming" if list.any? %>
 </section>

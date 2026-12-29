@@ -50,15 +50,13 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
     use_phone_viewport
     sign_in_as @player
     lines = [".lp-evr-t", ".lp-evr-m", ".lp-evr-org", "[data-ticket-city]", "[data-ticket-date]"]
-    [[events_path, lines], [my_events_path(view: "grid"), [*lines, "[data-my-starts]"]]].each do |place, selectors|
-      visit place
-      assert_selector ".lp-evr-c"
-      lefts = page.evaluate_script(<<~JS)
-        (() => { const t = [...document.querySelectorAll(".lp-evr-c")].find((ticket) => ticket.offsetWidth);
-                 return #{selectors.to_json}.map((sel) => t.querySelector(sel).getBoundingClientRect().left); })()
-      JS
-      assert_equal 1, lefts.uniq.size, "#{place}: #{lefts.inspect}"
-    end
+    visit events_path
+    assert_selector ".lp-evr-c"
+    lefts = page.evaluate_script(<<~JS)
+      (() => { const t = [...document.querySelectorAll(".lp-evr-c")].find((ticket) => ticket.offsetWidth);
+               return #{lines.to_json}.map((sel) => t.querySelector(sel).getBoundingClientRect().left); })()
+    JS
+    assert_equal 1, lefts.uniq.size, lefts.inspect
   end
 
   test "a list row looks the same on the events page and in a circuit" do
@@ -74,11 +72,11 @@ class TicketsSameEverywhereTest < ApplicationSystemTestCase
 
   private
 
-  # The organizer's page has a short list instead of tickets on a phone.
+  # The organizer's page and My events have a short list instead of tickets on a phone.
   def places(width)
-    grids = %i[events_path upcoming_events_path my_events_path].map { |path| public_send(path, view: "grid") }
+    grids = %i[events_path upcoming_events_path].map { |path| public_send(path, view: "grid") }
     grids += [circuit_path(@circuit, view: "grid"), tournaments_path, leagues_path]
-    grids << own_page if width > 640
+    grids.push(my_events_path(view: "grid"), own_page) if width > 640
     grids
   end
 

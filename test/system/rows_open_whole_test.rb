@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # A row or card opens its page from anywhere, not only from the name, and what has
 # its own click (Register, the bookmark, the organizer, Edit, a menu) stays above the link laid over it.
-class RowsOpenWholeTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
+class RowsOpenWholeTest < ApplicationSystemTestCase
   # What a click reaches at a place of the box (fractions of its width and height): the address of the link there.
   AT = <<~JS
     ((box, x, y) => {
@@ -52,27 +52,24 @@ class RowsOpenWholeTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cl
     assert_reached card, "[data-organizer-next] a"
   end
 
-  { "a computer" => nil, "a phone" => { width: 390, height: 844 } }.each do |name, size|
-    test "My events rows open the event from anywhere on #{name}, and Drop and the bookmark keep their clicks" do
-      user = users(:player_one)
-      Registrations::Enroll.call(event: @event, player: user.player)
-      saved = TournamentBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
-      saved.update!(address: "Rua Augusta 1, Lisboa")
-      SavedEvent.create!(user: user, event: saved)
-      sign_in_as user
-      use_phone_viewport(**size) if size
+  test "My events rows open the event from anywhere on a computer, and Drop and the bookmark keep their clicks" do
+    user = users(:player_one)
+    Registrations::Enroll.call(event: @event, player: user.player)
+    saved = TournamentBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
+    saved.update!(address: "Rua Augusta 1, Lisboa")
+    SavedEvent.create!(user: user, event: saved)
+    sign_in_as user
 
-      visit my_events_path(view: "list")
-      row = find("[data-my-row='#{@event.slug}']")
-      assert_opens play_event_path(@event.slug), row, [[0.05, 0.3], [0.5, 0.97], [0.985, 0.5]]
-      assert_reached row, "[data-my-drop]"
+    visit my_events_path(view: "list")
+    row = find("[data-my-row='#{@event.slug}']")
+    assert_opens play_event_path(@event.slug), row, [[0.05, 0.3], [0.5, 0.97], [0.985, 0.5]]
+    assert_reached row, "[data-my-drop]"
 
-      visit my_events_path(show: "saved", view: "list")
-      row = find("[data-my-row='#{saved.slug}']")
-      assert_opens play_event_path(saved.slug), row, [[0.05, 0.3], [0.5, 0.97]]
-      assert_reached row, ".save-btn"
-      assert_equal "Lisboa", row.find(".me-name small").text, "a tournament's row says only the town"
-    end
+    visit my_events_path(show: "saved", view: "list")
+    row = find("[data-my-row='#{saved.slug}']")
+    assert_opens play_event_path(saved.slug), row, [[0.05, 0.3], [0.5, 0.97]]
+    assert_reached row, ".save-btn"
+    assert_equal "Lisboa", row.find(".me-name small").text, "a tournament's row says only the town"
   end
 
   test "on a phone a featured box and a Road line open the event from anywhere" do
