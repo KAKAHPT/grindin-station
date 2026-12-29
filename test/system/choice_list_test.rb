@@ -144,7 +144,7 @@ class ChoiceListTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     show_field COUNTRY
     tap(COUNTRY, slide: 60)
     assert_no_selector LIST
-    sleep 0.6 # the page goes on by itself for a moment
+    wait_until_still
     show_field COUNTRY
     tap(COUNTRY)
     assert_selector LIST
@@ -348,6 +348,15 @@ class ChoiceListTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     page.execute_script(
       "document.querySelector(arguments[0]).scrollIntoView({ block: 'center', behavior: 'instant' })", selector
     )
+  end
+
+  # After a slide the page goes on by itself for a moment, and a tap then only stops it.
+  def wait_until_still
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0];
+      let quiet = setTimeout(done, 300);
+      addEventListener("scroll", () => { clearTimeout(quiet); quiet = setTimeout(done, 300); }, true);
+    JS
   end
 
   def focus_on(selector)
