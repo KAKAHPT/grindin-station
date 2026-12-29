@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# A player creates a team from the account page and owns it (one accepted team per player).
+# A player creates a team from the account page and is its captain (one accepted team per player).
 class TeamsController < ApplicationController
   rate_limit to: 5, within: 10.minutes, only: :create, by: -> { current_user.id },
              with: -> { redirect_to account_path(section: "team"), alert: t("flash.alert.try_again_later") }
@@ -18,6 +18,7 @@ class TeamsController < ApplicationController
 
   def create_team(name)
     Team.transaction do
+      User.lock(Round::STEP_LOCK).find(current_user.id) # an invitation accepted in the same instant waits for this
       Team.create!(name: name, owner: current_user).tap do |team|
         team.memberships.create!(user: current_user, status: "accepted")
       end

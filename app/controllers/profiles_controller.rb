@@ -10,6 +10,7 @@ class ProfilesController < ApplicationController
     raise ActiveRecord::RecordNotFound unless @user&.profile_visible_to?(current_user)
 
     choose_view
+    @team = @user.team_membership&.team if Features.on?(:teams) && @user.team.present?
     @view == :judge ? load_judge_record : load_history
   end
 

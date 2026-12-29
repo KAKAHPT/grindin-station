@@ -33,7 +33,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     team = create_team("Lisboa Stax")
     sign_in(@joiner)
     get account_path(section: "team")
-    assert_select "[data-team-card] [data-team-join] option", text: "Lisboa Stax"
+    assert_select "[data-team-card] [data-team-join] b", text: "Lisboa Stax"
     post team_memberships_path, params: { team_id: team.id }
     membership = team.memberships.find_by!(user: @joiner)
     assert_equal "requested", membership.status
@@ -61,7 +61,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     sign_in(@joiner)
     get account_path(section: "team")
-    assert_select "[data-team-pending] [data-team-invitation]", text: /Braga Bombers/
+    assert_select "[data-team-invitation]", text: /Braga Bombers/
     delete team_membership_path(membership)
     assert_not TeamMembership.exists?(membership.id)
 

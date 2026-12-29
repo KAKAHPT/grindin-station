@@ -67,7 +67,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "input[name='user[team]']", count: 0
     assert_select "[data-team-card] [data-team-create] input[name='team[name]']"
-    assert_select "[data-team-card] [data-team-join] option", text: "Lisbon Lords"
+    assert_select "[data-team-card] [data-team-join] b", text: "Lisbon Lords"
   end
   test "shows the Wizards e-mail field with its hint" do
     get account_path

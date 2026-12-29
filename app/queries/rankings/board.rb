@@ -178,12 +178,13 @@ module Rankings
     end
 
     def player_filters(scope)
-      scope = scope.where(users: { team: filters[:team] }) if filters[:team]
+      scope = scope.where(users: { team: filters[:team], visibility: "public" }) if filters[:team]
       return scope unless filters[:q]
 
-      # Handles only of public profiles: hidden ones show no handle.
-      scope.where("users.name ILIKE :q OR users.team ILIKE :q OR " \
-                  "(users.handle ILIKE :q AND users.visibility = 'public')", q: like(filters[:q]))
+      # Teams and handles only of public profiles: hidden ones show neither.
+      scope.where("users.name ILIKE :q OR " \
+                  "((users.team ILIKE :q OR users.handle ILIKE :q) AND users.visibility = 'public')",
+                  q: like(filters[:q]))
     end
 
     def team_filters(scope)

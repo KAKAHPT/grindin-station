@@ -1,0 +1,18 @@
+<%# One person of a team: picture (or initial), name, a line under it and whatever the caller puts at the right. The whole row
+    opens a public profile. Locals: user, line, named (false: a hidden profile, seen from outside the team),
+    data. %>
+<% named = local_assigns.fetch(:named, true) %>
+<% path = profile_path(user.handle, locale: params[:locale]) if user.visibility == "public" && user.handle.present? %>
+<%= tag.li class: "ac-row relative", data: local_assigns[:data] do %>
+  <% if named && user.avatar.attached? %>
+    <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 44, height: 44, class: "tm-pic" %>
+  <% else %>
+    <span class="tm-pic tm-ini" aria-hidden="true"><%= user.display_name.first.upcase if named %></span>
+  <% end %>
+  <div>
+    <b><%= named ? link_to_if(path, user.display_name, path) : t("teams.private_profile") %></b>
+    <% if line.present? %><small><%= line %></small><% end %>
+  </div>
+  <% if path && named %><%= link_to "", path, class: "row-hit", tabindex: -1, "aria-hidden": true, data: { row_hit: true } %><% end %>
+  <%= yield %>
+<% end %>

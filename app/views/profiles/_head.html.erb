@@ -1,8 +1,10 @@
 <%# The head of the profile, on the foot of the banner: picture, name, the line of words and the bio (or the judge's line).
-    Also drawn small in the account's Adjust banner window. Locals: user, view (:player | :judge), badge. %>
+    Also drawn small in the account's Adjust banner window. Locals: user, view (:player | :judge), badge, team_window (the team
+    whose window the line's team opens, on the profile itself). %>
 <% bio = tag.div(simple_format(h(user.bio), {}, sanitize: false), class: "pp-bio", data: { profile_bio: true }) if user.bio.present? %>
 <% long = bio && profile_long_bio?(user.bio) %>
-<header class="pp-head">
+<% team = local_assigns[:team_window] %>
+<%= tag.header class: "pp-head", data: { controller: ("dialog" if team) } do %>
   <% if user.avatar.attached? %>
     <%= image_tag url_for(user.avatar.variant(:profile)), alt: "", width: 128, height: 128, class: "pp-avatar" %>
   <% else %>
@@ -10,7 +12,7 @@
   <% end %>
   <div class="pp-id">
     <h1><%= user.display_name %></h1>
-    <%= render "profiles/who", user: user, badge: badge %>
+    <%= render "profiles/who", user: user, badge: badge, team_window: team %>
     <% if view == :judge %>
       <p class="pp-type" data-judge-type><%= judge_profile_line(user) %></p>
     <% elsif bio && !long %>
@@ -18,4 +20,5 @@
     <% end %>
   </div>
   <%= bio if long && view == :player %>
-</header>
+  <%= render "teams/window", team: team if team %>
+<% end %>

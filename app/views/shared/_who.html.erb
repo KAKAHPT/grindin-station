@@ -1,6 +1,6 @@
 <%# One player in a list (2026-12-12): standings, pods, My table, the organizer's tables. The picture
     (the initial without one), the seat as a badge on its corner where there is a seat, the name (name: html, default
-    the plain name), the pronoun tag, "You" for the viewer, the commander under the name (commander: text or nil; the
+    the plain name), the team when the player shows it, the pronoun tag, "You" for the viewer, the commander under the name (commander: text or nil; the
     caller decides: public pages follow the organizer's setting, staff always). Locals: participant, seat, name,
     commander, you, data_name (puts data-name on the name itself, for the tables' search), seat_mark (data-seat-number on the viewer's badge). %>
 <% user = participant.player&.user %>
@@ -20,6 +20,7 @@
   <span class="sx-txt">
     <span class="sx-line">
       <%= tag.span local_assigns[:name] || player_name_html(participant), class: "sx-name", data: { name: (participant.name if local_assigns[:data_name]) } %>
+      <% if (team = who_team(user)) %><span class="sx-team" data-who-team><%= team %></span><% end %>
       <% if pronoun %><span class="sx-pron" data-pronouns><%= pronoun %></span><% end %>
       <% if local_assigns[:you] %><span class="px-mine" data-you><%= t("play.tables.you") %></span><% end %>
     </span>

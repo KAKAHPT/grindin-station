@@ -103,10 +103,10 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
     average && summary[:avg_elo] ? t("rankings.line_average", line: line, elo: summary[:avg_elo]) : line
   end
 
-  # "Portugal · Porto Grinders · 16 games"; the figure never parts from its word.
+  # "Portugal · Porto Grinders · 16 games"; the figure never parts from its word. The team only of a public profile.
   def ranking_words(user, words)
-    [(country_name(user.country) if user&.country.present?), (user&.team.presence if Features.on?(:teams)),
-     words.sub(" ", "\u00A0")].compact.join(" · ")
+    team = user.team.presence if user&.visibility == "public" && Features.on?(:teams)
+    [(country_name(user.country) if user&.country.present?), team, words.sub(" ", "\u00A0")].compact.join(" · ")
   end
 
   # Where a rating stands on the line from the lowest to the highest listed one, in percent.

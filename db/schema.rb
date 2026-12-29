@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1234,6 +1234,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.string "organizer_alerts_off", default: [], null: false, array: true
     t.string "pronouns"
     t.jsonb "banner_position"
+    t.boolean "show_team", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["organizes_as_id"], name: "index_users_on_organizes_as_id"

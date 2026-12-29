@@ -13,6 +13,9 @@ module WhoHelper
     participants
   end
 
+  # The team beside the name, on the player's own word (User#team_beside_name).
+  def who_team(user) = (user.team_beside_name.presence if user && Features.on?(:teams))
+
   # The commander shown on a public page: only when the organizer shows commanders.
   def public_commander(event, participant)
     commander_text(participant) if event.show_commanders_in_standings

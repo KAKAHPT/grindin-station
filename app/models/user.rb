@@ -152,6 +152,10 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   # Teams already in use, for the account form's autocomplete.
+  # The team as an event's lists show it beside the name (shared/_who): the person's switch on the account's Team page,
+  # and never more than a public profile already tells.
+  def team_beside_name = (team if show_team? && visibility == "public")
+
   # The accepted membership, whose team's name is on users.team.
   def team_membership
     team_memberships.accepted.includes(:team).first

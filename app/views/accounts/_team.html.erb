@@ -1,97 +1,124 @@
-<%# The account's Team page: the current team with its members (leave; the owner removes members and invites by
-    handle), or pick an existing team to request a place / create one. Under it, what is pending: requests to
-    accept, invitations received, the player's own request. Locals: user. %>
-<% url_locale = params[:locale] %>
-<% membership = user.team_membership %>
-<% team = membership&.team %>
-<% owner = team&.owned_by?(user) %>
-<div class="ac-form" data-team-card>
-  <% if team %>
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p class="font-display text-[16px] font-semibold" data-team-name><%= team.name %></p>
-        <p class="form-help"><%= t("teams.members", count: team.members.count, max: Team::MAX_MEMBERS) %><% if owner %> · <%= t("teams.you_own") %><% end %></p>
-      </div>
-      <%= button_to t("teams.leave"), team_membership_path(membership, locale: url_locale), method: :delete,
-                    data: { turbo_confirm: t("teams.leave_confirm", name: team.name) }, class: small_button_classes(:secondary) %>
-    </div>
-    <ul class="divide-y divide-line" data-team-members>
-      <% team.memberships.accepted.includes(:user).order(:created_at).each do |member| %>
-        <li class="flex items-center justify-between gap-3 py-2 text-[13px]">
-          <span><%= link_to member.user.display_name, profile_path(member.user.handle, locale: url_locale), class: "hover:text-accent" %><% if team.owned_by?(member.user) %> <span class="text-muted">· <%= t("teams.owner") %></span><% end %></span>
-          <% if owner && member.user != user %>
-            <%= button_to t("teams.remove"), team_membership_path(member, locale: url_locale), method: :delete,
-                          data: { turbo_confirm: t("teams.remove_confirm", name: member.user.display_name) }, class: button_classes(:ghost, size: :xs) %>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-    <% if owner %>
-      <% if team.full? %>
-        <p class="form-help"><%= t("teams.full", max: Team::MAX_MEMBERS) %></p>
-      <% else %>
-        <%= form_with url: team_memberships_path(locale: url_locale), class: "flex flex-wrap items-end gap-2", data: { team_invite: true } do |f| %>
-          <%= f.hidden_field :team_id, value: team.id %>
-          <label class="field w-full sm:w-64">
-            <%= t("teams.invite_handle") %>
-            <%= f.text_field :handle, placeholder: "@handle", required: true, class: "field-input" %>
-          </label>
-          <%= f.submit t("teams.invite"), class: button_classes(:secondary, size: :sm) %>
+<%# The account's Team page. In a team: who is in it, the switch that shows it beside the name, Leave; the captain also
+    removes, invites by handle and answers who waits. Without one: the teams and who is in them, to ask for a place, or
+    a new team, whose creator is its captain. What invited the person comes first. Local: user. CSS .tm-*. %>
+<% locale = params[:locale] %>
+<% team = user.team_membership&.team %>
+<% captain = team&.owned_by?(user) %>
+<% invitations = user.team_memberships.where(status: "invited").includes(team: { memberships: :user }).order(:created_at) %>
+<div class="tm" data-team-card data-keep-place>
+  <% if invitations.any? %>
+    <section>
+      <h2 class="ac-sub"><%= t("teams.invitations") %></h2>
+      <ul class="ac-rows">
+        <% invitations.each do |invitation| %>
+          <li class="ac-row" data-team-invitation>
+            <div><b><%= invitation.team.name %></b><small><%= team ? t("teams.leave_first") : team_first_names(invitation.team.memberships.select(&:accepted?)) %></small></div>
+            <%= team_place_button invitation, t("teams.decline"), :delete, invitation.team.name %>
+            <% unless team %><%= team_place_button invitation, t("teams.accept"), :patch, invitation.team.name %><% end %>
+          </li>
         <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if team %>
+    <% roster = team.roster %>
+    <section>
+      <div class="tm-head">
+        <div>
+          <h2 data-team-name><%= team.name %></h2>
+          <p><%= t("teams.members", count: roster.size, max: Team::MAX_MEMBERS) %></p>
+        </div>
+        <%= team_place_button user.team_membership, t("teams.leave"), :delete, data: { turbo_confirm: team_leave_question(team), team_leave: true } %>
+      </div>
+      <ul class="ac-rows" data-team-members>
+        <% roster.each do |place| %>
+          <%= render layout: "teams/member", locals: { user: place.user, line: team_member_line(team, place.user) } do %>
+            <% if captain && place.user != user %>
+              <%= team_place_button place, t("teams.remove"), :delete, place.user.display_name,
+                                    data: { turbo_confirm: t("teams.remove_confirm", name: place.user.display_name) } %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </ul>
+      <div class="switch-row tm-shown" data-team-shown>
+        <span class="min-w-0"><span><%= t("teams.show") %></span><span class="form-help block"><%= t(user.visibility == "public" ? "teams.show_where" : "teams.show_hidden") %></span></span>
+        <%= switch_button user.show_team?, account_path(locale: locale, section: "team"), label: t("teams.show"), params: { user: { show_team: !user.show_team? } } %>
+      </div>
+    </section>
+
+    <% if captain %>
+      <section>
+        <h2 class="ac-sub"><%= t("teams.add_player") %></h2>
+        <% if roster.size >= Team::MAX_MEMBERS %>
+          <p class="text-sm"><%= t("teams.full", max: Team::MAX_MEMBERS) %></p>
+        <% else %>
+          <%= form_with url: team_memberships_path(locale: locale), class: "tm-line", data: { team_invite: true } do |f| %>
+            <%= f.hidden_field :team_id, value: team.id %>
+            <%= f.text_field :handle, placeholder: "@handle", required: true, autocapitalize: "none", autocomplete: "off", spellcheck: false, class: "field-input", "aria-label": t("teams.handle") %>
+            <%= f.button t("teams.invite"), class: button_classes(:primary) %>
+          <% end %>
+        <% end %>
+      </section>
+      <% waiting = team.memberships.pending.includes(user: WhoHelper::AVATAR).order(status: :desc, created_at: :asc) %>
+      <% if waiting.any? %>
+        <section data-team-pending>
+          <h2 class="ac-sub"><%= t("teams.pending") %></h2>
+          <ul class="ac-rows">
+            <% waiting.each do |place| %>
+              <% asks = place.status == "requested" %>
+              <% named = asks || ranking_visible?(place.user) %>
+              <% name = place.user.display_name if named %>
+              <%= render layout: "teams/member", locals: { user: place.user, named: named, line: t(asks ? "teams.asks_to_join" : "teams.invited_by_you"), data: { (asks ? :team_request_row : :team_invited) => true } } do %>
+                <%= team_place_button place, t(asks ? "teams.decline" : "teams.cancel_invitation"), :delete, name %>
+                <% if asks %><%= team_place_button place, t("teams.accept"), :patch, name %><% end %>
+              <% end %>
+            <% end %>
+          </ul>
+        </section>
       <% end %>
     <% end %>
   <% else %>
-    <p class="form-help"><%= t("teams.none_hint") %></p>
-    <% pending_request = user.team_memberships.find_by(status: "requested") %>
-    <% if pending_request %>
-      <p class="flex flex-wrap items-center justify-between gap-3 text-[13px]" data-team-request>
-        <span><%= t("teams.requested", name: pending_request.team.name) %></span>
-        <%= button_to t("teams.cancel_request"), team_membership_path(pending_request, locale: url_locale), method: :delete, class: button_classes(:ghost, size: :xs) %>
-      </p>
-    <% else %>
-      <% teams = Team.order(:name).to_a %>
-      <% if teams.any? %>
-        <%= form_with url: team_memberships_path(locale: url_locale), class: "flex flex-wrap items-end gap-2", data: { team_join: true } do |f| %>
-          <label class="field w-full sm:w-64">
-            <%= t("teams.pick") %>
-            <%= f.select :team_id, teams.map { |t| [t.name, t.id] }, {}, class: "field-input" %>
-          </label>
-          <%= f.submit t("teams.request"), class: button_classes(:secondary, size: :sm) %>
+    <% asked = user.team_memberships.where(status: "requested").includes(team: { memberships: :user }).index_by(&:team_id) %>
+    <% search = params[:q].to_s.strip.first(30) %>
+    <% found = Team.to_join(user, search).to_a %>
+    <%# What the player asked for comes first, whatever the search or the list's length. %>
+    <% teams = asked.values.map(&:team) + found.reject { |option| asked.key?(option.id) } %>
+    <% if teams.any? || search.present? %>
+      <section>
+        <h2 class="ac-sub"><%= t("teams.pick") %></h2>
+        <% if search.present? || found.size == Team::LISTED %>
+          <%= form_with url: account_path, method: :get, class: "mb-4" do |f| %>
+            <%= hidden_field_tag :section, "team", id: nil %>
+            <%= search_field_tag :q, search, id: "team_search", placeholder: t("filters.search"), "aria-label": t("teams.search"), autocomplete: "off", class: "field-input" %>
+          <% end %>
         <% end %>
-      <% end %>
-      <%= form_with url: teams_path(locale: url_locale), scope: :team, class: "flex flex-wrap items-end gap-2", data: { team_create: true } do |f| %>
-        <label class="field w-full sm:w-64">
-          <%= t("teams.new_name") %>
-          <%= f.text_field :name, maxlength: 30, required: true, class: "field-input" %>
-        </label>
-        <%= f.submit t("teams.create"), class: button_classes(:primary, size: :sm) %>
-      <% end %>
+        <ul class="ac-rows" data-team-join>
+          <% teams.each do |option| %>
+            <% places = option.memberships.select(&:accepted?).sort_by(&:created_at) %>
+            <% mine = asked[option.id] %>
+            <li class="ac-row">
+              <div><b><%= option.name %></b><small><%= mine ? t("teams.requested") : team_first_names(places) %></small></div>
+              <% if mine %>
+                <%= team_place_button mine, t("teams.cancel_request"), :delete, option.name %>
+              <% elsif places.size >= Team::MAX_MEMBERS %>
+                <span class="tm-full"><%= t("teams.is_full") %></span>
+              <% elsif asked.empty? %>
+                <%= button_to t("teams.request"), team_memberships_path(locale: locale), params: { team_id: option.id }, class: small_button_classes(:secondary), "aria-label": "#{t("teams.request")}: #{option.name}" %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if found.empty? && search.present? %><p class="text-sm mt-3" data-empty-note><%= t("teams.none_found") %></p><% end %>
+      </section>
     <% end %>
-  <% end %>
-
-  <% invitations = user.team_memberships.where(status: "invited").includes(:team) %>
-  <% requests = owner ? team.memberships.where(status: "requested").includes(:user) : [] %>
-  <% if invitations.any? || requests.any? %>
-    <div class="border-t border-line pt-3 space-y-2" data-team-pending>
-      <h2 class="ac-sub"><%= t("teams.pending") %></h2>
-      <% invitations.each do |invitation| %>
-        <p class="flex flex-wrap items-center justify-between gap-2 text-[13px]" data-team-invitation>
-          <span><%= t("teams.invited_by", name: invitation.team.name) %></span>
-          <span class="flex gap-1">
-            <%= button_to t("teams.accept"), team_membership_path(invitation, locale: url_locale), method: :patch, class: button_classes(:primary, size: :xs) %>
-            <%= button_to t("teams.decline"), team_membership_path(invitation, locale: url_locale), method: :delete, class: button_classes(:ghost, size: :xs) %>
-          </span>
-        </p>
+    <section>
+      <h2 class="ac-sub"><%= t(teams.any? ? "teams.or_create" : "teams.new_name") %></h2>
+      <%= form_with url: teams_path(locale: locale), scope: :team, class: "tm-line", data: { team_create: true } do |f| %>
+        <%= f.text_field :name, maxlength: 30, required: true, autocomplete: "off", placeholder: t("teams.name"), "aria-label": t("teams.name"), class: "field-input" %>
+        <%= f.button t("teams.create"), class: button_classes(:primary) %>
       <% end %>
-      <% requests.each do |request| %>
-        <p class="flex flex-wrap items-center justify-between gap-2 text-[13px]" data-team-request-row>
-          <span><%= t("teams.asks_to_join", name: request.user.display_name) %></span>
-          <span class="flex gap-1">
-            <%= button_to t("teams.accept"), team_membership_path(request, locale: url_locale), method: :patch, class: button_classes(:primary, size: :xs) %>
-            <%= button_to t("teams.decline"), team_membership_path(request, locale: url_locale), method: :delete, class: button_classes(:ghost, size: :xs) %>
-          </span>
-        </p>
-      <% end %>
-    </div>
+      <p class="form-help mt-2"><%= t("teams.creator") %></p>
+    </section>
   <% end %>
 </div>
