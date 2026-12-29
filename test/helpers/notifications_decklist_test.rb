@@ -18,6 +18,6 @@ class NotificationsDecklistTest < ActionView::TestCase
     assert_includes line.call(linked), I18n.t("notifications.decklist_confirm")
     assert_includes line.call(linked), event.name
     assert_not_includes line.call(plain), I18n.t("notifications.decklist_confirm")
-    assert_includes notification_line(Notification.find_by!(subject: plain)), account_path(anchor: "decklists")
+    assert_includes notification_line(Notification.find_by!(subject: plain)), account_path(section: "visibility")
   end
 end

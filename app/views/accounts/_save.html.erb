@@ -1,0 +1,10 @@
+<%# The end of each of the account's forms: why it was refused, right over its button (focused, so a
+    phone shows it and not the top of the page). Locals: user, text. %>
+<div class="ac-save" data-account-save>
+  <% if user.errors.any? %>
+    <div class="text-danger text-sm outline-none" role="alert" tabindex="-1" autofocus>
+      <ul class="space-y-1"><% user.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+    </div>
+  <% end %>
+  <%= tag.button text, type: "submit", class: button_classes(:primary), data: { turbo_submits_with: t("accounts.banner.saving") } %>
+</div>

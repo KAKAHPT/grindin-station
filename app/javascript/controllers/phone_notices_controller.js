@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The account's Phone notices card (Push): shows the one state this browser is in, and turns the notices on. The
-// permission is asked first, straight from the tap (Safari refuses it otherwise); then the worker is registered and
-// the browser's address and keys go to the site in a plain form.
+// The account's Phone notices switch (Push): it shows what this browser is really in, with the reason under it when the
+// notices cannot be turned on here, and turns them on and off at once. Turning on asks for the permission first,
+// straight from the tap (Safari refuses it otherwise); then the worker is registered and the browser's address and keys
+// go to the site in a plain form. Anything that fails puts the switch back.
 export default class extends Controller {
-  static targets = ["state", "form", "button", "failed"];
+  static targets = ["switch", "state", "form", "off", "failed"];
   static values = { key: String, on: Boolean };
 
   connect() {
@@ -13,6 +14,8 @@ export default class extends Controller {
 
   async show() {
     const now = await this.current();
+    this.switchTarget.checked = now === "on";
+    this.switchTarget.disabled = now !== "on" && now !== "off";
     this.stateTargets.forEach((block) => { block.hidden = block.dataset.state !== now; });
   }
 
@@ -32,9 +35,14 @@ export default class extends Controller {
     return apple && !navigator.standalone;
   }
 
-  async turnOn() {
+  turn() {
     this.failedTarget.hidden = true;
-    this.buttonTarget.disabled = true;
+    this.switchTarget.disabled = true;
+    if (this.switchTarget.checked) this.turnOn();
+    else this.offTarget.requestSubmit();
+  }
+
+  async turnOn() {
     try {
       if (await Notification.requestPermission() !== "granted") return await this.show();
       const { endpoint, keys } = (await this.subscribe()).toJSON();
@@ -44,10 +52,18 @@ export default class extends Controller {
       });
       this.formTarget.requestSubmit();
     } catch {
-      this.failedTarget.hidden = false;
-    } finally {
-      this.buttonTarget.disabled = false;
+      this.fail();
     }
+  }
+
+  // Sent, the page comes back with the answer; not sent, the switch goes back.
+  sent(event) {
+    if (!event.detail.success) this.fail();
+  }
+
+  fail() {
+    this.failedTarget.hidden = false;
+    this.show();
   }
 
   async subscribe() {

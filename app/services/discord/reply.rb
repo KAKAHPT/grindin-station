@@ -42,7 +42,7 @@ module Discord
         channels = context.other_channels.map { |id| "<##{id}>" }.to_sentence
         private(I18n.t("#{scope}.text", channels: channels), title: I18n.t("#{scope}.title"))
       when :not_linked
-        link = { label: I18n.t("#{scope}.button"), url: "#{context.interaction.base_url}/account" }
+        link = { label: I18n.t("#{scope}.button"), url: "#{context.interaction.base_url}/account?section=links" }
         private(I18n.t("#{scope}.text"), title: I18n.t("#{scope}.title"), link: link)
       when :no_role
         roles = context.link.player_role_ids.map { |id| "<@&#{id}>" }.join(" ")

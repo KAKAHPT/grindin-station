@@ -42,7 +42,7 @@ class DiscordPlayerCommandsTest < ActionDispatch::IntegrationTest # rubocop:disa
 
     assert_equal I18n.t("discord.refused.not_linked.title"), embed(reply)["title"]
     button = reply.dig("data", "components", 0, "components", 0)
-    assert_equal "http://www.example.com/account", button["url"]
+    assert_equal "http://www.example.com/account?section=links", button["url"]
     assert_not @league.event_participants.joins(:player).exists?(players: { user_id: @user.id })
   end
 

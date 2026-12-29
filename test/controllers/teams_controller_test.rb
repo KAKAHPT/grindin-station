@@ -15,11 +15,11 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "creating a team makes its creator the owner and an accepted member, and writes users.team" do
     post teams_path, params: { team: { name: "  Porto  Grinders " } }
 
-    assert_redirected_to account_path(anchor: "team")
+    assert_redirected_to account_path(section: "team")
     team = Team.find_by!(name: "Porto Grinders")
     assert_equal @owner, team.owner
     assert_equal "Porto Grinders", @owner.reload.team
-    get account_path
+    get account_path(section: "team")
     assert_select "[data-team-card] [data-team-name]", text: "Porto Grinders"
     assert_select "[data-team-card] [data-team-invite]"
 
@@ -32,7 +32,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   test "a player asks to join, the owner accepts; the team's name lands on the player's account" do
     team = create_team("Lisboa Stax")
     sign_in(@joiner)
-    get account_path
+    get account_path(section: "team")
     assert_select "[data-team-card] [data-team-join] option", text: "Lisboa Stax"
     post team_memberships_path, params: { team_id: team.id }
     membership = team.memberships.find_by!(user: @joiner)
@@ -44,7 +44,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_equal "requested", membership.reload.status, "only the owner accepts a request"
 
     sign_in(@owner)
-    get account_path
+    get account_path(section: "team")
     assert_select "[data-team-pending] [data-team-request-row]", text: /#{@joiner.name}/
     patch team_membership_path(membership)
     assert_equal "accepted", membership.reload.status
@@ -60,7 +60,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_equal 1, @joiner.notifications.where(kind: "team_invited").count
 
     sign_in(@joiner)
-    get account_path
+    get account_path(section: "team")
     assert_select "[data-team-pending] [data-team-invitation]", text: /Braga Bombers/
     delete team_membership_path(membership)
     assert_not TeamMembership.exists?(membership.id)
@@ -124,7 +124,7 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
         user = User.create!(name: "U#{i}", email_address: "u#{i}-#{SecureRandom.hex(3)}@example.com",
                             password: "password123", handle: "spam-guard-#{i}")
         post team_memberships_path, params: { team_id: team.id, handle: user.handle }
-        assert_redirected_to account_path(anchor: "team")
+        assert_redirected_to account_path(section: "team")
       end
       post team_memberships_path, params: { team_id: team.id, handle: @joiner.handle }
       assert_equal I18n.t("flash.alert.try_again_later"), flash[:alert]

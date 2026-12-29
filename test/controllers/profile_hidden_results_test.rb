@@ -47,7 +47,7 @@ class ProfileHiddenResultsTest < ActionDispatch::IntegrationTest
 
   test "the account page switches it off and on" do
     sign_in
-    get account_path
+    get account_path(section: "visibility")
     assert_select "input.switch[type=checkbox][name='user[show_results]'][checked]"
 
     patch account_path, params: { user: { show_results: "false" } }

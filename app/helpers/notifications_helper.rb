@@ -251,8 +251,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     case notification.kind
     when "mentioned" then mention_path(locale)
     when "announcement" then notification.subject&.link
-    when "decklist_public" then account_path(locale: locale, anchor: "decklists")
-    when /\Ateam_/ then account_path(locale: locale, anchor: "team")
+    when "decklist_public" then account_path(locale: locale, section: "visibility")
+    when /\Ateam_/ then account_path(locale: locale, section: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
     when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
@@ -338,7 +338,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # Judge badge notices → the account's Judge card; a revoked judge on an organizer's staff → that event's Staff tab.
   def judge_badge_notification_path(kind, event, locale)
-    return account_path(locale: locale, anchor: "judge") unless kind == "judge_staff_revoked"
+    return account_path(locale: locale, section: "judge") unless kind == "judge_staff_revoked"
     return nil if event.nil?
     return organizer_league_path(event, tab: "staff", locale: locale) if event.is_a?(League)
 

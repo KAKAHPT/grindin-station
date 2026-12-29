@@ -1,0 +1,68 @@
+<%# Edit profile: the picture on the banner, as the profile shows them, then who one is. The banner is saved by its own window
+    (accounts/_banner), the rest by Save profile. A new e-mail asks for the current password (email_change_controller).
+    Local: user. %>
+<% input = "field-input" %>
+<div data-controller="banner-adjust">
+  <%= form_with model: user, url: account_path(locale: params[:locale]), method: :patch, class: "ac-form", data: { account_form: true } do |f| %>
+    <div class="ac-pics">
+      <div class="contents" data-controller="image-preview" data-action="change->image-preview#show">
+        <% if user.avatar.attached? && user.avatar.blob.persisted? %>
+          <%= image_tag user.avatar.variant(:thumb), alt: "", class: "ac-ava", data: { image_preview_target: "image" } %>
+        <% else %>
+          <div class="ac-ava" data-image-preview-target="placeholder"><%= user.name.to_s.first&.upcase %></div>
+          <img alt="" hidden class="ac-ava" data-image-preview-target="image">
+        <% end %>
+        <span class="ac-change" data-controller="file-field" data-action="change->file-field#show" data-file-field-max-value="<%= User::AVATAR_MAX_SIZE %>">
+          <label class="<%= small_button_classes(:secondary) %>"><%= t("accounts.change_picture") %><%= f.file_field :avatar, accept: User::AVATAR_TYPES.join(","), class: "sr-only" %></label>
+          <%= render "shared/file_too_big", max_bytes: User::AVATAR_MAX_SIZE %>
+        </span>
+      </div>
+      <%= render "accounts/banner", user: user %>
+    </div>
+
+    <div class="ac-two">
+      <div class="field"><%= f.label :name %><%= f.text_field :name, required: true, maxlength: User::NAME_MAX, class: input %></div>
+      <%# Pronouns from a fixed list, shown after the name in standings and tables. %>
+      <div class="field" data-pronouns-field>
+        <%= f.label :pronouns %>
+        <%= f.select :pronouns, User::PRONOUNS.map { |key| [t("pronouns.#{key}"), key] }, { include_blank: t("accounts.show.pronouns_none") }, class: input %>
+      </div>
+      <div class="field">
+        <%= f.label :handle %>
+        <%= f.text_field :handle, required: true, autocapitalize: "none", spellcheck: false, class: input %>
+        <p class="form-help"><%= t("accounts.show.handle_hint") %></p>
+      </div>
+      <div class="field"><%= f.label :country %><%= f.select :country, country_options(user.country), { include_blank: "—" }, class: input %></div>
+    </div>
+    <div class="field"><%= f.label :bio, t("accounts.show.about_you") %><%= f.text_area :bio, rows: 4, maxlength: 500, class: input %></div>
+
+    <div class="ac-two" data-controller="email-change" data-email-change-current-value="<%= user.email_address %>">
+      <div class="field">
+        <%= f.label :email_address %>
+        <%= f.email_field :email_address, value: @typed_email || user.email_address, required: true, autocomplete: "username", class: input,
+                          data: { email_change_target: "email", action: "input->email-change#check change->email-change#check" } %>
+        <% if user.unconfirmed_email_in_database.present? %>
+          <p class="form-help" data-pending-email><%= t("accounts.show.email_pending", email: user.unconfirmed_email_in_database) %></p>
+        <% end %>
+      </div>
+      <% if user.password_set %>
+        <%= tag.div class: "field", hidden: @typed_email.nil?, data: { email_change_target: "password" } do %>
+          <%= label_tag "user_current_password", User.human_attribute_name(:current_password) %>
+          <%= password_field_tag "user[current_password]", nil, id: "user_current_password", autocomplete: "current-password", class: input %>
+          <p class="form-help"><%= t("accounts.show.current_password_hint") %></p>
+        <% end %>
+      <% end %>
+      <% if user.player %>
+        <div class="field">
+          <%= f.fields_for :player, update_only: true do |pf| %>
+            <%= pf.label :wizards_email %>
+            <%= pf.email_field :wizards_email, class: input %>
+            <p class="form-help"><%= t("accounts.show.wizards_email_hint") %></p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <%= render "accounts/save", user: user, text: t("accounts.show.save_profile") %>
+  <% end %>
+  <%= render "accounts/banner_adjust", user: user %>
+</div>

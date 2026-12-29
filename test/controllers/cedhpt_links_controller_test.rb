@@ -55,27 +55,27 @@ class CedhptLinksControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference -> { CedhptLink.count } do
       post cedhpt_link_path, params: { nonce: "x" }
     end
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "links")
   end
 
   test "the account shows a claimed link and unlinks it" do
     CedhptLink.confirm!(user: @user, nonce: NONCE, name: "Bruno Jacinto")
     CedhptLink.claim!(NONCE)
     sign_in @user
-    get account_path
+    get account_path(section: "links")
 
     assert_select "[data-account-cedhpt]", text: /Bruno Jacinto/
     assert_select "[data-account-cedhpt] form[action=?]", account_cedhpt_link_path
 
     delete account_cedhpt_link_path
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "links")
     assert_nil @user.reload.cedhpt_link
     assert AuditEvent.exists?(action: "cedhpt_unlinked", subject_id: @user.id)
   end
 
   test "without a link the account points to cedhpt.com" do
     sign_in @user
-    get account_path
+    get account_path(section: "links")
 
     assert_select "[data-account-cedhpt] a[href=?]", "https://cedhpt.com/profile/"
     assert_select "[data-account-cedhpt] form", 0

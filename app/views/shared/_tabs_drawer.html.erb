@@ -4,7 +4,7 @@
     accessible name stays Menu. Used by shared/tabs (drawer: true, leagues) and the public event pages (layouts/play). Locals: tabs [{ label:, path:, active:, badge:, icon: }] (icon: a sprite name shown before
     the label; optional group: a heading drawn before the first tab of each group, badge_class /
     badge_data on the badge; admin, 2026-12-16), title (the menu's accessible name), trailing
-    (markup beside the button, or nil), nav_data (data attributes of the menu's nav, optional). %>
+    (markup beside the button, or nil), tile (one symbol for every page, when the lines have none; the account), nav_data (data attributes of the menu's nav, optional). %>
 <% trailing = local_assigns[:trailing] %>
 <% current = tabs.find { |tab| tab[:active] } || tabs.first %>
 <div class="tabs-drawer-bar" data-controller="menu tabs-drawer" data-tabs-drawer
@@ -12,7 +12,7 @@
   <button type="button" class="tabs-drawer-btn" data-menu-target="button" data-tabs-drawer-target="button" data-action="menu#toggle tabs-drawer#fit"
           aria-controls="tabs-drawer" aria-expanded="false" aria-label="<%= t("topbar.tabs_menu") %>: <%= current[:label] %>" data-tabs-drawer-open>
     <%# The open page's own symbol in the gold tile (option A); four squares for a tab without one. %>
-    <span class="tabs-drawer-tile"><%= icon(current[:icon] || "squares-four", class: "w-4 h-4") %></span>
+    <span class="tabs-drawer-tile"><%= icon(local_assigns[:tile] || current[:icon] || "squares-four", class: "w-4 h-4") %></span>
     <span class="tabs-drawer-here" data-tabs-drawer-here><%= current[:label] %></span>
     <%= icon("caret-down", class: "tabs-drawer-caret") %>
   </button>

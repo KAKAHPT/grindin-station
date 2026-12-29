@@ -17,7 +17,7 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     assert_difference -> { JudgeRequest.count }, 1 do
       post judge_request_path, params: { judge_request: community }
     end
-    assert_redirected_to account_path(anchor: "judge")
+    assert_redirected_to account_path(section: "judge")
     assert_equal I18n.t("flash.bell.judge_requested"), flash[:bell_notice]
     request = JudgeRequest.last
     assert_equal [@user, "community", "PT"], [request.user, request.kind, request.country]
@@ -73,20 +73,20 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     request = JudgeRequest.create!(community.merge(user: @user, accepted_conduct: true))
     sign_in @user
 
-    get account_path
-    assert_select "#judge [data-judge-state=pending]", text: /#{I18n.l(request.created_at.to_date, format: :long)}/
+    get account_path(section: "judge")
+    assert_select "[data-judge-card] [data-judge-state=pending]", text: /#{I18n.l(request.created_at.to_date, format: :long)}/
 
     request.update!(declined_at: Time.current, decline_reason: "No reference we could reach")
-    get account_path
-    assert_select "#judge [data-judge-state=declined]", text: /No reference we could reach/
-    assert_select "#judge [data-judge-wait]"
+    get account_path(section: "judge")
+    assert_select "[data-judge-card] [data-judge-state=declined]", text: /No reference we could reach/
+    assert_select "[data-judge-card] [data-judge-wait]"
 
     @user.update!(judge_since: Time.current, judge_kind: "certified", judge_programme: "judge_foundry",
                   judge_level: "Level 2", judge_verified_at: Time.current)
-    get account_path
-    assert_select "#judge [data-judge-state=judge]", text: /Certified judge · Judge Foundry Level 2/
-    assert_select "#judge input[type=checkbox][name='user[judge_public]']"
-    assert_select "#judge input[type=checkbox][name='user[judge_available]']"
+    get account_path(section: "judge")
+    assert_select "[data-judge-card] [data-judge-state=judge]", text: /Certified judge · Judge Foundry Level 2/
+    assert_select "[data-judge-card] input[type=checkbox][name='user[judge_public]']"
+    assert_select "[data-judge-card] input[type=checkbox][name='user[judge_available]']"
   end
 
   test "a request lost to a simultaneous one goes back to the account with a note, not an error" do
@@ -101,7 +101,7 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
       JudgeRequest.singleton_class.remove_method(:new)
     end
 
-    assert_redirected_to account_path(anchor: "judge")
+    assert_redirected_to account_path(section: "judge")
     assert_equal I18n.t("flash.alert.judge_request_pending"), flash[:alert]
   end
 
@@ -110,8 +110,8 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
                                                    revoked_at: 1.day.ago))
     sign_in @user
 
-    get account_path
-    assert_select "#judge [data-judge-state=revoked]",
+    get account_path(section: "judge")
+    assert_select "[data-judge-card] [data-judge-state=revoked]",
                   text: I18n.t("accounts.show.judge.revoked", date: I18n.l(request.revoked_at.to_date, format: :long))
   end
 
@@ -137,7 +137,7 @@ class JudgeRequestsControllerTest < ActionDispatch::IntegrationTest # rubocop:di
     Features.switch!(:judges, false)
     sign_in @user
 
-    get account_path
+    get account_path(section: "judge")
     assert_select "#judge", count: 0
     get new_judge_request_path
     assert_response :not_found

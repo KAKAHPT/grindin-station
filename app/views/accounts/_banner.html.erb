@@ -1,19 +1,16 @@
-<%# The banner's field on the account (every account has one; it tops the public profile, and an
-    organizer's is also behind their card and page). Choosing a picture opens Adjust banner (accounts/_banner_adjust),
-    which saves it; that window's answer draws this again. After a refused save it shows the banner there still is.
-    Local: user. %>
+<%# The banner over the account's picture (every account has one; it tops the public profile, and an organizer's is also
+    behind their card and page), and its button: Add banner picks a file, Edit banner opens the window that moves it,
+    zooms it or changes it (accounts/_banner_adjust), which alone saves it and draws this again. Local: user. %>
 <% user = User.find(user.id) if user.has_changes_to_save? || user.errors.any? %>
 <% shown = user.banner.attached? && user.banner.blob.persisted? %>
-<div id="account_banner" class="field" data-banner-field data-action="change->banner-adjust#chosen">
-  <% if shown %>
-    <%= image_tag user.banner.variant(:card), alt: "", class: "mb-2 h-24 w-full rounded-lg object-cover border border-line" %>
-  <% end %>
-  <%= fields model: user do |f| %>
-    <%= f.label :banner %>
-    <%= render "shared/file_field", input: f.file_field(:banner, accept: User::AVATAR_TYPES.join(","), class: "file-field-input", data: { banner_adjust_target: "input" }) %>
-  <% end %>
-  <% if user.event_organizer %><p class="form-help"><%= t("accounts.show.banner_hint") %></p><% end %>
-  <% if shown %>
-    <button type="button" id="adjust_banner" class="<%= small_button_classes(:secondary) %> mt-2.5 w-max justify-self-start" data-adjust-banner data-action="banner-adjust#adjust"><%= t("accounts.banner.title") %></button>
-  <% end %>
+<div id="account_banner" class="contents" data-banner-field data-action="change->banner-adjust#chosen">
+  <%= tag.div class: "ac-ban", data: { account_banner: true }, style: ("background-image:url('#{url_for(user.banner.variant(:card))}')" if shown) %>
+  <%= tag.button t("accounts.banner.#{shown ? "title" : "add"}"), type: "button", id: "adjust_banner", class: "ac-edit #{small_button_classes(:secondary)}",
+                 data: { (shown ? :adjust_banner : :add_banner) => true, action: "banner-adjust##{shown ? "adjust" : "pick"}" } %>
+  <span class="contents" data-controller="file-field" data-action="change->file-field#show" data-file-field-max-value="<%= User::BANNER_MAX_SIZE %>">
+    <%= file_field_tag nil, id: nil, name: nil, accept: User::AVATAR_TYPES.join(","), class: "sr-only", tabindex: -1, aria: { hidden: true }, data: { banner_adjust_target: "input" } %>
+    <%= render "shared/file_too_big", max_bytes: User::BANNER_MAX_SIZE %>
+  </span>
+  <p class="ac-note text-danger text-sm" role="status" hidden data-banner-adjust-target="unreadable"><%= t("accounts.banner.unreadable") %></p>
+  <% if user.event_organizer %><p class="ac-note form-help"><%= t("accounts.show.banner_hint") %></p><% end %>
 </div>

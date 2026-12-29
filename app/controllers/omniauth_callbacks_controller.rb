@@ -16,7 +16,7 @@ class OmniauthCallbacksController < ApplicationController
   end
   rescue_from(Accounts::ConnectIdentity::IdentityTaken) do |error|
     audit_failure(error)
-    redirect_to account_path, alert: t("auth.identity_taken", provider: provider_name)
+    redirect_to account_path(section: "links"), alert: t("auth.identity_taken", provider: provider_name)
   end
   rescue_from(ActiveRecord::RecordInvalid) do |error|
     audit_failure(error)
@@ -27,7 +27,7 @@ class OmniauthCallbacksController < ApplicationController
   def create
     signed_in = current_user
     user = Accounts::ConnectIdentity.call(auth: request.env["omniauth.auth"], current_user: signed_in)
-    return redirect_to(account_path, bell_notice: linked_notice(user)) if signed_in
+    return redirect_to(account_path(section: "links"), bell_notice: linked_notice(user)) if signed_in
 
     sign_in_with_provider(user)
   end

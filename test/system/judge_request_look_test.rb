@@ -53,15 +53,15 @@ class JudgeRequestLookTest < ApplicationSystemTestCase
   test "the account card says where the request stands in a coloured word" do
     request = JudgeRequest.create!(user: @user, kind: "community", reference: "Fábio, cEDH PT", country: "PT",
                                    experience: "Judged twenty cEDH events in Lisbon.", accepted_conduct: true)
-    visit account_path
+    visit account_path(section: "judge")
     assert_equal AMBER, state_colour("[data-judge-state-word=pending]")
 
     request.update!(declined_at: Time.current, decline_reason: "No reference.")
-    visit account_path
+    visit account_path(section: "judge")
     assert_equal RED, state_colour("[data-judge-state-word=declined]")
 
     @user.update!(judge_since: Time.current, judge_kind: "community", judge_verified_at: Time.current)
-    visit account_path
+    visit account_path(section: "judge")
     assert_equal GREEN, state_colour("[data-judge-state-word=judge]")
   end
 

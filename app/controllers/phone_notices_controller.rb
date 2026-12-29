@@ -3,7 +3,7 @@
 # Turning phone notices on for this device and off for any of one's own (the account's card, Push).
 class PhoneNoticesController < ApplicationController
   rate_limit to: 20, within: 10.minutes, only: :create, by: -> { current_user.id },
-             with: -> { redirect_to account_path, alert: t("flash.alert.try_again_later") }
+             with: -> { redirect_to account_path(section: "phone"), alert: t("flash.alert.try_again_later") }
 
   def create
     turn_on
@@ -34,5 +34,5 @@ class PhoneNoticesController < ApplicationController
     params.expect(push_subscription: %i[endpoint p256dh auth]).to_h.symbolize_keys
   end
 
-  def back(**) = redirect_to(account_path(locale: params[:locale], anchor: "phone-notices"), **)
+  def back(**) = redirect_to(account_path(locale: params[:locale], section: "phone"), **)
 end

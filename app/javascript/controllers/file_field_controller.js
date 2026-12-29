@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Shows the chosen file's name in shared/_file_field (the native input is invisible over the box). A file bigger than
+// Shows the chosen file's name in shared/_file_field (the native input is invisible over the box; the account's picture
+// buttons have no name to show). A file bigger than
 // the field's limit (max value, in bytes) is refused at once: the field is emptied, so it is never sent, and a dialog
 // says the picture's size and the limit. The change event then stops here, so a picture preview never shows it.
 export default class extends Controller {
@@ -19,6 +20,7 @@ export default class extends Controller {
       input.value = ""
       this.refuse(file)
     }
+    if (!this.hasNameTarget) return
     const kept = input.files[0]
     this.nameTarget.textContent = kept ? kept.name : this.nameTarget.dataset.empty
   }

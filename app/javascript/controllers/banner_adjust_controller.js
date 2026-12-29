@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Adjust banner, on the account (2026-12-27). A chosen picture opens the window at once, the banner already there
-// with its button. The window shows the top of the profile as a phone or a computer draws it; the picture is dragged, or
+// Edit banner, on the account. The first picture chosen opens the window at once, the banner already there with its
+// button; Change picture in the window takes another. The window shows the top of the profile as a phone or a computer draws it; the picture is dragged, or
 // moved with the arrow keys, and zoomed. The sums are the CSS's (pp-crop in application.css, BannerPosition): the
 // picture covers the box, times the zoom; x is the share of what hangs over the sides, y the point of the picture on the
 // line just above the name. A screen nobody touched is not sent, so it keeps the automatic cut. Closing saves nothing.
@@ -11,7 +11,7 @@ const PHONE = "(max-width: 639.98px)";
 const within = (value, low, high) => Math.min(high, Math.max(low, value));
 
 export default class extends Controller {
-  static targets = ["input", "dialog", "view", "frame", "cover", "image", "more", "error", "zoom", "file", "place"];
+  static targets = ["input", "dialog", "view", "frame", "cover", "image", "more", "error", "zoom", "file", "place", "unreadable"];
 
   connect() {
     this.fit = () => { if (this.hasDialogTarget && this.dialogTarget.open) this.draw(); };
@@ -32,18 +32,40 @@ export default class extends Controller {
     this.forget();
   }
 
-  // A picture the browser cannot open stays in the field: the account's own Save sends it and says what is wrong.
+  pick() {
+    this.inputTarget.click();
+  }
+
+  // The field is emptied at once, so the same picture can be chosen again. One the browser cannot open is said so, and
+  // the window, if it is open, goes on with the picture it has.
   async chosen() {
     const file = this.inputTarget.files[0];
     if (!file) return;
 
-    this.forget();
-    this.local = URL.createObjectURL(file);
-    if (await this.load(this.local)) this.open({}, true);
+    this.inputTarget.value = "";
+    this.say(false);
+    const address = URL.createObjectURL(file), before = this.shown;
+    if (await this.load(address)) {
+      this.forget();
+      this.local = address;
+      this.file = file;
+      this.open({}, address);
+    } else if (this.wanted === address) {
+      URL.revokeObjectURL(address);
+      if (this.dialogTarget.open) await this.load(before);
+      this.say(true);
+    }
   }
 
   async adjust() {
-    if (await this.load(this.dialogTarget.dataset.picture)) this.open(JSON.parse(this.dialogTarget.dataset.place || "{}"), false);
+    this.say(false);
+    const address = this.dialogTarget.dataset.picture;
+    if (await this.load(address)) this.open(JSON.parse(this.dialogTarget.dataset.place || "{}"), address);
+  }
+
+  say(unreadable) {
+    this.unreadableTarget.hidden = !unreadable;
+    if (this.dialogTarget.open) this.errorTarget.textContent = unreadable ? this.unreadableTarget.textContent : "";
   }
 
   load(address) {
@@ -60,10 +82,10 @@ export default class extends Controller {
     });
   }
 
-  // fresh: the window shows the chosen file, which Save banner sends and closing gives up. One the browser could not
-  // open is neither: it waits in the account's field while the banner there is adjusted.
-  open(place, fresh) {
-    this.fresh = fresh;
+  // file: the chosen picture on show, which Save banner sends and closing gives up; none while the banner that is
+  // already there is moved.
+  open(place, address) {
+    this.shown = address;
     this.ratio = within(this.imageTarget.naturalWidth / this.imageTarget.naturalHeight, 0.1, 10);
     this.places = {};
     this.set = new Set(VIEWS.filter((view) => place[view]));
@@ -172,8 +194,12 @@ export default class extends Controller {
     this.placeTarget.value = set.length
       ? JSON.stringify({ ratio: this.ratio, ...Object.fromEntries(set.map((view) => [view, this.places[view]])) })
       : "";
-    if (this.fresh) this.fileTarget.files = this.inputTarget.files;
-    else this.fileTarget.value = "";
+    this.fileTarget.value = "";
+    if (this.file) {
+      const sent = new DataTransfer();
+      sent.items.add(this.file);
+      this.fileTarget.files = sent.files;
+    }
     this.errorTarget.textContent = "";
   }
 
@@ -196,20 +222,16 @@ export default class extends Controller {
     this.dialogTarget.close();
   }
 
-  // Nothing is kept of a picture that was not saved: the field is empty again, and one still on its way is stopped.
+  // Nothing is kept of a picture that was not saved, and one still on its way is stopped.
   closed() {
     this.submission?.stop();
     this.submission = this.held = null;
     this.fileTarget.value = "";
-    if (!this.fresh) return;
-    this.fresh = false;
     this.forget();
-    this.inputTarget.value = "";
-    this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   forget() {
     if (this.local) URL.revokeObjectURL(this.local);
-    this.local = null;
+    this.local = this.file = null;
   }
 }

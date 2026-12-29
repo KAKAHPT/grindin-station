@@ -1,0 +1,46 @@
+<%# Linked accounts, one list: Google and Discord (each only while it can be linked or is linked) and cedhpt.com, whose
+    link starts at the cedhpt.com profile and can be ended here. Local: user. %>
+<% unlinkable = user.can_unlink_identity? %>
+<ul class="ac-rows" data-account-identities>
+  <% OmniauthCallbacksController::PROVIDER_NAMES.each do |provider, name| %>
+    <% identity = user.identities.find { |candidate| candidate.provider == provider } %>
+    <% next unless identity || oauth_enabled?(provider) %>
+    <% discord = provider == "discord" %>
+    <%= tag.li class: "ac-row", data: { account_discord: (true if discord) } do %>
+      <%= icon(discord ? "discord" : "google-g") %>
+      <div>
+        <b><%= name %></b>
+        <% if identity %>
+          <%= tag.small (discord ? [identity.name, identity.email] : [identity.email, identity.name]).find(&:present?), data: { discord_linked: (true if discord) } %>
+        <% else %>
+          <small><%= t(discord && Features.on?(:discord) ? "accounts.discord.not_connected_hint" : "accounts.show.not_linked") %></small>
+        <% end %>
+      </div>
+      <% if identity && unlinkable %>
+        <%= button_to t("accounts.show.unlink"), unlink_identity_path(identity, locale: params[:locale]), method: :delete, class: small_button_classes(:secondary),
+                      "aria-label": "#{t("accounts.show.unlink")} #{name}", data: { discord_disconnect: (true if discord) } %>
+      <% elsif identity.nil? %>
+        <%= button_to t("accounts.show.link_one"), "/auth/#{provider}", method: :post, class: small_button_classes(:secondary),
+                      "aria-label": "#{t("accounts.show.link_one")} #{name}", data: { turbo: false }, form: { data: { turbo: false, link_discord: (true if discord) } } %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% cedhpt = user.cedhpt_link if user.cedhpt_link&.claimed? %>
+  <li class="ac-row" data-account-cedhpt>
+    <%= icon("globe") %>
+    <div>
+      <b>cedhpt.com</b>
+      <small><%= cedhpt ? cedhpt.cedhpt_name.presence || t("accounts.show.cedhpt_linked") : t("accounts.show.cedhpt_hint") %></small>
+    </div>
+    <% if cedhpt %>
+      <%= button_to t("accounts.show.unlink"), account_cedhpt_link_path(locale: params[:locale]), method: :delete, class: small_button_classes(:secondary),
+                    "aria-label": "#{t("accounts.show.unlink")} cedhpt.com", data: { cedhpt_unlink: true }, form: { data: { turbo_confirm: t("accounts.show.unlink_cedhpt_confirm") } } %>
+    <% else %>
+      <%= link_to t("accounts.show.cedhpt_open"), "https://cedhpt.com/profile/", target: "_blank", rel: "noopener", class: small_button_classes(:secondary) %>
+    <% end %>
+  </li>
+</ul>
+<div class="mt-4 space-y-2">
+  <% if user.identities.any? && !unlinkable %><p class="form-help" data-unlink-hint><%= t("accounts.show.unlink_hint") %></p><% end %>
+  <% if oauth_enabled?(:discord) %><p class="form-help" data-discord-names-hint><%= t("player_names.account_hint") %></p><% end %>
+</div>

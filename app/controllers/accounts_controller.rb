@@ -1,38 +1,36 @@
 # frozen_string_literal: true
 
-# The signed-in user's own account: profile, password, linked sign-ins and deletion (anonymisation).
+# The signed-in user's own account: a menu with one page per subject (?section=), profile, visibility, linked accounts,
+# password, phone notices, team, judge and deletion (anonymisation). A save comes back to the page it was made on.
 class AccountsController < ApplicationController
   before_action :set_user
+  helper_method :account_sections, :account_section
   # Each new e-mail sends a mail, and each try checks the password; saving the rest of the profile is not counted.
   rate_limit to: 5, within: 10.minutes, only: :update, by: -> { current_user.id }, if: :changes_credentials?,
-             with: -> { back_to_account alert: t("flash.alert.try_again_later") }
+             with: -> { back_to_account account_section, alert: t("flash.alert.try_again_later") }
 
   def show; end
 
   def update
     attrs = account_attributes
-    if attrs.nil?
-      @user.errors.add(:base, :current_password_invalid)
-      render :show, status: :unprocessable_content
-    elsif @user.update(attrs)
-      credentials_saved
-      back_to_account(**saved_notice)
-    else
-      render :show, status: :unprocessable_content
-    end
+    return refuse_password if attrs.nil?
+    return refuse unless @user.update(attrs)
+
+    credentials_saved
+    back_to_account(account_section, **saved_notice)
   end
 
   def unlink_identity
     identity = @user.identities.find(params.expect(:id))
-    return back_to_account alert: t("accounts.flash.unlink_refused") unless @user.can_unlink_identity?
+    return back_to_account "links", alert: t("accounts.flash.unlink_refused") unless @user.can_unlink_identity?
 
     identity.destroy
     Audit.record(:identity_unlinked, subject: identity, provider: identity.provider)
-    back_to_account bell_notice: t("accounts.flash.unlinked")
+    back_to_account "links", bell_notice: t("accounts.flash.unlinked")
   end
 
   def destroy
-    return back_to_account alert: t("accounts.flash.confirmation_mismatch") unless deletion_confirmed?
+    return back_to_account "delete", alert: t("accounts.flash.confirmation_mismatch") unless deletion_confirmed?
 
     Audit.record(:account_deleted, subject: @user)
     Accounts::Anonymize.call(user: @user)
@@ -51,8 +49,29 @@ class AccountsController < ApplicationController
     flash[:notice] ? { notice: flash[:notice] } : { bell_notice: t("accounts.flash.updated") }
   end
 
-  def back_to_account(**flash)
-    redirect_to account_path(locale: params[:locale]), **flash
+  # The pages this account has now, in the menu's order.
+  def account_sections
+    @account_sections ||= ["profile", "visibility", "links", "password", ("phone" if Push.configured?),
+                           ("team" if Features.on?(:teams)), ("judge" if Features.on?(:judges)), "delete"].compact
+  end
+
+  def account_section = account_sections.find { |section| section == params[:section] } || "profile"
+
+  def back_to_account(section, **flash)
+    redirect_to account_path(locale: params[:locale], section: (section unless section == "profile")), **flash
+  end
+
+  # The page is drawn again with what was typed (never the files nor the passwords). A new e-mail is not on the user
+  # until its link is opened, so the page gets it apart.
+  def refuse
+    @typed_email = account_params[:email_address] if email_changes?(account_params.to_h)
+    render :show, status: :unprocessable_content
+  end
+
+  def refuse_password
+    @user.assign_attributes(account_params.except(:avatar, :banner, :password, :password_confirmation, :email_address))
+    @user.errors.add(:base, :current_password_invalid)
+    refuse
   end
 
   # Permitted attributes; blank password fields keep the password. Nil when a user who chose a password

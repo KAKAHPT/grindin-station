@@ -48,7 +48,7 @@
         <% if current_user.share_decklists? %>
           <%= t("decks.note.public") %>
         <% else %>
-          <%= t("decks.note.private_html", account: link_to(t("decks.note.account"), account_path)) %>
+          <%= t("decks.note.private_html", account: link_to(t("decks.note.account"), account_path(section: "visibility"))) %>
         <% end %>
       </p>
       <p class="deck-confirm" data-deck-confirm><%= t("decks.confirm") %></p>

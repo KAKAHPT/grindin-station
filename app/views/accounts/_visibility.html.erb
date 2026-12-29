@@ -1,0 +1,19 @@
+<%# Visibility: who sees the profile, what it shows and what the social feed shows. Local: user. %>
+<%= form_with model: user, url: account_path(locale: params[:locale], section: "visibility"), method: :patch, class: "ac-form", data: { account_form: true } do |f| %>
+  <div class="field">
+    <%= f.label :visibility, t("accounts.show.visibility_label") %>
+    <%= f.select :visibility, User::VISIBILITIES.map { |v| [t("accounts.show.visibility.#{v}"), v] }, {}, class: "field-input" %>
+    <% if Features.on?(:api) %><p class="form-help" data-visibility-api><%= t("api_keys.account") %></p><% end %>
+  </div>
+  <%# A public profile can keep its results and events to itself; shown by default. %>
+  <%= switch_row f.check_box(:show_results, class: "switch"), t("accounts.show.show_results") %>
+  <%# Moxfield decks: the registered list goes public when the event ends, unless turned off. %>
+  <%= switch_row f.check_box(:share_decklists, class: "switch"), t("accounts.show.share_decklists") %>
+  <% if Features.on?(:feed) %>
+    <div class="field">
+      <%= f.label :feed_scope %>
+      <%= f.select :feed_scope, User::FEED_SCOPES.map { |v| [t("accounts.show.feed_scope.#{v}"), v] }, {}, class: "field-input" %>
+    </div>
+  <% end %>
+  <%= render "accounts/save", user: user, text: t("accounts.show.save_visibility") %>
+<% end %>

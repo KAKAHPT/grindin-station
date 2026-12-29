@@ -38,7 +38,7 @@ class AskDialogTest < ApplicationSystemTestCase
 
   test "a switch in a form turns with a press on its words and is saved" do
     use_phone_viewport
-    visit account_path
+    visit account_path(section: "visibility")
     results = find("input.switch[name='user[show_results]']")
     assert_predicate results, :checked?
     find("label.switch-row", text: "Show my results").click

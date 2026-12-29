@@ -76,11 +76,12 @@ class AccountBannersControllerTest < ActionDispatch::IntegrationTest # rubocop:d
   test "the account has the button once there is a banner, and the window" do
     get account_path
     assert_select "[data-banner-field] [data-adjust-banner]", 0
+    assert_select "[data-banner-field] button[type=button][data-add-banner]", 1
     assert_select "dialog#banner_adjust form[action='#{account_banner_path}']"
 
     save_banner(banner: picture)
     get account_path(locale: :pt)
-    assert_select "[data-banner-field] button[type=button][data-adjust-banner]", text: "Ajustar banner"
+    assert_select "[data-banner-field] button[type=button][data-adjust-banner]", text: "Editar banner"
   end
 
   test "a refused save of the account with a new avatar still shows the page and its reason" do
@@ -99,7 +100,7 @@ class AccountBannersControllerTest < ActionDispatch::IntegrationTest # rubocop:d
     patch account_path, params: { user: { banner: text } }
 
     assert_response :unprocessable_content
-    assert_select "[data-banner-field] img"
+    assert_select "[data-banner-field] [data-account-banner][style*=url]"
     assert_select "[data-adjust-banner]"
   end
 

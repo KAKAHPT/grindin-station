@@ -52,7 +52,7 @@
 
       <div class="flex flex-wrap items-center gap-3" data-form-footer>
         <%= f.button t(".send"), class: button_classes(:primary), disabled: allowed_at.present? %>
-        <%= link_to t(".back"), account_path(locale: params[:locale], anchor: "judge"), class: button_classes(:ghost) %>
+        <%= link_to t(".back"), account_path(locale: params[:locale], section: "judge"), class: button_classes(:ghost) %>
       </div>
     </div>
   <% end %>

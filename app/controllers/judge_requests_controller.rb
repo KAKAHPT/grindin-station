@@ -12,7 +12,7 @@ class JudgeRequestsController < ApplicationController
   layout "application"
 
   rate_limit to: 5, within: 10.minutes, only: :create, by: -> { current_user.id },
-             with: -> { redirect_to account_path(anchor: "judge"), alert: t("flash.alert.try_again_later") }
+             with: -> { redirect_to account_path(section: "judge"), alert: t("flash.alert.try_again_later") }
 
   def new
     @judge_request = JudgeRequest.new(kind: "community", country: current_user.country,
@@ -24,8 +24,8 @@ class JudgeRequestsController < ApplicationController
     return render(:new, status: :unprocessable_content) unless @judge_request.save
 
     Audit.record("judge_requested", subject: @judge_request)
-    redirect_to account_path(anchor: "judge"), bell_notice: t("flash.bell.judge_requested")
+    redirect_to account_path(section: "judge"), bell_notice: t("flash.bell.judge_requested")
   rescue ActiveRecord::RecordNotUnique # a second submit at the same moment: the first request is already pending
-    redirect_to account_path(anchor: "judge"), alert: t("flash.alert.judge_request_pending")
+    redirect_to account_path(section: "judge"), alert: t("flash.alert.judge_request_pending")
   end
 end

@@ -10,54 +10,50 @@ class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
   end
 
-  test "not connected: Connect Discord on the existing sign-in, and no word beside it" do
-    discord_on { get account_path }
+  test "not linked: Link on the existing sign-in" do
+    discord_on { get account_path(section: "links") }
 
-    assert_select "section[data-account-discord]" do
-      assert_select "p", text: "Not connected", count: 0
-      assert_select "form[action='/auth/discord'][method=post][data-link-discord] button", text: "Connect Discord"
+    assert_select "li[data-account-discord]" do
+      assert_select "form[action='/auth/discord'][method=post][data-link-discord] button", text: "Link"
       assert_select "[data-discord-linked]", count: 0
     end
   end
 
-  test "connected: Connected as the Discord name, and Disconnect deletes the identity" do
+  test "linked: the Discord name, and Unlink deletes the identity" do
     identity = @user.identities.create!(provider: "discord", uid: "d-1", name: "kakahpt")
     @user.identities.create!(provider: "google_oauth2", uid: "g-1", email: "p1@gmail.example")
 
-    discord_on { get account_path }
+    discord_on { get account_path(section: "links") }
 
-    assert_select "section[data-account-discord]" do
-      assert_select "[data-discord-linked]", text: /Connected:\s*kakahpt/
+    assert_select "li[data-account-discord]" do
+      assert_select "[data-discord-linked]", text: "kakahpt"
       assert_select "form[action=?] button[data-discord-disconnect]", unlink_identity_path(identity)
       assert_select "[data-link-discord]", count: 0
     end
     # Linked sign-ins lists Google only: Discord has its own card.
-    assert_select "[data-account-identities] li", count: 1
-    assert_select "[data-account-identities] li", text: /Google/
+    assert_select "[data-account-identities] li", count: 3
+    assert_select "[data-account-identities] li:first-child", text: /Google\s+p1@gmail.example/
   end
 
-  test "Discord as the only way to sign in: no Disconnect, the line to set a password first" do
+  test "Discord as the only way to sign in: no Unlink, the line to set a password first" do
     @user.update!(password_set: false)
     @user.identities.create!(provider: "discord", uid: "d-1", name: "kakahpt")
 
-    discord_on { get account_path }
+    discord_on { get account_path(section: "links") }
 
-    assert_select "section[data-account-discord]" do
+    assert_select "li[data-account-discord]" do
       assert_select "[data-discord-linked]"
       assert_select "[data-discord-disconnect]", count: 0
-      assert_select "[data-discord-only-sign-in]"
     end
-    assert_select "[data-account-identities] li", count: 0
+    assert_select "[data-unlink-hint]"
   end
 
-  test "with the module off the card is not there and Discord stays in Linked sign-ins" do
-    @user.identities.create!(provider: "discord", uid: "d-1", name: "kakahpt")
+  test "with the module off Discord stays, without the line about leagues" do
     Features.settings = Features.settings.merge(discord: false)
 
-    discord_on { get account_path }
+    discord_on { get account_path(section: "links") }
 
-    assert_select "section[data-account-discord]", count: 0
-    assert_select "[data-account-identities] li", text: /Discord/
+    assert_select "li[data-account-discord]", text: /Discord\s+Not linked/
   ensure
     Features.settings = nil
   end
@@ -70,7 +66,7 @@ class AccountsDiscordLinkTest < ActionDispatch::IntegrationTest
 
     discord_on { get "/auth/discord/callback" }
 
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "links")
     assert_equal "Discord connected as kakahpt.", flash[:bell_notice]
   ensure
     OmniAuth.config.mock_auth[:discord] = nil # test_mode stays on: test_helper turns it on for the whole run

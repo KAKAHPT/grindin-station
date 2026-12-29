@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-# Adjust banner (2026-12-27): a banner with words fell under the person's name, and nobody could move it. The
+# Edit banner (2026-12-27): a banner with words fell under the person's name, and nobody could move it. The
 # account's window shows the profile's own top; what is seen there is what the profile then shows.
 class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include ProfilePeople
@@ -94,8 +94,9 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     choose_banner
     find(".bn-x").click
     assert_no_selector "dialog#banner_adjust[open]"
-    assert_selector "[data-banner-field] [data-file-field-target=name]", text: "No file chosen"
-    assert_equal 0, page.evaluate_script("document.querySelector('[data-banner-field] input').files.length")
+    assert_equal [0, 0], page.evaluate_script(<<~JS)
+      ["[data-banner-field] input", "#banner_adjust [name=banner]"].map((one) => document.querySelector(one).files.length)
+    JS
 
     choose_banner
     find(".bn-frame").send_keys(:escape)
@@ -120,32 +121,41 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_nil @user.banner_position
   end
 
-  test "a file the browser cannot open stays in the field for the account's Save, which says why" do
-    path = Rails.root.join("tmp/not-a-picture.jpg")
-    File.write(path, "not a picture")
+  test "a file the browser cannot open is said so, and the window goes on with the picture it has" do
     visit account_path
-    attach_file "user[banner]", path, make_visible: true
-    assert_selector "[data-banner-field] [data-file-field-target=name]", text: "not-a-picture.jpg"
+    choose(not_a_picture)
+    assert_selector "[data-banner-field] [role=status]", text: "This picture could not be opened."
     assert_no_selector "dialog#banner_adjust[open]"
+
+    choose_banner
+    assert_no_selector "[data-banner-field] [role=status]"
+    shown = seen
+    choose(not_a_picture)
+    assert_selector "#banner_adjust_error", text: "This picture could not be opened."
+    assert_equal shown, seen
+    save
+    assert_selector "#notices", text: "Banner saved."
+    assert_equal "cover2.jpg", @user.reload.banner.filename.to_s
   end
 
-  test "after a file the browser cannot open, Adjust banner moves the banner there and never sends that file" do
+  test "Change picture, in the window, takes another picture for the banner there is" do
     attach_banner(@user)
-    blob = @user.banner.blob
-    path = Rails.root.join("tmp/not-a-picture.jpg")
-    File.write(path, "not a picture")
     visit account_path
-    attach_file "user[banner]", path, make_visible: true
     adjust
-    find(".bn-x").click
-    assert_selector "[data-banner-field] [data-file-field-target=name]", text: "not-a-picture.jpg"
-
-    adjust
+    page.execute_script(<<~JS)
+      document.querySelector("[data-banner-field] input").addEventListener("click", (event) => {
+        event.preventDefault();
+        window.asked = true;
+      });
+    JS
+    find("[data-change-banner]").click
+    assert page.evaluate_script("window.asked"), "opens the file picker"
+    choose(file_fixture("cover1.jpg"))
     zoom_to(1.4)
     save
     assert_selector "#notices", text: "Banner saved."
-    assert_equal blob, @user.reload.banner.blob
-    assert @user.banner_position
+    assert_equal "cover1.jpg", @user.reload.banner.filename.to_s
+    assert_in_delta 1.4, @user.banner_position.dig("wide", "zoom")
   end
 
   test "a picture given up is not sent with the next save" do
@@ -153,10 +163,6 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     blob = @user.banner.blob
     visit account_path
     choose_banner
-    # As a save that failed leaves it: the window's own field holds the picture too.
-    page.execute_script(<<~JS)
-      document.querySelector("#banner_adjust [name=banner]").files = document.querySelector("[name='user[banner]']").files;
-    JS
     find(".bn-x").click
     adjust
     zoom_to(1.4)
@@ -192,7 +198,7 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
         assert_equal [], page.evaluate_script(<<~JS), "#{width}x#{height} #{locale} #{view}"
           (() => {
             const dialog = document.querySelector("#banner_adjust"), all = dialog.getBoundingClientRect();
-            const out = [...dialog.querySelectorAll(".bn-top, .bn-views, .bn-frame, .bn-hint, .bn-foot, .bn-foot *")]
+            const out = [...dialog.querySelectorAll(".bn-top, .bn-bar, .bn-bar *, .bn-frame, .bn-hint, .bn-foot, .bn-foot *")]
               .filter((el) => { const r = el.getBoundingClientRect(); return r.right > all.right - 10 || r.left < all.left + 10; });
             if (all.left < 0 || all.right > innerWidth || all.top < 0 || all.bottom > innerHeight) out.push(dialog);
             if (dialog.scrollWidth > dialog.clientWidth) out.push(dialog);
@@ -205,8 +211,14 @@ class BannerAdjustTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
 
   private
 
+  def choose(path) = find("[data-banner-field] input[type=file]", visible: :all).attach_file(path)
+
+  def not_a_picture
+    Rails.root.join("tmp/not-a-picture.jpg").tap { |path| File.write(path, "not a picture") }
+  end
+
   def choose_banner
-    attach_file "user[banner]", file_fixture("cover2.jpg"), make_visible: true
+    choose(file_fixture("cover2.jpg"))
     assert_selector "dialog#banner_adjust[open]"
   end
 

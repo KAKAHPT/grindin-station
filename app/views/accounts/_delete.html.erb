@@ -1,0 +1,9 @@
+<%# Delete account: the word typed, then the button. Local: user. %>
+<%= form_with url: account_path(locale: params[:locale]), method: :delete, class: "ac-form", data: { account_delete: true } do |f| %>
+  <p class="text-sm"><%= t("accounts.show.delete_explanation") %></p>
+  <div class="field">
+    <%= f.label :confirmation, t("accounts.show.delete_prompt", word: t("accounts.show.delete_word")) %>
+    <%= f.text_field :confirmation, required: true, autocomplete: "off", autocapitalize: "none", class: "field-input" %>
+  </div>
+  <div class="ac-save"><%= f.button t("accounts.show.delete_button"), class: button_classes(:danger) %></div>
+<% end %>

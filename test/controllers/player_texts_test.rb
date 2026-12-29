@@ -4,6 +4,8 @@ require "test_helper"
 
 # The player's own pages say each thing once, and only what is true today.
 class PlayerTextsTest < ActionDispatch::IntegrationTest
+  SECTIONS = ["visibility", "judge", "password", "links", "team", nil].freeze
+
   setup do
     @user = users(:player_one)
     post session_path, params: { session: { email_address: @user.email_address, password: "password123" } }
@@ -35,45 +37,47 @@ class PlayerTextsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "Linked sign-ins says none is linked only when there is no button to link one" do
-    get account_path
-    assert_select "[data-account] .form-help", text: "No Google account linked."
+  test "Linked accounts lists only what can be linked or is linked" do
+    get account_path(section: "links")
+    assert_select "[data-account-identities] li", 1
+    assert_select "[data-account-identities] li[data-account-cedhpt]", 1
 
     ENV["GOOGLE_CLIENT_ID"] = "id"
-    get account_path
-    assert_select "form[action='/auth/google_oauth2'] button", text: "Link Google"
-    assert_select "[data-account] .form-help", text: /No Google/, count: 0
+    get account_path(section: "links")
+    assert_select "[data-account-identities] li:first-child", text: /Google\s+Not linked/
+    assert_select "form[action='/auth/google_oauth2'] button", text: "Link"
   end
 
-  test "the Discord card has one line over its button, and the note about the name in standings" do
+  test "Discord's line says what it is for until it is linked, and the note about the name in standings stays" do
     ENV["DISCORD_CLIENT_ID"] = "id"
-    get account_path
-    assert_select "[data-account-discord] .form-help", 2
-    assert_select "[data-account-discord] .form-help", text: "To play leagues on Discord."
+    get account_path(section: "links")
+    assert_select "[data-account-discord]", text: /To play leagues on Discord\./
+    assert_select "[data-discord-names-hint]", 1
 
     @user.identities.create!(provider: "discord", uid: "d-1", name: "kakahpt")
-    get account_path
+    get account_path(section: "links")
     assert_select "[data-account-discord] [data-discord-disconnect]", 1
-    assert_select "[data-account-discord] .form-help", 1
-    assert_select "[data-account-discord] [data-discord-names-hint]", 1
+    assert_select "[data-account-discord]", text: /To play leagues/, count: 0
+    assert_select "[data-discord-names-hint]", 1
   end
 
   test "a linked cedhpt.com profile says so once" do
     nonce = "a" * 64
     CedhptLink.confirm!(user: @user, nonce: nonce, name: "Kaka")
     CedhptLink.claim!(nonce)
-    get account_path
-    assert_select "[data-account-cedhpt] span", text: "Linked to cedhpt.com"
-    assert_select "[data-account-cedhpt] .form-help", 0
+    get account_path(section: "links")
+    assert_select "[data-account-cedhpt]", text: /cedhpt\.com\s+Kaka/
+    assert_select "[data-account-cedhpt]", text: /press Link/, count: 0
   end
 
   test "on the account a field has a line of help only for what its name does not say" do
     %w[en pt es].each do |locale|
-      get account_path(locale: locale)
-      assert_select "[data-share-decklists] .form-help", 0
-      assert_select ".switch-row .form-help", 0
-      assert_select "[data-account] .form-help" do |helps|
-        helps.each { |help| assert_operator help.text.split.size, :<=, 15, "#{locale}: #{help.text}" }
+      SECTIONS.each do |section|
+        get account_path(locale: locale, section: section)
+        assert_select ".switch-row .form-help", 0
+        css_select("[data-account] .form-help").each do |help|
+          assert_operator help.text.split.size, :<=, 15, "#{locale}: #{help.text}"
+        end
       end
     end
   end

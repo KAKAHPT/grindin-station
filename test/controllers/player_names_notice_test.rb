@@ -14,7 +14,7 @@ class PlayerNamesNoticeTest < ActionDispatch::IntegrationTest
 
       post session_path,
            params: { session: { email_address: users(:player_one).email_address, password: "password123" } }
-      get account_path
+      get account_path(section: "links")
       assert_select "[data-discord-names-hint]", text: /Discord username/
     end
   end
@@ -23,7 +23,7 @@ class PlayerNamesNoticeTest < ActionDispatch::IntegrationTest
     get privacy_path
     assert_select "[data-privacy-discord-names]", count: 0
     post session_path, params: { session: { email_address: users(:player_one).email_address, password: "password123" } }
-    get account_path
+    get account_path(section: "links")
     assert_select "[data-discord-names-hint]", count: 0
   end
 end

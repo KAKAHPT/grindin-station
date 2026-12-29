@@ -9,7 +9,7 @@ class CedhptLinksController < ApplicationController
 
   layout "auth"
   rate_limit to: 10, within: 10.minutes, only: :create, by: -> { current_user.id },
-             with: -> { redirect_to account_path, alert: t("cedhpt_links.flash.too_many") }
+             with: -> { redirect_to account_path(section: "links"), alert: t("cedhpt_links.flash.too_many") }
 
   def show
     @nonce = params[:nonce].to_s
@@ -20,7 +20,9 @@ class CedhptLinksController < ApplicationController
 
   def create
     nonce = params.expect(:nonce).to_s
-    return redirect_to(account_path, alert: t("cedhpt_links.flash.expired")) unless CedhptLink.secret?(nonce)
+    unless CedhptLink.secret?(nonce)
+      return redirect_to(account_path(section: "links"), alert: t("cedhpt_links.flash.expired"))
+    end
 
     link = CedhptLink.confirm!(user: current_user, nonce: nonce, name: params[:name])
     Audit.record(:cedhpt_linked, subject: link, cedhpt_name: link.cedhpt_name)
@@ -33,7 +35,7 @@ class CedhptLinksController < ApplicationController
       link.destroy
       Audit.record(:cedhpt_unlinked, subject: current_user, cedhpt_name: link.cedhpt_name)
     end
-    redirect_to account_path(locale: params[:locale]), bell_notice: t("cedhpt_links.flash.unlinked")
+    redirect_to account_path(locale: params[:locale], section: "links"), bell_notice: t("cedhpt_links.flash.unlinked")
   end
 
   private

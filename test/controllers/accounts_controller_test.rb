@@ -16,30 +16,23 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_redirected_to new_session_path
   end
 
-  test "shows the profile, identities and delete form" do
-    @user.identities.create!(provider: "discord", uid: "d-1", name: "p1")
-
+  test "Edit profile has the picture and the profile's fields" do
     get account_path
 
     assert_response :success
     assert_select "input[name='user[handle]'][value=?]", @user.handle
-    assert_select "select[name='user[visibility]']"
     # The country is picked from a list (flag and name), not typed as two letters.
     assert_select "select[name='user[country]'] option[value='PT']", text: /Portugal/
     assert_select "input[name='user[country]']", count: 0
     assert_select "input[type=file][name='user[avatar]']"
-    # The site's own picker (shared/_file_field), not the browser's control: Safari drew that one out of its box.
-    assert_select ".file-field[data-controller='file-field'] input.file-field-input[name='user[avatar]']"
-    assert_select "form[action=?]", unlink_identity_path(@user.identities.first)
-    assert_select "input[name=confirmation]"
+    # The site's own button, not the browser's control.
+    assert_select "[data-controller='file-field'] label.btn input[type=file][name='user[avatar]']"
   end
 
-  test "the account page is cards with title bands and Settings-look fields" do
+  test "the account has no boxes, and Settings-look fields" do
     get account_path
 
-    # Profile, Judge (judges module, on in tests), cedhpt.com profile, Password, Sign-in methods, Delete.
-    assert_select "[data-account] section.card", count: 7
-    assert_select "[data-account] section.card > .card-title", count: 7
+    assert_select "[data-account] .card:not(dialog)", count: 0
     assert_select "[data-account] .field input.field-input[name='user[name]']"
     assert_no_match(/purple|orange-700|dark:|gray-\d/, css_select("[data-account]").to_html)
   end
@@ -47,12 +40,12 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "link buttons only for enabled providers that are not linked yet" do
     @user.identities.create!(provider: "discord", uid: "d-1", name: "p1")
 
-    with_env("GOOGLE_CLIENT_ID" => "id", "DISCORD_CLIENT_ID" => "id") { get account_path }
+    with_env("GOOGLE_CLIENT_ID" => "id", "DISCORD_CLIENT_ID" => "id") { get account_path(section: "links") }
 
     assert_select "form[action='/auth/google_oauth2'][method='post']"
     assert_select "form[action='/auth/discord']", count: 0
 
-    with_env("GOOGLE_CLIENT_ID" => nil, "DISCORD_CLIENT_ID" => nil) { get account_path }
+    with_env("GOOGLE_CLIENT_ID" => nil, "DISCORD_CLIENT_ID" => nil) { get account_path(section: "links") }
 
     assert_select "form[action^='/auth/']", count: 0
   end
@@ -70,7 +63,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "the account page shows the Team card with create and join forms" do
     Team.create!(name: "Lisbon Lords", owner: users(:player_two))
 
-    get account_path
+    get account_path(section: "team")
 
     assert_select "input[name='user[team]']", count: 0
     assert_select "[data-team-card] [data-team-create] input[name='team[name]']"
@@ -106,12 +99,11 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   test "every account uploads a banner; an organizer reads that it is on their page too" do
     get account_path
-    assert_select "[data-banner-field] input[type=file][name='user[banner]']"
+    assert_select "[data-banner-field] button[data-add-banner]", text: "Add banner"
     assert_select "[data-banner-field] .form-help", 0
     EventOrganizer.create!(user: @user)
     get account_path
     assert_select "[data-banner-field] p", text: I18n.t("accounts.show.banner_hint")
-    assert_select "input[type=file][name='user[banner]']"
 
     patch account_path, params: { user: { banner: fixture_file_upload("cover1.jpg", "image/jpeg") } }
     assert @user.reload.banner.attached?
@@ -239,7 +231,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_difference -> { Identity.count }, -1 do
       delete unlink_identity_path(identity)
     end
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "links")
   end
 
   test "refuses to unlink the last way in of an OAuth-only user" do
@@ -249,7 +241,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_no_difference -> { Identity.count } do
       delete unlink_identity_path(identity)
     end
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "links")
     assert_equal I18n.t("accounts.flash.unlink_refused"), flash[:alert]
 
     @user.identities.create!(provider: "google_oauth2", uid: "g-1")
@@ -270,7 +262,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   test "deletion needs the confirmation word" do
     delete account_path, params: { confirmation: "nope" }
 
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "delete")
     assert_nil @user.reload.anonymized_at
   end
 

@@ -13,7 +13,7 @@ class FileTooBigTest < ApplicationSystemTestCase
   end
 
   test "a banner over 4 MB is refused in a dialog and the field is emptied" do
-    attach_file "user[banner]", big_file(5), make_visible: true
+    find("[data-banner-field] input[type=file]", visible: :all).attach_file(big_file(5))
 
     within("[data-banner-field] dialog[data-file-too-big][open]") do
       assert_selector "h3", text: "Picture too big"
@@ -29,9 +29,8 @@ class FileTooBigTest < ApplicationSystemTestCase
       click_button "OK"
     end
     assert_no_selector "dialog[data-file-too-big][open]"
-    assert_equal 0, page.evaluate_script("document.querySelector('[name=\"user[banner]\"]').files.length")
-    assert_selector "[data-banner-field] [data-file-field-target=name]", text: "No file chosen"
-    assert_no_selector "[data-banner-field] img[src^='blob:']"
+    assert_equal 0, page.evaluate_script("document.querySelector('[data-banner-field] input').files.length")
+    assert_no_selector "dialog#banner_adjust[open]"
   end
 
   test "an avatar over 2 MB is refused; one within the limit is kept" do

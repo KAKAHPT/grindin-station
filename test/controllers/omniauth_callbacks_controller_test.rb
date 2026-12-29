@@ -86,7 +86,7 @@ class OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest # ruboco
       end
     end
 
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "links")
     assert_equal I18n.t("auth.linked", provider: "Google"), flash[:bell_notice]
     assert_equal users(:player_three), Identity.find_by(uid: "g-123").user
   end
@@ -101,7 +101,7 @@ class OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest # ruboco
       follow_redirect!
     end
 
-    assert_redirected_to account_path
+    assert_redirected_to account_path(section: "links")
     assert_equal I18n.t("auth.identity_taken", provider: "Google"), flash[:alert]
     assert_equal users(:player_two), Identity.find_by(uid: "g-123").user
     get account_path

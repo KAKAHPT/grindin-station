@@ -105,7 +105,7 @@ class DeckChoiceRegistrationTest < ActionDispatch::IntegrationTest # rubocop:dis
     get play_event_path(@event.slug)
     shown = I18n.t("decks.note.private_html", account: I18n.t("decks.note.account"))
     assert_select "[data-you] [data-deck-note]", text: shown
-    assert_select "[data-you] [data-deck-note] a[href=?]", account_path
+    assert_select "[data-you] [data-deck-note] a[href=?]", account_path(section: "visibility")
   end
 
   test "a registered player changes the deck and the copy follows" do

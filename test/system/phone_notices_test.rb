@@ -2,8 +2,8 @@
 
 require "application_system_test_case"
 
-# The account's Phone notices card in a real browser (2026-12-22): one state at a time, the worker under the
-# site's content policy, and turning on. The browser's own push service is replaced: tests reach no outside host.
+# The account's Phone notices switch in a real browser (2026-12-22): it shows what the browser is really in, the worker
+# under the site's content policy, turning on and off. The browser's own push service is replaced: tests reach no outside host.
 class PhoneNoticesCardTest < ApplicationSystemTestCase
   include PushDevices
 
@@ -32,19 +32,21 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase
     JS
   end
 
-  def card(state) = "[data-account-phone-notices] [data-state=#{state}]"
+  SWITCH = "[data-account-phone-notices] input.switch"
+
+  def reason(state) = "[data-account-phone-notices] [data-state=#{state}]"
 
   def browser_answers(answer)
     page.execute_script(format(SUBSCRIBE, p256dh: P256DH, auth: AUTH, answer: answer))
   end
 
   test "turning on registers the worker, asks the browser and keeps the device" do
-    visit account_path(locale: :pt)
-    assert_selector card("off")
-    assert_no_selector card("on")
+    visit account_path(section: "phone", locale: :pt)
+    assert_selector "#{SWITCH}:not(:checked):not(:disabled)"
+    assert_no_selector "[data-account-phone-notices] [data-state]"
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 390
     browser_answers("granted")
-    within(card("off")) { click_button "Ligar" }
+    find("label.switch-row", text: "Avisos neste dispositivo").click
 
     assert_selector "[data-flash=bell_notice]", text: "Avisos ligados neste dispositivo."
     row = @user.push_subscriptions.sole
@@ -81,24 +83,61 @@ class PhoneNoticesCardTest < ApplicationSystemTestCase
     page.execute_script(<<~JS, target)
       navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: { visit: arguments[0] } }));
     JS
-    assert_selector "[data-account-phone-notices]"
+    assert_selector "[data-account=profile]"
   end
 
   test "a refused question leaves it off and stores nothing" do
-    visit account_path
-    assert_selector card("off")
+    visit account_path(section: "phone")
     browser_answers("denied")
-    within(card("off")) { click_button "Turn on" }
-    assert_button "Turn on", disabled: false
+    find(SWITCH).click
+    assert_selector "#{SWITCH}:not(:checked):not(:disabled)"
     assert_empty @user.push_subscriptions
   end
 
-  test "an iPhone in a browser tab is told to add the site to the Home Screen, with no button" do
+  test "blocked in the browser, the switch goes back and the page says why" do
+    visit account_path(section: "phone")
+    browser_answers("denied")
+    page.execute_script('Object.defineProperty(Notification, "permission", { get: () => "denied" })')
+    find(SWITCH).click
+    assert_selector "#{SWITCH}:not(:checked):disabled"
+    assert_selector reason("blocked"), text: "are blocked on this device"
+  end
+
+  test "the switch turns them off, and a browser that lost its address shows off" do
+    push_here
+    page.execute_script(<<~JS)
+      PushManager.prototype.getSubscription = async () => ({});
+      navigator.serviceWorker.register("/service-worker.js");
+    JS
+    visit account_path(section: "phone")
+    assert_selector "#{SWITCH}:not(:checked):not(:disabled)"
+    page.execute_script(<<~JS)
+      navigator.serviceWorker.getRegistration = async () => ({ pushManager: { getSubscription: async () => ({}) } });
+      document.querySelector("[data-controller=phone-notices]").dataset.controller = "";
+    JS
+    page.execute_script('document.querySelector("[data-account-phone-notices]").dataset.controller = "phone-notices"')
+    assert_selector "#{SWITCH}:checked"
+    find(SWITCH).click
+    assert_selector "[data-flash=bell_notice]", text: "Notices are off for that device."
+    assert_empty @user.push_subscriptions
+  end
+
+  test "an iPhone in a browser tab is told to add the site to the Home Screen, and the switch stays off" do
     page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: IPHONE)
-    visit account_path
-    assert_selector card("install"), text: "Add to Home Screen"
-    assert_no_button "Turn on"
+    visit account_path(section: "phone")
+    assert_selector reason("install"), text: "Add to Home Screen"
+    assert_selector "#{SWITCH}:disabled"
   ensure
     page.driver.browser.execute_cdp("Emulation.setUserAgentOverride", userAgent: "")
+  end
+
+  private
+
+  # Turned on through the page, as a person does.
+  def push_here
+    visit account_path(section: "phone")
+    browser_answers("granted")
+    find(SWITCH).click
+    assert_selector "[data-flash=bell_notice]", text: "Notices are on for this device."
   end
 end

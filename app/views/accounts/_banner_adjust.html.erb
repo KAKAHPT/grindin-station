@@ -1,6 +1,7 @@
-<%# Adjust banner (2026-12-27): the top of the person's own profile drawn small, as a phone or a computer shows it
-    (profiles/_head on the banner, CSS .bn-*), the picture dragged and zoomed under the name. Save banner sends the
-    chosen file, if there is one, and the place of each screen that was set (BannerPosition). Outside the account's form.
+<%# Edit banner: the top of the person's own profile drawn small, as a phone or a computer shows it
+    (profiles/_head on the banner, CSS .bn-*), the picture dragged and zoomed under the name, or
+    changed for another. Save banner sends the chosen file, if there is one, and the place of each screen that was set
+    (BannerPosition). Outside the account's form.
     Drawn from the saved account: after a refused save the page's own holds what was typed and pictures never stored.
     Local: user. %>
 <% user = User.find(user.id) if user.has_changes_to_save? || user.errors.any? %>
@@ -16,10 +17,13 @@
       <h2 id="banner_adjust_title" tabindex="-1" autofocus><%= t("accounts.banner.title") %></h2>
       <button type="button" class="bn-x" data-action="banner-adjust#close" aria-label="<%= t("common.close") %>"><%= icon "x", class: "size-5" %></button>
     </div>
-    <div class="glass-seg bn-views">
-      <% %w[phone wide].each do |view| %>
-        <button type="button" data-action="banner-adjust#show" data-banner-adjust-target="view" data-view="<%= view %>" aria-pressed="false"><span><%= t("accounts.banner.#{view}") %></span></button>
-      <% end %>
+    <div class="bn-bar">
+      <div class="glass-seg bn-views">
+        <% %w[phone wide].each do |view| %>
+          <button type="button" data-action="banner-adjust#show" data-banner-adjust-target="view" data-view="<%= view %>" aria-pressed="false"><span><%= t("accounts.banner.#{view}") %></span></button>
+        <% end %>
+      </div>
+      <button type="button" class="<%= small_button_classes(:secondary) %>" data-action="banner-adjust#pick" data-change-banner><%= t("accounts.change_picture") %></button>
     </div>
     <div class="bn-frame" tabindex="0" role="group" aria-label="<%= t("accounts.banner.drag") %>" data-banner-adjust-target="frame" data-view="phone"
          data-action="pointerdown->banner-adjust#grab pointermove->banner-adjust#drag pointerup->banner-adjust#drop pointercancel->banner-adjust#drop keydown->banner-adjust#nudge">

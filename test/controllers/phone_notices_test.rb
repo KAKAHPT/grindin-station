@@ -32,12 +32,14 @@ class PhoneNoticesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     turn_on(locale: "pt")
     row = @user.push_subscriptions.sole
     assert_equal %w[iPhone pt], [row.device, row.locale]
-    assert_redirected_to account_path(locale: "pt", anchor: "phone-notices")
+    assert_redirected_to account_path(locale: "pt", section: "phone")
     assert_equal "Avisos ligados neste dispositivo.", flash[:bell_notice]
 
-    get account_path(locale: "pt")
-    assert_select "[data-account-phone-notices][data-phone-notices-on-value=true] [data-state=on] form[action*=?]",
-                  phone_notice_path(row)
+    get account_path(locale: "pt", section: "phone")
+    assert_select "[data-account-phone-notices][data-phone-notices-on-value=true]" do
+      assert_select "label.switch-row input.switch[checked]", 1
+      assert_select "form[action*=?] [name=_method][value=delete]", phone_notice_path(row)
+    end
     get account_path(locale: "es")
     assert_equal "es", row.reload.locale
     get notifications_path
@@ -64,7 +66,7 @@ class PhoneNoticesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     theirs = push_device_of(users(:player_two))
     sign_in
     turn_on
-    get account_path
+    get account_path(section: "phone")
     assert_select "[data-phone-notices-others] li", count: 1
     delete phone_notice_path(other)
     assert_equal 1, @user.push_subscriptions.count
@@ -183,7 +185,7 @@ class PhoneNoticesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
     end
     turn_on
     assert_response :not_found
-    [account_path, notifications_path, privacy_path].each do |page|
+    [account_path(section: "phone"), notifications_path, privacy_path].each do |page|
       get page
       assert_select "link[rel=manifest], [data-account-phone-notices], [data-phone-notices-link], " \
                     "[data-privacy-phone-notices], [data-privacy-phone-cookie]", count: 0

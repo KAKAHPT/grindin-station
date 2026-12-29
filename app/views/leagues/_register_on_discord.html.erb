@@ -19,7 +19,7 @@
   <% if bot && authenticated? && current_user.identities.none? { |identity| identity.provider == "discord" } %>
     <p class="text-ink" data-discord-not-linked>
       <%= t("leagues.registration.discord_not_linked") %>
-      <%= link_to t("leagues.registration.discord_account"), account_path(locale: params[:locale]), class: "underline" %>
+      <%= link_to t("leagues.registration.discord_account"), account_path(locale: params[:locale], section: "links"), class: "underline" %>
     </p>
   <% end %>
 </div>

@@ -6283,8 +6283,7 @@ a.adm-end:hover { text-decoration: underline; }
   }
 }
 
-/* Account page, every screen (2026-12-07): no grey on grey. Labels, help lines and small texts are white. Its
-   boxes and fields are glass since 2026-12-15 (rules at the end of this file). */
+/* The Judge request page: no grey on grey. Labels, help lines and small texts are white. */
 [data-account] .card-soft .field,
 [data-account] .card-soft .form-help,
 [data-account] .card-soft .text-muted {
@@ -10983,10 +10982,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .me-lists-seg > a span { max-width: 100%; }
 }
 
-/* The account page and the Judge request page in the glass look (they still wore the old
-   grey boxes and almost white fields). The boxes are About's glass with a white title over a hairline, the fields dark
-   glass with white letters (background-color, so a select keeps its arrow), the secondary buttons glass; Delete
-   account keeps a red title and edge. Colours only. */
+/* The account's fields and buttons, and the Judge request page (a glass box with a white title over a hairline): dark
+   glass with white letters (background-color, so a select keeps its arrow). */
 [data-account] .card.card-soft {
   border-color: transparent;
   border-radius: 12px;
@@ -11000,40 +10997,86 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   border-bottom: 1px solid rgb(255 255 255 / 0.10);
   color: #fff;
 }
-[data-account] .card-soft .field label { color: #fff; }
-[data-account] .card-soft .field-input,
-[data-account] .card-soft .file-field {
+[data-account] :is(.card-soft, .ac-page) .field label { color: #fff; }
+[data-account] :is(.card-soft, .ac-page) .field-input {
   border: 1px solid rgb(255 255 255 / 0.16);
   background-color: rgb(255 255 255 / 0.06);
   color: #fff;
   color-scheme: dark;
   box-shadow: none;
 }
-[data-account] .card-soft .field-input::placeholder,
-[data-account] .card-soft .file-field-name { color: #9aa2ab; opacity: 1; }
-[data-account] .card-soft .field-input:focus,
-[data-account] .card-soft .file-field:focus-within {
+[data-account] :is(.card-soft, .ac-page) .field-input::placeholder { color: #9aa2ab; opacity: 1; }
+[data-account] :is(.card-soft, .ac-page) .field-input:focus {
   border-color: rgb(255 255 255 / 0.4);
   background-color: rgb(255 255 255 / 0.06);
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12);
 }
-[data-account] .card-soft .field-input:-webkit-autofill {
+[data-account] :is(.card-soft, .ac-page) .field-input:-webkit-autofill {
   -webkit-text-fill-color: #fff;
   box-shadow: 0 0 0 1000px #2c3137 inset;
   caret-color: #fff;
 }
-[data-account] .card-soft .file-field-button { background-color: rgb(255 255 255 / 0.14); color: #fff; }
-[data-account] .card-soft select.field-input option { background-color: #24282d; color: #fff; }
-[data-account] .card-soft .btn.btn.btn-secondary {
+[data-account] :is(.card-soft, .ac-page) select.field-input option { background-color: #24282d; color: #fff; }
+[data-account] :is(.card-soft, .ac-page) .btn.btn.btn-secondary {
   border: 1px solid rgb(255 255 255 / 0.16) !important;
   background: rgb(255 255 255 / 0.06) !important;
   box-shadow: none !important;
   color: #fff !important;
 }
-[data-account] .card-soft .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
-[data-account] .card.card-soft[data-account-delete] { box-shadow: inset 0 0 0 1px rgb(248 113 113 / 0.35), 0 22px 40px rgb(0 0 0 / 0.35); }
-[data-account] .card.card-soft[data-account-delete] > .card-title { color: #f87171; }
-/* The Judge card's state in a coloured word (2026-12-16): waiting amber, not approved or removed
+[data-account] :is(.card-soft, .ac-page) .btn.btn.btn-secondary:hover { background: rgb(255 255 255 / 0.12) !important; }
+
+/* The account (accounts/show): the menu at the left, one page per subject beside it, no box. On phones the menu is the
+   button of shared/_tabs_drawer, which says the page's name, so the title there is for screen readers only. */
+.ac { display: grid; gap: 18px; min-width: 0; padding-top: 8px; color: #fff; }
+.ac-side { display: none; }
+.ac-page { min-width: 0; max-width: 620px; }
+.ac-page > h1 { margin-bottom: 22px; font: 600 24px/32px var(--font-display); }
+.ac-sub { margin-bottom: 10px; font: 600 16px/24px var(--font-display); }
+.ac-page :is(.field, .field label, .form-help) { color: #fff; }
+.ac-page .form-help, .ac-row small { color: #c9ced5; }
+.ac-form { display: grid; gap: 18px; }
+.ac-form > .btn { justify-self: start; }
+.ac-two { display: grid; gap: 18px 16px; }
+.ac-save { display: grid; gap: 12px; margin-top: 8px; }
+.ac-save .btn { min-width: 150px; }
+/* The picture sits on the banner's edge, as on the profile; its button and the banner's stand together. */
+.ac-pics { display: grid; grid-template: "ban ban" 132px "ava ava" 58px "change edit" auto "note note" auto / 1fr 1fr; gap: 0 8px; }
+.ac-ban { grid-area: ban; border-radius: 12px; background: #2a2f35 center / cover; }
+.ac-ava { position: relative; grid-area: ava; align-self: end; display: grid; place-items: center; width: 88px; height: 88px; margin: 0 0 14px 16px; border: 4px solid #1b1e22; border-radius: 50%; background: #3a4048; object-fit: cover; font: 600 24px var(--font-display); }
+.ac-ava[hidden] { display: none; }
+.ac-change { grid-area: change; display: grid; }
+.ac-change .btn { position: relative; cursor: pointer; }
+.ac-change .btn:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+.ac-edit { grid-area: edit; }
+.ac-note { grid-column: 1 / -1; margin-top: 10px; }
+.ac-rows { border-top: 1px solid rgb(255 255 255 / 0.10); }
+.ac-row { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid rgb(255 255 255 / 0.10); }
+.ac-row > svg { flex: none; width: 24px; height: 24px; }
+.ac-row > div { flex: 1; min-width: 0; }
+.ac-row > :is(form, a) { flex: none; }
+.ac-row b { display: block; font: 600 16px/22px var(--font-display); }
+.ac-row small { display: block; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+@media (max-width: 639.98px) {
+  .ac-page > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ac-save .btn { width: 100%; }
+}
+@media (min-width: 640px) {
+  .ac { grid-template-columns: 184px minmax(0, 1fr); gap: 40px; align-items: start; padding-top: 24px; }
+  .ac-side { display: grid; gap: 2px; }
+  .ac-side p { margin-bottom: 8px; padding: 0 12px; color: #9aa2ab; font: 600 13px/20px var(--font-body); }
+  .ac-side a { padding: 9px 12px; border-radius: 9px; color: #c9ced5; font: 600 14px/20px var(--font-body); }
+  .ac-side a:hover { background: rgb(255 255 255 / 0.04); color: #fff; }
+  .ac-side a[aria-current] { background: rgb(255 255 255 / 0.08); color: #fff; }
+  .ac-side a:last-child { margin-top: 18px; }
+  .ac-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-save { justify-items: start; }
+  .ac-pics { grid-template: "ban ban ban ban" 132px "ava change edit ." 58px "note note note note" auto / auto auto auto 1fr; }
+  .ac-ava { margin: 0 8px 0 20px; }
+  .ac-change, .ac-edit { align-self: end; }
+}
+@media (min-width: 1024px) { .ac { grid-template-columns: 210px minmax(0, 1fr); gap: 72px; } }
+
+/* The Judge page's state in a coloured word (2026-12-16): waiting amber, not approved or removed
    red, a judge's verified date green (the profile's verified green). */
 [data-account] .jr-state { font-size: 13px; font-weight: 800; }
 [data-account] .jr-state-wait { color: #fbbf24; }
@@ -11259,7 +11302,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   .pp-figs { gap: 22px; }
   .pp-mark { display: none; }
 }
-/* Adjust banner on the account (accounts/_banner_adjust). .bn-frame draws the top of the profile at
+/* Edit banner on the account (accounts/_banner_adjust). .bn-frame draws the top of the profile at
    its own size (--bn-w, the person's own screen from 1440 to 1920 px, by --pp-h) and shrinks it (--bn-scale); the phone's and the computer's rules of .pp are written
    for both here, since the window shows either on any screen (test/system/banner_adjust_test.rb compares them). */
 .bn { width: min(832px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow-y: auto; border: 0; border-radius: 14px; background: #1f2328; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
@@ -11269,7 +11312,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .bn-top h2 { font: 600 20px/28px var(--font-display); outline: none; }
 .bn-x { display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -10px -6px 0; color: #c3c9d0; cursor: pointer; }
 .bn-x:hover { color: #fff; }
-.bn-views { margin: 14px 0; }
+.bn-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0; }
+.bn-bar > .bn-views { margin: 0; }
 .bn-views > button { padding: 8px 16px; font-size: 14px; }
 .bn-frame { --bn-w: 1440px; --pp-h: 470px; --pp-line: 205px; position: relative; width: calc(var(--bn-w) * var(--bn-scale, 0.5)); height: calc(var(--pp-h) * var(--bn-scale, 0.5)); margin: 0 auto; overflow: hidden; border-radius: 10px; background: #1b1f23; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bn-frame:active { cursor: grabbing; }
@@ -11301,6 +11345,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 @media (max-width: 639.98px) {
   .bn-in { padding: 20px; }
   .bn-views { display: flex; }
+  .bn-bar > * { flex: 1 0 auto; }
   .bn-views > button { flex: 1; justify-content: center; }
   .bn-foot { flex-direction: column; align-items: stretch; gap: 14px; }
   .bn-foot label { width: 100%; }
