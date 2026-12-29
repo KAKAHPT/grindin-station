@@ -26,6 +26,7 @@ module TeamsHelper
     label = "#{text}: #{about}" if about
     button_to text, team_membership_path(place, locale: params[:locale]),
               method: method, params: { was: place.status }, form: { data: data }, "aria-label": label,
+              data: { ask_yes: text },
               class: small_button_classes(method == :patch ? :primary : :secondary)
   end
 

@@ -32,7 +32,9 @@ class TeamPageSystemTest < ApplicationSystemTestCase
     click_on "Accept"
     assert_selector "[data-team-members] li", count: 3
     assert_operator page.evaluate_script("scrollY"), :>, 0, "the page stays where it was"
-    accept_confirm("Remove #{@member.display_name}?") { find("[aria-label='Remove: #{@member.display_name}']").click }
+    find("[aria-label='Remove: #{@member.display_name}']").click
+    assert_selector "dialog[open]", text: "Remove #{@member.display_name}?"
+    find("dialog[open] button", exact_text: "Remove").click
     assert_selector "[data-team-members] li", count: 2
     assert_nil @member.reload.team
   end

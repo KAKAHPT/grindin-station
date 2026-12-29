@@ -63,10 +63,13 @@ class HandMadeDetailsTest < ApplicationSystemTestCase
     cut_the_network
     find("[data-notification-dismiss]").click
     assert_selector ".notice-alert"
-    card = find("[data-popover-notification]")
-    look = "[getComputedStyle(arguments[0]).opacity, arguments[0].style.overflow]"
-    assert_equal ["1", ""], page.evaluate_script(look, card)
-    assert_operator page.evaluate_script("arguments[0].offsetHeight", card), :>, 40
+    # Read in one go, until it is back: the bell may draw the card again between two steps.
+    back = <<~JS
+      ((card) => card && getComputedStyle(card).opacity === "1" && !card.style.overflow && card.offsetHeight > 40)(
+        document.querySelector("[data-popover-notification]"))
+    JS
+    Timeout.timeout(5) { sleep 0.05 until page.evaluate_script(back) }
+    assert_selector "[data-popover-notification]", count: 1
   end
 
   private
