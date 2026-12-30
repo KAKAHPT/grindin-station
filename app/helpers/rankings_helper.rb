@@ -92,25 +92,12 @@ module RankingsHelper
     class_names("rk-first": index.zero?, "rk-own": authenticated? && row.user&.id == current_user.id)
   end
 
-  # "18 players in 8 events", with the average Elo when asked for and there is one.
-  def rankings_line(count, summary, average:)
-    line = t("rankings.line", players: count, events: t("rankings.count_events", count: summary[:events]))
-    average && summary[:avg_elo] ? t("rankings.line_average", line: line, elo: summary[:avg_elo]) : line
-  end
-
-  # "Portugal · Porto Grinders · 16 games"; the figure never parts from its word. The team only of a public profile.
-  def ranking_words(user, words)
-    team = user.team.presence if user&.visibility == "public" && Features.on?(:teams)
-    [(country_name(user.country) if user&.country.present?), team, words.sub(" ", "\u00A0")].compact.join(" · ")
-  end
-
-  # "The average Elo is 1504: you are 78 above it. Your Elo last went up 47."
-  def ranking_say(row, average)
-    gap = row.rating - average
-    place = { 1 => "above", -1 => "below", 0 => "level" }.fetch(gap <=> 0)
-    move = { 1 => "up", -1 => "down" }[row.change <=> 0]
-    [t("rankings.me.#{place}", average: average, gap: gap.abs),
-     (t("rankings.me.#{move}", by: row.change.abs) if move)].compact.join(" ")
+  # "18 players in 8 events"; for the Elo, made of tournaments only, "in 6 tournaments", with the average when asked
+  # for and there is one.
+  def rankings_line(count, summary, elo:, average:)
+    events = t(elo ? "rankings.count_tournaments" : "rankings.count_events", count: summary[:events])
+    line = t("rankings.line", players: count, events: events)
+    elo && average && summary[:avg_elo] ? t("rankings.line_average", line: line, elo: summary[:avg_elo]) : line
   end
 
   def ranking_best(position)

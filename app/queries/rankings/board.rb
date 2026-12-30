@@ -5,6 +5,7 @@ module Rankings
   # filters. Filters are normalised (unknown values ignored); country and team always match the player's current
   # account (ruling R1), the Teams tab groups by the team stored on the contributions. Ratings never change with the
   # filters (D6): a filtered leaderboard lists the season rating of the players with a matching contribution.
+  # Leagues give ranking points and no Elo: the leaderboard, its players and its averages are of tournaments only.
   # Every table shows one format (Event#play), cEDH unless another is asked for: they are rated apart (M15 D6) and
   # never added up. A multiplayer format without leaderboards (FormatCounts) can only be asked for by an admin, from
   # Admin → Formats (hidden?).
@@ -25,6 +26,12 @@ module Rankings
     TeamRow = Data.define(:team, :points, :avg_rating, :players, :events, :wins, :top_cuts)
     # The viewer's own place (2026-12-10): place out of total and the top share in whole percent (rounded up).
     Standing = Data.define(:row, :position, :total, :top)
+    Record =
+      Data.define(:wins, :losses, :draws) do
+        def to_a = [wins, losses, draws]
+        def to_s = to_a.join("-")
+      end
+    CUTS = %w[SingleEliminationRound LeagueCutRound].freeze
 
     # The player's best finish: the lowest final position among the matching events. A derived table with one row
     # per (event, player): defensive, since a unique index forbids duplicate entries since M13.
@@ -89,7 +96,7 @@ module Rankings
     end
 
     def elo
-      matching = filtered.select(:player_id)
+      matching = rated.select(:player_id)
       ratings = EloRating.where(player_id: matching, season: rating_season, play: filters[:play]).index_by(&:player_id)
       sort_elo(players(Player.where(id: matching)).map { |player| elo_row(player, ratings[player.id]) })
     end
@@ -103,9 +110,10 @@ module Rankings
         .sort_by { |row| [-row.points, row.team] }
     end
 
-    # How many players and events match, and the average rating of the shown pool (nil without a rated player).
-    def summary
-      players, events, average = filtered.pick(
+    # How many players and events match (rated: tournaments only, as the Elo), and the average rating of the shown pool
+    # (nil without a rated player).
+    def summary(rated: false)
+      players, events, average = (rated ? self.rated : filtered).pick(
         Arel.sql("COUNT(DISTINCT ranking_contributions.player_id)"),
         Arel.sql("COUNT(DISTINCT ranking_contributions.event_id)"), Arel.sql("(#{ratings.to_sql})")
       )
@@ -119,6 +127,14 @@ module Rankings
       Standing.new(row: rows[index], position: position, total: rows.size, top: (position * 100.0 / rows.size).ceil)
     end
 
+    # The games behind a rating, won, lost and drawn: every tournament of the season, whatever the filters (no cut
+    # round, no bye, a penalty is a loss).
+    def record(row)
+      results = rated_results(row.player).group(:type).count
+      Record.new(wins: results.fetch("Win", 0), losses: results.values_at("Loss", "Penalty").compact.sum,
+                 draws: results.fetch("Draw", 0))
+    end
+
     # The points column to sort by (points unless a known one is asked for).
     def sort = SORTS.find { |key| key.to_s == @params[:sort].to_s } || :points
 
@@ -129,6 +145,15 @@ module Rankings
 
       seasons.find { |year| year.to_s == @params[:season].to_s } || default_season
     end
+
+    def rated_results(player)
+      events = tournaments(RankingContribution.where(format: filters[:play], player_id: player.id))
+      events = events.where(season: rating_season) if rating_season
+      entries = EventParticipant.where(player_id: player.id, event_id: events.select(:event_id))
+      Result.publishable.current.where(event_participant: entries).where.not(rounds: { type: CUTS })
+    end
+
+    def tournaments(scope) = scope.where(event_id: Tournament.select(:id))
 
     def rating_season = filters[:season] == :all ? nil : filters[:season]
 
@@ -181,6 +206,9 @@ module Rankings
       scope = scope.where(users: { country: filters[:country] }) if filters[:country]
       team_from == :user ? player_filters(scope) : team_filters(scope)
     end
+
+    # What the Elo is made of: the matching contributions of tournaments.
+    def rated = tournaments(filtered)
 
     def player_filters(scope)
       scope = scope.where(users: { team: filters[:team], visibility: "public" }) if filters[:team]

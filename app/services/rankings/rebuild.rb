@@ -4,8 +4,8 @@ module Rankings
   # Recomputes the stored rankings from the finished tournaments and leagues (spec M13 D11), in one
   # transaction: every ranking_contributions row is deleted and reinserted from Contributions; the
   # elo_ratings of each play pool (Event#play, M15 D6) per season (start year) and for all time (season nil) are
-  # replayed from that pool's events' duels in start order (ties by id) and upserted; rating rows no longer
-  # produced are deleted.
+  # replayed from the duels of that pool's tournaments (leagues give points, never Elo) in start order (ties by id)
+  # and upserted; rating rows no longer produced are deleted.
   # previous_rating is the rating stored before the rebuild when it changed, otherwise the stored
   # previous_rating (a rebuild with no new games keeps the last change; 1500 for new rows).
   # A transaction-level advisory lock keeps two rebuilds (job, rake task) from overlapping.
@@ -70,11 +70,12 @@ module Rankings
       end
     end
 
-    # { [season, play] => the duels of every pod of that pool's events, in order }; one replay per pool, so a
+    # { [season, play] => the duels of every pod of that pool's tournaments, in order }; one replay per pool, so a
     # Legacy result never moves a pod rating (D6). All time (season nil) after the seasons.
     def pool_pods
-      duels = @events.index_with { |event| Duels.for_event(event) }
-      @events.group_by(&:play).flat_map do |play, events|
+      tournaments = @events.grep(Tournament)
+      duels = tournaments.index_with { |event| Duels.for_event(event) }
+      tournaments.group_by(&:play).flat_map do |play, events|
         seasons = events.group_by { |event| event.start_time.year }.merge(nil => events)
         seasons.map { |season, pool| [[season, play], pool.flat_map { |event| duels.fetch(event) }] }
       end

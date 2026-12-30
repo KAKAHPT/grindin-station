@@ -16,13 +16,18 @@ class RankingsController < ApplicationController
     @board = board
     @rows = @board.public_send(BOARDS.fetch(@tab))
     @all = params[:all] == "1"
-    @summary = @board.summary
-    @me = viewer_standing
+    @summary = @board.summary(rated: @tab == "elo")
+    load_viewer
   end
 
   private
 
   def board = Rankings::Board.new(board_params, admin: current_user&.admin?)
+
+  def load_viewer
+    @me = viewer_standing
+    @record = @board.record(@me.row) if @me && @tab == "elo"
+  end
 
   # The signed-in player's own line beside the filters (players' tabs only; nil when not listed). Found among the
   # loaded rows by account, so it costs no query.

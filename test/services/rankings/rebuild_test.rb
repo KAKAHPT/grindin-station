@@ -114,16 +114,35 @@ module Rankings
       assert_not EloRating.exists?(player_id: players)
     end
 
-    test "leagues count too" do
+    test "a league gives ranking points and leaves the Elo as it was" do
+      tournament = finished_event(4, winners: { 1 => 0 })
+      players = tournament.event_participants.order(:created_at).map(&:player)
+      Rebuild.call
+      before = ratings_of(players)
+
+      league = finished_event(4, winners: { 1 => 1 }, players: players)
+      league.update_column(:type, "League") # rubocop:disable Rails/SkipsModelValidations
+      Rebuild.call
+
+      assert_equal 4, RankingContribution.where(event_id: league.id).count
+      assert_equal 8, before.size, "a season and an all-time rating each"
+      assert_equal before, ratings_of(players)
+    end
+
+    test "a player of leagues only has no Elo" do
       league = finished_event(4, winners: { 1 => 0 })
       league.update_column(:type, "League") # rubocop:disable Rails/SkipsModelValidations
 
       Rebuild.call
 
-      assert_equal 4, RankingContribution.where(event_id: league.id).count
+      assert_not EloRating.exists?(player_id: league.event_participants.select(:player_id))
     end
 
     private
+
+    def ratings_of(players)
+      EloRating.where(player: players).order(:player_id, :season).pluck(:player_id, :season, :rating, :games, :wins)
+    end
 
     # A finished 4-player tournament (one swiss round played with `winners`), optionally in another year and
     # with the given players.

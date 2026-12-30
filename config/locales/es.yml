@@ -4052,13 +4052,40 @@ es:
       behind:
         one: "jugador detrás de ti"
         other: "jugadores detrás de ti"
-      rating: "tu Elo"
-      points: "tus puntos"
-      above: "El Elo medio es %{average}: estás %{gap} por encima."
-      below: "El Elo medio es %{average}: estás %{gap} por debajo."
-      level: "Estás justo en el Elo medio, %{average}."
-      up: "En el último cambio, tu Elo subió %{by}."
-      down: "En el último cambio, tu Elo bajó %{by}."
+      place: "%{place} de %{count}"
+      rating: "Elo"
+      points: "puntos"
+      events_won:
+        one: "victoria"
+        other: "victorias"
+      top_cuts:
+        one: "top cut"
+        other: "top cuts"
+      best: "mejor puesto"
+      wins: "victorias"
+      losses: "derrotas"
+      draws: "empates"
+      record: "V-D-E"
+      won: "ganadas"
+      average:
+        above: "El Elo medio es %{average}: estás %{gap} por encima."
+        below: "El Elo medio es %{average}: estás %{gap} por debajo."
+        level: "Estás justo en el Elo medio, %{average}."
+      gap:
+        above: "%{gap} por encima de la media"
+        below: "%{gap} por debajo de la media"
+        level: "justo en la media"
+    won: "%{percent} ganadas"
+    count_wins:
+      one: "1 victoria"
+      other: "%{count} victorias"
+    count_tournaments:
+      one: "1 torneo"
+      other: "%{count} torneos"
+    notes:
+      elo: "Todos empiezan con 1500. Solo cuentan los torneos, sin las ligas ni el top cut. Con menos de 10 partidas, un jugador aún es provisional."
+      points: "3 puntos por victoria, 1 por empate o bye, y más por llegar al top cut. Los eventos más grandes valen más."
+      teams: "Cada equipo cuenta sus cinco mejores jugadores."
     hidden: "Solo los administradores ven esta leaderboard."
     columns:
       rank: "#"
@@ -4068,7 +4095,10 @@ es:
       top_cuts: "Top cuts"
       best: "Mejor puesto"
       rating: "Elo"
-      change: "Cambio"
+      change: "Último cambio"
+      games: "Partidas"
+      events: "Eventos"
+      players: "Jugadores"
       peak: "Máximo"
       win_pct: "Partidas ganadas"
       team: "Equipo"
@@ -4135,7 +4165,7 @@ es:
         versus: "Ana vs %{name} (%{rating})"
         after: "Ana después de la mesa"
         example_note: "Bruno, Carla y Diogo pierden cada uno su lado del duelo con Ana e intercambian pequeñas cantidades entre ellos por los empates."
-        rules: "Los jugadores nuevos empiezan con 1500 y se marcan como provisionales hasta 10 partidas con rating; solo cuentan los eventos terminados y las rondas del top cut no cuentan para el rating. Cada formato tiene su rating, así que una partida casual nunca cambia el de cEDH. El rating de una temporada cuenta los eventos de esa temporada y \"Histórico\" cuenta todos; los demás filtros solo eligen quién aparece, nunca cambian un rating. Los ratings se recalculan desde cero siempre que se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
+        rules: "Los jugadores nuevos empiezan con 1500 y se marcan como provisionales hasta 10 partidas con rating; solo cuentan los torneos terminados: las ligas y las rondas del top cut no cuentan para el rating. Cada formato tiene su rating, así que una partida casual nunca cambia el de cEDH. El rating de una temporada cuenta los torneos de esa temporada y \"Histórico\" cuenta todos; los demás filtros solo eligen quién aparece, nunca cambian un rating. Los ratings se recalculan desde cero siempre que se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
       teams:
         title: "Cómo se calculan los puntos de los equipos"
         short:

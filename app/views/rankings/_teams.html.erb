@@ -1,13 +1,14 @@
-<%# Teams: team points = the five best contributions (D7). Locals: rows:. %>
+<%# Teams: team points = the five best contributions. A phone has the place, the team and its points. Locals: rows:. %>
 <table class="rk-table">
   <thead>
     <tr>
       <th><%= t("rankings.columns.rank") %></th>
       <th><%= t("rankings.columns.team") %></th>
+      <th class="rk-wide"><%= t("rankings.columns.players") %></th>
+      <th class="rk-wide"><%= t("rankings.columns.wins") %></th>
+      <th class="rk-wide"><%= t("rankings.columns.top_cuts") %></th>
+      <th class="rk-wide"><%= t("rankings.columns.avg_rating") %></th>
       <th><%= t("rankings.columns.team_points") %></th>
-      <th><%= t("rankings.columns.avg_rating") %></th>
-      <th><%= t("rankings.columns.wins") %></th>
-      <th><%= t("rankings.columns.top_cuts") %></th>
     </tr>
   </thead>
   <tbody>
@@ -17,13 +18,18 @@
         <td>
           <div class="rk-who">
             <span class="rk-pic" aria-hidden="true"><%= ranking_initials(row.team) %></span>
-            <div><b><%= row.team %></b><small><%= t("rankings.count_players", count: row.players) %> · <%= t("rankings.count_events", count: row.events) %></small></div>
+            <div>
+              <b><%= row.team %></b>
+              <small class="rk-wide"><%= t("rankings.count_events", count: row.events) %></small>
+              <small class="rk-phone"><%= t("rankings.count_players", count: row.players) %>, <%= t("rankings.count_events", count: row.events) %></small>
+            </div>
           </div>
         </td>
+        <td class="rk-wide"><%= row.players %></td>
+        <td class="rk-wide"><%= row.wins %></td>
+        <td class="rk-wide"><%= row.top_cuts %></td>
+        <td class="rk-wide"><%= row.avg_rating %></td>
         <td class="rk-val" data-points><%= ranking_points(row.points) %></td>
-        <td class="rk-soft"><%= row.avg_rating %></td>
-        <td><%= row.wins %></td>
-        <td><%= row.top_cuts %></td>
       <% end %>
     <% end %>
   </tbody>

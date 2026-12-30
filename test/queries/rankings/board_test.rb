@@ -257,5 +257,46 @@ module Rankings
       assert_equal @ana.player, mine.row.player
       assert_nil board.standing(new_user("Nobody").player, board.points)
     end
+
+    test "leagues count for the points and never for the Elo, its players or its averages" do
+      league = rankings_event([@ana, new_user("Lia League"), @bruno, @carla], winner: @ana, organizer: @lisboa,
+                                                                              year: @this_year)
+      league.update_columns(type: "League") # rubocop:disable Rails/SkipsModelValidations
+      Rebuild.call
+      board = Board.new({})
+
+      assert_equal [5, 4], [board.points.size, board.elo.size]
+      assert_equal [5, 3], board.summary.values_at(:players, :events)
+      assert_equal [4, 2], board.summary(rated: true).values_at(:players, :events)
+      assert_equal 1500, board.summary(rated: true)[:avg_elo]
+      assert_equal [2, 0, 0], elo_record(board, @ana)
+      assert_empty Board.new({ organizer: "lisboa-cedh" }).elo
+    end
+
+    # The games behind the figure: never a cut's nor a bye; a penalty is a loss.
+    test "a player's record in the shown season and format" do
+      event = RankingContribution.find_by!(player: @ana.player, season: @this_year).event
+      mine = event.event_participants.find_by!(player: @ana.player)
+      play_extra_round(event, mine, SwissRound, Draw)
+      play_extra_round(event, mine, SwissRound, Penalty)
+      play_extra_round(event, mine, SwissRound, Advance)
+      play_extra_round(event, mine, SingleEliminationRound, Loss)
+      board = Board.new({})
+
+      assert_equal [2, 1, 1], board.record(board.elo.first).to_a
+      assert_equal [0, 1, 0], elo_record(Board.new({ season: @last_year }), @ana)
+      assert_equal [1, 0, 0], elo_record(Board.new({ play: "legacy" }), @carla)
+    end
+
+    private
+
+    def elo_record(board, user) = board.record(board.elo.find { |row| row.user == user }).to_a
+
+    def play_extra_round(event, entry, round, result)
+      number = event.rounds.maximum(:number) + 1
+      played = event.rounds.create!(type: SwissRound, number: number, published: true)
+      result.create!(round: played, event_participant: entry)
+      played.update_columns(type: round.name, finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    end
   end
 end

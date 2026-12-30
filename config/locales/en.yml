@@ -4052,13 +4052,40 @@ en:
       behind:
         one: "player behind you"
         other: "players behind you"
-      rating: "your Elo"
-      points: "your points"
-      above: "The average Elo is %{average}: you are %{gap} above it."
-      below: "The average Elo is %{average}: you are %{gap} below it."
-      level: "You are right on the average Elo, %{average}."
-      up: "Your Elo last went up %{by}."
-      down: "Your Elo last went down %{by}."
+      place: "%{place} of %{count}"
+      rating: "Elo"
+      points: "points"
+      events_won:
+        one: "win"
+        other: "wins"
+      top_cuts:
+        one: "top cut"
+        other: "top cuts"
+      best: "best place"
+      wins: "wins"
+      losses: "losses"
+      draws: "draws"
+      record: "W-L-D"
+      won: "won"
+      average:
+        above: "The average Elo is %{average}: you are %{gap} above it."
+        below: "The average Elo is %{average}: you are %{gap} below it."
+        level: "You are right on the average Elo, %{average}."
+      gap:
+        above: "%{gap} above the average"
+        below: "%{gap} below the average"
+        level: "right on the average"
+    won: "%{percent} won"
+    count_wins:
+      one: "1 win"
+      other: "%{count} wins"
+    count_tournaments:
+      one: "1 tournament"
+      other: "%{count} tournaments"
+    notes:
+      elo: "Everyone starts at 1500. Only tournaments count, not leagues nor the top cut. Under 10 games a player is still provisional."
+      points: "3 points for a win, 1 for a draw or a bye, and more for reaching the top cut. Bigger events are worth more."
+      teams: "Each team counts its five best players."
     hidden: "Only admins see this leaderboard."
     columns:
       rank: "#"
@@ -4068,7 +4095,10 @@ en:
       top_cuts: "Top cuts"
       best: "Best place"
       rating: "Elo"
-      change: "Change"
+      change: "Last change"
+      games: "Games"
+      events: "Events"
+      players: "Players"
       peak: "Highest"
       win_pct: "Games won"
       team: "Team"
@@ -4135,7 +4165,7 @@ en:
         versus: "Ana vs %{name} (%{rating})"
         after: "Ana after the pod"
         example_note: "Bruno, Carla and Diogo each lose their side of the duel with Ana and trade small amounts among themselves for the draws."
-        rules: "New players start at 1500 and are marked provisional until 10 rated games; only finished events count, and top cut rounds are not rated. Every format has its own rating, so a casual game never changes the cEDH one. A season rating counts that season's events and \"All time\" every event; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
+        rules: "New players start at 1500 and are marked provisional until 10 rated games; only finished tournaments count: leagues and top cut rounds are not rated. Every format has its own rating, so a casual game never changes the cEDH one. A season rating counts that season's tournaments and \"All time\" every tournament; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
       teams:
         title: "How team points are calculated"
         short:
