@@ -22,7 +22,7 @@ module Rankings
     AVATAR = { avatar_attachment: { blob: { variant_records: { image_attachment: :blob } } } }.freeze
 
     PointsRow = Data.define(:player, :user, :points, :events, :wins, :top_cuts, :conversion, :best)
-    EloRow = Data.define(:player, :user, :rating, :change, :peak, :games, :win_pct, :provisional)
+    EloRow = Data.define(:player, :user, :rating, :change, :peak, :games, :wins, :win_pct, :provisional)
     TeamRow = Data.define(:team, :points, :avg_rating, :players, :events, :wins, :top_cuts)
     # The viewer's own place (2026-12-10): place out of total and the top share in whole percent (rounded up).
     Standing = Data.define(:row, :position, :total, :top)
@@ -110,8 +110,8 @@ module Rankings
         .sort_by { |row| [-row.points, row.team] }
     end
 
-    # How many players and events match (rated: tournaments only, as the Elo), and the average rating of the shown pool
-    # (nil without a rated player).
+    # How many players and events match (rated: tournaments only, as the Elo), and the average rating of the
+    # shown pool's players with a matching tournament (nil without one).
     def summary(rated: false)
       players, events, average = (rated ? self.rated : filtered).pick(
         Arel.sql("COUNT(DISTINCT ranking_contributions.player_id)"),
@@ -127,12 +127,11 @@ module Rankings
       Standing.new(row: rows[index], position: position, total: rows.size, top: (position * 100.0 / rows.size).ceil)
     end
 
-    # The games behind a rating, won, lost and drawn: every tournament of the season, whatever the filters (no cut
-    # round, no bye, a penalty is a loss).
+    # The games behind a rating, won, lost and drawn: its own games and wins, whatever the filters, and the losses
+    # counted in the results (a penalty is one), so the three always add up to the games beside them.
     def record(row)
-      results = rated_results(row.player).group(:type).count
-      Record.new(wins: results.fetch("Win", 0), losses: results.values_at("Loss", "Penalty").compact.sum,
-                 draws: results.fetch("Draw", 0))
+      losses = [rated_results(row.player).where(type: %w[Loss Penalty]).count, row.games - row.wins].min
+      Record.new(wins: row.wins, losses: losses, draws: row.games - row.wins - losses)
     end
 
     # The points column to sort by (points unless a known one is asked for).
@@ -146,6 +145,7 @@ module Rankings
       seasons.find { |year| year.to_s == @params[:season].to_s } || default_season
     end
 
+    # The player's results in the tournaments the shown season and format rate; no cut round.
     def rated_results(player)
       events = tournaments(RankingContribution.where(format: filters[:play], player_id: player.id))
       events = events.where(season: rating_season) if rating_season
@@ -157,10 +157,10 @@ module Rankings
 
     def rating_season = filters[:season] == :all ? nil : filters[:season]
 
-    # The mean season rating (the shown format) of the players with a matching contribution and a rated pod; a subquery
+    # The mean season rating (the shown format) of the players with a matching tournament and a rated pod; a subquery
     # of the summary.
     def ratings
-      EloRating.where(player_id: filtered.select(:player_id), season: rating_season, play: filters[:play])
+      EloRating.where(player_id: rated.select(:player_id), season: rating_season, play: filters[:play])
         .select(Arel.sql("AVG(elo_ratings.rating)"))
     end
 
@@ -255,14 +255,14 @@ module Rankings
       games = rating.games
       EloRow.new(player: player, user: player.user, rating: rating.rating.round,
                  change: (rating.rating - rating.previous_rating).round, peak: rating.peak.round, games: games,
-                 win_pct: win_pct(rating.wins, games), provisional: games < PROVISIONAL)
+                 wins: rating.wins, win_pct: win_pct(rating.wins, games), provisional: games < PROVISIONAL)
     end
 
     def win_pct(wins, games) = games.positive? ? (wins * 100.0 / games).round : nil
 
     def unrated_row(player)
-      EloRow.new(player: player, user: player.user, rating: START, change: 0, peak: START, games: 0, win_pct: nil,
-                 provisional: true)
+      EloRow.new(player: player, user: player.user, rating: START, change: 0, peak: START, games: 0, wins: 0,
+                 win_pct: nil, provisional: true)
     end
 
     # A player's contribution to a team: ranking points + 15 per top cut + 30 per tournament win (D7).

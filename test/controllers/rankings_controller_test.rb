@@ -317,6 +317,8 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-me-losses]", text: "1"
     assert_select "[data-me-draws]", text: "0"
     assert_select "[data-me-won]", text: "67%"
+    figures = css_select(".rk-me-figures:last-child .rk-wide").map { |one| one.css("*").map(&:text).join(" ") }
+    assert_equal ["2 wins", "1 loss", "0 draws"], figures
   end
 
   test "the notes beside the title are the table's own" do

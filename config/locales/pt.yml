@@ -4062,9 +4062,15 @@ pt:
         one: "top cut"
         other: "top cuts"
       best: "melhor lugar"
-      wins: "vitórias"
-      losses: "derrotas"
-      draws: "empates"
+      wins:
+        one: "vitória"
+        other: "vitórias"
+      losses:
+        one: "derrota"
+        other: "derrotas"
+      draws:
+        one: "empate"
+        other: "empates"
       record: "V-D-E"
       won: "ganhos"
       average:

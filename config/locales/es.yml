@@ -4062,9 +4062,15 @@ es:
         one: "top cut"
         other: "top cuts"
       best: "mejor puesto"
-      wins: "victorias"
-      losses: "derrotas"
-      draws: "empates"
+      wins:
+        one: "victoria"
+        other: "victorias"
+      losses:
+        one: "derrota"
+        other: "derrotas"
+      draws:
+        one: "empate"
+        other: "empates"
       record: "V-D-E"
       won: "ganadas"
       average:

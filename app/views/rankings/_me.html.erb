@@ -28,7 +28,7 @@
     <div class="rk-me-figures">
       <% if elo %>
         <% record.to_h.each do |kind, games| %>
-          <div class="rk-wide"><%= tag.b games, data: { "me_#{kind}": true } %><span><%= t("rankings.me.#{kind}") %></span></div>
+          <div class="rk-wide"><%= tag.b games, data: { "me_#{kind}": true } %><span><%= t("rankings.me.#{kind}", count: games) %></span></div>
         <% end %>
         <div class="rk-phone"><b data-me-record><%= record %></b><span><%= t("rankings.me.record") %></span></div>
         <% if row.win_pct %>

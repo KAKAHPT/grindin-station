@@ -4062,9 +4062,15 @@ en:
         one: "top cut"
         other: "top cuts"
       best: "best place"
-      wins: "wins"
-      losses: "losses"
-      draws: "draws"
+      wins:
+        one: "win"
+        other: "wins"
+      losses:
+        one: "loss"
+        other: "losses"
+      draws:
+        one: "draw"
+        other: "draws"
       record: "W-L-D"
       won: "won"
       average:

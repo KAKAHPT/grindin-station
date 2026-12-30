@@ -270,17 +270,21 @@ module Rankings
       assert_equal [4, 2], board.summary(rated: true).values_at(:players, :events)
       assert_equal 1500, board.summary(rated: true)[:avg_elo]
       assert_equal [2, 0, 0], elo_record(board, @ana)
-      assert_empty Board.new({ organizer: "lisboa-cedh" }).elo
+      only_leagues = Board.new({ organizer: "lisboa-cedh" })
+      assert_empty only_leagues.elo
+      assert_equal({ players: 0, events: 0, avg_elo: nil }, only_leagues.summary(rated: true))
     end
 
     # The games behind the figure: never a cut's nor a bye; a penalty is a loss.
     test "a player's record in the shown season and format" do
       event = RankingContribution.find_by!(player: @ana.player, season: @this_year).event
       mine = event.event_participants.find_by!(player: @ana.player)
-      play_extra_round(event, mine, SwissRound, Draw)
-      play_extra_round(event, mine, SwissRound, Penalty)
-      play_extra_round(event, mine, SwissRound, Advance)
-      play_extra_round(event, mine, SingleEliminationRound, Loss)
+      other = event.event_participants.find_by!(player: @bruno.player)
+      play_extra_round(event, { mine => Draw, other => Draw })
+      play_extra_round(event, { mine => Penalty, other => Win })
+      play_extra_round(event, { mine => Advance })
+      play_extra_round(event, { mine => Loss, other => Win }, type: SingleEliminationRound)
+      Rebuild.call
       board = Board.new({})
 
       assert_equal [2, 1, 1], board.record(board.elo.first).to_a
@@ -288,15 +292,30 @@ module Rankings
       assert_equal [1, 0, 0], elo_record(Board.new({ play: "legacy" }), @carla)
     end
 
+    # A draw against a penalised opponent counts as a game won in the rating, and so in the record.
+    test "the record never says otherwise than the games won beside it" do
+      event = RankingContribution.find_by!(player: @carla.player, season: @this_year, format: "legacy").event
+      mine, other = [@carla, @diogo].map { |user| event.event_participants.find_by!(player: user.player) }
+      play_extra_round(event, { mine => Draw, other => Penalty })
+      Rebuild.call
+      board = Board.new({ play: "legacy" })
+      row = board.elo.find { |listed| listed.user == @carla }
+
+      assert_equal [2, 100], [row.games, row.win_pct]
+      assert_equal [2, 0, 0], board.record(row).to_a
+      assert_equal [0, 2, 0], elo_record(board, @diogo)
+    end
+
     private
 
     def elo_record(board, user) = board.record(board.elo.find { |row| row.user == user }).to_a
 
-    def play_extra_round(event, entry, round, result)
+    # A closed round (its tables come with it) and the results of the entries given.
+    def play_extra_round(event, results, type: SwissRound)
       number = event.rounds.maximum(:number) + 1
-      played = event.rounds.create!(type: SwissRound, number: number, published: true)
-      result.create!(round: played, event_participant: entry)
-      played.update_columns(type: round.name, finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      round = event.rounds.create!(type: SwissRound, number: number, published: true)
+      results.each { |entry, result| result.create!(round: round, event_participant: entry) }
+      round.update_columns(type: type.name, finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     end
   end
 end
