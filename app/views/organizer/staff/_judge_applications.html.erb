@@ -1,0 +1,30 @@
+<%# On top of the Staff: the judges who applied to this event, oldest first, each with what they have judged, their
+    message, and Decline / Accept. Nothing when nobody waits. Locals: event, path (->(application, action) the address). %>
+<% rows = Features.on?(:judges) ? event.judge_applications.waiting.preload(user: :avatar_attachment).order(:updated_at).to_a : [] %>
+<% if rows.any? %>
+  <% counts = Judges::Record.counts(rows.map(&:user_id)) %>
+  <section class="col-span-full card overflow-clip" data-judge-applications>
+    <h2 class="card-title"><%= t("judge_applications.list") %></h2>
+    <ul class="ej-list">
+      <% rows.each do |application| %>
+        <% user = application.user %>
+        <% page = judge_page(user) %>
+        <%= tag.li class: "ej-ask", data: { judge_application: application.id } do %>
+          <%= judge_picture(user, 48) %>
+          <div>
+            <b><%= user.display_name %></b>
+            <small><%= judge_applicant_line(user, counts.fetch(user.id, [0, 0])) %>
+              <% if page %><%= link_to t("judge_applications.see_profile"), page %><% end %></small>
+            <% if application.message %><p data-judge-message><%= application.message %></p><% end %>
+          </div>
+          <div class="ej-answers">
+            <%= button_to t("judge_applications.decline"), path.call(application, :decline), method: :patch, form_class: "contents",
+                          class: button_classes(:secondary, size: :sm), data: { judge_decline: true, turbo_confirm: t("judge_applications.decline_confirm", name: user.display_name) } %>
+            <%= button_to t("judge_applications.accept"), path.call(application, :accept), method: :patch, form_class: "contents",
+                          class: button_classes(:primary, size: :sm), data: { judge_accept: true } %>
+          </div>
+        <% end %>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

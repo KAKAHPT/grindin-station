@@ -75,6 +75,8 @@ Rails.application.routes.draw do
   end
   constraints(Features.constraint(:judges)) do
     resource :judge_request, only: %i[new create], path: "account/judge"
+    resource :judge_application, only: %i[create destroy], path: "events/:event_id/judge_application",
+                                 as: :event_judge_application
   end
   constraints(Features.constraint(:teams)) do
     resources :teams, only: :create
@@ -431,6 +433,11 @@ Rails.application.routes.draw do
       end
       resources :invitations, only: %i[index create destroy]
       resources :collaborations, only: %i[create destroy], controller: "event_collaborations"
+      constraints(Features.constraint(:judges)) do
+        resources :judge_applications, only: [] do
+          %i[accept decline].each { |answer| patch answer, on: :member }
+        end
+      end
       resources :messages, only: :create, controller: "event_messages"
       resources :decklists, only: :show
       resources :judge_calls, only: %i[index create] do
@@ -506,6 +513,11 @@ Rails.application.routes.draw do
         resources :messages, only: :create, controller: "event_messages"
         resources :decklists, only: :show
         resources :collaborations, only: %i[create destroy], controller: "event_collaborations"
+        constraints(Features.constraint(:judges)) do
+          resources :judge_applications, only: [] do
+            %i[accept decline].each { |answer| patch answer, on: :member }
+          end
+        end
         # A player's sheet on the Players tab and their suspension from tables (2026-12-21).
         resources :players, only: :show, controller: "league_players" do
           patch :suspension, to: "league_players#suspend"

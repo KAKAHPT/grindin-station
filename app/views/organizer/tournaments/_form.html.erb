@@ -140,6 +140,7 @@
   <% if Features.on?(:road) && !(tournament.persisted? && tournament.one_v_one?) %>
     <%= render "organizer/tournaments/road_fields", f: f, tournament: tournament %>
   <% end %>
+  <%= render "organizer/judge_fields", f: f %>
   <h2 class="form-section"><%= t("organizer.settings.registration") %></h2>
   <%= render "organizer/opening_fields", f: f %>
   <%= f.check_box_with_label :invitation_only, help: t("invitations.setting_help") %>

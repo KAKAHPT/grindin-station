@@ -1,5 +1,8 @@
 <%= render "organizer/tournaments/shell", tournament: @tournament %>
 
+<%= render "organizer/staff/judge_applications", event: @tournament,
+           path: ->(application, action) { polymorphic_path([action, :organizer, @tournament, application]) } %>
+
 <section class="col-span-full card overflow-clip" data-staff>
   <h2 class="card-title"><%= t("organizer.staff.link") %></h2>
   <div class="overflow-x-auto">

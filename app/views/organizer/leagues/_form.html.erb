@@ -96,6 +96,7 @@
                           label: { text: t("player_names.label") } %>
   <p class="form-help mb-4"><%= t("player_names.help") %></p>
 
+  <%= render "organizer/judge_fields", f: f %>
   <h2 class="form-section"><%= t("league_desk.limits") %></h2>
   <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
     <%= f.select_with_label :top_cut_size, League::CUT_SIZES.reverse.map { |size| [size.zero? ? t("league_desk.no_cut") : t("league_desk.top", size: size), size] },

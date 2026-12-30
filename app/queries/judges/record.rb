@@ -23,6 +23,21 @@ module Judges
 
     def self.call(user, year: nil) = new(user).call(year)
 
+    # { user id => [events judged, of them as head judge] } of several judges at once, started events only.
+    def self.counts(user_ids)
+      rows = EventStaff.judges.where(user_id: user_ids, event_id: started_events.select(:id))
+        .group(:user_id, :head_judge).count
+      rows.each_with_object({}) do |((user_id, head), count), all|
+        events, heads = all.fetch(user_id, [0, 0])
+        all[user_id] = [events + count, heads + (head ? count : 0)]
+      end
+    end
+
+    def self.started_events
+      Event.shown.where(type: "Tournament", state: Tournament.states.values_at(*TOURNAMENT_STARTED))
+        .or(Event.shown.where(type: "League", state: League.states.values_at(*LEAGUE_STARTED)))
+    end
+
     def initialize(user)
       @user = user
     end
@@ -51,10 +66,7 @@ module Judges
       rows.sort_by { |row| row.event.start_time || Time.zone.at(0) }.reverse
     end
 
-    def started_events
-      Event.shown.where(type: "Tournament", state: Tournament.states.values_at(*TOURNAMENT_STARTED))
-        .or(Event.shown.where(type: "League", state: League.states.values_at(*LEAGUE_STARTED)))
-    end
+    def started_events = self.class.started_events
 
     def in_year(rows, year)
       year ? rows.select { |row| row.event.start_time&.year == year } : rows

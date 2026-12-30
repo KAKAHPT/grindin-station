@@ -1,0 +1,14 @@
+<%# Whether judges may apply to the event, how many are needed and what they get; the last two show only once it is on (CSS
+    .jf). For tournaments and leagues. Local: f. %>
+<% if Features.on?(:judges) %>
+  <div class="jf" data-judge-fields>
+    <h2 class="form-section"><%= t("judge_applications.title") %></h2>
+    <%= f.check_box_with_label :accepting_judges, label: { text: t("judge_applications.accepting") } %>
+    <div class="jf-only">
+      <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+        <%= f.number_field_with_label :judges_wanted, min: 1, max: EventJudges::JUDGES_WANTED.max, step: 1, label: { text: t("judge_applications.wanted") } %>
+      </div>
+      <%= f.text_area_with_label :judges_offer, rows: 2, maxlength: EventJudges::JUDGES_OFFER, label: { text: t("judge_applications.offer") } %>
+    </div>
+  </div>
+<% end %>

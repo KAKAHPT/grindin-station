@@ -388,6 +388,9 @@ module Organizer
           pods_of_three
           judge_center_enabled
           show_penalty_history
+          accepting_judges
+          judges_wanted
+          judges_offer
           registration_mode
           online
           discord_invite_url

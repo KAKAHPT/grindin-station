@@ -259,6 +259,7 @@ class ApplicationJob
 end
 
 # ---- What the files name but a laptop never needs --------------------------------------------------------------------
+module EventJudges; end
 module EventLink; end
 module EventTimes; end
 module PictureLimits; end

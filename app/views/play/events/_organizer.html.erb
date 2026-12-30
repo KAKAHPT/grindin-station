@@ -60,4 +60,5 @@
       <% end %>
     </p>
   <% end %>
+  <%= render "play/events/judges", event: event if Features.on?(:judges) %>
 </section>

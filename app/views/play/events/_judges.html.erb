@@ -1,0 +1,56 @@
+<%# At the foot of the Organizer box: who judges the event, the head judge first, each name leading to their profile. A
+    verified judge also reads how many are missing, and applies here or takes the application back. Local: event. %>
+<% judges = event.persisted? ? event.public_judges.to_a : [] %>
+<% offer = judge_offer(event) %>
+<% if judges.any? || offer %>
+  <div class="ej" data-event-judges>
+    <h3><%= t("judge_applications.title") %></h3>
+    <% if judges.any? %>
+      <ul>
+        <% judges.each do |staff| %>
+          <% path = judge_page(staff.user) %>
+          <%= tag.li class: "ej-row", data: { event_judge: staff.head_judge? ? "head" : "judge" } do %>
+            <%= judge_picture(staff.user, 40) %>
+            <div>
+              <b><%= link_to_if path, staff.user.display_name, path %></b>
+              <small><%= t(staff.head_judge? ? "organizer.staff.head_judge" : "organizer.staff.roles.judge") %></small>
+            </div>
+            <% if path %><%= link_to "", path, class: "row-hit", tabindex: -1, "aria-hidden": true, data: { row_hit: true } %><% end %>
+          <% end %>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if offer %>
+      <%= tag.div class: "ej-apply", data: { judge_offer: offer } do %>
+        <p><%= judges_wanted_line(event, some: judges.any?) %></p>
+        <% if offer == :sent %>
+          <div class="ej-sent">
+            <b><%= t("judge_applications.waiting") %></b>
+            <%= button_to t("judge_applications.withdraw"), event_judge_application_path(event, locale: params[:locale]), method: :delete,
+                          class: button_classes(:secondary, size: :sm), data: { judge_withdraw: true } %>
+          </div>
+        <% elsif offer == :plays %>
+          <p data-judge-plays><%= t("judge_applications.refused.plays") %></p>
+        <% else %>
+          <div data-controller="dialog">
+            <button type="button" class="<%= button_classes(:primary, "w-full", size: :sm) %>" data-action="dialog#open" data-judge-apply><%= t("judge_applications.apply") %></button>
+            <dialog data-dialog-target="dialog" data-action="click->dialog#backdrop" aria-label="<%= t("judge_applications.apply") %>" class="card m-auto w-[min(26rem,92vw)] p-0 text-ink backdrop:bg-black/60">
+              <%= form_with scope: :judge_application, url: event_judge_application_path(event, locale: params[:locale]), class: "grid gap-3 p-4", data: { judge_application_form: true } do |f| %>
+                <h2 class="font-display text-[16px] font-bold text-white"><%= t("judge_applications.apply") %></h2>
+                <label class="field">
+                  <span><%= t("judge_applications.message") %></span>
+                  <%= f.text_area :message, rows: 3, maxlength: JudgeApplication::MESSAGE, class: "field-input" %>
+                </label>
+                <p class="text-[13px] text-white"><%= t("judge_applications.what_they_see") %></p>
+                <div class="flex justify-end gap-2">
+                  <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#close"><%= t("judge_applications.cancel") %></button>
+                  <%= f.button t("judge_applications.send"), type: "submit", class: button_classes(:primary, size: :sm) %>
+                </div>
+              <% end %>
+            </dialog>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

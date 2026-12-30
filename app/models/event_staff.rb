@@ -22,6 +22,11 @@ class EventStaff < ApplicationRecord
 
   scope :judges, -> { where(role: "judge") }
 
+  # Any entry counts: dropped and on the waiting list too.
+  def self.plays?(event, user)
+    EventParticipant.joins(:player).exists?(event_id: event&.id, players: { user_id: user&.id })
+  end
+
   # The owner marks one judge of the event as head judge (judge profile, 2026-12-09); marking one clears the mark on
   # the event's other rows. false (with errors) when this row is not a judge or the judge plays the event.
   def mark_head_judge!(on)
@@ -49,7 +54,6 @@ class EventStaff < ApplicationRecord
   end
 
   def not_playing_this_event
-    plays = EventParticipant.joins(:player).exists?(event_id: event_id, players: { user_id: user_id })
-    errors.add(:base, :plays_in_event) if plays
+    errors.add(:base, :plays_in_event) if self.class.plays?(event, user)
   end
 end

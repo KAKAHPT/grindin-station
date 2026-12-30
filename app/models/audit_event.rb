@@ -18,6 +18,7 @@ class AuditEvent < ApplicationRecord
     event_off_site event_on_site organizer_off_site organizer_on_site
     road_tickets_saved road_tickets_auto_given road_event_excluded road_event_included
     judge_requested judge_approved judge_declined judge_revoked head_judge_marked
+    judge_application_sent judge_application_withdrawn judge_application_accepted judge_application_declined
     rate_limited moxfield_blocked
     admin_granted admin_revoked organizes_as_set
     error_resolved data_exported

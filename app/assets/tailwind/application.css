@@ -12064,6 +12064,32 @@ span.ac-edit { display: grid; }
 /* An online league (2026-12-17): the league form's registration and invite fields show only while Online
    league is ticked (organizer/leagues/_form); the page's Where reads Online with the Discord server's link. */
 .lo:not(:has(input[name="league[online]"]:checked)) .lo-only { display: none; }
+.jf:not(:has(.switch:checked)) .jf-only { display: none; }
+
+/* An event's judges at the foot of its Organizer box, and the applications on top of the Staff page. */
+.ej { display: grid; gap: 12px; margin: 0 16px; padding: 14px 0 16px; border-top: 1px solid rgb(255 255 255 / 0.1); color: #fff; font-size: 14px; line-height: 20px; }
+.ej h3 { font: 600 14px/20px var(--font-display); }
+.ej ul { display: grid; gap: 12px; }
+.ej-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; }
+.ej-pic { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.ej-ini { display: grid; place-items: center; background: rgb(255 255 255 / 0.08); color: #dfe3e7; font: 600 14px var(--font-display); }
+:is(.ej-row, .ej-ask) b { display: block; font: 600 14px/20px var(--font-display); overflow-wrap: anywhere; }
+:is(.ej-row, .ej-ask) small { display: block; color: #c9ced5; font-size: 14px; line-height: 19px; }
+.ej-apply { display: grid; gap: 10px; overflow-wrap: anywhere; }
+.ej ul + .ej-apply { padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.1); }
+.ej .field-input { border-color: rgb(255 255 255 / 0.16); background-color: rgb(255 255 255 / 0.06); color: #fff; }
+.ej-sent { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ej-sent b { color: #94c9a8; font-weight: 600; }
+.ej-ask { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; margin: 0 16px; padding: 16px 0; color: #fff; font-size: 14px; line-height: 20px; }
+.ej-ask + .ej-ask { border-top: 1px solid rgb(255 255 255 / 0.1); }
+.ej-ask .ej-pic { align-self: start; width: 48px; height: 48px; }
+.ej-ask a { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; white-space: nowrap; }
+.ej-ask p { margin-top: 4px; overflow-wrap: anywhere; white-space: pre-line; }
+.ej-answers { display: flex; gap: 8px; }
+@media (max-width: 639.98px) {
+  .ej-answers { grid-column: 1 / -1; margin-top: 10px; }
+  .ej-answers > *, .ej-answers button { flex: 1; }
+}
 [data-league-online-where] a { color: #e9d58c; }
 
 /* The circuit's organizers (2026-12-20): no box; small round raised logos (the host's with a gold ring) and

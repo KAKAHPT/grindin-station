@@ -4,6 +4,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include EventLink
   include EventTimes
   include PictureLimits
+  include EventJudges
 
   belongs_to :circuit, optional: true
   belongs_to :event_organizer

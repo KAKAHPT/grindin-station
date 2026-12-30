@@ -1,5 +1,8 @@
 <%# The Staff tab of the organizer's league page (the owner only): who works the league and in which role, a row
     to add someone by name (or the e-mail of their account), and Remove. Locals: league. Uses @staff. %>
+<%= render "organizer/staff/judge_applications", event: league,
+           path: ->(application, action) { polymorphic_path([action, :organizer, league, application]) } %>
+
 <section class="card overflow-clip" data-league-staff>
   <h2 class="card-title"><%= t("organizer.staff.link") %></h2>
   <table class="ctable">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -642,6 +642,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_220000) do
     t.boolean "hidden_by_admin", default: false, null: false
     t.boolean "show_penalty_history", default: false, null: false
     t.uuid "circuit_told_id"
+    t.boolean "accepting_judges", default: false, null: false
+    t.integer "judges_wanted"
+    t.string "judges_offer", limit: 300
     t.index ["circuit_id"], name: "index_events_on_circuit_id"
     t.index ["event_organizer_id"], name: "index_events_on_event_organizer_id"
     t.index ["featured"], name: "index_events_on_featured"
@@ -688,6 +691,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_220000) do
     t.index ["given_by_user_id"], name: "index_infractions_on_given_by_user_id"
     t.index ["player_id"], name: "index_infractions_on_player_id"
     t.index ["pod_id"], name: "index_infractions_on_pod_id"
+  end
+
+  create_table "judge_applications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "user_id", null: false
+    t.uuid "decided_by_id"
+    t.string "state", default: "pending", null: false
+    t.string "message", limit: 300
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_judge_applications_on_decided_by_id"
+    t.index ["event_id", "user_id"], name: "index_judge_applications_on_event_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_judge_applications_on_user_id"
   end
 
   create_table "judge_call_mutes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1348,6 +1365,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_220000) do
   add_foreign_key "infractions", "players"
   add_foreign_key "infractions", "pods"
   add_foreign_key "infractions", "users", column: "given_by_user_id", on_delete: :nullify
+  add_foreign_key "judge_applications", "events", on_delete: :cascade
+  add_foreign_key "judge_applications", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "judge_applications", "users", on_delete: :cascade
   add_foreign_key "judge_call_mutes", "events", on_delete: :cascade
   add_foreign_key "judge_call_mutes", "users", on_delete: :cascade
   add_foreign_key "judge_calls", "event_participants", on_delete: :nullify

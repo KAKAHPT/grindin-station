@@ -77,7 +77,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                   event_collab_removed event_collab_left event_corrected],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
-    "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked],
+    "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked judge_application_received
+                  judge_application_accepted judge_application_declined],
     "saved" => %w[saved_few_seats saved_date_announced saved_circuit_event],
     "euro" => %w[euro_role_given euro_role_removed euro_event_waiting euro_event_accepted euro_event_sent_back
                  euro_event_declined euro_event_lowered euro_pool_set euro_share_set euro_tickets_asked
@@ -128,10 +129,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     tag.span(svg, class: ["notif-ic", "notif-ic-#{group}"], data: { notification_icon: group }, "aria-hidden": "true")
   end
 
+  # Notices with words of their own for when what they are about is gone.
+  GONE = %w[judge_staff_revoked staff_added stream_kit_asked api_asked judge_application_received].freeze
+
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
     subject = notification.subject
-    if subject.nil? && %w[judge_staff_revoked staff_added stream_kit_asked api_asked].include?(notification.kind)
+    if subject.nil? && GONE.include?(notification.kind)
       return t("notifications.#{notification.kind}_gone")
     end
 
@@ -273,6 +277,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
       event && admin_notice_path(event, locale, public: true)
     when "event_corrected", "event_closed", "event_reopened" then event && admin_notice_path(event, locale)
     when "staff_added" then event && staff_desk_path(event, locale)
+    when /\Ajudge_application_/ then event && judge_application_path_for(notification.kind, event, locale)
     when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
@@ -308,6 +313,16 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   # answer or the organization leaving → the event's Staff, where the host sees the list.
   def collab_notification_path(kind, event, locale)
     return organizer_collaborations_path(locale: locale) if kind.in?(%w[event_collab_invited event_collab_removed])
+    return organizer_league_path(event, tab: "staff", locale: locale) if event.is_a?(League)
+
+    organizer_tournament_staff_index_path(event, locale: locale)
+  end
+
+  # An application → the event's Staff, where it is answered; accepted → the event in Organizer mode; declined → its
+  # public page.
+  def judge_application_path_for(kind, event, locale)
+    return staff_desk_path(event, locale) if kind == "judge_application_accepted"
+    return (event_page_path(event, locale) if page_there?(event)) if kind == "judge_application_declined"
     return organizer_league_path(event, tab: "staff", locale: locale) if event.is_a?(League)
 
     organizer_tournament_staff_index_path(event, locale: locale)
