@@ -50,7 +50,7 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
 
   # New look: the circuit standings are the tournament's, names white and
   # semibold.
-  test "the standings' names, places and points are white, the names semibold" do
+  test "the standings' names and places are white, the leader's gold on a phone, the names semibold" do
     @circuit.circuit_standings.create!(player: players(:player_one), points: 9, best_result: 9, events_count: 1,
                                        events_counted: 1, tiebreak: [1])
     @circuit.circuit_standings.create!(player: players(:player_two), points: 5, best_result: 5, events_count: 1,
@@ -59,11 +59,10 @@ class CircuitPagePhoneTest < ApplicationSystemTestCase
     visit circuit_path(@circuit)
     assert_selector "[data-circuit-standings] tbody tr", count: 2
     colours = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-circuit-standings] td a, [data-circuit-standings] td:first-child, " +
-        "[data-circuit-standings] [data-standings-initials]")]
-        .filter((el) => el.offsetParent).map((el) => getComputedStyle(el).color)
+      [...document.querySelectorAll("[data-circuit-standings] tbody tr")].map((row) =>
+        [...new Set([...row.querySelectorAll("td a, td:first-child, td:last-child")].map((el) => getComputedStyle(el).color))])
     JS
-    assert_equal ["rgb(255, 255, 255)"], colours.uniq
+    assert_equal [["rgb(233, 213, 140)"], ["rgb(255, 255, 255)"]], colours
     weights = page.evaluate_script(
       "[...document.querySelectorAll('[data-circuit-standings] td a')].map((el) => getComputedStyle(el).fontWeight)"
     )

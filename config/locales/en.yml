@@ -3872,6 +3872,9 @@ en:
         summary:
           one: "1 host · %{count} partner"
           other: "1 host · %{count} partners"
+        and_more:
+          one: "%{name} and 1 more"
+          other: "%{name} and %{count} more"
         host: "Host"
         partner: "Partner"
         see_all: "See all"
@@ -3904,6 +3907,7 @@ en:
         place: "Place"
       rules:
         title: "How points are given"
+        how: "How points work"
         counts_title: "What counts"
         every_event: "Every event"
         tier: "Tier"

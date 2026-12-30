@@ -3872,6 +3872,9 @@ es:
         summary:
           one: "1 anfitrión · %{count} socio"
           other: "1 anfitrión · %{count} socios"
+        and_more:
+          one: "%{name} y 1 más"
+          other: "%{name} y %{count} más"
         host: "Anfitrión"
         partner: "Socio"
         see_all: "Ver todos"
@@ -3904,6 +3907,7 @@ es:
         place: "Puesto"
       rules:
         title: "Cómo se ganan puntos"
+        how: "Cómo funcionan los puntos"
         counts_title: "Qué cuenta"
         every_event: "Todos los eventos"
         tier: "Nivel"

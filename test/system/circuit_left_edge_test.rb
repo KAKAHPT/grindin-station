@@ -6,18 +6,21 @@ require "application_system_test_case"
 # About and Standings were not level. Every line starts on the same left edge now, 16 px inside the page's margin.
 class CircuitLeftEdgeTest < ApplicationSystemTestCase
   EDGES = <<~JS
-    (() => {
+    ((lines) => {
       const text = (selector) => {
         const range = document.createRange(); range.selectNodeContents(document.querySelector(selector));
         return range.getBoundingClientRect();
       };
-      const lines = [".cxp-label", ".cxp-row", ".cx-info > .card-title", "[data-circuit-description]", ".cx-period",
-                     ".cx-season p", ".cx-sub", ".cx-rules ul", "[data-circuit-ties]", ".cx-nextbox > .card-title", ".cx-nextbox .cx-ev"];
       return { lines: Object.fromEntries(lines.map((s) => [s, Math.round(text(s).left)])),
                boardLeft: Math.round(text(".cx-board > .card-title").left),
                aboutTop: text(".cx-info > .card-title").top, boardTop: text(".cx-board > .card-title").top };
-    })()
+    })
   JS
+
+  COMPUTER = [".cxp-label", ".cxp-row", ".cx-info > .card-title", "[data-circuit-description]", ".cx-period",
+              ".cx-season p", ".cx-sub", ".cx-rules ul", "[data-circuit-ties]", ".cx-nextbox > .card-title",
+              ".cx-nextbox .cx-ev"].freeze
+  PHONE = [".cxp-row", "[data-circuit-description]", ".cx-period", ".cx-season p"].freeze
 
   setup do
     @circuit = circuits(:standard_circuit)
@@ -31,16 +34,16 @@ class CircuitLeftEdgeTest < ApplicationSystemTestCase
   end
 
   # The page without its movement (the rules slide in), so what is measured is where things end.
-  def edges
+  def edges(lines)
     visit circuit_path(@circuit)
     page.execute_script("document.head.insertAdjacentHTML('beforeend', " \
                         "'<style>* { animation: none !important }</style>')")
-    page.evaluate_script(EDGES)
+    page.evaluate_script("#{EDGES.strip}(#{lines.to_json})")
   end
 
   test "computer: one left edge, and About and Standings level" do
     page.current_window.resize_to(1440, 960)
-    found = edges
+    found = edges(COMPUTER)
 
     assert_equal [40], found["lines"].values.uniq, found["lines"].inspect
     assert_in_delta found["aboutTop"], found["boardTop"], 0.5
@@ -48,7 +51,7 @@ class CircuitLeftEdgeTest < ApplicationSystemTestCase
 
   test "phone: one left edge, Standings too" do
     use_phone_viewport
-    found = edges
+    found = edges(PHONE)
 
     assert_equal [32], found["lines"].values.uniq, found["lines"].inspect
     assert_equal 32, found["boardLeft"]

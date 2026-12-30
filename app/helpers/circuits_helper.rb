@@ -82,6 +82,12 @@ module CircuitsHelper
      (t("lists.circuits.rules.split") if rules.split_final?)].compact
   end
 
+  # "43/48" for the next event on a phone, "43" without a limit.
+  def circuit_event_count(event, enrolled)
+    limit = event.maximum_participants
+    limit.finite? && limit.positive? ? "#{enrolled}/#{limit}" : enrolled.to_s
+  end
+
   private
 
   def circuit_tier_name(rules, tier)

@@ -23,8 +23,10 @@ class CircuitsController < ApplicationController
   end
 
   STANDINGS_SHOWN = 20
+  STANDINGS_ON_PHONES = 10
 
-  # Standings show the top 20 unless ?all=1; events show the upcoming ones (end_time from now) unless ?filter=past.
+  # Standings show the top 20 (10 on a phone) unless ?all=1; events show the upcoming ones (end_time from now) unless
+  # ?filter=past.
   def show
     @circuit = Circuit.preload(:final_event, event_organizer: [{ logo_attachment: :blob },
                                                                { user: { avatar_attachment: :blob } }])

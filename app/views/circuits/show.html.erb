@@ -18,26 +18,22 @@
 
 <%# Under the banner's bottom edge (2026-12-08): on a computer the circuit's coming events pass from right to left
     as the /events featured row (feat_row), smaller, with the points of every tier in one table beside them
-    (circuits/_tiers: it was a deck of cards that turned by itself); on a phone only the next event
-    stands here (the list under it has the others) and the table sits under it. %>
+    (circuits/_tiers: it was a deck of cards that turned by itself); on a phone only the next event stands
+    here and the table opens from a button under the standings (circuits/_phone_buttons). %>
 <div class="col-span-full cxn<%= " cxn-none" if coming.empty? %>" data-circuit-strip>
   <% if coming.any? %>
+    <% nearest = coming.first %>
+    <% enrolled = @enrolled.fetch(nearest.id, 0) %>
     <section class="cxn-mini" data-circuit-coming-phone>
-      <h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= t("lists.circuits.info.next_event") %></h2>
-      <div class="flex gap-2.5 max-md:flex-nowrap">
-        <% coming.first(1).each do |event| %>
-          <% tier = circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) %>
-          <article class="card lp-feat-mini" data-coming-event="<%= event.slug %>">
-            <span class="lp-feat-art" aria-hidden="true" style="background-image: url('<%= ticket_banner(event) %>')"></span>
-            <img src="<%= ticket_banner(event, size: 240) %>" alt="" class="size-14 shrink-0 rounded-md object-cover" loading="lazy">
-            <div class="min-w-0">
-              <h3 class="truncate text-[13px] font-semibold text-ink"><%= link_to event.name, ticket_href(event), class: "hover:underline" %></h3>
-              <p class="truncate text-xs text-muted"><%= safe_join([event_date(event, "%-d %b %Y"), ticket_city(event), tier&.dig(:name)].compact_blank, " · ") %></p>
-              <span class="lp-evr-state cxn-count"><%= ticket_count(event, @enrolled.fetch(event.id, 0)) %></span>
-            </div>
-          </article>
-        <% end %>
-      </div>
+      <%= link_to ticket_href(nearest), class: "cx-nx", data: { coming_event: nearest.slug } do %>
+        <img src="<%= ticket_banner(nearest, size: 240) %>" alt="" width="52" height="52">
+        <span>
+          <small><%= t("lists.circuits.info.next_event") %></small>
+          <b><%= nearest.name %></b>
+          <small><%= safe_join([event_date(nearest, "%-d %b %Y"), ticket_city(nearest), circuit_event_tier(rules, enrolled)&.dig(:name)].compact_blank, " · ") %></small>
+        </span>
+        <em class="cxn-count"><%= circuit_event_count(nearest, enrolled) %></em>
+      <% end %>
     </section>
     <p class="cxn-label"><%= t("lists.circuits.info.next_events") %></p>
     <div class="feat-row" data-controller="feat-row" data-circuit-coming>
@@ -70,11 +66,16 @@
   <%= render "circuits/tiers", tiers: circuit_tiers(rules) %>
 </div>
 
-<%# The circuit's organizers, host and partners (2026-12-20): only when it has a partner. %>
-<% if @partners.any_partner? %><div class="col-span-full"><%= render "circuits/partners", partners: @partners %></div><% end %>
+<%# The circuit's organizers, host and partners (2026-12-20): only when it has a partner; on a
+    phone a single organizer stands on the same line. %>
+<% if @partners.any_partner? %>
+  <div class="col-span-full cx-orgs"><%= render "circuits/partners", partners: @partners %></div>
+<% elsif @circuit.event_organizer %>
+  <div class="col-span-full cx-orgs md:hidden"><%= render "circuits/host", organizer: @circuit.event_organizer %></div>
+<% end %>
 
-<%# Under the banner: About and the next five events on the left, the standings on the right. On a phone:
-    info, standings, next events. %>
+<%# Under the banner: About and the next five events on the left, the standings on the right. On a phone
+    (CSS order) the page reads: About with no box, next event, organizers, standings, two buttons. %>
 <div class="col-span-full cx-row">
 <div class="cx-left">
   <%# About (one left edge for every line, and only what the page does not say elsewhere): the
@@ -132,12 +133,7 @@
     <% if coming.empty? %><p class="cx-next" data-circuit-next><%= t("lists.circuits.no_upcoming") %></p><% end %>
     <p class="cx-sub"><%= t("lists.circuits.rules.counts_title") %></p>
     <div class="cx-rules" data-circuit-rules>
-      <ul>
-        <% circuit_rules_pills(rules).each do |pill| %>
-          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><%= pill %></li>
-        <% end %>
-      </ul>
-      <p data-circuit-ties><b><%= t("lists.circuits.rules.ties_title") %></b> <%= t("lists.circuits.rules.ties") %></p>
+      <%= render "circuits/counts", rules: rules %>
     </div>
   </section>
   <% if next_events.any? %>
@@ -149,7 +145,7 @@
           <button type="button" aria-pressed="false" data-view="calendar" data-circuit-calendar-target="tab" data-action="circuit-calendar#show"><%= t("lists.circuits.calendar.calendar") %></button>
         </span></h2>
       <%= render "circuits/calendar", calendar: calendar, rules: rules, enrolled: @enrolled %>
-      <div class="cxc-list" data-circuit-calendar-target="list">
+      <div class="cxc-list">
       <% next_events.each do |event| %>
         <% tier = circuit_event_tier(rules, @enrolled.fetch(event.id, 0)) %>
         <%= link_to ticket_href(event), class: "cx-ev", data: { next_event: event.slug } do %>
@@ -197,7 +193,7 @@
         </thead>
         <tbody>
           <% shown.each_with_index do |standing, index| %>
-            <tr<% if index.zero? %> data-leader<% end %> style="--i: <%= [index, 20].min %>">
+            <tr<% if index.zero? %> data-leader<% end %><% if !@show_all && index >= CircuitsController::STANDINGS_ON_PHONES %> class="max-md:hidden"<% end %> style="--i: <%= [index, 20].min %>">
               <td class="r font-display font-semibold text-muted"><%= index + 1 %></td>
               <td class="text-ink">
                 <% user = standing.player.user %>
@@ -219,15 +215,20 @@
         </tbody>
       </table>
     </div>
-    <% if @standings.size > shown.size %>
-      <div class="border-t border-line px-4 py-2.5 text-center">
+    <%# A phone starts with fewer players, so it may need Show all where a computer does not. %>
+    <% computer_too = @standings.size > CircuitsController::STANDINGS_SHOWN %>
+    <% if !@show_all && @standings.size > CircuitsController::STANDINGS_ON_PHONES %>
+      <div class="<%= "md:hidden " unless computer_too %>border-t border-line px-4 py-2.5 text-center">
         <%= link_to t("rankings.show_all", count: @standings.size), circuit_path(@circuit, all: 1, filter: (@past ? "past" : nil), locale: url_locale),
                     class: "#{button_classes(:ghost, size: :sm)} cx-white", data: { show_all: true, turbo_frame: "circuit_standings" } %>
       </div>
-    <% elsif @show_all && @standings.size > CircuitsController::STANDINGS_SHOWN %>
-      <div class="border-t border-line px-4 py-2.5 text-center">
-        <%= link_to t("lists.circuits.show_top", count: CircuitsController::STANDINGS_SHOWN), circuit_path(@circuit, filter: (@past ? "past" : nil), locale: url_locale),
-                    class: "#{button_classes(:ghost, size: :sm)} cx-white", data: { show_top: true, turbo_frame: "circuit_standings" } %>
+    <% elsif @show_all && @standings.size > CircuitsController::STANDINGS_ON_PHONES %>
+      <div class="<%= "md:hidden " unless computer_too %>border-t border-line px-4 py-2.5 text-center">
+        <%= link_to circuit_path(@circuit, filter: (@past ? "past" : nil), locale: url_locale),
+                    class: "#{button_classes(:ghost, size: :sm)} cx-white", data: { show_top: true, turbo_frame: "circuit_standings" } do %>
+          <span class="md:hidden"><%= t("lists.circuits.show_top", count: CircuitsController::STANDINGS_ON_PHONES) %></span>
+          <span class="max-md:hidden"><%= t("lists.circuits.show_top", count: CircuitsController::STANDINGS_SHOWN) %></span>
+        <% end %>
       </div>
     <% end %>
   <% else %>
@@ -235,6 +236,7 @@
   <% end %>
 </section>
 <% end %>
+<%= render "circuits/phone_buttons", rules: rules, events_count: events.size %>
 </div>
 
 <%# A standings name loads that player's side panel here (circuits/player). %>
@@ -249,7 +251,7 @@
   <%= check_box_tag "circuit_all_events", "1", params[:filter].present? || params[:view].present?, class: "sr-only cx-all-check", data: { circuit_all_events_check: true } %>
   <%# With the Next events box, its foot opens the list; this button only when the box is not there (2026-12-15). %>
   <% unless next_events.any? %>
-    <label for="circuit_all_events" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer cx-all-btn" data-circuit-all-events-toggle><%= t("lists.circuits.see_all_events", count: events.size) %></label>
+    <label for="circuit_all_events" class="<%= button_classes(:secondary, size: :sm) %> cursor-pointer cx-all-btn max-md:hidden" data-circuit-all-events-toggle><%= t("lists.circuits.see_all_events", count: events.size) %></label>
   <% end %>
   <%= turbo_frame_tag "circuit_events", target: "_top", class: "cx-all-events grid gap-4" do %>
   <div class="flex flex-wrap items-center justify-between gap-3" data-circuit-events-switch>

@@ -1,0 +1,13 @@
+<%# A circuit's only organizer on a phone, on the line where several stand (circuits/_partners). Locals: organizer. %>
+<% handle = organizer.user&.handle if Features.on?(:organizers) && !organizer.suspended? %>
+<%= content_tag (handle ? :a : :div), class: "cxp-host", href: (organizer_profile_path(handle, locale: params[:locale]) if handle), data: { circuit_host: true } do %>
+  <span class="cxp-dot">
+    <% if organizer.picture&.attached? %>
+      <%= image_tag url_for(organizer.picture.variant(:thumb)), alt: "", width: 32, height: 32 %>
+    <% else %>
+      <i aria-hidden="true"><%= organizer.initials %></i>
+    <% end %>
+  </span>
+  <span class="cxp-who"><b><%= t("play.events.organizer") %></b><%= organizer.name %></span>
+  <%= icon("caret-right") if handle %>
+<% end %>

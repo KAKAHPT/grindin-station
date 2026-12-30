@@ -3872,6 +3872,9 @@ pt:
         summary:
           one: "1 anfitrião · %{count} parceiro"
           other: "1 anfitrião · %{count} parceiros"
+        and_more:
+          one: "%{name} e mais 1"
+          other: "%{name} e mais %{count}"
         host: "Anfitrião"
         partner: "Parceiro"
         see_all: "Ver todos"
@@ -3904,6 +3907,7 @@ pt:
         place: "Lugar"
       rules:
         title: "Como se ganham pontos"
+        how: "Como funcionam os pontos"
         counts_title: "O que conta"
         every_event: "Todos os eventos"
         tier: "Escalão"

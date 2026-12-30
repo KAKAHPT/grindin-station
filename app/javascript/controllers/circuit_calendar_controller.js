@@ -1,9 +1,10 @@
 // List · Calendar in a circuit's Next events (2026-12-20): the buttons show one or the other, ‹ › move
-// between the calendar's months (all drawn by the server, one shown at a time).
+// between the calendar's months (all drawn by the server, one shown at a time). Which of the two shows is the
+// stylesheet's (data-calendar-view): on a phone the calendar shows alone, once See all events is open.
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["list", "calendar", "tab", "month", "title", "previous", "next"]
+  static targets = ["tab", "month", "title", "previous", "next"]
 
   connect() {
     this.index = Math.max(0, this.monthTargets.findIndex((month) => !month.hidden))
@@ -12,8 +13,6 @@ export default class extends Controller {
 
   show(event) {
     const view = event.currentTarget.dataset.view
-    this.listTarget.hidden = view !== "list"
-    this.calendarTarget.hidden = view !== "calendar"
     this.element.dataset.calendarView = view
     this.tabTargets.forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.view === view)))
   }

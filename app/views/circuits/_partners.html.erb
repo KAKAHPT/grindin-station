@@ -1,11 +1,13 @@
 <%# The circuit's organizers (2026-12-20): the host's and the partners' logos in one row with See all, which
     opens every organizer as its logo beside its role, name and profile link (5 a row on computers, 1 on phones).
+    On a phone the closed line is up to three logos, the host's name with how many more, and a caret.
     Locals: partners (Circuits::Partners). %>
 <% entries = partners.entries %>
 <details class="cxp" data-circuit-partners>
   <summary>
     <span class="cxp-label"><%= t("lists.circuits.partners.title") %>
       <small><%= t("lists.circuits.partners.summary", count: partners.partners.size) %></small></span>
+    <span class="cxp-who md:hidden"><b><%= t("lists.circuits.partners.title") %></b><%= t("lists.circuits.partners.and_more", name: entries.first.name, count: entries.size - 1) %></span>
     <span class="cxp-row">
       <% entries.first(10).each do |entry| %>
         <%= content_tag :span, class: "cxp-dot", title: entry.name, data: { partner_logo: true, host: (true if entry.host) } do %>
@@ -18,6 +20,7 @@
       <% end %>
       <span class="cxp-toggle"><span class="cxp-all"><%= t("lists.circuits.partners.see_all") %></span><span class="cxp-close"><%= t("lists.circuits.partners.close") %></span></span>
     </span>
+    <%= icon("caret-down", class: "cxp-caret md:hidden") %>
   </summary>
   <div class="cxp-list">
     <% entries.each do |entry| %>

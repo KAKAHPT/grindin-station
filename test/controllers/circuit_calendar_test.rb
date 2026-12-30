@@ -34,7 +34,8 @@ class CircuitCalendarTest < ActionDispatch::IntegrationTest
 
       assert_select "[data-circuit-next-events] [data-calendar-switch] button", text: "List"
       assert_select "[data-circuit-next-events] [data-calendar-switch] button", text: "Calendar"
-      assert_select "[data-circuit-calendar][hidden]", 1, "the list shows first"
+      assert_select "[data-circuit-next-events]:not([data-calendar-view]) [data-circuit-calendar]", 1,
+                    "the list shows first"
       assert_select "[data-calendar-month]", 2, "December and January"
       assert_select "[data-calendar-month][data-month='2027-01-01']:not([hidden])", 1, "opens on the next event's month"
       assert_select "[data-calendar-month][data-month='2026-12-01'][hidden]", 1

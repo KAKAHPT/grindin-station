@@ -1,0 +1,22 @@
+<%# Under the standings on a phone: How points work, a window from below with the table of every tier, what counts and the
+    ties (on a computer they are on the page), and See all events, the label of the checkbox that opens the circuit's
+    events (circuits/show). The window is not inside what a wide screen hides: a phone turned on its side keeps it.
+    Locals: rules, events_count. %>
+<div class="cx-phone" data-controller="dialog">
+  <div class="cx-phone-buttons md:hidden" data-circuit-phone-buttons>
+    <button type="button" class="<%= button_classes(:secondary) %>" data-action="dialog#open" data-circuit-how aria-haspopup="dialog"><%= t("lists.circuits.rules.how") %></button>
+    <% if events_count.positive? %>
+      <label for="circuit_all_events" class="<%= button_classes(:secondary) %>" data-circuit-see-all-phone><%= t("lists.circuits.see_all_events", count: events_count) %></label>
+    <% end %>
+  </div>
+  <dialog class="cx-how" data-dialog-target="dialog" data-action="click->dialog#backdrop" data-circuit-how-window aria-labelledby="circuit-how-title">
+    <div class="cx-how-in" tabindex="-1" data-dialog-target="focus">
+      <header>
+        <h2 id="circuit-how-title"><%= t("lists.circuits.rules.how") %></h2>
+        <button type="button" data-action="dialog#close" aria-label="<%= t("lists.circuits.partners.close") %>"><%= icon("x") %></button>
+      </header>
+      <%= render "circuits/tiers_table", tiers: circuit_tiers(rules), title_id: "circuit-how-title" %>
+      <%= render "circuits/counts", rules: rules %>
+    </div>
+  </dialog>
+</div>

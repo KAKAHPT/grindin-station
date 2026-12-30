@@ -12095,7 +12095,8 @@ span.ac-edit { display: grid; }
 .cxc-switch button { padding: 3px 10px; border-radius: 999px; font: 600 12px var(--font-display); letter-spacing: 0; text-transform: none; color: rgb(255 255 255 / .7); }
 .cxc-switch button[aria-pressed=true] { background: rgb(255 255 255 / .14); color: #fff; }
 .cxc-list { flex: 1; display: flex; flex-direction: column; }
-.cxc-list[hidden], .cxc[hidden], .cxc-grid[hidden], .cxc-head b[hidden] { display: none; }
+.cx-nextbox[data-calendar-view=calendar] .cxc-list, .cx-nextbox:not([data-calendar-view=calendar]) .cxc { display: none; }
+.cxc-grid[hidden], .cxc-head b[hidden] { display: none; }
 section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30 34 39 / .35) !important; }
 .cxc { padding: 10px 16px 12px; }
 .cxc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -13351,4 +13352,72 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
 /* Where a row's line takes two lines, the distance ends it. */
 @media (min-width: 900px) and (max-width: 1279.98px) {
   .ev-row-line:has(> .near-km) { display: block; }
+}
+
+/* A circuit's page on a phone: about with no box, the next event, the organizers, the standings, then How points work
+   (.cx-how, a window from below) and See all events. Everything a computer has beside them is off the page. */
+.cx-phone { display: contents; }
+.cx-how { width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; background: rgb(24 27 31); color: #fff; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+.cx-how::backdrop { background: rgb(10 12 14 / 0.62); }
+.cx-how-in { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); outline: none; }
+.cx-how header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cx-how h2 { font: 600 16px/24px var(--font-display); }
+.cx-how header button { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; cursor: pointer; }
+.cx-how header svg { width: 20px; height: 20px; }
+.cx-how .cx-tiers { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.cx-how ul { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid rgb(255 255 255 / 0.12); }
+.cx-how li { padding: 9px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); font-size: 14px; line-height: 21px; }
+.cx-how li::first-letter { text-transform: uppercase; }
+.cx-how li svg { display: none; }
+.cx-how p[data-circuit-ties] { margin: 14px 0 0; font-size: 13px; line-height: 19px; color: #c9cfd6; }
+.cx-how p[data-circuit-ties] b { color: #fff; }
+@media (max-width: 767.98px) {
+  .cxn, .cx-row { display: contents; }
+  .cx-hero { order: -9; }
+  .cx-info { order: -8; }
+  .cxn-mini { order: -7; margin: 0; }
+  .cx-orgs { order: -6; }
+  .cx-row .circuit-standings { order: -5; }
+  .cx-phone { display: block; order: -4; }
+  .cx-row .cx-nextbox { order: -3; }
+  .cxn-pts, .cx-info > .card-title, .cx-info :is(.cx-org, .cx-sub, .cx-rules, .cx-ticks), .cx-season p span:first-child { display: none; }
+
+  section.card.cx-box.cx-info { background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
+  .cx-info .cx-meta { padding: 0 16px; }
+  .cx-meta:not(:has([data-circuit-description])) { display: none; }
+  .cx-info .cx-period { margin-top: 6px; }
+  section.card.cx-box.cx-info .cx-season { margin-top: 6px; padding: 0 16px !important; }
+  .cx-season p { margin: 0; font-size: 13px; line-height: 18px; }
+
+  .cx-nx { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 14px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); color: #fff; }
+  .cx-nx img { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; }
+  .cx-nx b { display: block; font: 600 14px/19px var(--font-display); overflow-wrap: anywhere; }
+  .cx-nx small { display: block; font-size: 13px; line-height: 18px; color: #c9cfd6; }
+  .cx-nx em { font: 600 13px var(--font-display); font-variant-numeric: tabular-nums; }
+
+  .cxp > summary, .cxp-host { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 16px; color: #fff; }
+  .cxp-label, .cxp-toggle { display: none; }
+  .cxp-row { order: -1; flex: none; flex-wrap: nowrap; gap: 0; }
+  .cxp-row .cxp-dot { width: 34px; height: 34px; box-shadow: 0 0 0 2px #181b1f; }
+  .cxp-row .cxp-dot + .cxp-dot { margin-left: -8px; }
+  .cxp-row .cxp-dot:nth-child(n + 4) { display: none; }
+  .cxp-who { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: #c9cfd6; overflow-wrap: anywhere; }
+  .cxp-who b { display: block; font: 600 14px/19px var(--font-display); color: #fff; }
+  :is(.cxp > summary, .cxp-host) > svg { width: 16px; height: 16px; color: #c9cfd6; }
+  .cxp[open] > summary > svg { transform: rotate(180deg); }
+
+  section.card.cx-board > .card-title { font-size: 16px !important; padding-bottom: 10px !important; }
+  .cx-board thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cx-board tbody tr:nth-child(odd of :not([data-standing-detail])) { background: transparent !important; }
+  .cx-board .ctable tbody tr[data-leader] :is(td:first-child, td:last-child, a) { color: #e9d58c !important; }
+  .cx-board > .overflow-x-auto:has(+ .border-t) { border-radius: 12px 12px 0 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10) !important; }
+  .cx-board > .border-t { padding: 0 !important; border-radius: 0 0 12px 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); }
+  .cx-board a.cx-white, .cx-board a.cx-white:hover { width: 100%; height: 44px; border-radius: 0 0 12px 12px; background: none; box-shadow: none; color: #fff; }
+
+  .cx-phone-buttons { display: grid; gap: 10px; }
+  .cx-phone-buttons > * { width: 100%; height: 46px; font-size: 14px; cursor: pointer; }
+
+  /* See all events opens the month too, over the tickets. */
+  .cx-nextbox > :is(.card-title, .cxc-list, .cx-ev-all), body:not(:has(#circuit_all_events:checked)) .cx-nextbox { display: none; }
+  .cx-nextbox:not([data-calendar-view=calendar]) > .cxc { display: block; }
 }

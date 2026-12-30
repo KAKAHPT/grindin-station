@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # Circuit page, How points are given (2026-12-27): Bronze, Silver and Gold side by side in one table, still, in
-# the banner's bottom right corner on a computer and under the next event on a phone; the rest of the page as it was.
+# the banner's bottom right corner on a computer; on a phone it opens in a window (circuit_phone_order_test).
 class CircuitPointsTableTest < ApplicationSystemTestCase
   LOCALES = %w[en pt es].freeze
 
@@ -36,7 +36,7 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
   end
 
   test "the table is whole and clear of the events at every width, in every language" do
-    [360, 390, 640, 768, 1024, 1280, 1440, 1920].each do |width|
+    [768, 1024, 1280, 1440, 1920].each do |width|
       screen(width)
       LOCALES.each do |locale|
         visit circuit_path(@circuit, locale: locale)
@@ -49,7 +49,7 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
 
   test "with four or five tiers, and long names, every tier is whole at every width" do
     names = ["Bronze", "Silver", "Gold", "Platinum", "The Invitational Weekend"]
-    [4, 5].product([360, 390, 768, 1024, 1280, 1440], LOCALES).each do |count, width, locale|
+    [4, 5].product([768, 1024, 1280, 1440], LOCALES).each do |count, width, locale|
       tiers =
         names.last(count).map.with_index do |name, n|
           { "name" => name, "min_players" => (n * 20) + 1, "first" => 100_000, "second_to_fourth" => 50_000,
@@ -73,7 +73,7 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
     [360, 768, 1024, 1440].each do |width|
       screen(width)
       visit circuit_path(@circuit)
-      assert_selector ".cx-tiers-rows tbody tr", count: 5
+      assert_selector ".cx-tiers-rows tbody tr", count: 5 if width >= 768
       free = page.evaluate_script(<<~JS)
         [...document.querySelectorAll(".cx-acts a")].every((link) => {
           const b = link.getBoundingClientRect();
@@ -85,9 +85,10 @@ class CircuitPointsTableTest < ApplicationSystemTestCase
   end
 
   # A name of three lines cut the town under it.
-  test "on a phone a long name in Next events does not cut the line under it" do
-    use_phone_viewport(width: 360)
+  test "on a tablet a long name in Next events does not cut the line under it" do
+    screen(768)
     visit circuit_path(@circuit)
+    assert_selector ".cx-ev .cx-ev-m", visible: :visible, minimum: 1
     cut = page.evaluate_script(<<~JS)
       [...document.querySelectorAll(".cx-ev")].filter((row) => row.querySelector(".cx-ev-m").getBoundingClientRect().bottom > row.getBoundingClientRect().bottom).length
     JS

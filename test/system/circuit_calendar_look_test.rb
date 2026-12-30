@@ -41,7 +41,7 @@ class CircuitCalendarLookTest < ApplicationSystemTestCase
       use_phone_viewport(width: width)
       visit circuit_path(@circuit, locale: "pt")
 
-      find("[data-circuit-next-events]").click_button "Calendário"
+      find("[data-circuit-see-all-phone]").click
       assert_selector "[data-circuit-calendar]", visible: :visible
       assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
     end
