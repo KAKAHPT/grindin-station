@@ -11309,7 +11309,7 @@ span.ac-edit { display: grid; }
   .rk .rk-phone { display: block; }
   .rk-head, .rk-bar { display: contents; }
   .rk-id { order: -4; }
-  .rk-tabs { order: -3; margin-top: 14px; }
+  .rk-tabs { flex: none; order: -3; margin-top: 14px; }
   .rk-bar .phone-bar { order: -2; margin-top: 8px; }
   .rk > [data-filter-chips] { order: -1; }
   .rk h1 { font-size: 24px; line-height: 30px; }
