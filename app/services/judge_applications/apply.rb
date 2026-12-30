@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module JudgeApplications
-  # A verified judge asks to judge the event; its owner is told. Whoever plays the event or works it already cannot, and
-  # an answer is final: only a withdrawn application is sent again.
+  # A verified judge asks to judge the event; its owner is told. Whoever plays the event or works it already cannot;
+  # after a decline nobody asks again.
   class Apply
     def self.call(**) = new(**).call
 
@@ -33,7 +33,8 @@ module JudgeApplications
 
     def save_row
       row = JudgeApplication.lock.find_or_initialize_by(event: @event, user: @user)
-      JudgeApplications.refuse!("already") if row.persisted? && !row.withdrawn?
+      JudgeApplications.refuse!("already") if row.pending? && row.persisted?
+      JudgeApplications.refuse!("already") if row.declined?
       row.message = @message
       JudgeApplications.refuse!("too_long") unless row.valid?
       row.update!(state: "pending", decided_by: nil, decided_at: nil)

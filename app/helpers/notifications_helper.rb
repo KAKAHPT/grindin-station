@@ -130,7 +130,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # Notices with words of their own for when what they are about is gone.
-  GONE = %w[judge_staff_revoked staff_added stream_kit_asked api_asked judge_application_received].freeze
+  GONE = %w[judge_staff_revoked staff_added stream_kit_asked api_asked judge_application_received
+            judge_application_accepted].freeze
 
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)

@@ -1243,6 +1243,9 @@ en:
         top_cut_round_minutes: "Top cut round length (minutes)"
         self_report_enabled: "Players report their own results"
         judge_center_enabled: "Judge Center (players can call a judge)"
+        accepting_judges: "Accept applications from judges"
+        judges_wanted: "How many judges you need"
+        judges_offer: "What you offer them"
         result_confirmation: "Result confirmation"
         confirmation_timeout_minutes: "Confirmation timeout (minutes)"
         invitation_only: "Invitation only"
@@ -3222,9 +3225,6 @@ en:
   judge_applications:
     title: "Judges"
     list: "Judge applications"
-    accepting: "Accept applications from judges"
-    wanted: "How many judges you need"
-    offer: "What you offer them"
     looking:
       one: "Looking for %{count} judge."
       other: "Looking for %{count} judges."
@@ -3234,7 +3234,7 @@ en:
     looking_any: "Looking for judges."
     apply: "Apply to judge"
     message: "Message to the organizer (optional)"
-    what_they_see: "The organizer sees your name and how many events you have judged."
+    what_they_see: "The organizer sees your name, picture, country, judge level and how many events you judged."
     send: "Send application"
     cancel: "Cancel"
     waiting: "Application sent"
@@ -3317,6 +3317,7 @@ en:
   notifications:
     judge_staff_revoked_gone: "A judge on your staff is no longer a verified judge."
     judge_application_received_gone: "A judge applied to one of your events."
+    judge_application_accepted_gone: "You became a judge of an event and are no longer on its staff."
     title: "Notifications"
     mark_all_read: "Mark all as read"
     mark_read_short: "Mark all read"
@@ -4267,7 +4268,7 @@ en:
       unlinked: "Unlinked from cedhpt.com"
   privacy:
     judges_title: "Judges"
-    judges: "If you ask for the Judge badge we keep what you send: certified or community judge, programme and level, your credential (number or link), your experience, a reference, country and languages, and that you accepted the code of conduct. Only site admins see the request, to check it before giving the badge. The badge shows on your profile; the judge view (events you judged, head judge marks, call and ruling times, how many penalties of each kind you gave, never the names of penalised players or what a call was about) is off until you turn it on. Penalties record the judge who gave them. When you judge an event its page shows your name and picture, unless your profile is private. If you apply to judge an event, its organizer sees your name, your message, your country and how many events you have judged. Deleting your account deletes your requests, your applications and the badge."
+    judges: "If you ask for the Judge badge we keep what you send: certified or community judge, programme and level, your credential (number or link), your experience, a reference, country and languages, and that you accepted the code of conduct. Only site admins see the request, to check it before giving the badge. The badge shows on your profile; the judge view (events you judged, head judge marks, call and ruling times, how many penalties of each kind you gave, never the names of penalised players or what a call was about) is off until you turn it on. Penalties record the judge who gave them. When you judge an event its page shows your name and picture, unless your profile is private. If you apply to judge an event, its organizer sees your name, your picture, your message, your country, your kind and level of judge and how many events you have judged. Deleting your account deletes your requests, your applications and the badge."
     link: "Privacy"
     title: "Privacy"
     description: "What personal data Grindin Station keeps, why, for how long, who receives it and how to use your rights."

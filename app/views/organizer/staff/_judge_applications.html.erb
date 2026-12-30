@@ -1,6 +1,7 @@
 <%# On top of the Staff: the judges who applied to this event, oldest first, each with what they have judged, their
-    message, and Decline / Accept. Nothing when nobody waits. Locals: event, path (->(application, action) the address). %>
-<% rows = Features.on?(:judges) ? event.judge_applications.waiting.preload(user: :avatar_attachment).order(:updated_at).to_a : [] %>
+    message, and Decline / Accept. Nothing when nobody waits or the event is over. Locals: event, path (->(application, action) the address). %>
+<% open = Features.on?(:judges) && event.answers_judges? %>
+<% rows = open ? event.judge_applications.waiting.preload(user: WhoHelper::AVATAR).order(:updated_at).to_a : [] %>
 <% if rows.any? %>
   <% counts = Judges::Record.counts(rows.map(&:user_id)) %>
   <section class="col-span-full card overflow-clip" data-judge-applications>

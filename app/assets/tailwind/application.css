@@ -12077,7 +12077,7 @@ span.ac-edit { display: grid; }
 :is(.ej-row, .ej-ask) small { display: block; color: #c9ced5; font-size: 14px; line-height: 19px; }
 .ej-apply { display: grid; gap: 10px; overflow-wrap: anywhere; }
 .ej ul + .ej-apply { padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.1); }
-.ej .field-input { border-color: rgb(255 255 255 / 0.16); background-color: rgb(255 255 255 / 0.06); color: #fff; }
+.ej .field.field .field-input.field-input { border-color: rgb(255 255 255 / 0.16); background-color: rgb(255 255 255 / 0.06); color: #fff; }
 .ej-sent { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ej-sent b { color: #94c9a8; font-weight: 600; }
 .ej-ask { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; margin: 0 16px; padding: 16px 0; color: #fff; font-size: 14px; line-height: 20px; }

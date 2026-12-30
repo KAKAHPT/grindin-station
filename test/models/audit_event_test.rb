@@ -23,6 +23,8 @@ class AuditEventTest < ActiveSupport::TestCase
                   circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
                   event_message_sent staff_message_sent judge_note_added deck_check_recorded
                   judge_requested judge_approved judge_declined judge_revoked
+                  judge_application_sent judge_application_withdrawn judge_application_accepted
+                  judge_application_declined
                   head_judge_marked cedhpt_linked cedhpt_unlinked
                   euro_permission_changed euro_role_given euro_role_removed euro_page_changed
                   euro_pool_set euro_share_set euro_event_submitted euro_event_added euro_event_sent_on

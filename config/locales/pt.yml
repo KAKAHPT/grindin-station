@@ -1243,6 +1243,9 @@ pt:
         top_cut_round_minutes: "Duração da ronda do corte (minutos)"
         self_report_enabled: "Os jogadores reportam os próprios resultados"
         judge_center_enabled: "Judge Center (os jogadores podem chamar um juiz)"
+        accepting_judges: "Aceitar candidaturas de juízes"
+        judges_wanted: "De quantos juízes precisas"
+        judges_offer: "O que lhes ofereces"
         result_confirmation: "Confirmação de resultados"
         confirmation_timeout_minutes: "Tempo limite de confirmação (minutos)"
         invitation_only: "Só por convite"
@@ -3222,9 +3225,6 @@ pt:
   judge_applications:
     title: "Juízes"
     list: "Candidaturas de juízes"
-    accepting: "Aceitar candidaturas de juízes"
-    wanted: "Quantos juízes precisas"
-    offer: "O que lhes ofereces"
     looking:
       one: "Procura-se %{count} juiz."
       other: "Procuram-se %{count} juízes."
@@ -3234,7 +3234,7 @@ pt:
     looking_any: "Procuram-se juízes."
     apply: "Candidatar-me a juiz"
     message: "Mensagem para o organizador (opcional)"
-    what_they_see: "O organizador vê o teu nome e em quantos eventos já foste juiz."
+    what_they_see: "O organizador vê o teu nome, imagem, país, nível de juiz e em quantos eventos foste juiz."
     send: "Enviar candidatura"
     cancel: "Cancelar"
     waiting: "Candidatura enviada"
@@ -3317,6 +3317,7 @@ pt:
   notifications:
     judge_staff_revoked_gone: "Um juiz da tua equipa deixou de ser juiz verificado."
     judge_application_received_gone: "Um juiz candidatou-se a um dos teus eventos."
+    judge_application_accepted_gone: "Foste juiz de um evento e já não fazes parte da equipa dele."
     title: "Notificações"
     mark_all_read: "Marcar todas como lidas"
     mark_read_short: "Marcar lidas"
@@ -4267,7 +4268,7 @@ pt:
       unlinked: "Desligado do cedhpt.com"
   privacy:
     judges_title: "Juízes"
-    judges: "Se pedires o selo de juiz guardamos o que envias: juiz certificado ou da comunidade, programa e nível, a tua credencial (número ou link), a tua experiência, uma referência, país e línguas, e que aceitaste o código de conduta. Só os administradores do site veem o pedido, para o verificar antes de dar o selo. O selo aparece no teu perfil; a vista de juiz (eventos em que foste juiz, marcas de juiz principal, tempos de chamadas e decisões, quantas penalidades de cada tipo deste, nunca os nomes dos jogadores penalizados nem o motivo de uma chamada) fica desligada até a ligares. As penalidades registam o juiz que as deu. Quando és juiz de um evento, a página dele mostra o teu nome e a tua imagem, a não ser que o teu perfil seja privado. Se te candidatares a juiz num evento, o organizador vê o teu nome, a tua mensagem, o teu país e em quantos eventos já foste juiz. Apagar a conta apaga os teus pedidos, as tuas candidaturas e o selo."
+    judges: "Se pedires o selo de juiz guardamos o que envias: juiz certificado ou da comunidade, programa e nível, a tua credencial (número ou link), a tua experiência, uma referência, país e línguas, e que aceitaste o código de conduta. Só os administradores do site veem o pedido, para o verificar antes de dar o selo. O selo aparece no teu perfil; a vista de juiz (eventos em que foste juiz, marcas de juiz principal, tempos de chamadas e decisões, quantas penalidades de cada tipo deste, nunca os nomes dos jogadores penalizados nem o motivo de uma chamada) fica desligada até a ligares. As penalidades registam o juiz que as deu. Quando és juiz de um evento, a página dele mostra o teu nome e a tua imagem, a não ser que o teu perfil seja privado. Se te candidatares a juiz num evento, o organizador vê o teu nome, a tua imagem, a tua mensagem, o teu país, o teu tipo e nível de juiz e em quantos eventos já foste juiz. Apagar a conta apaga os teus pedidos, as tuas candidaturas e o selo."
     link: "Privacidade"
     title: "Privacidade"
     description: "Que dados pessoais o Grindin Station guarda, porquê, durante quanto tempo, quem os recebe e como exerces os teus direitos."

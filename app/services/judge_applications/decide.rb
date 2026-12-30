@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module JudgeApplications
-  # The event's owner answers. Accepting puts the judge on the event's Staff, their e-mail kept to themselves; the judge
-  # is told either way.
+  # The event's owner answers, under the event's lock as whoever registers takes it, so nobody ends up playing and
+  # judging. Accepting puts the judge on the event's Staff, their e-mail kept to themselves; they are told either way.
   class Decide
     def self.call(**) = new(**).call
 
@@ -13,17 +13,21 @@ module JudgeApplications
     end
 
     def call
-      staff =
-        @application.with_lock do
-          JudgeApplications.refuse!("answered") unless @application.pending?
-          @application.update!(state: answer, decided_by: @by, decided_at: Time.current)
-          add_to_staff if @accept
-        end
-      tell(staff)
+      tell(@application.event.with_lock(Round::STEP_LOCK) { @application.with_lock { decide } })
       @application
+    rescue ActiveRecord::RecordNotUnique # put on the staff by hand in the same moment
+      JudgeApplications.refuse!("already_staff")
     end
 
     private
+
+    # The new staff row, when accepted.
+    def decide
+      JudgeApplications.refuse!("answered") unless @application.pending?
+      JudgeApplications.refuse!("closed") if @accept && !@application.event.answers_judges?
+      @application.update!(state: answer, decided_by: @by, decided_at: Time.current)
+      add_to_staff if @accept
+    end
 
     def answer = @accept ? "accepted" : "declined"
 
@@ -41,7 +45,8 @@ module JudgeApplications
       if staff
         Audit.record(:staff_added, actor: @by, subject: staff, event: event, user_id: staff.user_id, role: "judge")
       end
-      Notify.create_for([@application.user_id], kind: "judge_application_#{answer}", subject: @application)
+      kind = "judge_application_#{answer}"
+      Notify.create_for([@application.user_id], kind: kind, subject: staff || @application)
     end
   end
 end

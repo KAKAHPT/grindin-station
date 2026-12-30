@@ -81,6 +81,24 @@ class JudgeApplicationsTest < ActiveSupport::TestCase # rubocop:disable Metrics/
     assert_refused("answered") { decide(application, false) }
   end
 
+  test "accepted and later taken off the staff, a judge may apply again" do
+    application = apply
+    decide(application, true)
+    @event.event_staff.find_by!(user: @judge).destroy!
+
+    assert_equal application, apply
+    assert_predicate application.reload, :pending?
+  end
+
+  test "nobody becomes a judge of an event that is over or canceled" do
+    application = apply
+    %i[finished canceled].each do |state|
+      @event.update_columns(state: state) # rubocop:disable Rails/SkipsModelValidations
+      assert_refused("closed") { decide(application.reload, true) }
+    end
+    assert_predicate application.reload, :pending?
+  end
+
   test "declined: told, off the list and not asked again" do
     application = apply
     decide(application, false)
@@ -130,11 +148,14 @@ class JudgeApplicationsTest < ActiveSupport::TestCase # rubocop:disable Metrics/
     assert_not @event.valid?
     @event.judges_wanted = 21
     assert_not @event.valid?
-    @event.assign_attributes(judges_wanted: 3, judges_offer: " Lunch ")
+    @event.assign_attributes(accepting_judges: false, judges_wanted: 99)
+    assert_predicate @event, :valid?, "a number the form hides never stops the event from being saved"
+    assert_nil @event.judges_wanted
+    @event.assign_attributes(accepting_judges: true, judges_wanted: 3, judges_offer: " Lunch\r\nCoffee ")
     assert_predicate @event, :valid?
     @event.save!
     copy = Events::Copy.build(@event)
-    assert_equal [true, 3, "Lunch"], [copy.accepting_judges, copy.judges_wanted, copy.judges_offer]
+    assert_equal [true, 3, "Lunch\nCoffee"], [copy.accepting_judges, copy.judges_wanted, copy.judges_offer]
   end
 
   test "public judges: the head judge first, never a private profile or a removed account" do

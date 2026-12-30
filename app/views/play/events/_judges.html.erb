@@ -22,7 +22,7 @@
     <% end %>
     <% if offer %>
       <%= tag.div class: "ej-apply", data: { judge_offer: offer } do %>
-        <p><%= judges_wanted_line(event, some: judges.any?) %></p>
+        <% if event.takes_judges? %><p data-judges-wanted><%= judges_wanted_line(event, some: judges.any?) %></p><% end %>
         <% if offer == :sent %>
           <div class="ej-sent">
             <b><%= t("judge_applications.waiting") %></b>

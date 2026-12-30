@@ -1243,6 +1243,9 @@ es:
         top_cut_round_minutes: "Duración de la ronda del corte (minutos)"
         self_report_enabled: "Los jugadores reportan sus propios resultados"
         judge_center_enabled: "Judge Center (los jugadores pueden llamar a un juez)"
+        accepting_judges: "Aceptar candidaturas de jueces"
+        judges_wanted: "Cuántos jueces necesitas"
+        judges_offer: "Qué les ofreces"
         result_confirmation: "Confirmación de resultados"
         confirmation_timeout_minutes: "Tiempo límite de confirmación (minutos)"
         invitation_only: "Solo por invitación"
@@ -3222,9 +3225,6 @@ es:
   judge_applications:
     title: "Jueces"
     list: "Candidaturas de jueces"
-    accepting: "Aceptar candidaturas de jueces"
-    wanted: "Cuántos jueces necesitas"
-    offer: "Qué les ofreces"
     looking:
       one: "Se busca %{count} juez."
       other: "Se buscan %{count} jueces."
@@ -3234,7 +3234,7 @@ es:
     looking_any: "Se buscan jueces."
     apply: "Presentarme como juez"
     message: "Mensaje para el organizador (opcional)"
-    what_they_see: "El organizador ve tu nombre y en cuántos eventos has sido juez."
+    what_they_see: "El organizador ve tu nombre, imagen, país, nivel de juez y en cuántos eventos fuiste juez."
     send: "Enviar candidatura"
     cancel: "Cancelar"
     waiting: "Candidatura enviada"
@@ -3317,6 +3317,7 @@ es:
   notifications:
     judge_staff_revoked_gone: "Un juez de tu equipo ya no es juez verificado."
     judge_application_received_gone: "Un juez se presentó a uno de tus eventos."
+    judge_application_accepted_gone: "Fuiste juez de un evento y ya no formas parte de su equipo."
     title: "Notificaciones"
     mark_all_read: "Marcar todas como leídas"
     mark_read_short: "Marcar leídas"
@@ -4267,7 +4268,7 @@ es:
       unlinked: "Desvinculado de cedhpt.com"
   privacy:
     judges_title: "Jueces"
-    judges: "Si pides la insignia de juez guardamos lo que envías: juez certificado o de la comunidad, programa y nivel, tu credencial (número o enlace), tu experiencia, una referencia, país e idiomas, y que aceptaste el código de conducta. Solo los administradores del sitio ven la solicitud, para comprobarla antes de dar la insignia. La insignia aparece en tu perfil; la vista de juez (eventos en los que fuiste juez, marcas de juez principal, tiempos de llamadas y decisiones, cuántas penalizaciones de cada tipo diste, nunca los nombres de los jugadores penalizados ni el motivo de una llamada) está apagada hasta que la enciendas. Las penalizaciones registran el juez que las dio. Cuando eres juez de un evento, su página muestra tu nombre y tu imagen, salvo que tu perfil sea privado. Si te presentas como juez a un evento, su organizador ve tu nombre, tu mensaje, tu país y en cuántos eventos has sido juez. Borrar tu cuenta borra tus solicitudes, tus candidaturas y la insignia."
+    judges: "Si pides la insignia de juez guardamos lo que envías: juez certificado o de la comunidad, programa y nivel, tu credencial (número o enlace), tu experiencia, una referencia, país e idiomas, y que aceptaste el código de conducta. Solo los administradores del sitio ven la solicitud, para comprobarla antes de dar la insignia. La insignia aparece en tu perfil; la vista de juez (eventos en los que fuiste juez, marcas de juez principal, tiempos de llamadas y decisiones, cuántas penalizaciones de cada tipo diste, nunca los nombres de los jugadores penalizados ni el motivo de una llamada) está apagada hasta que la enciendas. Las penalizaciones registran el juez que las dio. Cuando eres juez de un evento, su página muestra tu nombre y tu imagen, salvo que tu perfil sea privado. Si te presentas como juez a un evento, su organizador ve tu nombre, tu imagen, tu mensaje, tu país, tu tipo y nivel de juez y en cuántos eventos has sido juez. Borrar tu cuenta borra tus solicitudes, tus candidaturas y la insignia."
     link: "Privacidad"
     title: "Privacidad"
     description: "Qué datos personales guarda Grindin Station, por qué, durante cuánto tiempo, quién los recibe y cómo ejercer tus derechos."

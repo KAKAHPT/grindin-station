@@ -57,6 +57,16 @@ class JudgeApplicationsControllerTest < ActionDispatch::IntegrationTest # ruboco
     end
   end
 
+  test "waiting while the event needs nobody else: only that it was sent, and the way out" do
+    JudgeApplications::Apply.call(event: @event, user: @judge)
+    2.times { |i| EventStaff.create!(event: @event, user: judge("Other #{i}"), role: "judge") }
+    log_in @judge
+    get play_event_path(@event.slug)
+
+    assert_select "[data-judge-offer=sent] button[data-judge-withdraw]"
+    assert_select "[data-judges-wanted]", 0
+  end
+
   test "a judge who plays in it reads why they cannot" do
     @event.event_participants.first.player.update_columns(user_id: @judge.id) # rubocop:disable Rails/SkipsModelValidations
     log_in @judge
@@ -84,9 +94,9 @@ class JudgeApplicationsControllerTest < ActionDispatch::IntegrationTest # ruboco
   end
 
   test "the owner reads who applied and answers, on the tournament's Staff page and the league's tab" do
-    past = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)
-    EventStaff.create!(event: past, user: @judge, role: "judge", head_judge: true)
+    judged_before(@judge)
     other = judge("Otto Other", handle: "otto", visibility: "private")
+    [@judge, other].each { |user| user.avatar.attach(io: file_fixture("cover1.jpg").open, filename: "a.jpg") }
     { @event => organizer_tournament_staff_index_path(@event),
       @league => organizer_league_path(@league, tab: "staff") }.each do |event, desk|
       first = JudgeApplications::Apply.call(event: event, user: @judge, message: "All day")
@@ -154,6 +164,10 @@ class JudgeApplicationsControllerTest < ActionDispatch::IntegrationTest # ruboco
     log_in @judge
     get notifications_path
     assert_select "a[href=?]", organizer_tournament_path(@event), text: "You are now a judge of #{@event.name}."
+    @event.event_staff.find_by!(user: @judge).destroy!
+    get notifications_path
+    assert_select "a[href=?]", organizer_tournament_path(@event), 0
+    assert_match I18n.t("notifications.judge_application_accepted_gone"), response.body
     application.update!(state: "declined")
     Notify.create_for([@judge.id], kind: "judge_application_declined", subject: application)
     get notifications_path
@@ -163,6 +177,11 @@ class JudgeApplicationsControllerTest < ActionDispatch::IntegrationTest # ruboco
   private
 
   def page_of(event) = event.is_a?(League) ? league_path(event.slug) : play_event_path(event.slug)
+
+  def judged_before(user)
+    past = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :finished)
+    EventStaff.create!(event: past, user: user, role: "judge", head_judge: true)
+  end
 
   def log_in(user)
     post session_path, params: { session: { email_address: user.email_address, password: "password123" } }

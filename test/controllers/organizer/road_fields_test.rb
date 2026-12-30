@@ -89,7 +89,7 @@ module Organizer
       get edit_organizer_tournament_path(@tournament)
       headings = css_select("[data-settings] form h2.form-section").map { |h| h.text.squish }
       expected = SECTIONS.map { |key| I18n.t("organizer.settings.#{key}") }
-      assert_equal expected, headings - [I18n.t("road.form.title")]
+      assert_equal expected, headings - [I18n.t("road.form.title"), I18n.t("judge_applications.title")]
       assert_equal I18n.t("road.form.title"), headings[SECTIONS.index("registration")]
     end
   end

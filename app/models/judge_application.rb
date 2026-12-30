@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # A verified judge asks to judge an event. pending → accepted | declined by the event's owner, or withdrawn by the
-# judge, who may then ask again (the same row). Written only through JudgeApplications::Apply / Withdraw / Decide.
+# judge. Withdrawn, or accepted and off the Staff since, they may ask again (the same row); a decline is final.
+# Written only through JudgeApplications::Apply / Withdraw / Decide.
 class JudgeApplication < ApplicationRecord
   STATES = %w[pending accepted declined withdrawn].freeze
   MESSAGE = 300
@@ -10,7 +11,7 @@ class JudgeApplication < ApplicationRecord
   belongs_to :user
   belongs_to :decided_by, class_name: "User", optional: true
 
-  normalizes :message, with: ->(text) { text.strip.presence }
+  normalizes :message, with: ->(text) { text.gsub("\r\n", "\n").strip.presence }
 
   validates :state, inclusion: { in: STATES }
   validates :message, length: { maximum: MESSAGE }

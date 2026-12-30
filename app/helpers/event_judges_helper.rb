@@ -3,13 +3,13 @@
 # The judges in an event's Organizer box and the applications on its Staff page.
 module EventJudgesHelper
   # What a verified judge is offered on the event's page: :sent (their application waits), :plays, :open, or nil when
-  # there is nothing for them (everybody else, the event's own staff, whoever was answered).
+  # there is nothing for them (everybody else, the event's own staff, whoever was declined).
   def judge_offer(event)
     return unless may_judge?(event)
 
     case event.judge_applications.find_by(user: current_user)&.state
     when "pending" then :sent unless event.over?
-    when nil, "withdrawn" then judge_opening(event)
+    when nil, "withdrawn", "accepted" then judge_opening(event)
     end
   end
 
