@@ -60,6 +60,10 @@ module Events
           headers: { "Content-Type" => "application/json" }
         )
 
+      stub_request(:get, "https://nominatim.openstreetmap.org/search")
+        .with(query: { "limit" => "1", "format" => "jsonv2", "q" => "Nowhere" })
+        .to_return(status: 200, body: JSON.generate([]))
+
       # Should not raise an error
       assert_nothing_raised do
         Events::GeocodeJob.perform_now(tournament)
@@ -86,10 +90,17 @@ module Events
         )
         .to_return(status: 500, body: "Internal Server Error")
 
-      # Should raise an error due to JSON parsing failure
-      assert_raises(JSON::ParserError) do
-        Events::GeocodeJob.perform_now(tournament)
-      end
+      cache = Rails.cache
+      Rails.cache = ActiveSupport::Cache::MemoryStore.new
+      assert_nothing_raised { Events::GeocodeJob.perform_now(tournament) }
+      assert_nil tournament.reload.location_looked_at, "to be asked again later"
+
+      # And the service is left alone for a while.
+      assert_no_enqueued_jobs(only: Events::GeocodeJob) { Events::LocateMissingJob.perform_now }
+      Events::GeocodeJob.perform_now(tournament)
+      assert_requested :get, /nominatim/, times: 1
+    ensure
+      Rails.cache = cache
     end
 
     test "job is queued with correct arguments" do

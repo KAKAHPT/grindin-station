@@ -17,14 +17,15 @@ class OrganizersController < ApplicationController
 
   # /organizers: every organizer with a public handle who did not hide from the list (Organizer mode → About),
   # A–Z, with their public event count and next event, those they organize with another organizer included, as on
-  # their page (2026-12-22); filtered by name (q) and country.
+  # their page (2026-12-22); filtered by name (q), country and Near me, in one of Organizers::Order's orders.
   def index
     read_filters
-    @organizers = listed_organizers
+    organizers = listed_organizers
     @countries = organizer_countries
-    events = organizer_events(@organizers.map(&:id))
+    events = organizer_events(organizers.map(&:id))
     @events_counts = events.map(&:first).tally
-    @next_events = next_events(events)
+    near_me ? show_nearest(events) : show_next(events)
+    @organizers = in_order(organizers)
   end
 
   def show
@@ -69,6 +70,14 @@ class OrganizersController < ApplicationController
   def read_filters
     @q = params[:q].to_s.strip
     @country = params[:country].to_s.strip.upcase.presence
+    @sort = known_sort(Organizers::Order::SORTS)
+  end
+
+  # With Near me on, only who has an event near.
+  def in_order(organizers)
+    organizers = organizers.select { |organizer| @near_km.key?(organizer.id) } if near_me
+    Organizers::Order.new(@sort, counts: @events_counts, next_events: @next_events, nearest: @near_km,
+                                 country_name: helpers.method(:country_name)).call(organizers)
   end
 
   def organizer_countries
@@ -85,9 +94,26 @@ class OrganizersController < ApplicationController
   end
 
   # The next public event of each listed organizer, by id: the first still to start, else the one being played.
-  def next_events(events)
-    current = public_events.not_over.where(id: events.map(&:last)).index_by(&:id)
-    events.group_by(&:first).transform_values { |theirs| next_of(current.slice(*theirs.map(&:last)).values) }
+  def show_next(events)
+    @near_km = {}
+    @next_events = theirs(events, public_events.not_over).transform_values { |coming| next_of(coming) }
+  end
+
+  # With Near me on, the nearest of their events not over yet, within the distance, and how far it is (the soonest of
+  # those at the same place).
+  def show_nearest(events)
+    near = theirs(events, near_me.order(near_me.within(public_events.not_over)).order(:start_time))
+    @next_events = near.transform_values(&:first).compact
+    @near_km = @next_events.transform_values { |event| near_me.km(event) }
+  end
+
+  # { organizer id => their events among these, in the given order }
+  def theirs(events, among)
+    among = among.where(id: events.map(&:last)).index_by(&:id)
+    events.group_by(&:first).transform_values do |pairs|
+      ids = pairs.map(&:last)
+      among.values_at(*(among.keys & ids))
+    end
   end
 
   def next_of(events)

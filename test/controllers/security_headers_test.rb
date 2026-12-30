@@ -10,7 +10,7 @@ class SecurityHeadersTest < ActionDispatch::IntegrationTest
     policy = response.headers["Permissions-Policy"]
     assert_includes policy, "camera=()"
     assert_includes policy, "microphone=()"
-    assert_includes policy, "geolocation=()"
+    assert_includes policy, "geolocation=(self)"
     assert_includes policy, "fullscreen=(self)"
     assert_equal "nosniff", response.headers["X-Content-Type-Options"]
     assert_equal "strict-origin-when-cross-origin", response.headers["Referrer-Policy"]

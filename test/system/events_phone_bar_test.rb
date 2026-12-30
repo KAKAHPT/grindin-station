@@ -99,7 +99,7 @@ class EventsPhoneBarTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     visit events_path(filter: "past", q: "Tournament")
     assert_selector "[data-chip]", count: 2
     find("[data-filter-fold-toggle]").click
-    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
+    find("form[data-filter-bar] select[name=sort] option[value=name]").select_option
     assert_current_path(/filter=past.*sort=|sort=.*filter=past/)
     find("[data-filter-fold-done]").click
     find("[data-clear-all]").click

@@ -414,6 +414,8 @@ const filterHref = (link) => {
   new Set([...shownParams.keys(), ...wanted.keys()]).forEach((name) => {
     const value = wanted.get(name) || null; // the bar sends its empty fields too: empty is the same as not there
     if ((shownParams.get(name) || null) === value) return;
+    // Near me is only sent while it is on, so in the bar it was turned on; only its chip and Clear all take it off.
+    if (name === "near" && value === null && now.has(name) && !link.closest("[data-filter-chips]")) return;
     if (value === null) now.delete(name); else now.set(name, value);
     const field = form.elements.namedItem(name);
     if (field && "value" in field) field.value = value ?? "";
@@ -422,7 +424,7 @@ const filterHref = (link) => {
   // Left out: empty fields, and a select still on its first choice that the address never named (sort by date).
   const untouched = (name) => {
     const field = form.elements.namedItem(name);
-    return !shownParams.has(name) && !wanted.has(name) && field instanceof HTMLSelectElement && !changedByPerson(field);
+    return name !== "near" && !shownParams.has(name) && !wanted.has(name) && field instanceof HTMLSelectElement && !changedByPerson(field);
   };
   [...now].forEach(([name, value]) => { if (value === "" || untouched(name)) now.delete(name); });
   url.search = now.toString();

@@ -1,51 +1,29 @@
 # frozen_string_literal: true
 
-require "net/http"
-
 module Events
+  # Puts an event's address on the map (Events::Place), found or not, unless the address changed meanwhile: that change
+  # asked for its own look-up. While the service is down nothing is written, and LocateMissingJob asks again later.
   class GeocodeJob < ApplicationJob
     queue_as :geocode
     limits_concurrency key: ->(_) { "GeocodeJob" }
+    self.enqueue_after_transaction_commit = true # a worker must see the address that asked for it
 
     def perform(event)
-      # Ensure at least 1 second between API calls
-      sleep(1)
-      # Geocode the address using Nominatim
-      point = geocode_address(event.address)
+      return if Place.down?
 
-      return unless point
-
-      # Update the event with the geocoded location
-      event.update!(location: point)
+      locate(event, **event.slice(:address, :country).symbolize_keys)
+    rescue Place::Unavailable => e
+      Place.down!
+      Rails.error.report(e, handled: true, context: { job: self.class.name })
     end
 
     private
 
-    def geocode_address(address)
-      response = request_openstreet(address)&.first&.with_indifferent_access
-      return nil unless response
-
-      response => { lat:, lon: }
-      return nil unless lat && lon
-
-      RGeo::Geographic.spherical_factory(srid: 4326).point(
-        lon&.to_f,
-        lat&.to_f
-      )
-    end
-
-    def request_openstreet(address)
-      uri = URI("https://nominatim.openstreetmap.org/search")
-      params = { limit: 1, format: "jsonv2", q: address }
-      uri.query = URI.encode_www_form(params)
-      headers = {
-        "User-Agent" => "Grindin Station webapp backend",
-        "Referrer" => "https://grindin-station.example",
-        "Content-type" => "application/json; charset=UTF-8"
-      }
-
-      response = Net::HTTP.get(uri, headers)
-      JSON.parse(response)
+    # Nothing else of the event changes, and an older event need not be valid today.
+    def locate(event, address:, country:)
+      place = Place.new(address, country, pause: Rails.env.test? ? 0 : 1.1).point
+      Event.where(id: event.id, address: address, country: country)
+        .update_all(location: place, location_looked_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     end
   end
 end

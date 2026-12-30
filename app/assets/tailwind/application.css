@@ -10551,7 +10551,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   }
   :is(.desk-all, [data-events-circuits] a[data-circuits-all]):hover { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* Organizers and Metagame: the selects in the same Filters drawer as /events (fold: :computers). */
+  /* Metagame: the selects in the same Filters drawer as /events (fold: :computers). */
   form[data-filter-fold-desk] { flex-wrap: nowrap; }
   form[data-filter-fold-desk] > label { flex: 0 1 420px; min-width: 0; }
   .fold-desk-btn { display: inline-flex; flex: none; gap: 6px; height: 36px; padding: 0 12px; background-image: none; }
@@ -13334,3 +13334,21 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
 .cl-search input:focus { box-shadow: none; }
 .cl-search input::placeholder { color: #aab2bb; }
 @media (max-width: 639.98px), (pointer: coarse) { .cl-row { min-height: 44px; } .cl-row, .cl-none { font-size: 16px; line-height: 22px; } }
+
+/* Near me, first in the Filters drawer (shared/_near_field): the switch, how far and one line of help. */
+.near-field { display: grid; gap: 10px; padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+.near-field [hidden] { display: none; }
+.near-help { margin: 0; font-size: 13px; line-height: 1.45; color: #c3c9d0; }
+.near-help[data-problem] { color: #ffb4ab; }
+/* How far something is: read before the rest of its line. */
+.near-km { flex: none; color: #fff; white-space: pre; }
+:is(.truncate, .ev-row-line, .cc-lead i):has(> .near-km) { display: flex; }
+:is(.truncate, .ev-row-line, .cc-lead i) > .near-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The active filters stand a little under the search on a computer too. */
+@media (min-width: 1280px) {
+  .desk-bar > [data-filter-chips] { margin-top: 10px; }
+}
+/* Where a row's line takes two lines, the distance ends it. */
+@media (min-width: 900px) and (max-width: 1279.98px) {
+  .ev-row-line:has(> .near-km) { display: block; }
+}

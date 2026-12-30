@@ -181,9 +181,10 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     self.country = event_organizer&.user&.country.presence_in(self.class.country_codes) if country.blank?
   end
 
+  before_save :leave_the_old_place, if: -> { will_save_change_to_address? || will_save_change_to_country? }
   after_update :perform_state_based_actions, if: -> { state_previously_changed? }
   after_update :fill_from_waitlist!, if: -> { saved_change_to_participants_range? }
-  after_save :geocode_address, if: -> { address_previously_changed? }
+  after_save :geocode_address, if: -> { saved_change_to_address? || (saved_change_to_country? && address.present?) }
   after_commit :rebuild_circuit_standings, if: -> { saved_change_to_circuit_id? && try(:finished?) }
   # Picking a Discord choice for Player names fetches the players' current Discord names at once (PlayerNames).
   after_commit -> { Discord::RefreshNamesJob.perform_later },
@@ -427,6 +428,12 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     return self.class.states.slice(:draft) if new_record?
 
     self.class.states.slice(*(self.class::TRANSITIONS[state] - [state.to_sym]))
+  end
+
+  # A new address is nowhere on the map until it is found; one given with its place keeps it.
+  def leave_the_old_place
+    self.location = nil unless will_save_change_to_location?
+    self.location_looked_at = nil
   end
 
   def geocode_address

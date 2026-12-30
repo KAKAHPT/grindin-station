@@ -79,12 +79,12 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
     visit organizers_path
 
     assert_no_selector "[data-organizer-filters] select[name=country]"
-    find(".fold-desk-btn").click
-    assert_selector ".fold-desk-panel[data-open] select[name=country]"
-    panel_height = find(".fold-desk-panel").evaluate_script("this.getBoundingClientRect().height")
+    find("[data-filter-fold-toggle]").click
+    assert_selector ".filter-fold-panel[data-open] select[name=country]"
+    panel_height = find(".filter-fold-panel").evaluate_script("this.getBoundingClientRect().height")
     assert_in_delta page.evaluate_script("window.innerHeight"), panel_height, 2
     find("[data-filter-fold-close]").click
-    assert_no_selector ".fold-desk-panel[data-open]"
+    assert_no_selector ".filter-fold-panel[data-open]"
   end
 
   test "computer: Metagame's country and size are in the drawer" do
@@ -96,14 +96,12 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
     assert_selector ".fold-desk-panel[data-open] select[name=country]"
   end
 
-  test "phone: Organizers' and Metagame's selects stay on the bar, with no Filters button" do
+  test "phone: Metagame's selects stay on the bar, with no Filters button" do
     use_phone_viewport
-    [organizers_path, metagame_path].each do |path|
-      visit path
+    visit metagame_path
 
-      assert_selector "form[data-filter-bar] select[name=country]"
-      assert_no_selector ".fold-desk-btn"
-    end
+    assert_selector "form[data-filter-bar] select[name=country]"
+    assert_no_selector ".fold-desk-btn"
   end
 
   test "tablet: none of the computer's pieces" do

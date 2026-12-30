@@ -5,16 +5,18 @@ class CircuitsController < ApplicationController
 
   skip_before_action :require_authentication
 
-  # ?sort=: featured (featured first, then newest), name or organizer (by name, then circuit name).
-  SORTS = %w[featured name organizer].freeze
+  # ?sort=: featured (featured first, then newest), name, organizer (by name, then circuit name) or near (nearest first,
+  # only while Near me is on).
+  SORTS = %w[featured name organizer near].freeze
 
   # The circuits, narrowed by the events' filter bar (search on the circuit name, organizer; season, country and
   # format through the circuit's visible events) and sorted. Draft and canceled events are left out of the lists
   # and the counts.
   def index
-    @sort = params[:sort].to_s.presence_in(SORTS) || "featured"
+    @sort = known_sort(SORTS)
     @filters = ticket_filters
     @filter_options = ticket_filter_options
+    @near = near_me ? circuits_near : {}
     @circuits = filter_circuits(sorted_circuits, @filters).preload(event_organizer: :user).with_attached_banner
       .page(params[:page])
     @tournament_counts, @league_counts, @card_figures, @card_facts = circuit_card_counts(@circuits)
@@ -90,7 +92,15 @@ class CircuitsController < ApplicationController
   # This filter is about the circuit's own organizer, not whoever organizes its events together.
   def ticket_organizer_ids(events) = events.distinct.pluck(:event_organizer_id)
 
-  def filter_circuits(scope, filters)
+  # A circuit is where its next event is, or its final: { circuit id => that event } within the distance, nearest first.
+  def circuits_near
+    coming = Circuits::CardFacts.to_play(Circuit.shown, visible_events)
+    near = near_me.order(near_me.within(Event.where(id: coming.values)))
+    near.flat_map { |event| coming.select { |_, next_event| next_event == event }.to_a }.to_h
+  end
+
+  def filter_circuits(scope, filters) # rubocop:disable Metrics/AbcSize -- one line per filter
+    scope = scope.where(id: @near.keys) if near_me
     scope = scope.where("circuits.name ILIKE ?", "%#{Circuit.sanitize_sql_like(filters[:q])}%") if filters[:q]
     scope = scope.where(event_organizer_id: filters[:organizer].first) if filters[:organizer]
     through_events = filters.slice(:season, :country, :play, :players)
@@ -103,6 +113,7 @@ class CircuitsController < ApplicationController
     case @sort
     when "name" then Circuit.shown.order(name: :asc)
     when "organizer" then Circuit.shown.joins(event_organizer: :user).order("users.name ASC", name: :asc)
+    when "near" then Circuit.shown.in_order_of(:id, @near.keys)
     else Circuit.shown.order(featured: :desc, created_at: :desc)
     end
   end

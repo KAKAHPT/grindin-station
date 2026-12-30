@@ -3455,6 +3455,17 @@ pt:
       days:
         one: "%{count} dia"
         other: "%{count} dias"
+  near:
+    title: "Perto de mim"
+    help: "A tua localização só serve para estas listas. Não fica na tua conta."
+    asking: "A ver onde estás…"
+    blocked: "A localização está bloqueada neste navegador. Autoriza-a para este site e tenta outra vez."
+    failed: "Não foi possível saber onde estás. Tenta outra vez."
+    distance: "Distância"
+    within: "Até %{km} km"
+    any: "Qualquer distância"
+    close: "a menos de 2 km"
+    away: "a %{km} km"
   organizers:
     running_event: "A decorrer: %{name}"
     title: "Organizador"
@@ -3467,6 +3478,14 @@ pt:
       one: "1 organizador"
       other: "%{count} organizadores"
     next_event: "Próximo: %{name} · %{date}"
+    near_event: "Mais perto: %{name} · %{date}"
+    sort:
+      label: "Ordenar por"
+      name: "Nome"
+      events: "Mais eventos"
+      next: "Próximo evento"
+      country: "País"
+      near: "Distância"
     none: "Nenhum organizador corresponde."
     lead: "Eventos organizados na Grindin Station"
     upcoming: "Próximos eventos"
@@ -3748,6 +3767,7 @@ pt:
       date: "Data"
       organizer: "Organizador"
       name: "Nome"
+      near: "Distância"
     featured: "Em destaque"
     registered_word:
       one: "inscrito"
@@ -4087,6 +4107,7 @@ pt:
       featured: "Destaques primeiro"
       name: "Nome"
       organizer: "Organizador"
+      near: "Distância"
   cedhpt_links:
     show:
       title: "Ligar ao cedhpt.com"
@@ -4113,7 +4134,7 @@ pt:
     title: "Privacidade"
     description: "Que dados pessoais o Grindin Station guarda, porquê, durante quanto tempo, quem os recebe e como exerces os teus direitos."
     eyebrow: "Grindin Station · privacidade"
-    updated: "Última atualização: 29 de dezembro de 2026"
+    updated: "Última atualização: 30 de dezembro de 2026"
     lead: "O Grindin Station gere torneios, ligas e rankings de eventos de jogos de cartas. Esta página explica que dados pessoais o site guarda, porquê, durante quanto tempo e o que podes fazer, ao abrigo do Regulamento Geral sobre a Proteção de Dados (RGPD)."
     controller_title: "Quem é responsável"
     controller: "O Grindin Station é operado a partir de Portugal. O seu operador decide como são usados os dados abaixo e é o responsável pelo tratamento nos termos do RGPD."
@@ -4139,11 +4160,13 @@ pt:
       logs_title: "Registos do servidor"
       logs: "O servidor regista cada pedido com o endereço IP, a página e o navegador. Mesma finalidade e fundamento dos registos de segurança."
       venues_title: "Locais dos eventos"
-      venues: "A morada que um organizador indica para um evento é enviada ao serviço Nominatim do OpenStreetMap para pôr o evento no mapa."
+      venues: "A morada que um organizador indica para um evento é enviada ao serviço Nominatim do OpenStreetMap para pôr o evento no mapa. Se o mapa não conhecer a morada inteira, são perguntadas partes mais curtas dela, até à localidade."
+      near_title: "Perto de mim"
+      near: "Só se ligares Perto de mim numa lista: o teu navegador diz-nos onde estás, arredondamos a cerca de um quilómetro e usamos isso para ordenar a lista. Fica num cookie do teu navegador durante uma hora e nunca é guardado na tua conta nem mostrado a ninguém. Fundamento: o teu consentimento (art. 6.º, n.º 1, al. a)), que retiras ao desligar Perto de mim."
     emails_title: "E-mails"
     emails: "Só enviamos o que a tua conta precisa: a confirmação do registo, a confirmação de um novo e-mail, a recuperação da palavra-passe e o aviso de que foste aprovado como organizador. Sem newsletters nem publicidade."
     cookies_title: "Cookies"
-    cookies: "Só os cookies de que o site precisa para funcionar: um mantém a tua sessão (30 dias), um protege os formulários (até fechares o navegador), um lembra o teu idioma (1 ano) e dois a forma como vês a lista de eventos e Os meus eventos (1 ano). Sem cookies de estatísticas, publicidade ou rastreio."
+    cookies: "Só os cookies de que o site precisa para funcionar: um mantém a tua sessão (30 dias), um protege os formulários (até fechares o navegador), um lembra o teu idioma (1 ano) e dois a forma como vês a lista de eventos e Os meus eventos (1 ano). Enquanto usas Perto de mim, mais um guarda mais ou menos onde estás (1 hora). Sem cookies de estatísticas, publicidade ou rastreio."
     recipients_title: "Quem recebe dados"
     recipients:
       hosting: "O nosso fornecedor de alojamento: o servidor que guarda o site, a base de dados, as imagens carregadas e as cópias de segurança."

@@ -32,7 +32,7 @@ class EventsFiltersFoldTest < ApplicationSystemTestCase
     assert_selector "[data-phone-view]", visible: :visible
 
     # Choosing a filter reloads the page; the filters stay open.
-    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
+    find("form[data-filter-bar] select[name=sort] option[value=name]").select_option
     assert_current_path(/sort=/)
     assert_selector "form[data-filter-bar] select", visible: :visible, minimum: 4
 
@@ -82,7 +82,7 @@ class EventsFiltersFoldTest < ApplicationSystemTestCase
     find("[data-filter-fold-toggle]").click
     assert_drawer_open
 
-    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
+    find("form[data-filter-bar] select[name=sort] option[value=name]").select_option
     assert_current_path(/sort=/)
     assert_drawer_open
   end

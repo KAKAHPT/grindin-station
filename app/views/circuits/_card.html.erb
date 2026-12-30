@@ -6,8 +6,10 @@
     events are over and the final is still to play, the strip shows the final; before, the leader is only Leader.
     Locals: circuit, events_count, players_count, season, facts (Circuits::CardFacts), line (optional, the organizer
     page: one line per circuit, without what that page already says: the organizer, Featured and the
-    Road mark; its figures in words, without the zeros). %>
+    Road mark; its figures in words, without the zeros), near (optional, /circuits with Near me on: the next event or
+    final the distance is measured to; the foot shows it alone, with how far it is). %>
 <% line = local_assigns[:line] %>
+<% near = local_assigns[:near] %>
 <% banner = circuit.banner.attached? %>
 <%= link_to circuit_path(circuit, locale: params[:locale]), class: class_names("circuit-card", "cc-line" => line), data: { circuit: circuit.id, circuit_banner: banner || nil } do %>
   <div class="cc-cov">
@@ -29,9 +31,15 @@
     <div data-card-season><b><%= circuit.season || season || "–" %></b><span><%= t("lists.circuits.card.season") %></span></div>
   </div>
   <% end %>
-  <% if facts.state || facts.champion || facts.leader || facts.next_event %>
+  <% if near || facts.state || facts.champion || facts.leader || facts.next_event %>
   <div class="cc-foot">
-    <% if (champion = facts.champion) %>
+    <% if near %>
+      <% final = near.id == circuit.final_event_id %>
+      <%= tag.p class: "cc-lead", data: { (final ? :circuit_final : :circuit_next) => true } do %>
+        <span><%= t(final ? "lists.circuits.card.final" : "lists.circuits.card.next") %></span>
+        <i><%= near_line(final ? circuit_card_final(near) : circuit_card_next(near), near_me.km(near)) %></i>
+      <% end %>
+    <% elsif (champion = facts.champion) %>
       <p class="cc-lead" data-circuit-champion>
         <span><%= t("lists.circuits.card.champion") %></span>
         <i><%= champion.player.name %></i>
@@ -52,7 +60,7 @@
         <i><%= circuit_card_next(coming) %></i>
       </p>
     <% end %>
-    <% if facts.state %><span class="cc-state" data-circuit-state="<%= facts.state %>"><%= t("lists.circuits.card.states.#{facts.state}") %></span><% end %>
+    <% if facts.state && !near %><span class="cc-state" data-circuit-state="<%= facts.state %>"><%= t("lists.circuits.card.states.#{facts.state}") %></span><% end %>
   </div>
   <% end %>
 <% end %>

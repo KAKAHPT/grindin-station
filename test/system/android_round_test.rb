@@ -17,9 +17,8 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
     assert_no_selector "form[data-filter-bar] input[type=hidden][name=sort]", visible: :all
 
     find("[data-filter-fold-toggle]").click
-    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
-    last = find("form[data-filter-bar] select[name=sort] option:last-child", visible: :all).value
-    assert_current_path(/sort=#{last}/)
+    find("form[data-filter-bar] select[name=sort] option[value=organizer]").select_option
+    assert_current_path(/sort=organizer/)
   end
 
   test "a second choice made before the first is answered keeps both" do
@@ -33,7 +32,7 @@ class AndroidRoundTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
         document.addEventListener("turbo:before-visit", caught);
         const form = document.querySelector("form[data-filter-bar]");
         const select = form.querySelector("select[name=sort]");
-        select.selectedIndex = select.options.length - 1;
+        select.value = "organizer";
         select.dispatchEvent(new Event("change", { bubbles: true }));
         [...form.querySelectorAll(".seg a")].find((a) => /^\\d{4}$/.test(a.textContent.trim())).click();
         document.removeEventListener("turbo:before-visit", caught);

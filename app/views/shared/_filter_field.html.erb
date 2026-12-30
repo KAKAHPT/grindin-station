@@ -18,6 +18,8 @@
                   "aria-current": (value.to_s == selected.to_s).to_s %>
     <% end %>
   </span>
+<% when :near %>
+  <%= render "shared/near_field", distances: options, selected: selected, label: label %>
 <% when :select %>
   <%= select_tag name, options_for_select(options, selected), id: nil, "aria-label": label,
                  class: "field-input w-auto h-9 pr-8 text-[13px] max-sm:flex-1 max-sm:min-w-[9rem]",

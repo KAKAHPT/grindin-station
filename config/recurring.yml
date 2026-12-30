@@ -25,6 +25,9 @@ production:
   road_auto_give:
     class: Road::AutoGiveJob
     schedule: every hour at minute 7
+  events_locate_missing:
+    class: Events::LocateMissingJob
+    schedule: every hour at minute 37
   leagues_flag_stale_tables:
     class: Leagues::FlagStaleTablesJob
     schedule: every day at 6am

@@ -1,12 +1,12 @@
 <%# A GET filter form (M13): fields are [name, type, options, selected, label] with type :search (options = the
     placeholder), :segment (options = [[label, value]], links to the current query with that value; a hidden field keeps
     it for the other fields; the links go to the current page with only the bar's params) or :select (options =
-    [[label, value]], submits on change via submit-on-change). Locals:
+    [[label, value]], submits on change via submit-on-change) or :near (options = the distances, shared/_near_field). Locals:
     url:, fields:, count: (text on the right), hidden: {} (extra hidden fields, e.g. the tab), fold: true (the search,
     a Filters button and the page's Grid · List on one row; the other fields open in a drawer from the right over a
     shade; filter_fold_controller.js, phones too 2026-12-22), phone_first: (only for
     phones, first in the drawer: the page's Upcoming · Past and Grid · List).
-    fold: :computers (Organizers, Metagame): only from 1280 px the selects go into the Filters drawer,
+    fold: :computers (Metagame): only from 1280 px the selects go into the Filters drawer,
     the search, the segments and the count staying on the bar; below that the bar is drawn as without fold (its own
     classes, .fold-desk-*: the panel is display: contents, the button, shade, title and ✕ hidden). %>
 <% hidden = local_assigns.fetch(:hidden, {}) %>
@@ -33,6 +33,9 @@
       <p class="<%= desk_fold ? "fold-desk-title" : "filter-fold-title" %>"><%= t("filters.toggle") %></p>
       <button type="button" class="<%= desk_fold ? "fold-desk-close" : "filter-fold-close" %> close-x" aria-label="<%= t("filters.close") %>" data-filter-fold-close
               data-action="filter-fold#close"><%= icon("x") %></button>
+      <%# Near me stands first: it is the one that asks something of the phone. %>
+      <% near, others = others.partition { |field| field[1] == :near } %>
+      <% near.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
       <%= local_assigns[:phone_first] %>
       <% others.each do |field| %><%= render "shared/filter_field", field:, kept: %><% end %>
       <% unless desk_fold %><span class="ml-auto text-xs text-muted" data-filter-count><%= count %></span><% end %>

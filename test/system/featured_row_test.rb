@@ -78,7 +78,7 @@ class FeaturedRowTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
 
     find("[data-filter-fold-toggle]").click
     assert_selector ".filter-fold-panel[data-open]"
-    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
+    find("form[data-filter-bar] select[name=sort] option[value=name]").select_option
     assert_current_path(/sort=/)
     assert_selector ".filter-fold-panel[data-open]"
     assert_row_kept "a filter"

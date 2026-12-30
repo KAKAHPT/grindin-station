@@ -6,7 +6,7 @@ module EventFiltersHelper
 
   # The active filters as URL params (the organizer by handle).
   def event_filter_query(filters)
-    filters.merge(organizer: filters[:organizer]&.last).compact
+    filters.merge(organizer: filters[:organizer]&.last, near: filters[:near]&.distance).compact
   end
 
   # Fields for shared/_filter_bar.
@@ -16,6 +16,7 @@ module EventFiltersHelper
                           sort: [EventTickets::SORTS, "events"], kinds: false)
     sorts, scope = sort
     [
+      near_filter_field,
       [:q, :search, search, filters[:q]],
       [:season, :segment, options[:seasons].map { |year| [year.to_s, year.to_s] } + all_option(:all_seasons),
        filters[:season].to_s, t("events.filters.season")],
@@ -26,7 +27,7 @@ module EventFiltersHelper
       (kind_filter_field(filters) if kinds),
       play_filter_field(filters),
       size_filter_field(filters),
-      [:sort, :select, sort_options(sorts, scope), params[:sort].to_s.presence_in(sorts) || sorts.first,
+      [:sort, :select, sort_options(sorts, scope), known_sort(sorts),
        t("#{scope}.sort.label")]
     ].compact
   end
@@ -41,9 +42,10 @@ module EventFiltersHelper
   def event_filter_chips(filters, base, path: method(:events_path))
     query = event_filter_query(filters)
     values = event_filter_values(filters)
-    %i[season country organizer play kind players q].select { |key| query.key?(key) }.map do |key|
-      label = t("events.filters.#{EVENT_FILTER_LABELS.fetch(key, key)}")
-      [label, values[key], path.call(**base, **query.except(key))]
+    %i[near season country organizer play kind players q].select { |key| query.key?(key) }.map do |key|
+      label = key == :near ? t("near.title") : t("events.filters.#{EVENT_FILTER_LABELS.fetch(key, key)}")
+      kept = key == :near ? without_near(base) : base
+      [label, values[key], path.call(**kept, **query.except(key))]
     end
   end
 
@@ -76,13 +78,14 @@ module EventFiltersHelper
   end
 
   # The chip texts of the active filters.
-  def event_filter_values(filters)
+  def event_filter_values(filters) # rubocop:disable Metrics/AbcSize -- one entry per filter
     {
       season: filters[:season].to_s, country: (country_name(filters[:country]) if filters[:country]),
       organizer: filters[:organizer]&.second, q: filters[:q],
       play: (play_label(filters[:play]) if filters[:play]),
       kind: (t("lists.#{filters[:kind]}.title") if filters[:kind]),
-      players: size_label(filters[:players])
+      players: size_label(filters[:players]),
+      near: (near_distance_label(filters[:near].distance) if filters[:near])
     }
   end
 end

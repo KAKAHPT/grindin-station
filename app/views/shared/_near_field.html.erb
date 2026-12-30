@@ -1,0 +1,17 @@
+<%# Near me in shared/_filter_bar: the switch, how far (only sent while it is on) and what is done with the place. The
+    browser is asked where it is when the switch goes on, never before (near_me_controller.js). An address with a
+    distance and no place (a kept link, an hour later) reads as off; the browser is asked again only if it already
+    said yes. Locals: distances ([[label, value]]), selected (nil: off), label. %>
+<% wanted = params[:near].to_s.presence_in(NearMe::DISTANCES) %>
+<%= tag.div class: "near-field", data: { controller: "near-me", action: "turbo:morph@document->near-me#look turbo:before-cache@document->near-me#rest", near_me_lost_value: (wanted.present? && selected.nil?).to_s,
+                                         near_me_help_value: t("near.help"), near_me_asking_value: t("near.asking"), near_me_blocked_value: t("near.blocked"), near_me_failed_value: t("near.failed") } do %>
+  <label class="switch-row">
+    <span class="font-semibold"><%= label %></span>
+    <%= tag.input type: "checkbox", class: "switch", role: "switch", autocomplete: "off", checked: selected.present?,
+                  data: { near_me_target: "switch", action: "near-me#toggle" } %>
+  </label>
+  <%= select_tag :near, options_for_select(distances, selected || wanted || "100"), id: nil, "aria-label": t("near.distance"), autocomplete: "off",
+                 class: "field-input w-full h-9 pr-8 text-[13px]", disabled: selected.nil?, hidden: selected.nil?,
+                 data: { near_me_target: "distance", controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+  <p class="near-help" data-near-me-target="help" role="status"><%= t("near.help") %></p>
+<% end %>

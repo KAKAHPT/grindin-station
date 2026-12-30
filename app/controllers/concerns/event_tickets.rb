@@ -2,14 +2,16 @@
 
 # The public event lists (/events, /tournaments, /leagues, /circuits/:id) render shared/_event_ticket: covers and
 # organizers preloaded, enrolled counts and latest published round numbers in one query each.
-module EventTickets
+module EventTickets # rubocop:disable Metrics/ModuleLength -- one filter more
   extend ActiveSupport::Concern
+  include NearMeFilter
 
-  FILTER_KEYS = %i[q season country organizer play players].freeze
+  FILTER_KEYS = %i[q season country organizer play players near].freeze
   # ?players=: only events with at least this many players enrolled (2026-12-06).
   SIZES = [20, 50, 100].freeze
-  # ?sort=: date (upcoming soonest first, past latest first), organizer (by name, then date) or name.
-  SORTS = %w[date organizer name].freeze
+  # ?sort=: date (upcoming soonest first, past latest first), organizer (by name, then date), name, or near (nearest
+  # first, then date; only while Near me is on).
+  SORTS = %w[date organizer name near].freeze
   # ?view=: tickets in a grid or one row per event (/events and the organizer page share the choice).
   VIEWS = %w[grid list].freeze
 
@@ -42,20 +44,21 @@ module EventTickets
     ticket_preload(sort_tickets(scope, past: past)).page(params[:page]).load
   end
 
-  def ticket_sort = params[:sort].to_s.presence_in(SORTS) || "date"
+  def ticket_sort = known_sort(SORTS)
 
   def sort_tickets(scope, past:)
     by_date = past ? { start_time: :desc } : { start_time: :asc }
     case ticket_sort
     when "organizer" then scope.joins(event_organizer: :user).order("users.name ASC").order(by_date)
     when "name" then scope.order(name: :asc).order(by_date)
+    when "near" then near_me.order(scope).order(by_date)
     else scope.order(by_date)
     end
   end
 
   # The /events filters from the URL (spec M13 D13), unknown values dropped: q, season (Integer), country,
   # organizer ([id, name, handle] of a listed organizer), play (one of Event::PLAYS, M15 D5; `format` is Rails'
-  # request format) and players (one of SIZES).
+  # request format), players (one of SIZES) and near (NearMe).
   def ticket_filters # rubocop:disable Metrics/AbcSize,Metrics/MethodLength -- one entry per filter
     @ticket_filters ||=
       begin
@@ -67,7 +70,8 @@ module EventTickets
           country: given[:country].to_s.upcase.presence_in(options[:countries]),
           organizer: options[:organizers].find { |_, _, handle| handle == given[:organizer] },
           play: given[:play].presence_in(Event::PLAYS),
-          players: given[:players].to_i.presence_in(SIZES)
+          players: given[:players].to_i.presence_in(SIZES),
+          near: near_me
         }.compact
       end
   end
@@ -109,8 +113,9 @@ module EventTickets
 
   def organized_tickets(scope, organizer) = scope.where(id: Event.organized_by(organizer.first).select(:id))
 
-  def filter_tickets(scope, filters)
+  def filter_tickets(scope, filters) # rubocop:disable Metrics/AbcSize -- one line per filter
     scope = scope.where(filters.slice(:country))
+    scope = filters[:near].within(scope) if filters[:near]
     scope = scope.with_play(filters[:play]) if filters[:play]
     scope = organized_tickets(scope, filters[:organizer]) if filters[:organizer]
     scope = scope.where("#{Event::SEASON_SQL} = ?", filters[:season]) if filters[:season]

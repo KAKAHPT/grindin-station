@@ -1,7 +1,7 @@
 <% content_for :title, t("seo.events_title") %>
 <% content_for :description, t("seo.events_description") %>
 <% base = { filter: ("past" if @past), locale: params[:locale], view: (@view if EventsController::VIEWS.include?(params[:view])),
-            sort: params[:sort].presence_in(EventTickets::SORTS) }.compact %>
+            sort: (known_sort(EventTickets::SORTS) if params[:sort].present?) }.compact %>
 <% query = event_filter_query(@filters) %>
 <%= render "shared/list_header", title: t("lists.events.title"), past: @past, bare_on_computers: true, bare_on_phones: true,
                                  path: ->(filter) { events_path(**base, filter: filter, **query) } %>
@@ -47,8 +47,8 @@
       <% end %>
     </span>
   </div>
-  <%= render "shared/filter_chips", chips: event_filter_chips(@filters, base), clear_url: events_path(**base),
-                                    phone: ({ chip: [t("lists.events.title"), t("lists.past"), events_path(**base, filter: nil, **query)], clear_url: events_path(**base, filter: nil) } if @past) %>
+  <%= render "shared/filter_chips", chips: event_filter_chips(@filters, base), clear_url: events_path(**without_near(base)),
+                                    phone: ({ chip: [t("lists.events.title"), t("lists.past"), events_path(**base, filter: nil, **query)], clear_url: events_path(**without_near(base), filter: nil) } if @past) %>
 </div>
 
 <% list = @view == "list" %>
@@ -57,15 +57,17 @@
 <% shown_more = @next_up_more.map(&:id) %>
 <%= render "shared/ticket_grid", events: @ongoing, enrolled: @enrolled, heading: t("lists.ongoing"), icon: :ongoing, dense: true, list: list, slide: true,
                                  row: {} %>
+<%# With Near me on the lists below are whole on a computer too, in pages: a row ends at twelve, and its See all
+    leads to every event. %>
 <%# The next four events to start, before the lists of the rest (twelve on a computer, in one row). %>
 <div class="contents" data-next-up><%= render "shared/ticket_grid", events: @next_up, enrolled: @enrolled, heading: t("lists.next_up"), icon: :next_up, dense: true, list: list, slide: true,
                                                                     row: { all: upcoming_events_path(locale: url_locale), more: @next_up_more } %></div>
 <%= render "shared/ticket_grid", events: @tournaments, enrolled: @enrolled, paginate: @tournaments, dense: true, list: list, slide: true,
                                  heading: (t("lists.tournaments.title") if @leagues.any? || @next_up.any?), icon: :tournaments,
-                                 row: { all: tournaments_path(filter: ("past" if @past), locale: url_locale), title: t("lists.tournaments.title"), dup: shown_more } %>
+                                 row: ({ all: tournaments_path(filter: ("past" if @past), locale: url_locale), title: t("lists.tournaments.title"), dup: shown_more } unless near_me) %>
 <%= render "shared/ticket_grid", events: @leagues, enrolled: @enrolled, paginate: @leagues, dense: true, list: list, slide: true,
                                  heading: t("lists.leagues.title"), icon: :leagues,
-                                 row: { all: (leagues_path(filter: ("past" if @past), locale: url_locale) if Features.on?(:leagues)), dup: shown_more } %>
+                                 row: ({ all: (leagues_path(filter: ("past" if @past), locale: url_locale) if Features.on?(:leagues)), dup: shown_more } unless near_me) %>
 
 <%= render "events/circuits", circuits: @circuits, counts: @circuit_counts if @circuits.any? %>
 

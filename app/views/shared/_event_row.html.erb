@@ -20,7 +20,7 @@
     <%# Computers: the bookmark follows the name (2026-12-15); below 1280 px it is with the actions. %>
     <%# The Road mark: on the cover on a phone, beside the name from 900 px (2026-12-21). %>
     <h3><%= link_to event.name, href %><% if (mark = road_ticket_mark(event)) %><span class="ev-row-mark"><%= mark %></span><% end %><span class="save-at-name"><%= save_button(event) %></span></h3>
-    <p class="ev-row-line"><%= ticket_line(event) %></p>
+    <p class="ev-row-line"><%= near_line(ticket_line(event), near_me&.km(event)) %></p>
     <p class="ev-row-when" data-row-when><%= event_date(event, "%-d %b %Y · %H:%M") %></p>
   </div>
   <% unless own %><div class="ev-row-org"><%= ticket_organizer(event) %></div><% end %>

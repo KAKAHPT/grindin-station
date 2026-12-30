@@ -3455,6 +3455,17 @@ en:
       days:
         one: "%{count} day"
         other: "%{count} days"
+  near:
+    title: "Near me"
+    help: "Your location is only used for these lists. It is not kept in your account."
+    asking: "Finding where you are…"
+    blocked: "Location is blocked in this browser. Allow it for this site and try again."
+    failed: "We could not find where you are. Try again."
+    distance: "Distance"
+    within: "Within %{km} km"
+    any: "Any distance"
+    close: "less than 2 km away"
+    away: "%{km} km away"
   organizers:
     running_event: "Playing now: %{name}"
     title: "Organizer"
@@ -3467,6 +3478,14 @@ en:
       one: "1 organizer"
       other: "%{count} organizers"
     next_event: "Next: %{name} · %{date}"
+    near_event: "Nearest: %{name} · %{date}"
+    sort:
+      label: "Sort by"
+      name: "Name"
+      events: "Most events"
+      next: "Next event"
+      country: "Country"
+      near: "Distance"
     none: "No organizers match."
     lead: "Events organised on Grindin Station"
     upcoming: "Upcoming events"
@@ -3748,6 +3767,7 @@ en:
       date: "Date"
       organizer: "Organizer"
       name: "Name"
+      near: "Distance"
     featured: "Featured"
     registered_word:
       one: "registered"
@@ -4087,6 +4107,7 @@ en:
       featured: "Featured first"
       name: "Name"
       organizer: "Organizer"
+      near: "Distance"
   cedhpt_links:
     show:
       title: "Link to cedhpt.com"
@@ -4113,7 +4134,7 @@ en:
     title: "Privacy"
     description: "What personal data Grindin Station keeps, why, for how long, who receives it and how to use your rights."
     eyebrow: "Grindin Station · privacy"
-    updated: "Last updated: 29 December 2026"
+    updated: "Last updated: 30 December 2026"
     lead: "Grindin Station runs tournaments, leagues and rankings for card game events. This page explains what personal data the site keeps, why, for how long and what you can do about it, under the EU General Data Protection Regulation (GDPR)."
     controller_title: "Who is responsible"
     controller: "Grindin Station is operated from Portugal. Its operator decides how the data below is used and is the controller under the GDPR."
@@ -4139,11 +4160,13 @@ en:
       logs_title: "Server logs"
       logs: "The server logs each request with the IP address, the page and the browser. Same purpose and legal basis as the security records."
       venues_title: "Event venues"
-      venues: "The address an organiser gives for an event is sent to OpenStreetMap's Nominatim service to place the event on the map."
+      venues: "The address an organiser gives for an event is sent to OpenStreetMap's Nominatim service to place the event on the map. If the map does not know the whole address, shorter parts of it are asked for, down to the town."
+      near_title: "Near me"
+      near: "Only if you turn on Near me in a list: your browser gives us where you are, we round it to about a kilometre and use it to put the list in order. It stays in a cookie of your browser for an hour and is never kept in your account or shown to anybody. Legal basis: your consent (Art. 6(1)(a)), withdrawn by turning Near me off."
     emails_title: "E-mails"
     emails: "We only send what your account needs: the sign-up confirmation, the confirmation of a new e-mail address, the password reset and the notice that you were approved as an organiser. No newsletters and no advertising."
     cookies_title: "Cookies"
-    cookies: "Only the cookies the site needs to work: one keeps you signed in (30 days), one protects the forms (until you close the browser), one remembers your language (1 year) and two how you view the events list and My events (1 year). No analytics, advertising or tracking cookies."
+    cookies: "Only the cookies the site needs to work: one keeps you signed in (30 days), one protects the forms (until you close the browser), one remembers your language (1 year) and two how you view the events list and My events (1 year). While you use Near me, one more keeps roughly where you are (1 hour). No analytics, advertising or tracking cookies."
     recipients_title: "Who receives data"
     recipients:
       hosting: "Our hosting provider: the server that keeps the site, its database, the uploaded images and the backups."

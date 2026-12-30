@@ -53,7 +53,7 @@
         <%= (my_event_place(local_assigns[:result]) if local_assigns[:result]) || (ticket_check_in_line(event) if !participant && ticket_check_in_at(event)) || ticket_viewer_mark(event) || ticket_state_line(event, sold_out, open: true) %>
       <% end %>
     </div>
-    <% if (city = ticket_city(event)) %><span class="lp-evr-fi lp-evr-fcity" data-ticket-city title="<%= city %>"><%= icon("map-pin") %><span class="truncate"><%= city %></span></span><% end %>
+    <% if (city = ticket_city(event)) %><span class="lp-evr-fi lp-evr-fcity" data-ticket-city title="<%= city %>"><%= icon("map-pin") %><span class="truncate"><%= near_line(city, near_me&.km(event)) %></span></span><% end %>
     <span class="lp-evr-fi lp-evr-fdate" data-ticket-date><%= icon("calendar-blank") %><span class="truncate"><%= event_date(event, "%a %-d %b") %></span></span>
     <span class="lp-evr-fi lp-evr-cnt" data-ticket-count><%= icon("users-three") %><span><%= ticket_count(event, enrolled, word: true) %></span></span>
   </div>

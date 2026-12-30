@@ -84,8 +84,11 @@ class EventsController < ApplicationController
 
   def starting_soon = not_finished.where(start_time: Time.current..UPCOMING.from_now)
 
-  # Featured visible events running now or upcoming, soonest first.
+  # Featured visible events running now or upcoming, soonest first. None with Near me on: they may be far away, and
+  # the near ones are in the lists.
   def featured_tickets
+    return [] if near_me
+
     ticket_preload(listed_events.not_over.where(featured: true).order(:start_time))
       .limit(FEATURED_LIMIT).to_a
   end

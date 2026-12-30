@@ -17,7 +17,7 @@ class FiltersInPlaceTest < ApplicationSystemTestCase
     assert_selector ".filter-fold-panel[data-open]"
     watch_drawer
 
-    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
+    find("form[data-filter-bar] select[name=sort] option[value=name]").select_option
     assert_current_path(/sort=/)
     assert_drawer_untouched "a select"
 

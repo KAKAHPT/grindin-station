@@ -19,6 +19,11 @@ module Circuits
       circuits.any? ? new(circuits, events, today).next_events : {}
     end
 
+    # { circuit id => what a card says comes next }: its next event or, with none left, the final still to play.
+    def self.to_play(circuits, events, today: Time.zone.today)
+      circuits.any? ? new(circuits, events, today).to_play : {}
+    end
+
     def initialize(circuits, events, today)
       @circuits = circuits.to_a
       @ids = @circuits.map(&:id)
@@ -39,6 +44,11 @@ module Circuits
         .where.not(state: Tournament.states.fetch("finished"))
         .select("DISTINCT ON (events.circuit_id) events.*").order(:circuit_id, :start_time, :id)
         .index_by(&:circuit_id)
+    end
+
+    def to_play
+      finals = final_facts.transform_values { |fact| fact[:final_event] }.reject { |_, final| final.over? }
+      finals.merge(next_events)
     end
 
     private

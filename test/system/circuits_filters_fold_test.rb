@@ -27,7 +27,7 @@ class CircuitsFiltersFoldTest < ApplicationSystemTestCase
         if (!document.querySelector(".filter-fold-panel")?.hasAttribute("data-open")) window.__drawerClosed += 1;
       }).observe(document.documentElement, { attributes: true, childList: true, subtree: true });
     JS
-    find("form[data-filter-bar] select[name=sort] option:last-child").select_option
+    find("form[data-filter-bar] select[name=sort] option[value=name]").select_option
     assert_current_path(/sort=/)
     assert_selector ".filter-fold-panel[data-open]"
     state = page.evaluate_script("({ same: window.__drawer === document.querySelector('.filter-fold-panel'), " \
