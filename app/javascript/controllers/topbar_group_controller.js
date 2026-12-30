@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The top bar's entries with a menu: Euro (shared/_topbar_euro_group) and Leaderboards (shared/_topbar_leaderboards). From 1280 px its menu shows
-// under the mouse (data-hover, set here from the mouse's own pointer events, since a browser may say it cannot hover
+// The top bar's entries with a menu: Euro (shared/_topbar_euro_group) and Leaderboards (shared/_topbar_leaderboards).
+// From 1280 px its menu shows under the mouse (data-hover, set here from the mouse's own pointer events, since a browser may say it cannot hover
 // while a mouse is plugged in: a touch laptop in tablet mode, CI's Chrome; plus CSS :hover where it can) and the
 // keyboard's focus (:focus-within); a tap or a pen toggles it here (data-open),
 // and a press outside, Escape or leaving the page closes it (data-shut hides it whatever :hover or focus say, which an
@@ -27,11 +27,13 @@ export default class extends Controller {
     this.element.removeEventListener("turbo:before-morph-attribute", this.keep);
   }
 
+  // In the drawer only the line itself opens and closes: closing on any press moved the lines under the finger.
   down(event) {
+    if (this.drawer) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target && this.labelTarget.contains(target)) {
       // A mouse opens it by passing over the label; only a touch or a pen toggles it.
-      if (event.pointerType === "mouse" || this.drawer) return;
+      if (event.pointerType === "mouse") return;
       this.pressedAt = Date.now();
       this.held ? this.close() : this.open();
       return;

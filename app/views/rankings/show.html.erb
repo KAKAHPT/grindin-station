@@ -3,12 +3,14 @@
     table as plain lines. No banner, no boxes. %>
 <% format = play_label(@board.filters[:play]) %>
 <% content_for :title, "#{t("rankings.boards.#{@tab}")} · #{format}" %>
+<% content_for :canonical_play, @board.filters[:play] unless @board.default_play? || @board.hidden? %>
 <% count = t("rankings.count_#{@tab == "teams" ? "teams" : "players"}", count: @rows.size) %>
 <% shown = @all || @tab == "teams" ? @rows : @rows.first(RankingsController::LIMIT) %>
 <div class="col-span-full w-full rk" data-controller="dialog" data-rankings-page>
   <h1><%= t("rankings.boards.#{@tab}") %> <span data-rankings-format><%= format %></span></h1>
   <p class="rk-sub"><span data-rankings-line><%= rankings_line(count, @summary, average: @tab == "elo" && !@me) %></span>.
     <button type="button" data-action="dialog#open" data-how-open="<%= @tab %>"><%= t("rankings.how.open") %></button></p>
+  <% if @board.hidden? %><p class="rk-say" data-rankings-hidden><%= t("rankings.hidden") %></p><% end %>
 
   <%= render "rankings/me", me: @me, average: @summary[:avg_elo] if @me %>
 

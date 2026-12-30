@@ -314,8 +314,27 @@ es:
       sent_later: "El aviso aparece a partir de %{time}."
     formats:
       title: "Qué cuenta"
-      lead: "Cada formato tiene su Elo y sus puntos. El cEDH cuenta siempre."
+      lead: "Cada formato tiene su Elo y sus puntos, también con las leaderboards apagadas."
       always: "Siempre"
+      none: "Aún sin eventos"
+      figures:
+        played: "Jugados"
+        recent: "Últimos 3 meses"
+        to_come: "Por jugar"
+        players: "Jugadores"
+      words:
+        played:
+          one: "%{count} jugado"
+          other: "%{count} jugados"
+        recent:
+          one: "%{count} en los últimos 3 meses"
+          other: "%{count} en los últimos 3 meses"
+        to_come:
+          one: "%{count} por jugar"
+          other: "%{count} por jugar"
+        players:
+          one: "%{count} jugador"
+          other: "%{count} jugadores"
       lists:
         metagame: "Metagame"
         leaderboards: "Leaderboards"
@@ -1065,6 +1084,7 @@ es:
             game_format:
               locked: "no se puede cambiar una vez empezado el torneo"
               one_v_one: "debe ser un formato 1v1"
+              in_euro: "debe seguir siendo cEDH mientras el torneo esté en el circuito del Euro"
             pairing_mode:
               locked: "no se puede cambiar una vez empezado el torneo"
             uneven_field:
@@ -4033,6 +4053,7 @@ es:
       level: "Estás justo en el Elo medio, %{average}."
       up: "En el último cambio, tu Elo subió %{by}."
       down: "En el último cambio, tu Elo bajó %{by}."
+    hidden: "Solo los administradores ven esta leaderboard."
     columns:
       rank: "#"
       player: "Jugador"
@@ -5631,7 +5652,7 @@ es:
       lead: "Puedes cambiar en cualquier momento arriba en la página."
   site_metagame:
     title: "Metagame"
-    lead: "Lo que gana en Grindin Station, a partir de todos los torneos terminados."
+    lead: "Lo que gana en Grindin Station, a partir de todos los torneos terminados de %{formats}."
     description: "El metagame de cEDH en Grindin Station: comandantes más jugados, últimos campeones, colores y cartas más jugadas."
     empty: "Aún no hay torneos terminados con estos filtros."
     periods:

@@ -22,6 +22,10 @@ module ProfileLinks
                                path: /\A([\w.]{1,30})\z/)
   }.freeze
 
+  # The networks' own pages, which are nobody's profile.
+  OWN_PAGES = %w[about accounts compose direct explore hashtag home i intent login logout messages notifications
+                 privacy reel reels search settings share signup stories tos].freeze
+
   included do
     normalizes :links, with: lambda { |links|
       links.to_h.slice(*NETWORKS.keys).to_h { |key, text| [key, ProfileLinks.address(key, text)] }.compact_blank
@@ -40,7 +44,8 @@ module ProfileLinks
   def self.profile?(key, address)
     network = NETWORKS.fetch(key)
     kept = address.delete_prefix(network.page)
-    kept != address && network.path.match(kept)&.[](1) == kept
+    kept != address && network.path.match(kept)&.[](1) == kept && !kept.match?(%r{(\A|/)@?\.+\z}) &&
+      OWN_PAGES.exclude?(kept.downcase)
   end
 
   # What follows the network's own address in a pasted link, without the query; nil when it is not one.
@@ -49,9 +54,10 @@ module ProfileLinks
     text[%r{\A(?:https?://)?(?:(?:www|m|mobile)\.)?(?:#{hosts})/([^?#\s]*)(?:[?#]\S*)?\z}i, 1]&.delete_suffix("/")
   end
 
-  # "x.com" alone is no name.
+  # A network's address alone ("x.com") is no name.
   def self.prefixed(network, name)
-    network.prefix + name if network.name.match?(name) && !name.downcase.end_with?(".com")
+    site = name.downcase.sub(/\A(?:www|m|mobile)\./, "")
+    network.prefix + name if network.name.match?(name) && NETWORKS.values.flat_map(&:hosts).exclude?(site)
   end
 
   # Letters outside ASCII as an address writes them; what is escaped already stays.

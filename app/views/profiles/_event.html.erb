@@ -10,7 +10,7 @@
                    late: (true if late.include?(row)) } do %>
   <details>
     <summary>
-      <span class="pp-what"><b><%= event.name %></b><small><%= [l(date), row.organizer_name.presence, (row.format_line if event.one_v_one?)].compact.join(" · ") %></small></span>
+      <span class="pp-what"><b><%= event.name %></b><small><%= [l(date), row.organizer_name.presence, (row.format_line unless event.cedh?)].compact.join(" · ") %></small></span>
       <span class="pp-place" data-result><%= profile_position(row) %></span>
       <%= icon("caret-down", class: "pp-caret") %>
     </summary>

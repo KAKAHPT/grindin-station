@@ -36,6 +36,14 @@ module AdminHelper
                                          data: { state: state }
   end
 
+  # "12 played, 3 in the last 3 months, 2 to come, 80 players": a format's figures on a phone (Admin::FormatFigures).
+  def format_figures_line(row)
+    figures = row.to_h.select { |_, number| number.positive? }
+    return t("admin.formats.none") if figures.empty?
+
+    figures.map { |figure, number| t("admin.formats.words.#{figure}", count: number) }.join(", ")
+  end
+
   # Phones show the main columns of an admin table; the "+" at the end of a row opens the row below it with the
   # rest (row-expander), as the standings do.
   def admin_more(detail_id)

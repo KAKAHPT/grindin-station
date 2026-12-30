@@ -1,7 +1,7 @@
 <%# Leaderboards: one entry whose tables (Elo, points, teams) open under it, each at its own address. From 1280 px in
     the Euro entry's glass menu; in the drawer one line that a tap opens in place (topbar_group_controller). Local: here. %>
 <% on = here.(rankings_path) %>
-<% open_tab = RankingsController::TABS.include?(params[:tab]) ? params[:tab] : "elo" %>
+<% open_tab = ranking_boards.include?(params[:tab]) ? params[:tab] : "elo" %>
 <div class="topbar-group topbar-fold<%= " on" if on %>" data-topbar-leaderboards data-controller="topbar-group"
      data-action="pointerenter->topbar-group#enter pointerleave->topbar-group#leave focusin->topbar-group#focus keydown.esc@window->topbar-group#escape turbo:before-cache@document->topbar-group#close">
   <button type="button" class="topbar-group-label" data-topbar-group-target="label" data-action="click->topbar-group#click"

@@ -314,8 +314,27 @@ en:
       sent_later: "The notice shows from %{time}."
     formats:
       title: "What counts"
-      lead: "Each format has its own Elo and points. cEDH always counts."
+      lead: "Each format has its own Elo and points, also while its leaderboards are off."
       always: "Always"
+      none: "No events yet"
+      figures:
+        played: "Played"
+        recent: "Last 3 months"
+        to_come: "To come"
+        players: "Players"
+      words:
+        played:
+          one: "%{count} played"
+          other: "%{count} played"
+        recent:
+          one: "%{count} in the last 3 months"
+          other: "%{count} in the last 3 months"
+        to_come:
+          one: "%{count} to come"
+          other: "%{count} to come"
+        players:
+          one: "%{count} player"
+          other: "%{count} players"
       lists:
         metagame: "Metagame"
         leaderboards: "Leaderboards"
@@ -1065,6 +1084,7 @@ en:
             game_format:
               locked: "cannot change once the tournament has started"
               one_v_one: "must be a 1v1 format"
+              in_euro: "must stay cEDH while the tournament is in the Euro circuit"
             pairing_mode:
               locked: "cannot change once the tournament has started"
             uneven_field:
@@ -4033,6 +4053,7 @@ en:
       level: "You are right on the average Elo, %{average}."
       up: "Your Elo last went up %{by}."
       down: "Your Elo last went down %{by}."
+    hidden: "Only admins see this leaderboard."
     columns:
       rank: "#"
       player: "Player"
@@ -5631,7 +5652,7 @@ en:
       lead: "You can switch at any time at the top of the page."
   site_metagame:
     title: "Metagame"
-    lead: "What wins on Grindin Station, from every finished tournament."
+    lead: "What wins on Grindin Station, from every finished %{formats} tournament."
     description: "The cEDH metagame on Grindin Station: most played commanders, latest champions, colours and most played cards."
     empty: "No finished tournament matches these filters yet."
     periods:

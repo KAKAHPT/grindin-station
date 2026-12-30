@@ -314,8 +314,27 @@ pt:
       sent_later: "O aviso aparece a partir de %{time}."
     formats:
       title: "O que conta"
-      lead: "Cada formato tem o seu Elo e os seus pontos. O cEDH conta sempre."
+      lead: "Cada formato tem o seu Elo e os seus pontos, mesmo com as leaderboards desligadas."
       always: "Sempre"
+      none: "Ainda sem eventos"
+      figures:
+        played: "Jogados"
+        recent: "Últimos 3 meses"
+        to_come: "Por jogar"
+        players: "Jogadores"
+      words:
+        played:
+          one: "%{count} jogado"
+          other: "%{count} jogados"
+        recent:
+          one: "%{count} nos últimos 3 meses"
+          other: "%{count} nos últimos 3 meses"
+        to_come:
+          one: "%{count} por jogar"
+          other: "%{count} por jogar"
+        players:
+          one: "%{count} jogador"
+          other: "%{count} jogadores"
       lists:
         metagame: "Metagame"
         leaderboards: "Leaderboards"
@@ -1065,6 +1084,7 @@ pt:
             game_format:
               locked: "não pode mudar depois de o torneio começar"
               one_v_one: "tem de ser um formato 1v1"
+              in_euro: "tem de continuar cEDH enquanto o torneio estiver no circuito do Euro"
             pairing_mode:
               locked: "não pode mudar depois de o torneio começar"
             uneven_field:
@@ -4033,6 +4053,7 @@ pt:
       level: "Estás mesmo no Elo médio, %{average}."
       up: "Na última mudança, o teu Elo subiu %{by}."
       down: "Na última mudança, o teu Elo desceu %{by}."
+    hidden: "Só os administradores veem esta leaderboard."
     columns:
       rank: "#"
       player: "Jogador"
@@ -5631,7 +5652,7 @@ pt:
       lead: "Podes trocar a qualquer momento no topo da página."
   site_metagame:
     title: "Metagame"
-    lead: "O que ganha no Grindin Station, a partir de todos os torneios terminados."
+    lead: "O que ganha no Grindin Station, a partir de todos os torneios terminados de %{formats}."
     description: "O metagame de cEDH no Grindin Station: comandantes mais jogados, últimos campeões, cores e cartas mais jogadas."
     empty: "Ainda não há torneios terminados com estes filtros."
     periods:

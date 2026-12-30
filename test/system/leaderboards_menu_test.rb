@@ -57,12 +57,26 @@ class LeaderboardsMenuTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Ranking Points"
   end
 
+  test "a phone: a press on a line under the open Leaderboards opens that line" do
+    use_phone_viewport
+    visit events_path
+    find("[data-topbar] .topbar-burger").click
+    find(LABEL, visible: :visible).click
+    assert_selector "#{GROUP} a", visible: :visible, count: 3
+    find(".topbar-links > a[href*='/circuits']", visible: :visible).click
+
+    assert_current_path(/circuits/)
+  end
+
   test "without the teams module there are only two" do
     Features.settings = Features.settings.merge(teams: false)
     computer
     visit events_path
     find(LABEL).hover
     assert_equal NAMES.values.first(2), all("#{GROUP} a", visible: :visible).map(&:text)
+
+    visit rankings_path(tab: "teams")
+    assert_selector "#{GROUP} a.on[data-leaderboard=elo]", visible: :all, count: 1
   end
 
   private

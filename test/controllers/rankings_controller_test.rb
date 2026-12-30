@@ -41,9 +41,9 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "select[name=country][data-action='change->submit-on-change#submit'] option[value=ES]",
                     text: "Spain"
       assert_select "select[name=organizer] option[value=lisboa-cedh]", text: "Lisboa cEDH"
-      assert_select "select[name=play] option", 12
+      assert_select "select[name=play] option", 7 # cEDH and the 1v1 formats
       assert_select "select[name=play] option:first-child[selected][value=multiplayer]", text: "cEDH"
-      assert_select "select[name=play] option[value=bracket_3]", text: "Bracket 3"
+      assert_select "select[name=play] option[value=bracket_3]", 0
       assert_select "select[name=play] option[value=legacy]", text: "Legacy"
       assert_select "select[name=team] option", text: "Porto Grinders"
       assert_select "input[type=hidden][name=tab][value=points]"
@@ -130,6 +130,32 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-chip]", 0
     assert_select "a[data-clear-all]", count: 0
     assert_select "[data-rankings-line]", text: /\A4 players/
+  end
+
+  test "a leaderboard that is off is cEDH's for everybody but an admin, who is told so" do
+    get rankings_path(play: "casual")
+    assert_select "h1 [data-rankings-format]", text: "cEDH"
+    assert_select "[data-rankings-hidden]", 0
+
+    @bruno.update_columns(admin: true) # rubocop:disable Rails/SkipsModelValidations
+    sign_in(@bruno)
+    get rankings_path(play: "casual")
+    assert_select "h1 [data-rankings-format]", text: "Casual"
+    assert_select "[data-rankings-hidden]", text: "Only admins see this leaderboard."
+
+    FormatCounts.set!(:leaderboards, "casual", true)
+    get rankings_path(play: "casual")
+    assert_select "[data-rankings-hidden]", 0
+    delete session_path
+    get rankings_path(play: "casual")
+    assert_select "h1 [data-rankings-format]", text: "Casual"
+  end
+
+  test "each format's leaderboard has its own address for search engines" do
+    get rankings_path(tab: "elo", play: "legacy", country: "ES")
+    assert_select "link[rel=canonical][href$=?]", "/rankings?play=legacy&tab=elo"
+    get rankings_path(tab: "elo", play: "casual")
+    assert_select "link[rel=canonical][href$=?]", "/rankings?tab=elo"
   end
 
   test "?tab=elo&play=legacy lists the Legacy ratings; the chip's ✕ goes back to multiplayer" do

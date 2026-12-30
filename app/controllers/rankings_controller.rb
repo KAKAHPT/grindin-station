@@ -13,7 +13,7 @@ class RankingsController < ApplicationController
 
   def show
     @tab = helpers.ranking_boards.include?(params[:tab]) ? params[:tab] : "elo"
-    @board = Rankings::Board.new(board_params)
+    @board = board
     @rows = @board.public_send(BOARDS.fetch(@tab))
     @all = params[:all] == "1"
     @summary = @board.summary
@@ -21,6 +21,8 @@ class RankingsController < ApplicationController
   end
 
   private
+
+  def board = Rankings::Board.new(board_params, admin: current_user&.admin?)
 
   # The signed-in player's own line beside the filters (players' tabs only; nil when not listed). Found among the
   # loaded rows by account, so it costs no query.

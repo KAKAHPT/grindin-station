@@ -134,6 +134,32 @@ class EventFormatTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassL
     assert_not event.update(road_ticket_count: 1)
   end
 
+  test "a tournament taken off the Road, or with the Road paused, may change its format, its tickets out of sight" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                    state: :registration_open)
+    event.update!(road_ticket_count: 2, road_excluded: true)
+    assert event.update(game_format: "bracket_3")
+
+    event.update!(game_format: "commander", road_excluded: false)
+    Features.settings = Features.settings.merge(road: false)
+    assert event.update(game_format: "bracket_3")
+    assert_not event.road_qualifier?
+  ensure
+    Features.settings = nil
+  end
+
+  test "a tournament in the Euro circuit stays cEDH until it leaves it" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                    state: :registration_open)
+    live = Struct.new(:live).new([:entry])
+    event.define_singleton_method(:euro_entries) { live }
+    assert_not event.update(game_format: "casual")
+    assert event.errors.of_kind?(:game_format, :in_euro)
+
+    live.live = []
+    assert event.update(game_format: "casual")
+  end
+
   test "play is multiplayer for pods and the game format for 1v1" do
     pods = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     duel = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), format: "one_v_one")

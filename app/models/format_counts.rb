@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
 # Which multiplayer formats count for the metagame and which have leaderboards (Admin → Formats, site_settings
-# `counts.<list>.<play>`). cEDH always does. Every format is rated on its own (Event#play), so one with leaderboards
-# never touches another's.
+# `counts.<list>.<play>`): cEDH always, the others once an admin says so. Every format is rated on its own
+# (Event#play) whether its leaderboards show or not, so none touches another's and one switched on is complete.
 module FormatCounts
-  # What a format other than cEDH does until an admin says otherwise.
-  DEFAULTS = { metagame: false, leaderboards: true }.freeze
-  LISTS = DEFAULTS.keys.freeze
+  LISTS = %i[metagame leaderboards].freeze
   CEDH = "multiplayer"
   OTHERS = (Event::POD_PLAYS - [CEDH]).freeze
 
@@ -15,21 +13,24 @@ module FormatCounts
     def plays(list) = [CEDH, *OTHERS.select { |play| on?(list, play) }]
 
     def on?(list, play)
-      default = DEFAULTS.fetch(list)
-      return play == CEDH unless play.in?(OTHERS)
-
-      switches.fetch(setting(list, play), default)
+      known!(list)
+      play == CEDH || (play.in?(OTHERS) && switches.fetch(setting(list, play), false))
     end
 
     # Applies from this request on.
     def set!(list, play, on)
-      raise ArgumentError, "unknown format #{play}" unless DEFAULTS.key?(list) && play.in?(OTHERS)
+      known!(list)
+      raise ArgumentError, "unknown format #{play}" unless play.in?(OTHERS)
 
       SiteSetting.set(setting(list, play), on ? "true" : "false")
       Current.format_counts = nil
     end
 
     private
+
+    def known!(list)
+      raise ArgumentError, "unknown list #{list}" unless list.in?(LISTS)
+    end
 
     def setting(list, play) = "counts.#{list}.#{play}"
 

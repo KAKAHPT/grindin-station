@@ -74,6 +74,18 @@ module Rankings
       assert_equal ["Madrid Mana", "Porto Grinders"], board.teams
     end
 
+    test "the choices come only from formats with leaderboards" do
+      rankings_event([@diogo, @ana, @bruno, @carla], winner: @diogo, organizer: new_user("Casual Club", handle: "club")
+        .then(&:initialize_organizer), year: @this_year - 3, pods: "casual")
+      Rebuild.call
+
+      assert_not_includes Board.new({}).seasons, @this_year - 3
+      assert_not_includes Board.new({}).organizers.map(&:last), "club"
+      assert_includes Board.new({ play: "casual" }, admin: true).seasons, @this_year - 3
+      FormatCounts.set!(:leaderboards, "casual", true)
+      assert_includes Board.new({}).organizers.map(&:last), "club"
+    end
+
     test "each filter narrows the points rows" do
       {
         { season: @last_year.to_s } => %w[Bruno],
@@ -178,19 +190,26 @@ module Rankings
 
       assert_equal(cedh, Board.new({}).elo.to_h { |row| [row.user, row.rating] })
       assert_equal 26, Board.new({}).points.first.points
+      FormatCounts.set!(:leaderboards, "casual", true)
       casual = Board.new({ play: "casual" })
       assert_equal @diogo, casual.elo.first.user
       assert_equal @diogo, casual.points.first.user
       assert_equal 3, casual.elo.first.games
-      assert_empty Board.new({ play: "bracket_3" }).elo
     end
 
-    test "a format an admin took out of the leaderboards cannot be asked for" do
-      assert_equal "casual", Board.new({ play: "casual" }).filters[:play]
-      FormatCounts.set!(:leaderboards, "casual", false)
-
+    test "a format without leaderboards cannot be asked for, except by an admin" do
       assert_equal "multiplayer", Board.new({ play: "casual" }).filters[:play]
       assert_not_includes Board.new({}).plays, "casual"
+
+      hidden = Board.new({ play: "casual" }, admin: true)
+      assert_equal "casual", hidden.filters[:play]
+      assert_predicate hidden, :hidden?
+      assert_includes hidden.plays, "casual"
+      assert_not_includes Board.new({}, admin: true).plays, "casual"
+
+      FormatCounts.set!(:leaderboards, "casual", true)
+      assert_equal "casual", Board.new({ play: "casual" }).filters[:play]
+      assert_not_predicate Board.new({ play: "casual" }), :hidden?
     end
 
     test "teams: the five best contributions count" do

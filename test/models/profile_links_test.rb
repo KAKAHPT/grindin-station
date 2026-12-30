@@ -29,6 +29,7 @@ class ProfileLinksTest < ActiveSupport::TestCase
     },
     "instagram" => {
       "clara.barker" => "https://www.instagram.com/clara.barker",
+      "@clara.com" => "https://www.instagram.com/clara.com",
       "Instagram.com/clara.barker/?igsh=abc" => "https://www.instagram.com/clara.barker"
     }
   }.freeze
@@ -36,10 +37,12 @@ class ProfileLinksTest < ActiveSupport::TestCase
   REFUSED = {
     "moxfield" => ["https://moxfield.com/decks/abc123", "https://moxfield.com", "https://example.com/users/clara",
                    "https://moxfield.com.example.com/users/clara", "https://moxfield.com@example.com/users/clara",
-                   "two words"],
-    "x" => ["https://x.com/clara/status/1", "javascript:alert(1)", "https://example.com/?x.com/clara", "a" * 16],
-    "youtube" => ["https://www.youtube.com/watch?v=abc", "https://youtu.be/abc", "youtube.com"],
-    "instagram" => ["https://www.instagram.com/p/abc", "https://instagram.com/", "clara/barker",
+                   "two words", "..", "moxfield.com"],
+    "x" => ["https://x.com/clara/status/1", "javascript:alert(1)", "https://example.com/?x.com/clara", "a" * 16,
+            "https://x.com/home", "x.com/i"],
+    "youtube" => ["https://www.youtube.com/watch?v=abc", "https://youtu.be/abc", "youtube.com", ".."],
+    "instagram" => ["https://www.instagram.com/p/abc", "https://instagram.com/", "clara/barker", "..",
+                    "https://www.instagram.com/explore/", "www.instagram.com",
                     "https://instagram.com/clara\nhttps://example.com"]
   }.freeze
 

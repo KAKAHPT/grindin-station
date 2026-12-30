@@ -31,6 +31,21 @@ class RoadFieldsTest < ApplicationSystemTestCase
     assert_nil @tournament.reload.road_ticket_count
   end
 
+  test "another format hides the section and gives no tickets; back to cEDH they are as they were" do
+    @tournament.update!(road_ticket_count: 4)
+    visit edit_organizer_tournament_path(@tournament)
+    select "Bracket 3", from: "tournament[game_format]"
+    assert_no_selector "[data-road-fields]"
+    select "cEDH", from: "tournament[game_format]"
+    assert_field "tournament[road_ticket_count]", with: "4"
+    assert_checked_field "road_gives"
+
+    select "Casual", from: "tournament[game_format]"
+    find("[data-settings] form [type=submit]").click
+    assert_text I18n.t("flash.notice.tournament_updated")
+    assert_equal [nil, "casual"], [@tournament.reload.road_ticket_count, @tournament.game_format]
+  end
+
   test "a new tournament in a 1v1 format hides the section" do
     visit new_organizer_tournament_path
     assert_selector "[data-road-fields]"

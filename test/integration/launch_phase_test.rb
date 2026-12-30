@@ -81,7 +81,7 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
   end
 
   # The next module to come back: checked ahead, so switching it on is one line.
-  test "rankings on: no Teams tab or team filter, only multiplayer formats, no link to anything paused" do
+  test "rankings on: no Teams tab or team or format filter, no link to anything paused" do
     Rankings::Rebuild.call
     Features.settings = Features.launch.merge(rankings: true)
 
@@ -91,8 +91,7 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
       assert_response :success
       assert_select "[data-rankings-tabs] a", count: 2
       assert_select "select[name=team], [data-team], [data-circuits-note]", count: 0
-      assert_equal(Event::POD_PLAYS, css_select("select[name=play] option").map { |option| option["value"] })
-      assert_select "select[name=play] option[selected][value=multiplayer]" # 1v1 is paused
+      assert_select "select[name=play]", 0 # 1v1 is paused and only cEDH has leaderboards
       targets = response.parsed_body.css(LINKS).flat_map { |node| LINK_ATTRIBUTES.filter_map { |name| node[name] } }
       assert_empty targets.grep(PAUSED_WITHOUT_RANKINGS), "/rankings?tab=#{tab} links to a paused module"
     end

@@ -172,8 +172,10 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :road_ticket_count, numericality: { only_integer: true, in: 1..999 }, allow_nil: true
   validate :player_limits_in_order, if: :player_limits_changed?
   validate :road_qualifier_rules, if: lambda {
-    will_save_change_to_road_ticket_count? || (road_ticket_count && will_save_change_to_game_format?)
+    will_save_change_to_road_ticket_count? ||
+      (will_save_change_to_game_format? && road_ticket_count && !road_excluded && Features.on?(:road))
   }
+  validate :euro_circuit_is_cedh, if: -> { persisted? && will_save_change_to_game_format? && !cedh? }
   validate :dates_in_order, if: -> { start_time && end_time && (start_time_changed? || end_time_changed?) }
   validate :opens_before_the_end, if: -> { registration_opens_at && end_time }
   # Points not given for a new 1v1 event start at the MTR values instead of the multiplayer defaults.
@@ -615,6 +617,11 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     elsif road_ticket_count.to_i < (given = road_tickets.count)
       errors.add(:road_ticket_count, :below_given, count: given)
     end
+  end
+
+  # Its tickets are for the cEDH championship.
+  def euro_circuit_is_cedh
+    errors.add(:game_format, :in_euro) if euro_entries.live.any?
   end
 
   # A mistyped year (0026, 20266) or an end before the start.

@@ -32,9 +32,18 @@ export default class extends Controller {
     if (!this.format || this.format.disabled) return;
     const cedh = this.format.value === "commander";
     this.element.hidden = !cedh;
-    if (!cedh && this.hasGivesTarget && this.givesTarget.checked) {
+    if (!this.hasGivesTarget) return;
+    if (!cedh && this.givesTarget.checked) {
+      this.kept = this.numberTarget.value;
       this.givesTarget.checked = false;
       this.toggle();
+    } else if (cedh && this.kept !== undefined) {
+      // Back to cEDH: the tickets as they were.
+      this.givesTarget.checked = true;
+      this.countTarget.hidden = false;
+      this.numberTarget.required = true;
+      this.numberTarget.value = this.kept;
+      this.kept = undefined;
     }
   }
 }

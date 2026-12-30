@@ -4,7 +4,8 @@
 # one address and the visitor's choice lives in a cookie, so a crawler (no cookies) would only ever see English;
 # ?locale=pt / ?locale=es serve the other languages, and every page lists all three (hreflang) and names its own
 # version as canonical. Only the query parameters that change the content are kept (filters and sorting are not). A page
-# reached at another address than its own (a league at its code) names its own with content_for :canonical_path.
+# reached at another address than its own (a league at its code) names its own with content_for :canonical_path; each
+# format's leaderboard is a page of its own (content_for :canonical_play).
 module SeoHelper
   CURRENCY_CODES = { "euro" => "EUR", "dollar" => "USD", "real" => "BRL" }.freeze
   CONTENT_PARAMS = %w[page tab round filter].freeze
@@ -133,12 +134,16 @@ module SeoHelper
     event.accepts_registrations? && !event.sold_out? ? "InStock" : "SoldOut"
   end
 
+  def canonical_page = "#{request.base_url}#{content_for(:canonical_path).presence || request.path}"
+
+  def canonical_play = content_for(:canonical_play).presence&.to_s
+
   def alternate_link(hreflang, locale) = tag.link(rel: "alternate", hreflang: hreflang, href: localized_url(locale))
 
   def localized_url(locale)
     query = request.query_parameters.slice(*CONTENT_PARAMS)
+    query["play"] = canonical_play if canonical_play
     query["locale"] = locale.to_s unless locale.to_sym == I18n.default_locale
-    page = "#{request.base_url}#{content_for(:canonical_path).presence || request.path}"
-    query.empty? ? page : "#{page}?#{query.to_query}"
+    query.empty? ? canonical_page : "#{canonical_page}?#{query.to_query}"
   end
 end

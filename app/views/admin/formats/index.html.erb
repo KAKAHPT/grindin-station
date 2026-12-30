@@ -1,18 +1,26 @@
-<%# What each multiplayer format counts for, one switch per list (FormatCounts). %>
-<section class="col-span-full card max-w-3xl overflow-clip" data-admin-formats>
+<%# What is played in each multiplayer format (Admin::FormatFigures) and what it counts for, one switch per list
+    (FormatCounts). A name opens the format's leaderboard, also while nobody else sees it. On a phone the figures are a
+    line of words under the name's row. %>
+<section class="col-span-full card max-w-4xl overflow-clip" data-admin-formats>
   <h2 class="card-title"><%= t("admin.formats.title") %></h2>
   <p class="border-b border-line px-4 py-2.5 text-[13px] text-ink"><%= t("admin.formats.lead") %></p>
   <table class="ctable">
     <thead>
       <tr>
         <th><%= t("admin.events.format") %></th>
+        <% %i[played recent to_come players].each do |figure| %><th class="r hidden sm:table-cell"><%= t("admin.formats.figures.#{figure}") %></th><% end %>
         <% FormatCounts::LISTS.each do |list| %><th class="r"><%= t("admin.formats.lists.#{list}") %></th><% end %>
       </tr>
     </thead>
-    <tbody>
-      <% Event::POD_PLAYS.each do |play| %>
+    <% Event::POD_PLAYS.each do |play| %>
+      <% row = @figures.fetch(play) %>
+      <tbody>
         <tr data-format="<%= play %>">
-          <td class="font-display font-semibold text-ink"><%= play_label(play) %></td>
+          <td class="whitespace-nowrap font-display font-semibold text-ink"><%= link_to_if Features.on?(:rankings), play_label(play), rankings_path(play: play), class: "hover:underline" %></td>
+          <td class="r hidden tabular-nums sm:table-cell" data-played><%= row.played %></td>
+          <td class="r hidden tabular-nums sm:table-cell" data-recent><%= row.recent %></td>
+          <td class="r hidden tabular-nums sm:table-cell" data-to-come><%= row.to_come %></td>
+          <td class="r hidden tabular-nums sm:table-cell" data-players><%= row.players %></td>
           <% FormatCounts::LISTS.each do |list| %>
             <% on = FormatCounts.on?(list, play) %>
             <td class="r whitespace-nowrap">
@@ -25,7 +33,10 @@
             </td>
           <% end %>
         </tr>
-      <% end %>
-    </tbody>
+        <tr class="sm:hidden" data-format-words="<%= play %>">
+          <td colspan="3" class="pt-0! text-[13px] text-muted"><%= format_figures_line(row) %></td>
+        </tr>
+      </tbody>
+    <% end %>
   </table>
 </section>

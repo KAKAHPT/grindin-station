@@ -6,7 +6,8 @@ module Rankings
   # account (ruling R1), the Teams tab groups by the team stored on the contributions. Ratings never change with the
   # filters (D6): a filtered leaderboard lists the season rating of the players with a matching contribution.
   # Every table shows one format (Event#play), cEDH unless another is asked for: they are rated apart (M15 D6) and
-  # never added up. A multiplayer format an admin took out of the leaderboards (FormatCounts) cannot be asked for.
+  # never added up. A multiplayer format without leaderboards (FormatCounts) can only be asked for by an admin, from
+  # Admin → Formats (hidden?).
   # Only players with an account are listed (2026-11-25): a player added by name is a new player
   # in each event, so their points never add up. They still count as opponents in the stored ratings.
   class Board # rubocop:disable Metrics/ClassLength -- filters, options and three tables of one page
@@ -48,8 +49,9 @@ module Rankings
       "organizers.id", "organizer_users.name", "organizer_users.handle"
     ].map { |column| Arel.sql(column) }.freeze
 
-    def initialize(params)
+    def initialize(params, admin: false)
       @params = params.to_h.symbolize_keys
+      @admin = admin
     end
 
     def filters
@@ -59,11 +61,11 @@ module Rankings
       }
     end
 
-    # The formats there are leaderboards of, cEDH first.
-    def plays
-      duels = Features.on?(:one_v_one) ? Event::PLAYS - Event::POD_PLAYS : []
-      FormatCounts.plays(:leaderboards) + duels
-    end
+    # The formats to choose from, cEDH first: those with leaderboards and the one on show.
+    def plays = @plays ||= Event::PLAYS & (open_plays | [play])
+
+    # The format on show has no leaderboards for anybody but admins.
+    def hidden? = open_plays.exclude?(filters[:play])
 
     def default_play? = filters[:play] == DEFAULT_PLAY
 
@@ -137,7 +139,12 @@ module Rankings
         .select(Arel.sql("AVG(elo_ratings.rating)"))
     end
 
-    def play = pick(:play, plays) || DEFAULT_PLAY
+    def play = pick(:play, @admin ? open_plays | Event::POD_PLAYS : open_plays) || DEFAULT_PLAY
+
+    def open_plays
+      duels = Features.on?(:one_v_one) ? Event::PLAYS - Event::POD_PLAYS : []
+      FormatCounts.plays(:leaderboards) + duels
+    end
 
     def pick(key, allowed) = allowed.find { |value| value == @params[key].to_s }
 
@@ -152,10 +159,10 @@ module Rankings
     def organizer_options = options[:organizers]
 
     # Seasons with data (newest first), the countries and teams of the ranked players' current accounts (plus the
-    # teams stored on contributions) and the organizers, in one query.
+    # teams stored on contributions) and the organizers, in one query; only of the formats to choose from.
     def options
-      @options ||=
-        option_lists(RankingContribution.joins(player: :user).joins(ORGANIZERS).distinct.pluck(*OPTION_COLUMNS))
+      @options ||= option_lists(RankingContribution.where(format: plays).joins(player: :user).joins(ORGANIZERS)
+        .distinct.pluck(*OPTION_COLUMNS))
     end
 
     def option_lists(rows)

@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 module Admin
-  # /admin/formats: which multiplayer formats count for the metagame and which have leaderboards (FormatCounts). cEDH
-  # always does and has no switch.
+  # /admin/formats: what is played in each multiplayer format, and which ones count for the metagame and have
+  # leaderboards (FormatCounts). cEDH always does and has no switch.
   class FormatsController < BaseController
-    def index; end
+    def index
+      @figures = FormatFigures.new
+    end
 
     def update
       play, list = asked
