@@ -11,7 +11,7 @@
     </label>
     <label class="field">
       <%= t("admin.events.format") %>
-      <%= f.select :play, Event::PLAYS.map { |play| [play_label(play), play] }, { include_blank: t("admin.events.all"), selected: @filters[:play] }, class: "field-input" %>
+      <%= f.select :play, play_options(Event::PLAYS, @filters[:play], all: t("admin.events.all")), {}, class: "field-input" %>
     </label>
     <label class="field">
       <%= t("admin.events.tier") %>

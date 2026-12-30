@@ -22,7 +22,7 @@ module RankingsHelper
       end + [[t("rankings.filters.all_time"), "all"]], season,
        t("rankings.filters.season")],
       (if board.plays.many?
-         [:play, :select, board.plays.map { |play| [play_label(play), play] }, board.filters[:play],
+         [:play, :select, play_options(board.plays, board.filters[:play]), board.filters[:play],
           t("rankings.filters.format")]
        end),
       [:country, :select, [[t("rankings.filters.all_countries"), ""]] + board.countries.map do |code|

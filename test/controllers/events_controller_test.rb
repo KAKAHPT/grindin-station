@@ -132,6 +132,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
       assert_equal ["All formats", "cEDH", "Bracket 4", "Bracket 3", "Bracket 2", "Bracket 1", "Casual"],
                    css_select("select[name=play] option").map(&:text), path
       assert_select "select[name=play] option[selected]:not([value=''])", 0
+      assert_select "select[name=play] optgroup", 0, "one kind needs no groups"
     end
 
     get events_path(view: "list")
@@ -214,6 +215,10 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "select[name=play] option", 1 + Event::PLAYS.size
     assert_select "select[name=play] option[value=legacy]", text: "Legacy"
     assert_select "select[name=play] option[value=multiplayer]", text: "cEDH"
+    assert_equal({ "Commander" => Event::POD_PLAYS, "1v1" => Event::PLAYS - Event::POD_PLAYS },
+                 css_select("select[name=play] optgroup").to_h do |group|
+                   [group["label"], group.css("option").pluck("value")]
+                 end)
   end
 
   test "the featured strip lists the featured events above the filter bar, compact tickets below" do

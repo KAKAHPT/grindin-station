@@ -33,7 +33,7 @@
             <%= hidden_field_tag name, value, id: nil %>
           <% end %>
           <%= f.label :play, t("feed.format") %>
-          <%= f.select :play, options_for_select([[t("feed.all_formats"), ""]] + Event.plays_on.map { |play| [play_label(play), play] }, feed.play), {},
+          <%= f.select :play, play_options(Event.plays_on, feed.play, all: t("feed.all_formats")), {},
                        class: "fd-field", data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
           <%= f.label :organizer, t("feed.organizer") %>
           <%= f.select :organizer, options_for_select([[t("feed.all_organizers"), ""]] + feed.organizers.map { |organizer| [organizer.name, organizer.user.handle] }, feed.organizer&.user&.handle), {},

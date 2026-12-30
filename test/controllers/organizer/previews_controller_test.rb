@@ -9,6 +9,15 @@ module Organizer
            params: { session: { email_address: users(:organizer_user).email_address, password: "password123" } }
     end
 
+    test "a new tournament in a 1v1 format is previewed as one" do
+      get preview_organizer_tournaments_path(tournament: { name: "Modern Night", game_format: "modern",
+                                                           match_games: 3 })
+
+      assert_response :success
+      assert_select "[data-about]", text: /Modern/
+      assert_select "[data-about]", text: /cEDH/, count: 0
+    end
+
     test "a tournament not created yet previews as the public page without saving anything" do
       assert_no_difference -> { Tournament.count } do
         get preview_organizer_tournaments_path,

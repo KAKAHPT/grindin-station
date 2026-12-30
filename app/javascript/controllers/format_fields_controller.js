@@ -2,13 +2,14 @@ import { Controller } from "@hotwired/stimulus";
 
 const PODS = ["commander", "bracket_4", "bracket_3", "bracket_2", "bracket_1", "casual"]; // Event::POD_FORMATS
 
-// Tournament form: one Format select (cEDH, a bracket or casual = pods, any other game format = 1v1). The match length shows only for 1v1, the pairing
-// mode only for multiplayer; switching the format resets the points to that side's defaults (unless the organiser already typed some) and
+// Tournament form: the Format select (cEDH, a bracket or casual = pods, any other game format = 1v1). On a new
+// tournament Commander | 1v1 over it leaves only that kind's formats in the select, each kind keeping the one picked
+// in it. The match length shows only for 1v1, the pairing mode only for multiplayer; switching the format resets the points to that side's defaults (unless the organiser already typed some) and
 // swaps the top cut sizes it allows. Under Pairing and Uneven field only the line of the option picked shows, and under
 // Points for a bye the word that they count only with byes, while the field has none.
 export default class extends Controller {
-  static targets = ["format", "matchGames", "pairing", "standingsExtras", "points", "topCut", "rule", "help", "byeHelp"];
-  static values = { points: Object, cutOptions: Object };
+  static targets = ["format", "kind", "matchGames", "pairing", "standingsExtras", "points", "topCut", "rule", "help", "byeHelp"];
+  static values = { points: Object, cutOptions: Object, formats: Object };
 
   // Points that came back from the server off the format's defaults (a failed create) count as typed.
   connect() {
@@ -17,11 +18,26 @@ export default class extends Controller {
       const value = defaults[input.dataset.attribute];
       if (value !== undefined && input.value !== String(value)) input.dataset.touched = "true";
     });
+    this.pickedIn = {};
+    if (this.hasKindTarget) this.showKind(this.format, this.formatTarget.value);
     this.explain(); // a browser going back to the page puts back the options picked, not the lines
   }
 
   touch(event) {
     event.currentTarget.dataset.touched = "true";
+  }
+
+  pickKind(event) {
+    this.pickedIn[this.format] = this.formatTarget.value;
+    const kind = event.currentTarget.value;
+    this.showKind(kind, this.pickedIn[kind]);
+    this.formatTarget.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  showKind(kind, value) {
+    this.kindTargets.forEach((radio) => { radio.checked = radio.value === kind; });
+    this.formatTarget.replaceChildren(...this.formatsValue[kind].map(([label, format]) => new Option(label, format)));
+    if (value) this.formatTarget.value = value;
   }
 
   get format() {

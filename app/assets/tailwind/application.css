@@ -13441,3 +13441,13 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
   .topbar-fold:not([data-open]) .topbar-sub-card { display: none; }
   .topbar-fold .topbar-sub-card a { padding-left: 46px; }
 }
+
+/* New tournament: Commander | 1v1 over the Format select, as wide as it. */
+.fmt-kinds legend { color: #fff; }
+.fmt-kinds legend { color: #fff; }
+.fmt-kinds .seg { display: flex; margin-top: 4px; background: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.16); }
+.fmt-kinds .seg label { flex: 1; }
+.fmt-kinds .seg label > span { padding: 8px 12px; font-size: 13px; text-align: center; }
+.fmt-kinds .seg input:checked + span { background: rgb(255 255 255 / 0.14); color: #fff; box-shadow: none; }
+@media (min-width: 640px) { .fmt-kinds .seg { width: calc(50% - 6px); } }
+@media (scripting: none) { .fmt-kinds { display: none; } }

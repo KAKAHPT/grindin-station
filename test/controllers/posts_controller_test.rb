@@ -187,7 +187,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     thought = Post.create!(user: @organizer, kind: "thought", body: "Just a thought")
 
     get feed_path(play: "legacy")
-    assert_select "[data-feed-format] select[name=play] option[selected][value=legacy]"
+    assert_select "[data-feed-format] select[name=play] optgroup[label='1v1'] option[selected][value=legacy]"
     assert_select "[data-post='#{legacy_post.id}']"
     assert_select "[data-post='#{pods_post.id}']", count: 0
     assert_select "[data-post='#{thought.id}']", count: 0

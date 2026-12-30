@@ -38,6 +38,20 @@ module EventsHelper
     t("play.formats.#{play}")
   end
 
+  # The options of a Format filter (all: the words of the blank one): under Commander and 1v1 when there are both.
+  def play_options(plays, selected, all: nil)
+    blank = all ? [[all, ""]] : []
+    pods, duels = plays.partition { |play| play.in?(Event::POD_PLAYS) }.map { |kind| kind.map { |play| [play_label(play), play] } }
+    return options_for_select(blank + pods + duels, selected) if pods.empty? || duels.empty?
+
+    options_for_select(blank, selected) + grouped_options_for_select(format_kinds(pods, duels), selected)
+  end
+
+  # [["Commander", pods], ["1v1", duels]]
+  def format_kinds(pods, duels)
+    Event::FORMATS.map { |format| t("organizer.format_options.#{format}") }.zip([pods, duels])
+  end
+
   # Header eyebrow: "Swiss round 3 · cEDH · pods of four · live" (live only while a round is running); "Sold out"
   # in place of "Registration open" once the enrolled players fill the maximum.
   def play_state_line(event, round, players = nil)

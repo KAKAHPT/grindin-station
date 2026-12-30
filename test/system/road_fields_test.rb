@@ -65,6 +65,7 @@ class RoadFieldsTest < ApplicationSystemTestCase
   test "a new tournament in a 1v1 format hides the section" do
     visit new_organizer_tournament_path
     assert_selector "[data-road-fields]"
+    find("[data-format-kinds] label", text: "1v1").click
     select "Pauper", from: "tournament[game_format]"
     assert_no_selector "[data-road-fields]"
   end

@@ -2094,8 +2094,9 @@ pt:
         unmark_split: "Tirar split"
     points_bye_help: "Só conta com byes."
     structure_locks: "Fica bloqueada quando o Swiss começa."
+    format_kind: "Tipo de jogo"
     format_options:
-      multiplayer: "Mesas multiplayer"
+      multiplayer: "Commander"
       one_v_one: "1v1"
     match_games_options:
       bo3: "Melhor de 3"

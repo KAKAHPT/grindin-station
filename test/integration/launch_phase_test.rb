@@ -152,6 +152,7 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     get "/organizer/tournaments/new"
 
     assert_select "select[name='tournament[game_format]'] option", count: Event::POD_FORMATS.size
+    assert_select "[data-format-kinds], select[name='tournament[game_format]'] optgroup", 0
     assert_select "select[name='tournament[game_format]'] option:first-child[value='commander']", text: "cEDH"
 
     post "/organizer/tournaments", params: {

@@ -63,7 +63,7 @@ module EventFiltersHelper
 
   # The Format select: every format until one is picked.
   def play_filter_field(filters)
-    [:play, :select, all_option(:all_formats) + Event.plays_on.map { |play| [play_label(play), play] },
+    [:play, :select, play_options(Event.plays_on, filters[:play], all: t("events.filters.all_formats")),
      filters[:play], t("events.filters.format")]
   end
 

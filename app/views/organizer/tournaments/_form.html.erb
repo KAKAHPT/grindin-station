@@ -3,6 +3,7 @@
 <% locked = tournament.points_locked? %>
 <%= modal_form_for [:organizer, tournament], html: { class: "p-[18px]", data: { turbo: false, controller: "format-fields", live_preview_target: "form",
                                                           format_fields_points_value: format_points_defaults.to_json,
+                                                          format_fields_formats_value: { multiplayer: pod_format_options, one_v_one: duel_format_options }.to_json,
                                                           format_fields_cut_options_value: Event::FORMATS.index_with { |format| top_cut_options(format) }.to_json } } do |f| %>
   <% if tournament.errors.present? %>
     <div class="mb-4 rounded-md border border-danger/40 bg-danger/[0.07] px-3 py-2 text-[13px] text-danger" role="alert">
@@ -17,8 +18,18 @@
   <% end %>
 
   <h2 class="form-section"><%= t("organizer.settings.event") %></h2>
-  <%# One Format select: the multiplayer formats (pods) or a 1v1 game format. Pods or 1v1 is settled at creation; a 1v1
-      event can still change its game format until the swiss starts, a multiplayer one at any time. %>
+  <%# Commander (pods) or 1v1, settled at creation, then the format: a 1v1 event can still change it until the swiss
+      starts, a multiplayer one at any time. %>
+  <% if (kinds = format_kind_options(tournament)).any? %>
+    <%= tag.fieldset class: "field mb-4 fmt-kinds", data: { format_kinds: true } do %>
+      <legend class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.format_kind") %></legend>
+      <div class="seg">
+        <% kinds.each do |words, kind| %>
+          <label><%= radio_button_tag :format_kind, kind, tournament.format == kind, class: "sr-only", data: { format_fields_target: "kind", action: "format-fields#pickKind" } %><span><%= words %></span></label>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
   <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
     <%= f.select_with_label :game_format, tournament_format_options(tournament), { selected: tournament.game_format },
                             disabled: locked && tournament.one_v_one?,

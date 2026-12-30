@@ -44,7 +44,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "select[name=play] option", 7 # cEDH and the 1v1 formats
       assert_select "select[name=play] option:first-child[selected][value=multiplayer]", text: "cEDH"
       assert_select "select[name=play] option[value=bracket_3]", 0
-      assert_select "select[name=play] option[value=legacy]", text: "Legacy"
+      assert_select "select[name=play] optgroup[label='1v1'] option[value=legacy]", text: "Legacy"
       assert_select "select[name=team] option", text: "Porto Grinders"
       assert_select "input[type=hidden][name=tab][value=points]"
       assert_select "[data-filter-count]", text: "4 players"

@@ -102,7 +102,10 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
     [[t("organizer.no_cut"), 0]] + Tournaments::TopCut.sizes_for(format).map { |size| [t("organizer.top_cut_option", size: size), size] }
   end
 
-  def format_options
+  # Commander or 1v1, the first step of a new tournament's format; none while 1v1 is paused or once it is saved.
+  def format_kind_options(tournament)
+    return [] if tournament.persisted? || !Features.on?(:one_v_one)
+
     Event::FORMATS.map { |format| [t("organizer.format_options.#{format}"), format] }
   end
 
@@ -110,16 +113,15 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
     Event::MATCH_GAMES.sort.reverse.map { |games| [t("organizer.match_games_options.bo#{games}"), games] }
   end
 
-  # The one Format select: cEDH, a bracket or casual means pods, any other game format means 1v1. A saved tournament
-  # keeps its side: pods offer the pods' formats, a 1v1 event the 1v1 ones.
+  # The Format select: cEDH, a bracket or casual means pods, any other game format means 1v1. A new tournament has
+  # both kinds (format-fields shows those of the kind picked); a saved one keeps its own.
   def tournament_format_options(tournament)
-    return pod_format_options if tournament.persisted? && tournament.multiplayer?
+    return format_kinds(pod_format_options, duel_format_options) if format_kind_options(tournament).any?
 
-    duels = (Event::GAME_FORMATS - Event::POD_FORMATS).map { |format| [play_label(format), format] }
-    return duels if tournament.persisted?
-
-    Features.on?(:one_v_one) ? pod_format_options + duels : pod_format_options
+    tournament.persisted? && tournament.one_v_one? ? duel_format_options : pod_format_options
   end
+
+  def duel_format_options = (Event::GAME_FORMATS - Event::POD_FORMATS).map { |format| [play_label(format), format] }
 
   # The multiplayer formats, cEDH first.
   def pod_format_options = Event::POD_PLAYS.map { |play| play_label(play) }.zip(Event::POD_FORMATS)

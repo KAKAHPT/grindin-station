@@ -2094,8 +2094,9 @@ en:
         unmark_split: "Remove split"
     points_bye_help: "Only used with byes."
     structure_locks: "Locked once the swiss starts."
+    format_kind: "Type of game"
     format_options:
-      multiplayer: "Multiplayer pods"
+      multiplayer: "Commander"
       one_v_one: "1v1"
     match_games_options:
       bo3: "Best of 3"

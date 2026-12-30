@@ -68,7 +68,7 @@ module Admin
       get admin_events_path(play: "legacy")
 
       assert_select "select[name=play] option", 1 + Event::PLAYS.size
-      assert_select "select[name=play] option[selected][value=legacy]", text: "Legacy"
+      assert_select "select[name=play] optgroup[label='1v1'] option[selected][value=legacy]", text: "Legacy"
       assert_select "tr[data-event='#{legacy.id}']"
       assert_select "tr[data-event='#{pods.id}']", count: 0
 

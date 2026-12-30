@@ -52,7 +52,7 @@ module Organizer
 
     def apply_form_values
       @tournament.assign_attributes(preview_params)
-      @tournament.format ||= Tournament.format_for_game(@tournament.game_format) if @tournament.game_format.present?
+      @tournament.format = Tournament.format_for_game(@tournament.game_format) if @tournament.new_record?
       # The page's links and forms need a slug and an id; nothing is saved.
       @tournament.slug ||= "preview"
       @tournament.id ||= SecureRandom.uuid
