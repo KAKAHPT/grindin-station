@@ -2,7 +2,7 @@
 
 # /my-events: the events the signed-in player is registered in first (running now as
 # live cards with My table and Drop, then Upcoming · Past as rows or as the event tickets), then the events the
-# user runs or works as staff as an agenda by month, with the way into the organizer's side.
+# user runs or works as staff as small cards (lines by state on a phone), with the way into the organizer's side.
 class MyEventsController < ApplicationController
   include EventTickets
   include MySaved

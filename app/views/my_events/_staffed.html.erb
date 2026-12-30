@@ -1,27 +1,24 @@
-<%# The events the viewer runs or works at: small cards, three a row on a computer (in
-    place of the full-width agenda by month): the picture at the left, the name, the date in gold with the town and the
-    players, then the state in its colour and the viewer's role. The whole card opens the event's organizer side. %>
+<%# The events the viewer runs or works at, soonest first: small cards, three a row on a computer (the picture, the name,
+    the day with the town, then the state with the players); a phone has them as lines (my_events/_staffed_lines). The
+    whole card opens the event's organizer side. %>
 <section class="col-span-full me-zone" data-my-staffed>
   <div class="me-head">
     <h2><%= t("my_events.staffed") %> <span class="me-count"><%= @staffed.size %></span></h2>
   </div>
   <div class="me-runs">
     <% @staffed.each do |event, role| %>
-      <%= link_to event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event), class: "me-run",
-                  data: { staffed_event: event.id, tone: my_state_tone(event) } do %>
+      <%= link_to my_staffed_path(event), class: "me-run", data: { staffed_event: event.id } do %>
         <span class="me-run-pic" style="<%= my_cover_style(event, size: 480) %>"></span>
         <span class="me-run-tx">
           <b class="me-run-name"><%= event.name %></b>
+          <span class="me-run-line"><%= my_staffed_when(event) %></span>
           <span class="me-run-line">
-            <b data-my-day><%= event.date_tba ? t("play.events.date_tba") : l(event.start_time, format: "%a %-d %b") %></b>
-            · <%= [my_city(event), t("my_events.players", count: @staff_enrolled.fetch(event.id, 0))].compact.join(" · ") %>
-          </span>
-          <span class="me-run-line">
-            <%= tag.b event_state_label(event, event.latest_published_round_number), class: "me-run-state", data: { my_state: event.state } %>
-            · <%= tag.span t("organizer.staff.roles.#{role}"), data: { my_role: role } %>
+            <%= tag.span event_state_label(event, event.latest_published_round_number), class: ("me-on" if my_staffed_group(event) == "live"), data: { my_state: event.state } %>
+            · <%= t("my_events.players", count: @staff_enrolled.fetch(event.id, 0)) %><%= my_staffed_role(role) %>
           </span>
         </span>
       <% end %>
     <% end %>
   </div>
+  <%= render "my_events/staffed_lines" %>
 </section>

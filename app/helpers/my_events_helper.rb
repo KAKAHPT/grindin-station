@@ -73,7 +73,45 @@ module MyEventsHelper
     end])
   end
 
-  # The colour of an event's state on the staffed cards: live, open, closed or draft.
+  STAFFED_GROUPS = %w[live open closed draft].freeze
+
+  # The staffed events as a phone lists them, [["live", [[event, role], …]], …], without the empty ones.
+  def my_staffed_groups(staffed)
+    groups = staffed.group_by { |event, _| my_staffed_group(event) }
+    STAFFED_GROUPS.filter_map { |group| [group, groups[group]] if groups[group] }
+  end
+
+  # A registration left open past its event is closed; a league closed for the cut is still going on.
+  def my_staffed_group(event)
+    return "closed" if event.registration_over?
+
+    event.state == "closed" ? "live" : my_state_tone(event)
+  end
+
+  # What a phone's line adds to its title: the round, the cut, when registration opens. Nil when the title says it all.
+  def my_staffed_state(event, group)
+    return if event.state == "play"
+
+    label = event_state_label(event, event.latest_published_round_number)
+    label unless [t("my_events.staffed_states.#{group}"), t("play.events.state.draft")].include?(label)
+  end
+
+  # "Sat 19 Dec, Lisboa"
+  def my_staffed_when(event)
+    day = event.date_tba ? t("play.events.date_tba") : l(event.start_time, format: "%a %-d %b")
+    [day, my_city(event)].compact.join(", ")
+  end
+
+  # " · Judge"; an organizer's own events do not say Organizer on every line.
+  def my_staffed_role(role)
+    return if role == "organizer"
+
+    safe_join([" · ", tag.span(t("organizer.staff.roles.#{role}"), data: { my_role: role })])
+  end
+
+  def my_staffed_path(event) = event.is_a?(League) ? organizer_league_path(event) : organizer_tournament_path(event)
+
+  # The kind of state an event is in: live, open, closed or draft.
   def my_state_tone(event)
     case event.state
     when "draft" then "draft"

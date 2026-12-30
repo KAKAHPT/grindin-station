@@ -3158,6 +3158,11 @@ en:
     starts_at: "Starts %{time}."
     check_in_desk: "Check-in is done at the organizer's desk."
     staffed: "Events I run or work at"
+    staffed_states:
+      live: "In play"
+      open: "Registration open"
+      closed: "Registration closed"
+      draft: "Drafts"
   invitations:
     chip: "Invitation only"
     setting_help: "You invite players in the Invitations tab."

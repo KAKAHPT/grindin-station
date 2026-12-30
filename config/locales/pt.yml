@@ -3158,6 +3158,11 @@ pt:
     starts_at: "Começa em %{time}."
     check_in_desk: "O check-in é feito na mesa do organizador."
     staffed: "Eventos que organizo ou onde sou staff"
+    staffed_states:
+      live: "Em jogo"
+      open: "Inscrições abertas"
+      closed: "Inscrições fechadas"
+      draft: "Rascunhos"
   invitations:
     chip: "Só por convite"
     setting_help: "Convidas os jogadores no separador Convites."

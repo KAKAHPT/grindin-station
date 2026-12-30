@@ -1,0 +1,19 @@
+<%# The phone's list of the events the viewer runs or works at: one line each under its state, what is being played first.
+    The line says a state only when it is not the one of its title ("Swiss round 3", "Opens 20 Mar, 18:00"). %>
+<div class="ag">
+  <% my_staffed_groups(@staffed).each do |group, events| %>
+    <h3 class="ag-m" data-staffed-state="<%= group %>"><%= t("my_events.staffed_states.#{group}") %> <span class="me-count"><%= events.size %></span></h3>
+    <% events.each do |event, role| %>
+      <%= tag.div class: "ag-r ag-r-staff", data: { staffed_line: event.id } do %>
+        <div class="ag-n">
+          <h4><%= link_to event.name, my_staffed_path(event) %></h4>
+          <p>
+            <% if (state = my_staffed_state(event, group)) %><%= tag.span state, class: ("me-on" if group == "live") %> · <% end %>
+            <%= my_staffed_when(event) %> · <%= t("my_events.players", count: @staff_enrolled.fetch(event.id, 0)) %><%= my_staffed_role(role) %>
+          </p>
+        </div>
+        <%= icon("caret-right", class: "ag-go") %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

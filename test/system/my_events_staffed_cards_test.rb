@@ -2,22 +2,14 @@
 
 require "application_system_test_case"
 
-# The events the viewer runs or works at, on /my-events: small cards, three a row on a computer, two on a tablet, one on
-# a phone (before, a full-width agenda with the day in a box). The whole card opens the
-# event's organizer side; one without an announced date comes last.
+# The events the viewer runs or works at, on /my-events: small cards, three a row on a computer and two on a tablet; a
+# phone has lines (my_events_staffed_lines_test). The whole card opens the event's organizer side; one without an
+# announced date comes last. No colour but the soft green of what is being played.
 class MyEventsStaffedCardsTest < ApplicationSystemTestCase
-  NAMES = ["Late", "Soon", "To be announced",
-           "cEDH PT Nationals 2027 - Weatherlight Games & Collectibles Invitational"].freeze
-  DAYS = [20, 5, 1, 30].freeze
-
-  setup do
-    @user = users(:player_one)
-    @events = NAMES.zip(DAYS).map { |name, days| staffed_event(name, days.days.from_now) }
-    sign_in_as(@user)
-  end
+  include StaffedEvents
 
   test "cards in columns, soonest first, nothing outside its card" do
-    [[1440, 3, "en"], [800, 2, "es"], [390, 1, "pt"], [360, 1, "es"]].each do |width, columns, locale|
+    [[1440, 3, "en"], [800, 2, "es"], [640, 1, "pt"]].each do |width, columns, locale|
       use_phone_viewport(width: width, height: 800)
       visit my_events_path(locale: locale)
       where = "#{width} #{locale}"
@@ -38,6 +30,33 @@ class MyEventsStaffedCardsTest < ApplicationSystemTestCase
         })
       JS
       assert page.evaluate_script("document.documentElement.scrollWidth <= innerWidth"), where
+      assert_no_selector "[data-staffed-line]"
+    end
+  end
+
+  test "only what is being played has a colour" do
+    @events[0].update_columns(state: Tournament.states[:swiss]) # rubocop:disable Rails/SkipsModelValidations
+    @events[3].update_columns(state: Tournament.states[:registration_closed]) # rubocop:disable Rails/SkipsModelValidations
+    grey = ["rgb(201, 206, 213)"]
+    [[1440, "[data-staffed-event='%s'] .me-run-line, [data-staffed-event='%s'] .me-run-line *"],
+     [390, "[data-staffed-line='%s'] p, [data-staffed-line='%s'] p *"]].each do |width, css|
+      use_phone_viewport(width: width, height: 800)
+      visit my_events_path
+      colours =
+        @events.map do |event|
+          all(format(css, event.id, event.id)).map { |el| el.evaluate_script("getComputedStyle(this).color") }.uniq
+        end
+      assert_equal [grey + ["rgb(148, 201, 168)"], grey, grey, grey], colours, "#{width} px"
+    end
+  end
+
+  test "the viewer's role is said only when it is not organizer" do
+    EventStaff.where(event: @events[1], user: @user).update_all(role: "organizer") # rubocop:disable Rails/SkipsModelValidations
+    [1440, 390].each do |width|
+      use_phone_viewport(width: width, height: 800)
+      visit my_events_path
+      assert_selector "[data-my-role]", count: 3, text: I18n.t("organizer.staff.roles.scorekeeper")
+      assert_no_selector "[data-my-role=organizer]"
     end
   end
 
@@ -47,9 +66,7 @@ class MyEventsStaffedCardsTest < ApplicationSystemTestCase
     assert_includes card.text, I18n.l(@events[1].start_time, format: "%a %-d %b")
     assert_includes card.text, "Vila Nova de Gaia"
     assert_includes card.text, I18n.t("organizer.staff.roles.scorekeeper")
-    within("[data-staffed-event='#{@events[2].id}']") do
-      assert_selector "[data-my-day]", text: I18n.t("play.events.date_tba")
-    end
+    assert_selector "[data-staffed-event='#{@events[2].id}']", text: I18n.t("play.events.date_tba")
     card.click
     assert_current_path organizer_tournament_path(@events[1])
   end
@@ -66,14 +83,5 @@ class MyEventsStaffedCardsTest < ApplicationSystemTestCase
 
   def box(css)
     find("[data-my-staffed] #{css}", match: :first).evaluate_script("this.getBoundingClientRect().toJSON()")
-  end
-
-  def staffed_event(name, start)
-    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
-                                    state: :registration_open)
-    event.update!(name: name, address: "Rua 1, Vila Nova de Gaia", date_tba: name == "To be announced",
-                  start_time: start, end_time: start + 8.hours)
-    EventStaff.create!(event: event, user: @user, role: "scorekeeper")
-    event
   end
 end
