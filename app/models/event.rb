@@ -230,6 +230,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
       .order("event_collaborations.responded_at")
   end
 
+  # The formats a list can be narrowed to: without the 1v1 ones while that module is off.
+  def self.plays_on = Features.on?(:one_v_one) ? PLAYS : POD_PLAYS
+
   # Every country the pickers offer (config/locales/countries.*.yml).
   def self.country_codes = I18n.t("profiles.countries", locale: :en).keys.map(&:to_s)
 

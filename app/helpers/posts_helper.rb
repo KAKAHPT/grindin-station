@@ -51,10 +51,8 @@ module PostsHelper
 
   private
 
-  # A circuit and an event come by link only; the format's field is there only while 1v1 is on.
-  def feed_filter_shown?(name)
-    %i[circuit event].exclude?(name) && (name != :play || Features.on?(:one_v_one))
-  end
+  # A circuit and an event come by link only.
+  def feed_filter_shown?(name) = %i[circuit event].exclude?(name)
 
   def feed_chip_pages(feed)
     { circuit: (circuit_path(feed.circuit, locale: params[:locale]) if feed.circuit),

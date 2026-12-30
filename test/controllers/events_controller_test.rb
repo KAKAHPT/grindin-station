@@ -118,6 +118,34 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_not_listed legacy, modern
   end
 
+  test "without 1v1 the filter still has the multiplayer formats, and every one shows until one is picked" do
+    Features.settings = Features.settings.merge(one_v_one: false)
+    organizer = event_organizers(:standard_organizer)
+    cedh, casual =
+      Array.new(2) do
+      TournamentBuilder.build(players: 4, organizer: organizer, state: :registration_open)
+    end
+    casual.update!(game_format: "casual")
+
+    [events_path, circuits_path].each do |path|
+      get path
+      assert_equal ["All formats", "cEDH", "Bracket 4", "Bracket 3", "Bracket 2", "Bracket 1", "Casual"],
+                   css_select("select[name=play] option").map(&:text), path
+      assert_select "select[name=play] option[selected]:not([value=''])", 0
+    end
+
+    get events_path(view: "list")
+    [cedh, casual].each { |event| assert_select "a[href=?]", play_event_path(event.slug), minimum: 1 }
+    get events_path(view: "list", play: "casual")
+    assert_select "a[href=?]", play_event_path(casual.slug), minimum: 1
+    assert_select "a[href=?]", play_event_path(cedh.slug), 0
+    assert_select "[data-filter-chips]", text: /Casual/
+    get events_path(view: "list", play: "legacy")
+    assert_select "[data-filter-chips]", text: /Legacy/, count: 0
+  ensure
+    Features.settings = nil
+  end
+
   test "an unknown play is ignored" do
     pods = upcoming("Pod Night")
 

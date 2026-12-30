@@ -71,7 +71,7 @@ module Posts
     # The circuit, play pool, event and organizer named by the params, when they exist.
     def read_targets
       @circuit = Circuit.find_by(id: @params[:circuit]) if @params[:circuit].present?
-      @play = @params[:play].presence if Event::PLAYS.include?(@params[:play].to_s)
+      @play = @params[:play].presence if Event.plays_on.include?(@params[:play].to_s)
       read_event_and_organizer
     end
 

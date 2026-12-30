@@ -61,11 +61,9 @@ module EventFiltersHelper
      filters[:players], t("events.filters.players")]
   end
 
-  # The Format select; nil while 1v1 is paused (config/features.yml): only multiplayer events.
+  # The Format select: every format until one is picked.
   def play_filter_field(filters)
-    return unless Features.on?(:one_v_one)
-
-    [:play, :select, all_option(:all_formats) + Event::PLAYS.map { |play| [play_label(play), play] },
+    [:play, :select, all_option(:all_formats) + Event.plays_on.map { |play| [play_label(play), play] },
      filters[:play], t("events.filters.format")]
   end
 

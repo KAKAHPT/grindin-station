@@ -13,6 +13,6 @@ class ListPagesHeadTest < ActionDispatch::IntegrationTest
       assert_select "header[data-list-header] h1", 1, path
       assert_select "header[data-list-header] img", 0, path
     end
-    assert_select "header[data-list-header] p", text: I18n.t("site_metagame.lead")
+    assert_select "header[data-list-header] p", text: I18n.t("site_metagame.lead", formats: "cEDH")
   end
 end

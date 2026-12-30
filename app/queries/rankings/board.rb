@@ -142,8 +142,7 @@ module Rankings
     def play = pick(:play, @admin ? open_plays | Event::POD_PLAYS : open_plays) || DEFAULT_PLAY
 
     def open_plays
-      duels = Features.on?(:one_v_one) ? Event::PLAYS - Event::POD_PLAYS : []
-      FormatCounts.plays(:leaderboards) + duels
+      FormatCounts.plays(:leaderboards) + (Event.plays_on - Event::POD_PLAYS)
     end
 
     def pick(key, allowed) = allowed.find { |value| value == @params[key].to_s }

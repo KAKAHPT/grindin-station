@@ -166,12 +166,13 @@ class PostsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-notification] a[href=?]", feed_path, text: /mentioned you/
   end
 
-  test "with 1v1 paused the feed has no format filter; the organizer filter stays" do
+  test "with 1v1 paused the format filter has the multiplayer formats" do
     Features.settings = Features::NAMES.index_with(true).merge(one_v_one: false)
 
     get feed_path
 
-    assert_select "[data-feed-format] select[name=play]", count: 0
+    assert_equal(["", *Event::POD_PLAYS],
+                 css_select("[data-feed-format] select[name=play] option").pluck("value"))
     assert_select "[data-feed-format] select[name=organizer]"
   ensure
     Features.settings = nil

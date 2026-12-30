@@ -69,7 +69,7 @@ module EventTickets # rubocop:disable Metrics/ModuleLength -- one filter more
           season: given[:season].to_i.presence_in(options[:seasons]),
           country: given[:country].to_s.upcase.presence_in(options[:countries]),
           organizer: options[:organizers].find { |_, _, handle| handle == given[:organizer] },
-          play: given[:play].presence_in(Event::PLAYS),
+          play: given[:play].presence_in(Event.plays_on),
           players: given[:players].to_i.presence_in(SIZES),
           near: near_me
         }.compact
