@@ -183,9 +183,9 @@ class EventsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "select[name=country] option", 2 # All countries + PT
     assert_select "select[name=country] option[value=ES]", 0
     assert_select "select[name=organizer] option[value=porto-org]", text: "Porto Org"
-    assert_select "select[name=play] option", 8 # All formats + the seven plays
+    assert_select "select[name=play] option", 1 + Event::PLAYS.size
     assert_select "select[name=play] option[value=legacy]", text: "Legacy"
-    assert_select "select[name=play] option[value=multiplayer]", text: "Commander / cEDH"
+    assert_select "select[name=play] option[value=multiplayer]", text: "cEDH"
   end
 
   test "the featured strip lists the featured events above the filter bar, compact tickets below" do

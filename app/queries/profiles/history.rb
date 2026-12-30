@@ -101,7 +101,7 @@ module Profiles
 
     # Same text as EventsHelper#event_format_label.
     def format_line(event)
-      return I18n.t("play.header.multiplayer") unless event.one_v_one?
+      return I18n.t(event.cedh? ? "play.header.multiplayer" : "play.formats.#{event.play}") unless event.one_v_one?
 
       I18n.t("play.events.format_badge", game_format: I18n.t("play.formats.#{event.play}"),
                                          games: event.match_games)

@@ -17,11 +17,11 @@
   <% end %>
 
   <h2 class="form-section"><%= t("organizer.settings.event") %></h2>
-  <%# One Format select: Commander / cEDH (pods) or a 1v1 game format. Pods or 1v1 is settled at creation; a 1v1
-      event can still change its game format until the swiss starts. %>
+  <%# One Format select: the multiplayer formats (pods) or a 1v1 game format. Pods or 1v1 is settled at creation; a 1v1
+      event can still change its game format until the swiss starts, a multiplayer one at any time. %>
   <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
     <%= f.select_with_label :game_format, tournament_format_options(tournament), { selected: tournament.game_format },
-                            disabled: (tournament.persisted? && tournament.multiplayer?) || locked,
+                            disabled: locked && tournament.one_v_one?,
                             data: { format_fields_target: "format", action: "format-fields#change" } %>
     <%= tag.div hidden: !tournament.one_v_one?, data: { format_fields_target: "matchGames" } do %>
       <%= f.select_with_label :match_games, match_games_options, { selected: tournament.match_games }, disabled: locked %>

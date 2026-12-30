@@ -143,6 +143,7 @@ module Api
         TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
         TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :canceled)
         finished_tournament.update_columns(format: "one_v_one") # rubocop:disable Rails/SkipsModelValidations
+        finished_tournament.update!(game_format: "casual")
         ask
 
         assert_equal [@t.id], json["tournaments"].pluck("id")

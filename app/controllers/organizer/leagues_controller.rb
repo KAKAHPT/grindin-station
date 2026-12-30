@@ -394,6 +394,7 @@ module Organizer
           registration_opens_at
           unlisted
           player_names
+          game_format
         ]
       ).except(*locked_params)
     end

@@ -34,6 +34,16 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert(site.commanders.all? { |row| row.move.nil? }, "all time has nothing before it to compare with")
   end
 
+  test "a bracket or casual tournament stays out until an admin says its format counts" do
+    @madrid.update!(game_format: "bracket_4")
+    assert_equal 2, Site.new(period: "all").figures[:events]
+
+    FormatCounts.set!(:metagame, "bracket_4", true)
+    assert_equal 3, Site.new(period: "all").figures[:events]
+    @madrid.update!(game_format: "bracket_3")
+    assert_equal 2, Site.new(period: "all").figures[:events]
+  end
+
   test "an event on the last evening of its year, in its own place, is of that year" do
     @older.update!(time_zone: "America/Sao_Paulo", start_time: "2025-12-31T22:00", end_time: "2026-01-01T06:00")
 

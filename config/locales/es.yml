@@ -240,6 +240,7 @@ es:
       feed: "Feed"
       invitational: "Invitaciones"
       organizers: "Organizadores"
+      formats: "Formatos"
       modules: "Módulos"
       stream_kit: "Stream Kit"
       api: "API"
@@ -311,6 +312,19 @@ es:
         other: "Aviso enviado a %{count} personas."
       sent_top: "El aviso está en el sitio."
       sent_later: "El aviso aparece a partir de %{time}."
+    formats:
+      title: "Qué cuenta"
+      lead: "Cada formato tiene su Elo y sus puntos. El cEDH cuenta siempre."
+      always: "Siempre"
+      lists:
+        metagame: "Metagame"
+        leaderboards: "Leaderboards"
+      counts:
+        metagame: "%{name} cuenta para el metagame."
+        leaderboards: "%{name} tiene leaderboards."
+      left_out:
+        metagame: "%{name} ya no cuenta para el metagame."
+        leaderboards: "%{name} ya no tiene leaderboards."
     modules:
       title: "Módulos"
       lead: "Un módulo desactivado oculta sus páginas; sus datos se conservan."
@@ -2480,7 +2494,12 @@ es:
       lists_note: "Pulsa en un jugador para ver su decklist, cuando es pública."
       description: "%{event}: campeón, top cut, commanders y cartas más jugadas."
     formats:
-      multiplayer: "Commander / cEDH"
+      multiplayer: "cEDH"
+      bracket_4: "Bracket 4"
+      bracket_3: "Bracket 3"
+      bracket_2: "Bracket 2"
+      bracket_1: "Bracket 1"
+      casual: "Casual"
       standard: "Standard"
       pioneer: "Pioneer"
       modern: "Modern"
@@ -3983,7 +4002,6 @@ es:
       team: "Equipo"
       all_teams: "Todos los equipos"
       format: "Formato"
-      all_formats: "Todos los formatos"
     count_players:
       one: "1 jugador"
       other: "%{count} jugadores"
@@ -4010,11 +4028,9 @@ es:
         other: "jugadores detrás de ti"
       rating: "tu Elo"
       points: "tus puntos"
-      you: "Tú"
-      average: "Media %{elo}"
-      above: "Estás %{gap} por encima de la media."
-      below: "Estás %{gap} por debajo de la media."
-      level: "Estás justo en la media."
+      above: "El Elo medio es %{average}: estás %{gap} por encima."
+      below: "El Elo medio es %{average}: estás %{gap} por debajo."
+      level: "Estás justo en el Elo medio, %{average}."
       up: "En el último cambio, tu Elo subió %{by}."
       down: "En el último cambio, tu Elo bajó %{by}."
     columns:
@@ -4092,7 +4108,7 @@ es:
         versus: "Ana vs %{name} (%{rating})"
         after: "Ana después de la mesa"
         example_note: "Bruno, Carla y Diogo pierden cada uno su lado del duelo con Ana e intercambian pequeñas cantidades entre ellos por los empates."
-        rules: "Los jugadores nuevos empiezan con 1500 y se marcan como provisionales hasta 10 partidas con rating; solo cuentan los eventos terminados y las rondas del top cut no cuentan para el rating. El rating de una temporada cuenta los eventos de esa temporada y \"Histórico\" cuenta todos; los demás filtros solo eligen quién aparece, nunca cambian un rating. Los ratings se recalculan desde cero siempre que se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
+        rules: "Los jugadores nuevos empiezan con 1500 y se marcan como provisionales hasta 10 partidas con rating; solo cuentan los eventos terminados y las rondas del top cut no cuentan para el rating. Cada formato tiene su rating, así que una partida casual nunca cambia el de cEDH. El rating de una temporada cuenta los eventos de esa temporada y \"Histórico\" cuenta todos; los demás filtros solo eligen quién aparece, nunca cambian un rating. Los ratings se recalculan desde cero siempre que se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
       teams:
         title: "Cómo se calculan los puntos de los equipos"
         short:
@@ -5075,7 +5091,7 @@ es:
     refused:
       not_allowed: "Ese paso no es tuyo, o la solicitud ya ha avanzado."
       switched_off: "El envío de eventos está desactivado por ahora."
-      not_your_tournament: "Solo un torneo Commander / cEDH publicado de tu propia cuenta de organizador puede entrar en el circuito."
+      not_your_tournament: "Solo un torneo cEDH publicado de tu propia cuenta de organizador puede entrar en el circuito."
       already_submitted: "Ese torneo ya tiene una solicitud en el circuito."
       tournament_gone: "Ese torneo fue cancelado, así que la solicitud ya no puede avanzar."
       reason_required: "Escribe el motivo: al menos 10 caracteres."
@@ -5355,7 +5371,7 @@ es:
       submit_help:
         country_to: "Tu país tiene %{room} tickets libres. Los tickets solo se gastan cuando el TO del país anfitrión acepta."
         regional_to: "Tienes %{room} tickets libres. Los tickets solo se gastan cuando el TO del país anfitrión acepta."
-      no_tournaments: "No tienes ningún torneo Commander / cEDH publicado por enviar. Créalo primero en el Modo organizador."
+      no_tournaments: "No tienes ningún torneo cEDH publicado por enviar. Créalo primero en el Modo organizador."
       switched_off: "El envío de eventos está desactivado por ahora: el TO del país anfitrión añade los eventos."
       add_for: "Añadir un evento por un organizador"
       add_button: "Añadir al circuito"

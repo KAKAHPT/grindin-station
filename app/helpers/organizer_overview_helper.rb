@@ -53,14 +53,10 @@ module OrganizerOverviewHelper
       note: (t("organizer.overview.waiting", count: waiting) if waiting.positive?) }
   end
 
-  # The Overview's Format, as [label, value]: a 1v1 event says its game, a multiplayer one its pairing and uneven field.
+  # The Overview's Format, as [label, value]: the game, and for a multiplayer event its pairing and uneven field.
   def overview_format(tournament)
-    facts = overview_rounds(tournament)
-    if tournament.one_v_one?
-      facts = { game_format: play_label(tournament.play), **facts }
-    else
-      facts.merge!(overview_pairing(tournament))
-    end
+    facts = { game_format: play_label(tournament.play), **overview_rounds(tournament) }
+    facts.merge!(overview_pairing(tournament)) unless tournament.one_v_one?
     facts.merge!(points: tournament_points_line(tournament), self_report: overview_self_report(tournament),
                  commanders: t("organizer.overview.#{tournament.show_commanders_in_standings ? 'on' : 'off'}"))
     facts.map { |key, value| [t("organizer.overview.#{key}"), value] }

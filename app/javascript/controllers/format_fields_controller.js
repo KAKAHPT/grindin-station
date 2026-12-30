@@ -1,6 +1,8 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Tournament form: one Format select (Commander / cEDH = pods, any other game format = 1v1). The match length shows only for 1v1, the pairing
+const PODS = ["commander", "bracket_4", "bracket_3", "bracket_2", "bracket_1", "casual"]; // Event::POD_FORMATS
+
+// Tournament form: one Format select (cEDH, a bracket or casual = pods, any other game format = 1v1). The match length shows only for 1v1, the pairing
 // mode only for multiplayer; switching the format resets the points to that side's defaults (unless the organiser already typed some) and
 // swaps the top cut sizes it allows. Under Pairing and Uneven field only the line of the option picked shows, and under
 // Points for a bye the word that they count only with byes, while the field has none.
@@ -23,7 +25,7 @@ export default class extends Controller {
   }
 
   get format() {
-    return this.formatTarget.value === "commander" ? "multiplayer" : "one_v_one";
+    return PODS.includes(this.formatTarget.value) ? "multiplayer" : "one_v_one";
   }
 
   change() {

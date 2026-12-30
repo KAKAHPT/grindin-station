@@ -13,14 +13,14 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get rankings_path(tab: "points")
 
     assert_response :success
-    assert_select "h1", text: "Ranking Points"
+    assert_select "h1", text: "Ranking Points cEDH"
     assert_select "header[data-list-header]", 0
     assert_select "form[data-filter-bar][data-filter-fold] [data-filter-fold-toggle]"
     assert_equal ["Elo", "Points", "Teams"], css_select("[data-rankings-tabs] a").map(&:text)
     assert_select "[data-rankings-tabs] a.on[href=?]", rankings_path(tab: "points")
     assert_select "header a.on[href=?]", rankings_path(tab: "points"), text: "Ranking Points"
     assert_select "[data-filter-chips]", 0
-    assert_select "[data-rankings-line]", text: "4 players in 3 events"
+    assert_select "[data-rankings-line]", text: "4 players in 2 events"
     assert_select "tr[data-player]", 4
     assert_select "tr[data-player].rk-first", 1
     assert_select "tr[data-player]:first-child" do
@@ -41,8 +41,9 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "select[name=country][data-action='change->submit-on-change#submit'] option[value=ES]",
                     text: "Spain"
       assert_select "select[name=organizer] option[value=lisboa-cedh]", text: "Lisboa cEDH"
-      assert_select "select[name=play] option", 8 # All formats + the seven plays
-      assert_select "select[name=play] option[value='']", text: "All formats"
+      assert_select "select[name=play] option", 12
+      assert_select "select[name=play] option:first-child[selected][value=multiplayer]", text: "cEDH"
+      assert_select "select[name=play] option[value=bracket_3]", text: "Bracket 3"
       assert_select "select[name=play] option[value=legacy]", text: "Legacy"
       assert_select "select[name=team] option", text: "Porto Grinders"
       assert_select "input[type=hidden][name=tab][value=points]"
@@ -51,11 +52,11 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
   end
 
   test "active filters show as chips with a remove link and Clear all" do
-    get rankings_path(tab: "points", country: "ES", organizer: "lisboa-cedh", q: "carl")
+    get rankings_path(tab: "points", country: "ES", organizer: "organizer-user", q: "carl")
 
     assert_select "[data-filter-chips]" do
       assert_select "[data-chip]", 3
-      assert_select "[data-chip] a[href=?]", rankings_path(tab: "points", organizer: "lisboa-cedh", q: "carl")
+      assert_select "[data-chip] a[href=?]", rankings_path(tab: "points", organizer: "organizer-user", q: "carl")
       assert_select "a[data-clear-all][href=?]", rankings_path(tab: "points")
     end
     assert_select "tr[data-player]", 1
@@ -115,14 +116,18 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_no_match(/1v1|Legacy|Modern/, help)
   end
 
-  test "the leaderboard defaults to the multiplayer pool, shown as a chip, with no All formats option" do
+  test "every table opens on cEDH and says so, with no All formats option" do
+    %w[elo points teams].each do |tab|
+      get rankings_path(tab: tab)
+      assert_select "h1 [data-rankings-format]", text: "cEDH"
+      assert_select "title", text: /· cEDH/
+      assert_select "select[name=play] option[selected]", count: 1, text: "cEDH"
+    end
     get rankings_path(tab: "elo")
 
-    assert_select "select[name=play] option", 7
     assert_select "select[name=play] option[value='']", 0
     assert_select "select[name=play] option[selected][value=multiplayer]"
-    assert_select "[data-chip]", count: 1, text: %r{Format\s+Commander / cEDH}
-    assert_select "[data-chip] a[href=?]", rankings_path(tab: "elo")
+    assert_select "[data-chip]", 0
     assert_select "a[data-clear-all]", count: 0
     assert_select "[data-rankings-line]", text: /\A4 players/
   end
@@ -194,7 +199,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   test "renders in pt and es" do
     get rankings_path(locale: "pt")
-    assert_select "h1", text: "Elo Leaderboard"
+    assert_select "h1", text: "Elo Leaderboard cEDH"
     get rankings_path(locale: "es", tab: "elo")
     assert_response :success
   end
@@ -207,7 +212,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  test "a signed-in viewer on the leaderboard runs in at most 14 queries" do
+  test "a signed-in viewer on the leaderboard runs in at most 15 queries" do
     sign_in(@bruno)
 
     count = count_queries { get rankings_path(tab: "elo") }
@@ -215,7 +220,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_select "[data-rankings-me]", 1
     # Two of them look for the viewer's own picture, shown beside their name in the top bar.
-    assert_operator count, :<=, 14, "signed-in elo ran #{count} queries"
+    assert_operator count, :<=, 15, "signed-in elo ran #{count} queries"
   end
 
   private
@@ -249,34 +254,32 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
       assert_select "[data-me-top]", text: "Top 25%"
       assert_select "[data-me-points]", text: "26"
     end
-    assert_select "[data-me-scale], [data-me-say]", 0
+    assert_select "[data-me-say]", 0
     assert_select "tr.rk-own", count: 1, text: /Ana Carvalho/
     get rankings_path(tab: "points", country: "ES")
     assert_select "[data-rankings-me], tr.rk-own", 0
   end
 
-  test "the viewer's Elo: everyone's rating on a line, the average, and in words" do
+  test "the viewer's Elo, with the average and the last change in words" do
     sign_in(@ana)
     get rankings_path
 
     rating = EloRating.find_by!(player: @ana.player, season: @this_year, play: "multiplayer").rating.round
     assert_select "[data-me-rating]", text: rating.to_s
-    assert_select "[data-me-scale] i", 6 # four players, the average and Ana again, taller
-    assert_select "[data-me-scale] span", text: "Average 1500"
     assert_select "[data-me-say]",
-                  text: /\AYou are #{rating - 1500} above the average\. Your Elo last went up \d+\.\z/
+                  text: /\AThe average Elo is 1500: you are #{rating - 1500} above it\. Your Elo last went up \d+\.\z/
     assert_select "[data-rankings-line]", text: "4 players in 2 events"
   end
 
   test "from the middle down the share gives way to how many are behind; the last one hears neither" do
-    last, third = Rankings::Board.new({}, tab: "elo").elo.last(2).reverse.map(&:user)
+    last, third = Rankings::Board.new({}).elo.last(2).reverse.map(&:user)
 
     sign_in(third)
     get rankings_path
     assert_select "[data-me-behind]", text: "1"
     assert_select "[data-rankings-me]", text: /player behind you/
     assert_select "[data-me-top]", 0
-    assert_select "[data-me-say]", text: /below the average/
+    assert_select "[data-me-say]", text: /below it/
 
     delete session_path
     sign_in(last)

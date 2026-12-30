@@ -18,7 +18,7 @@
 <% end %>
 
 <% if submits %>
-  <% options = ::Tournament.visible.where(event_organizer_id: access.role.event_organizer_id, format: "multiplayer").where.not(id: Euro::Event.live.select(:event_id)).order(:start_time) %>
+  <% options = ::Tournament.visible.where(event_organizer_id: access.role.event_organizer_id).with_play("multiplayer").where.not(id: Euro::Event.live.select(:event_id)).order(:start_time) %>
   <section class="eu-card">
     <div class="eu-h"><h2><%= t("eurostaff.events.submit") %></h2></div>
     <% if options.empty? %>
@@ -42,7 +42,7 @@
 
 <% if access.final? && !Euro::Permissions.on?(:tos_submit_events) %>
   <% organizers = Euro::Role.active.where.not(role: "final_to").pluck(:event_organizer_id) %>
-  <% options = ::Tournament.visible.where(event_organizer_id: organizers, format: "multiplayer").where.not(id: Euro::Event.live.select(:event_id)).includes(event_organizer: :user).order(:start_time) %>
+  <% options = ::Tournament.visible.where(event_organizer_id: organizers).with_play("multiplayer").where.not(id: Euro::Event.live.select(:event_id)).includes(event_organizer: :user).order(:start_time) %>
   <section class="eu-card">
     <div class="eu-h"><h2><%= t("eurostaff.events.add_for") %></h2></div>
     <% if options.empty? %>

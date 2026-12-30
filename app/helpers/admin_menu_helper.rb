@@ -34,6 +34,7 @@ module AdminMenuHelper
     [[nil, [[:overview, admin_root_path, "house"]]],
      [:requests, [[:organizers, admin_organizers_path, "briefcase"], [:judges, admin_judges_path, "gavel"]]],
      [:site, [[:events, admin_events_path, "calendar"], [:accounts, admin_accounts_path, "user-list"],
+              [:formats, admin_formats_path, "cards"],
               [:announcements, admin_announcements_path, "megaphone"],
               ([:circuits, admin_circuits_path, "tree-structure"] if Features.on?(:circuits)),
               ([:feed, admin_feed_path, "newspaper"] if Features.on?(:feed)),

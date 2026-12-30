@@ -38,9 +38,9 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
     latest.display_name if latest.is_a?(SingleEliminationRound)
   end
 
-  # "Tournament · Registration open · Legacy · Bo3" (the game format for 1v1)
+  # "Tournament · Registration open · Legacy · Bo3" (the match length for 1v1)
   def tournament_eyebrow(tournament)
-    format = tournament.one_v_one? ? play_label(tournament.play) : t("organizer.format_options.#{tournament.format}")
+    format = play_label(tournament.play)
     parts = [t("organizer.shell.tournament"), organizer_state_label(tournament), format]
     parts << t("organizer.shell.best_of", games: tournament.match_games) if tournament.one_v_one?
     parts.join(" · ")

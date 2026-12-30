@@ -24,7 +24,7 @@ module SocialCardHelper
     content_for :og_description, line, flush: true if line.present?
   end
 
-  # A tournament's or a league's card: its banner and "20 Mar 2027 · Lisboa · Commander / cEDH".
+  # A tournament's or a league's card: its banner and "20 Mar 2027 · Lisboa · cEDH".
   def event_social_card(event)
     social_card(picture: event.cover, line: event_share_line(event))
   end

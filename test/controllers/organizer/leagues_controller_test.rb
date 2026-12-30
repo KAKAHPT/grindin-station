@@ -20,6 +20,18 @@ module Organizer
       assert_equal "ES", league.reload.country
     end
 
+    test "a league has a multiplayer format, cEDH unless another is picked, and never a 1v1 one" do
+      league = leagues(:standard_league)
+      get edit_organizer_league_path(league)
+      assert_select "select[name='league[game_format]'] option", Event::POD_FORMATS.size
+      assert_select "select[name='league[game_format]'] option[selected][value=commander]", text: "cEDH"
+
+      patch organizer_league_path(league), params: { league: { game_format: "bracket_3" } }
+      assert_equal "bracket_3", league.reload.play
+      patch organizer_league_path(league), params: { league: { game_format: "legacy" } }
+      assert_predicate league.reload, :cedh?
+    end
+
     test "the league Settings turn the live counter off and on" do
       league = leagues(:standard_league)
       get edit_organizer_league_path(league)

@@ -36,13 +36,13 @@ module RankingsFixture
   end
 
   # A finished one-round event of the users won by winner, who finishes first: one pod, or one 1v1 table of the
-  # game_format when given.
-  def rankings_event(users, winner:, organizer:, year:, game_format: nil)
+  # game_format when given. pods: the pod's own format (cEDH when not given).
+  def rankings_event(users, winner:, organizer:, year:, game_format: nil, pods: nil) # rubocop:disable Metrics/ParameterLists
     format = game_format ? "one_v_one" : "multiplayer"
     event = TournamentBuilder.build(players: users.size, organizer: organizer, state: :swiss, format: format)
     start = Time.zone.local(year, 6, 1)
     event.update_columns(swiss_rounds_count: 1, top_cut_size: 0, start_time: start, end_time: start + 1.day, # rubocop:disable Rails/SkipsModelValidations
-                         game_format: game_format || event.game_format)
+                         game_format: game_format || pods || event.game_format)
     seat_users(event, users, winner)
     play_rankings_round(event.rounds.create!(type: SwissRound, number: 1), winner, one_v_one: game_format.present?)
     event.update_column(:state, Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations

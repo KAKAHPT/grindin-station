@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips and the cells of three tables
+module RankingsHelper
   # The tables there are, in order (the top bar's menu and the page's tabs).
   def ranking_boards = Features.on?(:teams) ? RankingsController::TABS : RankingsController::TABS - ["teams"]
 
@@ -21,6 +21,10 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
         [year.to_s, year.to_s]
       end + [[t("rankings.filters.all_time"), "all"]], season,
        t("rankings.filters.season")],
+      (if board.plays.many?
+         [:play, :select, board.plays.map { |play| [play_label(play), play] }, board.filters[:play],
+          t("rankings.filters.format")]
+       end),
       [:country, :select, [[t("rankings.filters.all_countries"), ""]] + board.countries.map do |code|
         [country_name(code), code]
       end,
@@ -32,10 +36,6 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
            [team, team]
          end, board.filters[:team],
           t("rankings.filters.team")]
-       end),
-      (if Features.on?(:one_v_one)
-         [:play, :select, rankings_play_options(board), board.filters[:play],
-          t("rankings.filters.format")]
        end)
     ].compact
   end
@@ -46,14 +46,8 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
     tab == "teams" ? "rankings.filters.search_team" : "rankings.filters.search"
   end
 
-  # The eight plays, after "All formats" except on the leaderboard (one pool at a time, M15 D6).
-  def rankings_play_options(board)
-    plays = Event::PLAYS.map { |play| [play_label(play), play] }
-    board.leaderboard? ? plays : [[t("rankings.filters.all_formats"), ""]] + plays
-  end
-
-  # [[label, value, url without it]] for the active filters (the season only when it is not the default one; the
-  # leaderboard's play always, its ✕ going back to multiplayer).
+  # [[label, value, url without it]] for the active filters (the season and the format
+  # only when they are not the default ones).
   def rankings_chips(board) # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/MethodLength,Metrics/PerceivedComplexity -- one chip per filter
     filters = board.filters
     chips = []
@@ -66,9 +60,7 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
       name = board.organizers.find { |_, handle| handle == filters[:organizer] }.first
       chips << [t("rankings.filters.organizer"), name, :organizer]
     end
-    if filters[:play] && Features.on?(:one_v_one)
-      chips << [t("rankings.filters.format"), play_label(filters[:play]), :play]
-    end
+    chips << [t("rankings.filters.format"), play_label(filters[:play]), :play] unless board.default_play?
     chips << [t("rankings.filters.team"), filters[:team], :team] if filters[:team]
     chips << [t("rankings.filters.search_chip"), filters[:q], :q] if filters[:q]
     chips.map { |label, value, key| [label, value, rankings_url(key => nil, all: nil)] }
@@ -112,20 +104,13 @@ module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips a
     [(country_name(user.country) if user&.country.present?), team, words.sub(" ", "\u00A0")].compact.join(" · ")
   end
 
-  # Where a rating stands on the line from the lowest to the highest listed one, in percent.
-  def ranking_at(rating, low, high) = ((rating - low) * 100.0 / (high - low)).clamp(0, 100).round(1)
-
-  # A name over or under its mark, kept inside the line's ends (half: about half the name's width, in pixels).
-  def ranking_scale_name(text, percent, half)
-    tag.span(text, style: "left: clamp(#{half}px, #{percent}%, 100% - #{half}px)")
-  end
-
-  # "You are 78 above the average. Your Elo last went up 47."
+  # "The average Elo is 1504: you are 78 above it. Your Elo last went up 47."
   def ranking_say(row, average)
     gap = row.rating - average
     place = { 1 => "above", -1 => "below", 0 => "level" }.fetch(gap <=> 0)
     move = { 1 => "up", -1 => "down" }[row.change <=> 0]
-    [t("rankings.me.#{place}", gap: gap.abs), (t("rankings.me.#{move}", by: row.change.abs) if move)].compact.join(" ")
+    [t("rankings.me.#{place}", average: average, gap: gap.abs),
+     (t("rankings.me.#{move}", by: row.change.abs) if move)].compact.join(" ")
   end
 
   def ranking_best(position)

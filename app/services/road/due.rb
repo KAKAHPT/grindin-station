@@ -11,9 +11,9 @@ module Road
     # left is the days to the deadline for :due.
     Card = Data.define(:event, :kind, :left)
 
-    # Listed qualifiers: a multiplayer tournament with tickets, not taken off, not a draft or canceled.
+    # Listed qualifiers: a cEDH tournament with tickets, not taken off, not a draft or canceled.
     def qualifiers
-      Tournament.where(format: "multiplayer", road_excluded: false).where.not(road_ticket_count: nil)
+      Tournament.with_play("multiplayer").where(road_excluded: false).where.not(road_ticket_count: nil)
         .where.not(state: Event::HIDDEN_STATES)
     end
 

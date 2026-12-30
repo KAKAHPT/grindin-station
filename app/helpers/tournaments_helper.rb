@@ -110,16 +110,19 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
     Event::MATCH_GAMES.sort.reverse.map { |games| [t("organizer.match_games_options.bo#{games}"), games] }
   end
 
-  # The one Format select: Commander / cEDH means pods, any other game format means 1v1. A saved tournament keeps
-  # its side: pods offer only commander, a 1v1 event the 1v1 formats.
+  # The one Format select: cEDH, a bracket or casual means pods, any other game format means 1v1. A saved tournament
+  # keeps its side: pods offer the pods' formats, a 1v1 event the 1v1 ones.
   def tournament_format_options(tournament)
-    formats =
-      if tournament.new_record? then Features.on?(:one_v_one) ? Event::GAME_FORMATS : ["commander"]
-      elsif tournament.multiplayer? then ["commander"]
-      else Event::GAME_FORMATS - ["commander"]
-      end
-    formats.map { |format| [play_label(format == "commander" ? "multiplayer" : format), format] }
+    return pod_format_options if tournament.persisted? && tournament.multiplayer?
+
+    duels = (Event::GAME_FORMATS - Event::POD_FORMATS).map { |format| [play_label(format), format] }
+    return duels if tournament.persisted?
+
+    Features.on?(:one_v_one) ? pod_format_options + duels : pod_format_options
   end
+
+  # The multiplayer formats, cEDH first.
+  def pod_format_options = Event::POD_PLAYS.map { |play| play_label(play) }.zip(Event::POD_FORMATS)
 
   def pairing_mode_options
     Event::PAIRING_MODES.map { |mode| [t("organizer.pairing_modes.#{mode}"), mode] }

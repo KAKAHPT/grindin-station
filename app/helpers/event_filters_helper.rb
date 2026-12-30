@@ -61,7 +61,7 @@ module EventFiltersHelper
      filters[:players], t("events.filters.players")]
   end
 
-  # The Format select; nil while 1v1 is paused (config/features.yml): every event is Commander / cEDH.
+  # The Format select; nil while 1v1 is paused (config/features.yml): only multiplayer events.
   def play_filter_field(filters)
     return unless Features.on?(:one_v_one)
 

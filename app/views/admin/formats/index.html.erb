@@ -1,0 +1,31 @@
+<%# What each multiplayer format counts for, one switch per list (FormatCounts). %>
+<section class="col-span-full card overflow-clip" data-admin-formats>
+  <h2 class="card-title"><%= t("admin.formats.title") %></h2>
+  <p class="border-b border-line px-4 py-2.5 text-[13px] text-ink"><%= t("admin.formats.lead") %></p>
+  <table class="ctable">
+    <thead>
+      <tr>
+        <th><%= t("admin.events.format") %></th>
+        <% FormatCounts::LISTS.each do |list| %><th class="r"><%= t("admin.formats.lists.#{list}") %></th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% Event::POD_PLAYS.each do |play| %>
+        <tr data-format="<%= play %>">
+          <td class="font-display font-semibold text-ink"><%= play_label(play) %></td>
+          <% FormatCounts::LISTS.each do |list| %>
+            <% on = FormatCounts.on?(list, play) %>
+            <td class="r whitespace-nowrap">
+              <% if play == FormatCounts::CEDH %>
+                <span class="text-muted"><%= t("admin.formats.always") %></span>
+              <% else %>
+                <%= switch_button on, admin_format_path(play), label: "#{t("admin.formats.lists.#{list}")}: #{play_label(play)}",
+                                  params: { list: list, on: !on }, data: { format_list: list } %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

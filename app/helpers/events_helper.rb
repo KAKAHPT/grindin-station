@@ -26,14 +26,14 @@ module EventsHelper
     t("play.events.state.opens", at: event_time(event, event.registration_opens_at, "%-d %b, %H:%M"))
   end
 
-  # "cEDH · pods of four" or "Legacy · Bo3".
+  # "cEDH", "Bracket 3" or "Legacy · Bo3".
   def event_format_label(event)
     return play_label(event.play) unless event.one_v_one?
 
     t("play.events.format_badge", game_format: play_label(event.play), games: event.match_games)
   end
 
-  # "cEDH · pods of four", "Legacy", "Other 1v1": one of Event::PLAYS.
+  # "cEDH", "Bracket 3", "Legacy": one of Event::PLAYS.
   def play_label(play)
     t("play.formats.#{play}")
   end

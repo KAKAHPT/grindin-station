@@ -4,7 +4,7 @@ module Feeds
   # {tid, name, updated (epoch seconds), state, starts_at, ends_at, players, round, timerEnd, format, matchGames,
   # pairingMode, unevenField, gameFormat}: round is the latest published one; format is "multiplayer" or "one_v_one",
   # matchGames 1 or 3 (best of), pairingMode "swiss", "power" or "random", unevenField "pods_of_three" or "byes" (both
-  # nil for 1v1), gameFormat the 1v1 game format ("legacy", "modern", ...; nil for multiplayer).
+  # nil for 1v1), gameFormat the game format ("legacy", "bracket_3", "casual", ...; nil for cEDH).
   class Info
     def self.call(event, updated: Feeds.last_change(event)) = new(event).to_h(updated)
 
@@ -31,7 +31,7 @@ module Feeds
       { format: @event.format, matchGames: @event.match_games,
         pairingMode: (@event.pairing_mode unless @event.one_v_one?),
         unevenField: (@event.uneven_field unless @event.one_v_one?),
-        gameFormat: (@event.game_format if @event.one_v_one?) }
+        gameFormat: (@event.game_format unless @event.cedh?) }
     end
 
     def round_keys(round)

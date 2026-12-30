@@ -5,12 +5,12 @@ module Rankings
   # filters. Filters are normalised (unknown values ignored); country and team always match the player's current
   # account (ruling R1), the Teams tab groups by the team stored on the contributions. Ratings never change with the
   # filters (D6): a filtered leaderboard lists the season rating of the players with a matching contribution.
-  # Ratings are kept per play pool (M15 D6): the leaderboard always shows one (multiplayer unless another is asked
-  # for); the points and teams tabs default to every format.
+  # Every table shows one format (Event#play), cEDH unless another is asked for: they are rated apart (M15 D6) and
+  # never added up. A multiplayer format an admin took out of the leaderboards (FormatCounts) cannot be asked for.
   # Only players with an account are listed (2026-11-25): a player added by name is a new player
   # in each event, so their points never add up. They still count as opponents in the stored ratings.
   class Board # rubocop:disable Metrics/ClassLength -- filters, options and three tables of one page
-    LEADERBOARD_PLAY = "multiplayer"
+    DEFAULT_PLAY = FormatCounts::CEDH
     SORTS = %i[points events wins top_cuts conversion].freeze
     TEAM_SIZE = 5
     CUT_BONUS = 15
@@ -48,10 +48,8 @@ module Rankings
       "organizers.id", "organizer_users.name", "organizer_users.handle"
     ].map { |column| Arel.sql(column) }.freeze
 
-    # tab: the /rankings tab ("elo" needs a play pool).
-    def initialize(params, tab: "points")
+    def initialize(params)
       @params = params.to_h.symbolize_keys
-      @leaderboard = tab == "elo"
     end
 
     def filters
@@ -61,8 +59,13 @@ module Rankings
       }
     end
 
-    # The leaderboard has no "All formats" (D6).
-    def leaderboard? = @leaderboard
+    # The formats there are leaderboards of, cEDH first.
+    def plays
+      duels = Features.on?(:one_v_one) ? Event::PLAYS - Event::POD_PLAYS : []
+      FormatCounts.plays(:leaderboards) + duels
+    end
+
+    def default_play? = filters[:play] == DEFAULT_PLAY
 
     # The current year (D3, always offered, even before it has data), then the other years with contributions,
     # newest first.
@@ -85,7 +88,7 @@ module Rankings
 
     def elo
       matching = filtered.select(:player_id)
-      ratings = EloRating.where(player_id: matching, season: rating_season, play: rating_play).index_by(&:player_id)
+      ratings = EloRating.where(player_id: matching, season: rating_season, play: filters[:play]).index_by(&:player_id)
       sort_elo(players(Player.where(id: matching)).map { |player| elo_row(player, ratings[player.id]) })
     end
 
@@ -127,17 +130,14 @@ module Rankings
 
     def rating_season = filters[:season] == :all ? nil : filters[:season]
 
-    # The mean season rating (the shown pool) of the players with a matching contribution and a rated pod; a subquery
+    # The mean season rating (the shown format) of the players with a matching contribution and a rated pod; a subquery
     # of the summary.
     def ratings
-      EloRating.where(player_id: filtered.select(:player_id), season: rating_season, play: rating_play)
+      EloRating.where(player_id: filtered.select(:player_id), season: rating_season, play: filters[:play])
         .select(Arel.sql("AVG(elo_ratings.rating)"))
     end
 
-    def play = pick(:play, Event::PLAYS) || (LEADERBOARD_PLAY if leaderboard?)
-
-    # The pool of the ratings shown: the play filter, multiplayer under "All formats" (team averages).
-    def rating_play = filters[:play] || LEADERBOARD_PLAY
+    def play = pick(:play, plays) || DEFAULT_PLAY
 
     def pick(key, allowed) = allowed.find { |value| value == @params[key].to_s }
 
@@ -169,10 +169,9 @@ module Rankings
     # The contributions matching the filters; the team filter and the search match the account (players' tabs) or
     # the team stored on the contribution (Teams tab, where the search is the team name).
     def filtered(team_from: :user) # rubocop:disable Metrics/AbcSize -- one line per filter
-      scope = RankingContribution.joins(player: :user)
+      scope = RankingContribution.joins(player: :user).where(format: filters[:play])
       scope = scope.where(season: filters[:season]) unless filters[:season] == :all
       scope = scope.where(event_organizer_id: filters[:event_organizer_id]) if filters[:event_organizer_id]
-      scope = scope.where(format: filters[:play]) if filters[:play]
       scope = scope.where(users: { country: filters[:country] }) if filters[:country]
       team_from == :user ? player_filters(scope) : team_filters(scope)
     end
@@ -244,7 +243,7 @@ module Rankings
 
     def team_ratings(members)
       ids = members.values.flat_map { |by_player| counted(by_player).map(&:first) }
-      EloRating.where(player_id: ids, season: rating_season, play: rating_play).pluck(:player_id, :rating).to_h
+      EloRating.where(player_id: ids, season: rating_season, play: filters[:play]).pluck(:player_id, :rating).to_h
     end
 
     # Mean rating of the counted players (1500 for a player without a rating row).

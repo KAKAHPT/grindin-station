@@ -25,7 +25,7 @@ module Api
 
       # With its final positions, which are written right after the state.
       def finished
-        Tournament.listed.visible_of_both.where(state: "finished", format: "multiplayer")
+        Tournament.listed.visible_of_both.where(state: "finished").with_play("multiplayer")
           .where(id: EventParticipant.where(final_position: 1).select(:event_id))
       end
 

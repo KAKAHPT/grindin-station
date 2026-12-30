@@ -10,7 +10,7 @@ shared:
   circuits: false      # /circuits, the organizer's circuits, featured circuits on the landing
   rankings: false      # /rankings and the admin's invitational table
   teams: false         # teams on the account page and the team tag on profiles
-  one_v_one: false     # 1v1 tournaments (Standard, Modern, …): new tournaments are Commander / cEDH
+  one_v_one: false     # 1v1 tournaments (Standard, Modern, …): new tournaments are multiplayer
   fairness: true       # /fairness, the public seat report (on since 2026-11-25)
   organizers: false    # /organizers, the organizer pages /o/:handle and their editor
   judges: false        # Judge badge, the account's Judge card and the judge view on profiles (2026-12-09)

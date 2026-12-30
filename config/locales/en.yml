@@ -240,6 +240,7 @@ en:
       feed: "Feed"
       invitational: "Invitational"
       organizers: "Organizers"
+      formats: "Formats"
       modules: "Modules"
       stream_kit: "Stream Kit"
       api: "API"
@@ -311,6 +312,19 @@ en:
         other: "Notice sent to %{count} people."
       sent_top: "The notice is on the site."
       sent_later: "The notice shows from %{time}."
+    formats:
+      title: "What counts"
+      lead: "Each format has its own Elo and points. cEDH always counts."
+      always: "Always"
+      lists:
+        metagame: "Metagame"
+        leaderboards: "Leaderboards"
+      counts:
+        metagame: "%{name} counts for the metagame."
+        leaderboards: "%{name} has its leaderboards."
+      left_out:
+        metagame: "%{name} no longer counts for the metagame."
+        leaderboards: "%{name} no longer has leaderboards."
     modules:
       title: "Modules"
       lead: "A module that is off hides its pages; its data stay."
@@ -2480,7 +2494,12 @@ en:
       lists_note: "Click a player to see their decklist, when it is public."
       description: "%{event}: champion, top cut, commanders and most played cards."
     formats:
-      multiplayer: "Commander / cEDH"
+      multiplayer: "cEDH"
+      bracket_4: "Bracket 4"
+      bracket_3: "Bracket 3"
+      bracket_2: "Bracket 2"
+      bracket_1: "Bracket 1"
+      casual: "Casual"
       standard: "Standard"
       pioneer: "Pioneer"
       modern: "Modern"
@@ -3983,7 +4002,6 @@ en:
       team: "Team"
       all_teams: "All teams"
       format: "Format"
-      all_formats: "All formats"
     count_players:
       one: "1 player"
       other: "%{count} players"
@@ -4010,11 +4028,9 @@ en:
         other: "players behind you"
       rating: "your Elo"
       points: "your points"
-      you: "You"
-      average: "Average %{elo}"
-      above: "You are %{gap} above the average."
-      below: "You are %{gap} below the average."
-      level: "You are right on the average."
+      above: "The average Elo is %{average}: you are %{gap} above it."
+      below: "The average Elo is %{average}: you are %{gap} below it."
+      level: "You are right on the average Elo, %{average}."
       up: "Your Elo last went up %{by}."
       down: "Your Elo last went down %{by}."
     columns:
@@ -4092,7 +4108,7 @@ en:
         versus: "Ana vs %{name} (%{rating})"
         after: "Ana after the pod"
         example_note: "Bruno, Carla and Diogo each lose their side of the duel with Ana and trade small amounts among themselves for the draws."
-        rules: "New players start at 1500 and are marked provisional until 10 rated games; only finished events count, and top cut rounds are not rated. A season rating counts that season's events and \"All time\" every event; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
+        rules: "New players start at 1500 and are marked provisional until 10 rated games; only finished events count, and top cut rounds are not rated. Every format has its own rating, so a casual game never changes the cEDH one. A season rating counts that season's events and \"All time\" every event; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
       teams:
         title: "How team points are calculated"
         short:
@@ -5075,7 +5091,7 @@ en:
     refused:
       not_allowed: "That step is not yours to take, or the request has already moved on."
       switched_off: "Submitting events is switched off for now."
-      not_your_tournament: "Only a published Commander / cEDH tournament of your own organizer account can enter the circuit."
+      not_your_tournament: "Only a published cEDH tournament of your own organizer account can enter the circuit."
       already_submitted: "That tournament already has a request in the circuit."
       tournament_gone: "That tournament was canceled, so the request can no longer move."
       reason_required: "Write the reason: 10 characters at least."
@@ -5355,7 +5371,7 @@ en:
       submit_help:
         country_to: "Your country has %{room} tickets free. Tickets are only spent when the Country Host TO accepts."
         regional_to: "You have %{room} tickets free. Tickets are only spent when the Country Host TO accepts."
-      no_tournaments: "You have no published Commander / cEDH tournament left to submit. Create it in Organizer mode first."
+      no_tournaments: "You have no published cEDH tournament left to submit. Create it in Organizer mode first."
       switched_off: "Submitting events is switched off for now: the Country Host TO adds the events."
       add_for: "Add an event for an organizer"
       add_button: "Add to the circuit"

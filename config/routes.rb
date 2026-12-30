@@ -297,6 +297,7 @@ Rails.application.routes.draw do
     root "dashboard#show"
     resources :waiting_dismissals, only: :create
     resources :modules, only: %i[index update]
+    resources :formats, only: %i[index update]
     resources :announcements, only: %i[index create] do
       patch :take_down, on: :member
     end

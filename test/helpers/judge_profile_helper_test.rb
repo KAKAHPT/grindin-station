@@ -25,7 +25,7 @@ class JudgeProfileHelperTest < ActionView::TestCase
                         { "PT" => 6, "ES" => 2 })
 
     facts = judge_facts(User.new(judge_verified_at: Time.zone.local(2026, 11, 2)), record).map(&:last)
-    assert_equal ["Verified 2 Nov 2026", "Judge since April 2026", "8 tournaments (Commander / cEDH 5, Modern 3)",
+    assert_equal ["Verified 2 Nov 2026", "Judge since April 2026", "8 tournaments (cEDH 5, Modern 3)",
                   "2 organizers (Portugal, Spain)", "Largest event with 64 players",
                   "1 round closed in the last 12 months"],
                  facts

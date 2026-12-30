@@ -53,6 +53,8 @@ module Feeds
 
     test "gives the game format for 1v1 and none for multiplayer" do
       assert_nil Feeds::Info.call(@t)[:gameFormat]
+      @t.game_format = "bracket_3"
+      assert_equal "bracket_3", Feeds::Info.call(@t)[:gameFormat]
       duel = build_1v1_feed_tournament
       duel.update_column(:game_format, "legacy") # rubocop:disable Rails/SkipsModelValidations
       assert_equal "legacy", Feeds::Info.call(duel)[:gameFormat]

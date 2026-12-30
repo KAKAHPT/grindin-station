@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # /rankings (spec M13): ranking points, Elo leaderboard and teams, narrowed by the URL filters. While a module is
-# paused (config/features.yml) what belongs to it is left out: the Teams tab and filter without teams, the format
-# filter without 1v1 (everything is Commander / cEDH).
+# paused (config/features.yml) what belongs to it is left out: the Teams tab and filter without teams, the 1v1
+# formats without 1v1.
 class RankingsController < ApplicationController
   allow_unauthenticated_access
 
@@ -13,7 +13,7 @@ class RankingsController < ApplicationController
 
   def show
     @tab = helpers.ranking_boards.include?(params[:tab]) ? params[:tab] : "elo"
-    @board = Rankings::Board.new(board_params, tab: @tab)
+    @board = Rankings::Board.new(board_params)
     @rows = @board.public_send(BOARDS.fetch(@tab))
     @all = params[:all] == "1"
     @summary = @board.summary
@@ -33,7 +33,6 @@ class RankingsController < ApplicationController
 
   def board_params
     filters = params.permit(:season, :country, :organizer, :play, :team, :q, :sort)
-    filters = filters.except(:team) unless Features.on?(:teams)
-    Features.on?(:one_v_one) ? filters : filters.except(:play)
+    Features.on?(:teams) ? filters : filters.except(:team)
   end
 end

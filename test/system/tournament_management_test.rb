@@ -42,7 +42,7 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
     assert_not_includes cut_sizes, "Top 10"
 
     fill_in "tournament[points_win]", with: "5"
-    select "Commander / cEDH", from: "Format"
+    select "cEDH", from: "Format"
     assert_no_selector "#tournament_match_games"
     assert_includes find_by_id("tournament_top_cut_size").all("option").map(&:text), "Top 10"
     select "Legacy", from: "Format"
@@ -67,7 +67,7 @@ class TournamentManagementTest < ApplicationSystemTestCase # rubocop:disable Met
     # The re-rendered page (a fresh format-fields connect()), not the page that was submitted.
     assert_text "must be greater than or equal to 1"
     assert_field "tournament[points_win]", with: "5"
-    select "Commander / cEDH", from: "Format"
+    select "cEDH", from: "Format"
     assert_field "tournament[points_win]", with: "5"
     assert_field "tournament[points_bye]", with: "3"
   end

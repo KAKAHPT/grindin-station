@@ -45,10 +45,10 @@ module Euro
       raise Refused.new(:no_room, missing) if missing.positive?
     end
 
-    # Only a visible pod tournament of the TO's own organizer account, and never of a suspended one.
+    # Only a visible cEDH tournament of the TO's own organizer account, and never of a suspended one.
     def submittable?(event, role)
       event.is_a?(::Tournament) && event.event_organizer_id == role.event_organizer_id &&
-        event.format == "multiplayer" && ::Event::HIDDEN_STATES.exclude?(event.state) &&
+        event.cedh? && ::Event::HIDDEN_STATES.exclude?(event.state) &&
         !role.event_organizer&.suspended?
     end
   end

@@ -30,6 +30,9 @@
       </ul>
     <% end %>
     <label class="field sm:col-span-2"><%= t("admin.events.name") %><%= f.text_field :name, required: true, class: "field-input" %></label>
+    <% if @event.multiplayer? %>
+      <label class="field sm:col-span-2"><%= t("admin.events.format") %><%= f.select :game_format, pod_format_options, {}, class: "field-input" %></label>
+    <% end %>
     <label class="field"><%= t("admin.events.start") %><%= f.datetime_local_field :start_time, include_seconds: false, required: true, class: "field-input" %></label>
     <label class="field"><%= t("admin.events.manage.ends") %><%= f.datetime_local_field :end_time, include_seconds: false, required: true, class: "field-input" %></label>
     <p class="form-help sm:col-span-2" data-admin-event-zone><%= event_zone_words(@event) %></p>

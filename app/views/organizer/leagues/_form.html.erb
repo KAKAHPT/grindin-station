@@ -19,6 +19,7 @@
   <% end %>
 
   <h2 class="form-section"><%= t("organizer.settings.event") %></h2>
+  <%= f.select_with_label :game_format, pod_format_options, { selected: league.game_format }, {} %>
   <%= f.text_field_with_label :name, placeholder: t("organizer.settings.name_placeholder"), required: true %>
   <%= render "organizer/link_field", f: f, path: "/leagues/" %>
   <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">

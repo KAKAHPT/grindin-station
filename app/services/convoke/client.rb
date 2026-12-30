@@ -26,7 +26,7 @@ module Convoke
     def payload(table, link)
       players = discord_players(table)
       { isPublic: false, name: "Grindin #{table.league.name}".first(60), seatLimit: table.pod.seatings.size,
-        format: "commander", bracketLevel: "CEDH", competitiveMode: true,
+        format: "commander", **(table.league.cedh? ? { bracketLevel: "CEDH", competitiveMode: true } : {}),
         discordGuild: link.guild_id, discordChannel: link.channel_id, discordPlayers: players,
         language: Discord::LOCALE }
     end

@@ -35,10 +35,13 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   SMALLER_POD_SIZE = 3
 
   FORMATS = %w[multiplayer one_v_one].freeze
-  # M15: the Magic game format; multiplayer is always commander, 1v1 picks one of the others.
-  GAME_FORMATS = %w[commander standard pioneer modern legacy vintage pauper].freeze
-  # The play pool used wherever events are filtered or rated: the pods, or one 1v1 game format.
-  PLAYS = (["multiplayer"] + (GAME_FORMATS - ["commander"])).freeze
+  # The multiplayer formats; commander is cEDH.
+  POD_FORMATS = %w[commander bracket_4 bracket_3 bracket_2 bracket_1 casual].freeze
+  # The Magic game format: a multiplayer event has one of the pods', a 1v1 one of the others.
+  GAME_FORMATS = (POD_FORMATS + %w[standard pioneer modern legacy vintage pauper]).freeze
+  # The play pool used wherever events are filtered or rated, one per format: "multiplayer" is cEDH's.
+  POD_PLAYS = ["multiplayer", *POD_FORMATS.drop(1)].freeze
+  PLAYS = (POD_PLAYS + (GAME_FORMATS - POD_FORMATS)).freeze
   # Who decides whether finished events show decklists (2026-12-09): each player (share_decklists) or, for events
   # finished before Moxfield decks, the organizer's show_decklists switch.
   DECKLIST_RULES = %w[player organizer].freeze
@@ -114,7 +117,13 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   scope :not_over, -> { where("NOT #{OVER}", over_values) }
   scope :for_player, ->(player) { joins(:event_participants).where(event_participants: { player: player }) }
   scope :with_play, lambda { |play|
-    play == "multiplayer" ? where(format: "multiplayer") : where(format: "one_v_one", game_format: play)
+    if play == "multiplayer" then where(format: "multiplayer").where.not(game_format: POD_PLAYS)
+    else where(format: play.in?(POD_PLAYS) ? "multiplayer" : "one_v_one", game_format: play)
+    end
+  }
+  # The multiplayer events of the formats that count for the metagame or the leaderboards (FormatCounts).
+  scope :counting_for, lambda { |list|
+    where(format: "multiplayer").where.not(game_format: POD_PLAYS - FormatCounts.plays(list))
   }
 
   enum :currency, EventOrganizer::CURRENCIES
@@ -162,7 +171,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   limits_pixels_of :cover
   validates :road_ticket_count, numericality: { only_integer: true, in: 1..999 }, allow_nil: true
   validate :player_limits_in_order, if: :player_limits_changed?
-  validate :road_qualifier_rules, if: :will_save_change_to_road_ticket_count?
+  validate :road_qualifier_rules, if: lambda {
+    will_save_change_to_road_ticket_count? || (road_ticket_count && will_save_change_to_game_format?)
+  }
   validate :dates_in_order, if: -> { start_time && end_time && (start_time_changed? || end_time_changed?) }
   validate :opens_before_the_end, if: -> { registration_opens_at && end_time }
   # Points not given for a new 1v1 event start at the MTR values instead of the multiplayer defaults.
@@ -170,7 +181,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   before_validation :populate_slug, if: -> { slug.blank? }
   before_validation { self.pairing_mode = "swiss" if one_v_one? } # 1v1 never pairs by mode (spec M8 §1)
   before_validation { self.uneven_field = "pods_of_three" if one_v_one? } # 1v1 pairs 2-player pods only
-  before_validation { self.game_format = "commander" if multiplayer? } # pods are always cEDH (spec M15 D1)
+  before_validation { self.game_format = "commander" if multiplayer? && !game_format.in?(POD_FORMATS) }
   # The country filter on /events (M13 D12): a new event starts in its organizer's country.
   # Featured is the admins' call; an organizer who withdraws the request takes the event out of Featured too.
   before_save { self.featured = false if featured_requested_changed? && !featured_requested }
@@ -186,6 +197,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_update :fill_from_waitlist!, if: -> { saved_change_to_participants_range? }
   after_save :geocode_address, if: -> { saved_change_to_address? || (saved_change_to_country? && address.present?) }
   after_commit :rebuild_circuit_standings, if: -> { saved_change_to_circuit_id? && try(:finished?) }
+  # Its results leave one format's leaderboards for another's.
+  after_update_commit -> { Rankings::RebuildJob.schedule! },
+                      if: -> { saved_change_to_game_format? && state.to_s == "finished" }
   # Picking a Discord choice for Player names fetches the players' current Discord names at once (PlayerNames).
   after_commit -> { Discord::RefreshNamesJob.perform_later },
                if: -> { saved_change_to_player_names? && player_names != "name" }
@@ -223,8 +237,10 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def multiplayer? = self[:format] == "multiplayer"
 
-  # "multiplayer" or the 1v1 game format ("legacy", "modern", ...): one of PLAYS.
-  def play = one_v_one? ? game_format : "multiplayer"
+  # "multiplayer" for cEDH, else the game format ("bracket_3", "casual", "legacy", ...): one of PLAYS.
+  def play = one_v_one? || game_format.in?(POD_PLAYS) ? game_format : "multiplayer"
+
+  def cedh? = play == "multiplayer"
 
   # M14: the public standings (page, modal, standings feed) wait for the end when the organizer asks.
   def standings_hidden? = hide_standings_until_finished && !finished? && state.to_s != "canceled"
@@ -246,7 +262,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   # Road to Euro: a multiplayer tournament its organizer marked with a number of tickets.
-  def road_qualifier? = road_ticket_count.present? && is_a?(Tournament) && multiplayer?
+  def road_qualifier? = road_ticket_count.present? && is_a?(Tournament) && cedh?
 
   # On the Road's public page and marks: a qualifier still shown on the site and not taken off by an admin.
   def road_listed? = road_qualifier? && !road_excluded && !state.to_s.in?(HIDDEN_STATES)
@@ -592,7 +608,7 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # A Road to Euro qualifier is a multiplayer tournament, and its count never goes under the tickets given.
   def road_qualifier_rules
-    if road_ticket_count.present? && !(is_a?(Tournament) && multiplayer?)
+    if road_ticket_count.present? && !(is_a?(Tournament) && cedh?)
       errors.add(:road_ticket_count, :not_multiplayer)
     elsif new_record?
       nil
@@ -631,9 +647,9 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
     errors.add(:registration_opens_at, :after_end) if registration_opens_at >= end_time
   end
 
-  # Commander is the pods' format: a 1v1 event names a 1v1 one.
+  # A 1v1 event names a 1v1 format, never one of the pods'.
   def one_v_one_game_format
-    errors.add(:game_format, :one_v_one) if game_format == "commander"
+    errors.add(:game_format, :one_v_one) if game_format.in?(POD_FORMATS)
   end
 
   def clear_road_marks

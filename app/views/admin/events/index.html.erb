@@ -78,14 +78,14 @@
               <%= switch_button false, featured_admin_event_path(event, to: "on", **back), label: "#{t("admin.events.featured")}: #{event.name}" %>
             <% end %>
           <% end %>
-          <%# Only a cEDH tournament can count in the site's metagame: a league or a 1v1 event has nothing to leave out. %>
+          <%# A league, a 1v1 event or a format that does not count (Admin → Formats) has nothing to leave out. %>
           <% metagame = capture do %>
-            <% if event.is_a?(Tournament) && event.multiplayer? %>
+            <% if event.is_a?(Tournament) && FormatCounts.on?(:metagame, event.play) %>
               <% counts = !event.metagame_excluded %>
               <%= switch_button counts, metagame_admin_event_path(event, to: counts ? "out" : "in", **back), label: "#{t("admin.events.metagame_counts")}: #{event.name}",
                                 data: { metagame_counts: counts } %>
             <% else %>
-              <span class="text-muted">—</span>
+              <span class="whitespace-nowrap text-muted"><%= event.multiplayer? && !event.cedh? ? play_label(event.play) : "—" %></span>
             <% end %>
           <% end %>
           <%# Off with its organizer: only the organizer's own button brings it back. %>

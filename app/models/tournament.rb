@@ -15,9 +15,9 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
     time_zone show_penalty_history
   ].freeze
 
-  # The form has one Format select: Commander / cEDH is the pods, any other game format is 1v1.
+  # The form has one Format select: cEDH, a bracket or casual is the pods, any other game format is 1v1.
   def self.format_for_game(game_format)
-    game_format == "commander" ? "multiplayer" : "one_v_one"
+    game_format.in?(POD_FORMATS) ? "multiplayer" : "one_v_one"
   end
 
   paginates_per 20
@@ -244,7 +244,8 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
   def structure_locked_after_start
     return unless points_locked?
 
-    STRUCTURE_ATTRIBUTES.each do |attribute|
+    # Pods play the same way in every multiplayer format, so theirs can be corrected at any time.
+    (multiplayer? ? STRUCTURE_ATTRIBUTES - [:game_format] : STRUCTURE_ATTRIBUTES).each do |attribute|
       errors.add(attribute, :locked) if attribute_changed?(attribute)
     end
   end

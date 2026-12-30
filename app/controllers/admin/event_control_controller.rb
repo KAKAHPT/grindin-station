@@ -5,9 +5,9 @@ module Admin
   # fields, closes or reopens it, cancels it or puts it back (Events::Control: nothing left behind on
   # the site as litter); everything else stays the organizer's.
   class EventControlController < BaseController
-    CORRECTED = %i[name country address start_time end_time date_tba unlisted].freeze
-    # What keeps a correction from being saved: an error on one of its fields, or on the one their dates limit.
-    CHECKED = [*CORRECTED, :registration_opens_at].freeze
+    CORRECTED = %i[name game_format country address start_time end_time date_tba unlisted].freeze
+    # What keeps a correction from being saved: an error on one of its fields, or on one they limit.
+    CHECKED = [*CORRECTED, :registration_opens_at, :road_ticket_count].freeze
 
     before_action { @event = Event.find(params.expect(:id)) }
 

@@ -60,14 +60,14 @@ module Admin
       assert_select "select[name=tier] option[selected][value=gold]"
     end
 
-    test "the play filter offers the seven plays and lists only that play" do
+    test "the play filter offers every format and lists only that play" do
       legacy = events(:standard_tournament)
       legacy.update_columns(format: "one_v_one", game_format: "legacy") # rubocop:disable Rails/SkipsModelValidations
       pods = events(:finished_tournament)
 
       get admin_events_path(play: "legacy")
 
-      assert_select "select[name=play] option", 8 # All + the seven plays
+      assert_select "select[name=play] option", 1 + Event::PLAYS.size
       assert_select "select[name=play] option[selected][value=legacy]", text: "Legacy"
       assert_select "tr[data-event='#{legacy.id}']"
       assert_select "tr[data-event='#{pods.id}']", count: 0
@@ -76,6 +76,22 @@ module Admin
 
       assert_select "tr[data-event='#{pods.id}']"
       assert_select "tr[data-event='#{legacy.id}']", count: 0
+    end
+
+    test "a format left out of the metagame shows its name in place of the switch" do
+      event = events(:finished_tournament)
+      cell = "tr[data-event='#{event.id}'] form[action*='/metagame']"
+      get admin_events_path
+      assert_select cell
+
+      event.update_columns(game_format: "bracket_3") # rubocop:disable Rails/SkipsModelValidations
+      get admin_events_path
+      assert_select cell, 0
+      assert_select "tr[data-event='#{event.id}'] td", text: "Bracket 3"
+
+      FormatCounts.set!(:metagame, "bracket_3", true)
+      get admin_events_path
+      assert_select cell
     end
 
     test "search matches the slug and the organizer's name or e-mail; organizer filters by handle" do

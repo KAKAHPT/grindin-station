@@ -96,7 +96,7 @@ module Organizer
         assert_select "select[name='tournament[format]']", count: 0
         assert_select "select[name='tournament[game_format]']:not([disabled])" do
           assert_select "option", Event::GAME_FORMATS.size
-          assert_select "option[value=commander][selected]", text: "Commander / cEDH"
+          assert_select "option[value=commander][selected]", text: "cEDH"
           assert_select "option[value=legacy]", text: "Legacy"
         end
         assert_select "[data-format-fields-target=matchGames][hidden] select[name='tournament[match_games]']" do
@@ -137,10 +137,26 @@ module Organizer
       assert_equal %w[multiplayer commander], [pods.format, pods.game_format]
 
       get edit_organizer_tournament_path(pods)
-      assert_select "select[name='tournament[game_format]'][disabled]" do
-        assert_select "option", 1
+      assert_select "select[name='tournament[game_format]']:not([disabled])" do
+        assert_select "option", Event::POD_FORMATS.size
         assert_select "option[value=commander][selected]"
       end
+    end
+
+    test "a bracket or casual tournament is pods, and an existing event can change its format at any time" do
+      post organizer_tournaments_path, params: {
+        tournament: { name: "Bracket Night", start_time: 1.day.from_now, end_time: 2.days.from_now,
+                      game_format: "bracket_3" }
+      }
+      event = Tournament.find_by!(name: "Bracket Night")
+      assert_equal %w[multiplayer bracket_3 bracket_3], [event.format, event.game_format, event.play]
+
+      event.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+      patch organizer_tournament_path(event), params: { tournament: { game_format: "casual" } }
+      assert_equal "casual", event.reload.game_format
+
+      patch organizer_tournament_path(event), params: { tournament: { game_format: "legacy" } }
+      assert_equal %w[multiplayer commander], [event.reload.format, event.game_format]
     end
 
     test "Settings shows the game format for 1v1, saves it, and locks it once the swiss starts" do
@@ -169,7 +185,7 @@ module Organizer
       assert_equal "standard", running.reload.game_format
     end
 
-    test "the Overview and the header name the game format, 1v1 only" do
+    test "the Overview and the header name the game format" do
       duel = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                      state: :registration_open, format: "one_v_one")
       duel.update!(game_format: "legacy")
@@ -181,7 +197,7 @@ module Organizer
       pods = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                      state: :registration_open)
       get organizer_tournament_path(pods)
-      assert_select "[data-overview-format] dl > div", text: /Game format/, count: 0
+      assert_select "[data-overview-format] dl > div", text: /cEDH/
     end
 
     test "Settings shows the country after the address and saves it" do
@@ -473,7 +489,7 @@ module Organizer
 
       assert_response :success
       assert_select "[data-tournament-hero]" do
-        assert_select ".co-sub", text: /Registration open · Multiplayer pods/
+        assert_select ".co-sub", text: /Registration open · cEDH/
         assert_select "a[href=?][target=_blank]", play_event_path(tournament.slug), text: /\AView public page/
         assert_select "form input[name='tournament[state]'][value=registration_closed]"
         assert_select "input[name='tournament[state]'][value=canceled]", 0

@@ -3,6 +3,8 @@
 require "test_helper"
 
 class EventFormatTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
+  include ActiveJob::TestHelper
+
   def points(event) = [event.points_win, event.points_draw, event.points_loss, event.points_bye]
 
   test "default format is multiplayer with 7/1/0/7" do
@@ -89,11 +91,47 @@ class EventFormatTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassL
     assert t.valid?, t.errors.full_messages.to_sentence
   end
 
-  test "a multiplayer tournament is always commander" do
+  test "a multiplayer tournament is cEDH or another pod format, never a 1v1 one" do
     t = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :registration_open)
     assert_equal "commander", t.game_format
     t.update!(game_format: "legacy")
     assert_equal "commander", t.reload.game_format
+    t.update!(game_format: "bracket_4")
+    assert_equal "bracket_4", t.reload.game_format
+  end
+
+  test "a 1v1 tournament never takes a pod format" do
+    duel = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), format: "one_v_one")
+    duel.game_format = "casual"
+    assert_not duel.valid?
+    assert duel.errors.of_kind?(:game_format, :one_v_one)
+  end
+
+  test "each pod format is its own play; an old multiplayer row with any other value is cEDH" do
+    pods = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    pods.update!(game_format: "bracket_2")
+    assert_equal "bracket_2", pods.play
+    assert_not pods.cedh?
+    assert_includes Tournament.with_play("bracket_2"), pods
+    assert_not_includes Tournament.with_play("multiplayer"), pods
+
+    pods.update_column(:game_format, "standard") # rubocop:disable Rails/SkipsModelValidations
+    assert_predicate pods, :cedh?
+    assert_includes Tournament.with_play("multiplayer"), pods
+  end
+
+  test "changing the format of a finished event asks for new rankings" do
+    event = events(:finished_tournament)
+    assert_enqueued_with(job: Rankings::RebuildJob) { event.update!(game_format: "casual") }
+  end
+
+  test "only cEDH gives Euro tickets" do
+    event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
+                                    state: :registration_open)
+    event.update!(road_ticket_count: 2)
+    assert_not event.update(game_format: "casual")
+    assert event.update(game_format: "casual", road_ticket_count: nil)
+    assert_not event.update(road_ticket_count: 1)
   end
 
   test "play is multiplayer for pods and the game format for 1v1" do
@@ -103,7 +141,8 @@ class EventFormatTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassL
 
     assert_equal "multiplayer", pods.play
     assert_equal "legacy", duel.play
-    assert_equal %w[multiplayer standard pioneer modern legacy vintage pauper], Event::PLAYS
+    assert_equal %w[multiplayer bracket_4 bracket_3 bracket_2 bracket_1 casual
+                    standard pioneer modern legacy vintage pauper], Event::PLAYS
   end
 
   test "with_play picks the pods or one 1v1 game format" do

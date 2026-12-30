@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 // Road to Euro on the tournament form: the Tickets field shows while "This tournament gives tickets" is ticked;
-// unticking empties it (saved as not a qualifier). The section hides when the Format select picks a 1v1 format.
+// unticking empties it (saved as not a qualifier). The section shows only while the Format select says cEDH.
 export default class extends Controller {
   static targets = ["gives", "count", "number"];
 
@@ -30,9 +30,9 @@ export default class extends Controller {
 
   showForFormat() {
     if (!this.format || this.format.disabled) return;
-    const pods = this.format.value === "commander";
-    this.element.hidden = !pods;
-    if (!pods && this.hasGivesTarget && this.givesTarget.checked) {
+    const cedh = this.format.value === "commander";
+    this.element.hidden = !cedh;
+    if (!cedh && this.hasGivesTarget && this.givesTarget.checked) {
       this.givesTarget.checked = false;
       this.toggle();
     }

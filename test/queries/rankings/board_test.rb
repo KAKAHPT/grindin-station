@@ -18,8 +18,8 @@ module Rankings
       assert_equal @this_year, board.filters[:season]
       assert_equal [@this_year, @last_year], board.seasons
       rows = board.points
-      assert_equal(%w[Ana Carla], rows.first(2).map { |row| row.player.name.split.first })
-      assert_equal [BigDecimal("26"), BigDecimal("13")], rows.first(2).map(&:points)
+      assert_equal("Ana", rows.first.player.name.split.first)
+      assert_equal [26, 0, 0, 0], rows.map(&:points)
       ana = rows.first
       assert_equal [2, 2, 0, 0], [ana.events, ana.wins, ana.top_cuts, ana.conversion]
       assert_equal 1, ana.best
@@ -33,7 +33,7 @@ module Rankings
 
       board = Board.new({})
       assert_not_includes board.points.map(&:player), player
-      assert_not_includes Board.new({}, tab: "elo").elo.map(&:player), player
+      assert_not_includes Board.new({}).elo.map(&:player), player
       assert_equal 3, board.points.size
       assert_equal 3, board.summary[:players]
     end
@@ -77,9 +77,10 @@ module Rankings
     test "each filter narrows the points rows" do
       {
         { season: @last_year.to_s } => %w[Bruno],
-        { season: "all" } => %w[Ana Bruno Carla],
+        { season: "all" } => %w[Ana Bruno],
         { country: "ES" } => %w[Carla Diogo],
-        { organizer: "lisboa-cedh" } => %w[Carla Diogo],
+        { organizer: "lisboa-cedh", play: "legacy" } => %w[Carla Diogo],
+        { organizer: "lisboa-cedh" } => [],
         { play: "legacy" } => %w[Carla Diogo],
         { play: "multiplayer" } => %w[Ana Bruno Carla Diogo],
         { team: "Porto Grinders" } => %w[Ana Bruno],
@@ -95,7 +96,8 @@ module Rankings
       board = Board.new({ season: "1999", country: "XX", organizer: "nobody", play: "one_v_one", team: "Nope",
                           q: " " })
 
-      expected = { season: @this_year, country: nil, organizer: nil, event_organizer_id: nil, play: nil, team: nil,
+      expected = { season: @this_year, country: nil, organizer: nil, event_organizer_id: nil, play: "multiplayer",
+                   team: nil,
                    q: nil }
       assert_equal expected, board.filters
       assert_equal 4, board.points.size
@@ -108,8 +110,8 @@ module Rankings
     end
 
     test "elo rows keep the season rating whatever the country" do
-      all = Board.new({}, tab: "elo").elo.index_by(&:player)
-      spain = Board.new({ country: "ES" }, tab: "elo").elo
+      all = Board.new({}).elo.index_by(&:player)
+      spain = Board.new({ country: "ES" }).elo
 
       assert_equal 4, all.size
       assert_equal [@carla.player, @diogo.player].to_set, spain.to_set(&:player)
@@ -127,7 +129,7 @@ module Rankings
       event.event_participants.first.update_columns(player_id: lonely.player.id) # rubocop:disable Rails/SkipsModelValidations
       Rebuild.call
 
-      row = Board.new({}, tab: "elo").elo.find { |r| r.player == lonely.player }
+      row = Board.new({}).elo.find { |r| r.player == lonely.player }
 
       assert_equal [1500, 0, 0, nil, true], [row.rating, row.change, row.games, row.win_pct, row.provisional]
     end
@@ -140,31 +142,55 @@ module Rankings
       assert_equal [1, 0], rows.map(&:wins)
     end
 
-    test "the leaderboard always shows one pool: multiplayer by default, unknown plays ignored" do
-      assert_nil Board.new({}).filters[:play]
-      assert_equal "multiplayer", Board.new({}, tab: "elo").filters[:play]
-      assert_equal "multiplayer", Board.new({ play: "chess" }, tab: "elo").filters[:play]
+    test "every table shows one format: cEDH by default, unknown plays ignored" do
+      assert_equal "multiplayer", Board.new({}).filters[:play]
+      assert_equal "multiplayer", Board.new({ play: "chess" }).filters[:play]
 
-      carla = Board.new({}, tab: "elo").elo.find { |row| row.user == @carla }
+      carla = Board.new({}).elo.find { |row| row.user == @carla }
 
       assert_operator carla.rating, :<, 1500 # two pods lost to Ana
       assert_equal 2, carla.games
     end
 
     test "each play pool has its own ratings" do
-      legacy = Board.new({ play: "legacy" }, tab: "elo").elo
-      modern = Board.new({ play: "modern", season: "all" }, tab: "elo").elo
+      legacy = Board.new({ play: "legacy" }).elo
+      modern = Board.new({ play: "modern", season: "all" }).elo
 
       assert_equal([[@carla, 1516, 1], [@diogo, 1484, 1]], legacy.map { |row| [row.user, row.rating, row.games] })
       assert_equal([[@diogo, 1516, 1], [@carla, 1484, 1]], modern.map { |row| [row.user, row.rating, row.games] })
-      assert_empty Board.new({ play: "modern" }, tab: "elo").elo
+      assert_empty Board.new({ play: "modern" }).elo
     end
 
     test "the leaderboard summary counts the listed rows" do
-      board = Board.new({ play: "legacy" }, tab: "elo")
+      board = Board.new({ play: "legacy" })
 
       assert_equal board.elo.size, board.summary[:players]
       assert_equal({ players: 2, events: 1 }, board.summary.slice(:players, :events))
+    end
+
+    test "casual and bracket games never touch cEDH, whoever wins them" do
+      cedh = Board.new({}).elo.to_h { |row| [row.user, row.rating] }
+      3.times do
+        rankings_event([@diogo, @ana, @bruno, @carla], winner: @diogo, organizer: @standard, year: @this_year,
+                                                       pods: "casual")
+      end
+      Rebuild.call
+
+      assert_equal(cedh, Board.new({}).elo.to_h { |row| [row.user, row.rating] })
+      assert_equal 26, Board.new({}).points.first.points
+      casual = Board.new({ play: "casual" })
+      assert_equal @diogo, casual.elo.first.user
+      assert_equal @diogo, casual.points.first.user
+      assert_equal 3, casual.elo.first.games
+      assert_empty Board.new({ play: "bracket_3" }).elo
+    end
+
+    test "a format an admin took out of the leaderboards cannot be asked for" do
+      assert_equal "casual", Board.new({ play: "casual" }).filters[:play]
+      FormatCounts.set!(:leaderboards, "casual", false)
+
+      assert_equal "multiplayer", Board.new({ play: "casual" }).filters[:play]
+      assert_not_includes Board.new({}).plays, "casual"
     end
 
     test "teams: the five best contributions count" do
@@ -193,8 +219,8 @@ module Rankings
     end
 
     test "summary counts the matching players and events" do
-      assert_equal({ players: 4, events: 3 }, Board.new({}).summary.slice(:players, :events))
-      assert_equal({ players: 2, events: 1 }, Board.new({ organizer: "lisboa-cedh" }).summary.slice(:players, :events))
+      assert_equal({ players: 4, events: 2 }, Board.new({}).summary.slice(:players, :events))
+      assert_equal({ players: 2, events: 1 }, Board.new({ play: "legacy" }).summary.slice(:players, :events))
     end
 
     test "summary averages the listed players' ratings" do

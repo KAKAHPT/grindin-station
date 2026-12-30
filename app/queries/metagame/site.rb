@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 class Metagame
-  # The site's Metagame page (/metagame): what every finished, visible cEDH tournament played, as one
-  # page. Each tournament is read once through Metagame and kept (cache, until the tournament or an entry changes);
-  # the page adds the kept summaries up. Filters: period (a year, "3m" = the last three months, "all"), country and
-  # size (at least that many players). A circuit's Metagame tab is the same page over that circuit's tournaments.
+  # The site's Metagame page (/metagame): what every finished, visible cEDH tournament played (and those of another
+  # format an admin counts), as one page. Each tournament is read once through Metagame and kept (cache, until the
+  # tournament or an entry changes); the page adds the kept summaries up. Filters: period (a year, "3m" = the last three
+  # months, "all"), country and size (at least that many players). A circuit's Metagame tab is the same page over that
+  # circuit's tournaments.
   class Site # rubocop:disable Metrics/ClassLength -- filters, options and the page's five lists
     SIZES = EventTickets::SIZES
     RECENT = "3m"
@@ -109,7 +110,7 @@ class Metagame
       @all_events ||=
         begin
           # A tournament a site admin left out (Admin → Events) counts nowhere here.
-          scope = Tournament.visible.where(state: :finished, format: "multiplayer", metagame_excluded: false)
+          scope = Tournament.visible.where(state: :finished, metagame_excluded: false).counting_for(:metagame)
           scope = @circuit ? scope.where(circuit_id: @circuit.id).shown_in(@circuit) : scope.shown
           scope.order(start_time: :desc, id: :asc).to_a
         end

@@ -1,6 +1,6 @@
 <%# The signed-in player's own place, their share of the players (from the middle down, how many are behind them
-    instead) and their rating or points; on the leaderboard also everyone's rating as a mark on one line, with the
-    average. Locals: me (Rankings::Board::Standing), rows (every listed row), average (nil without rated players). %>
+    instead) and their rating or points; on the leaderboard also where they stand from the average, in words.
+    Locals: me (Rankings::Board::Standing), average (nil without rated players). %>
 <% row = me.row %>
 <% elo = row.is_a?(Rankings::Board::EloRow) %>
 <% behind = me.total - me.position %>
@@ -18,6 +18,5 @@
   <% end %>
 </div>
 <% if elo && average %>
-  <%= render "rankings/scale", ratings: rows.map(&:rating), own: row.rating, average: average %>
   <p class="rk-say" data-me-say><%= ranking_say(row, average) %></p>
 <% end %>

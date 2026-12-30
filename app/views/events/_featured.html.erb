@@ -49,7 +49,7 @@
             <span class="feat-card-body">
               <%= ticket_state_line(event, event.sold_out?(enrolled.fetch(event.id, 0))) %>
               <span class="feat-card-name"><%= event.name %></span>
-              <span class="feat-card-meta"><%= safe_join([ticket_city(event), (play_label(event.play) if event.one_v_one?), *ticket_structure(event)].compact, " · ") %></span>
+              <span class="feat-card-meta"><%= safe_join([ticket_city(event), (play_label(event.play) unless event.cedh?), *ticket_structure(event)].compact, " · ") %></span>
               <span class="feat-card-foot">
                 <span class="feat-card-count" data-feat-count><%= ticket_count(event, enrolled.fetch(event.id, 0), word: true) %></span>
               </span>

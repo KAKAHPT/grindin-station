@@ -116,7 +116,7 @@ class OneVOnePagesTest < ActionDispatch::IntegrationTest # rubocop:disable Metri
 
     multiplayer = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     get play_event_path(multiplayer.slug)
-    assert_select "[data-event-format]", text: %r{\ACommander / cEDH · }
+    assert_select "[data-event-format]", text: /\AcEDH · /
     assert_select "[data-event-format]", text: /1v1/, count: 0
   end
 

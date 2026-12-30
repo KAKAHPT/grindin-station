@@ -32,7 +32,7 @@
           <% feed.url_params.except(:play, :organizer).merge(locale: url_locale).compact.each do |name, value| %>
             <%= hidden_field_tag name, value, id: nil %>
           <% end %>
-          <%# The format only while 1v1 is on: with it paused every event is Commander / cEDH. %>
+          <%# The format only while 1v1 is on: with it paused an event is multiplayer. %>
           <% if Features.on?(:one_v_one) %>
             <%= f.label :play, t("feed.format") %>
             <%= f.select :play, options_for_select([[t("feed.all_formats"), ""]] + Event::PLAYS.map { |play| [play_label(play), play] }, feed.play), {},
