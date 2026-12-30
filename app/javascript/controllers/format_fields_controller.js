@@ -20,7 +20,9 @@ export default class extends Controller {
     });
     this.pickedIn = {};
     if (this.hasKindTarget) this.showKind(this.format, this.formatTarget.value);
-    this.explain(); // a browser going back to the page puts back the options picked, not the lines
+    // A browser going back to the page puts back the options picked, not what they show.
+    if (this.matchGamesTarget.hidden === (this.format === "one_v_one")) this.change();
+    this.explain();
   }
 
   touch(event) {

@@ -20,10 +20,13 @@ module Events
     # Fixed by the site when the swiss starts, so they may be that day's suggestion and not a choice: the copy goes
     # back to the suggestion.
     FROZEN_AT_START = %i[swiss_rounds_count top_cut_size].freeze
+    # What only makes sense in a 1v1 event: left behind while 1v1 is paused, when the copy can only be pods.
+    ONE_V_ONE = (%i[format game_format match_games] + FROZEN_AT_START + Event::POINT_ATTRIBUTES.map(&:to_sym)).freeze
 
     def build(source)
       names = source.is_a?(League) ? LEAGUE : TOURNAMENT
       names -= FROZEN_AT_START if source.is_a?(Tournament) && source.rounds.exists?
+      names -= ONE_V_ONE if source.one_v_one? && !Features.on?(:one_v_one)
       source.class.new(names.index_with { |name| source.public_send(name) }
         .merge(participants_range: source.participants_range, **dates(source)))
     end

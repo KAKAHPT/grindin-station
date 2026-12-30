@@ -33,6 +33,7 @@ class LeaderboardsMenuTest < ApplicationSystemTestCase
       visit events_path(locale: locale)
       find("[data-topbar] .topbar-burger").click
       label = find(LABEL, text: "Leaderboards", visible: :visible)
+      drawer_open
       assert_equal line_look(".topbar-links > a:not(.on)"), line_look(LABEL), "#{width} px, #{locale}"
       assert_no_selector "#{GROUP} a", visible: :visible
 
@@ -82,6 +83,15 @@ class LeaderboardsMenuTest < ApplicationSystemTestCase
   private
 
   # Left edge, height and letters of a line of the drawer.
+  # The drawer slides in: nothing is measured before it stands still.
+  def drawer_open
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0];
+      Promise.all(document.querySelector("[data-topbar]").getAnimations({ subtree: true })
+        .map((move) => move.finished.catch(() => {}))).then(() => done(true));
+    JS
+  end
+
   def line_look(selector)
     page.evaluate_script(<<~JS, selector)
       (() => { const el = [...document.querySelectorAll(arguments[0])].find((one) => one.getClientRects().length);

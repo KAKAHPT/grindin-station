@@ -73,6 +73,25 @@ class CopyEventTest < ActionDispatch::IntegrationTest
     assert ActiveStorage::Blob.exists?(@event.cover.blob.id), "the first event keeps its picture"
   end
 
+  test "a 1v1 event copied while 1v1 is paused starts as a plain cEDH tournament" do
+    @event.update_columns(format: "one_v_one", game_format: "modern", match_games: 1, points_win: 3, points_draw: 1, # rubocop:disable Rails/SkipsModelValidations
+                          points_bye: 3, top_cut_size: 8)
+    travel_to Time.zone.local(2026, 12, 22, 12) do
+      get new_organizer_tournament_path(from: @event.id)
+      assert_select "select[name='tournament[game_format]'] option[selected][value=modern]"
+      assert_equal "3", value(:points_win)
+
+      Features.settings = Features.settings.merge(one_v_one: false)
+      get new_organizer_tournament_path(from: @event.id)
+      assert_equal ["Friday cEDH", "7", "7"], [value(:name), value(:points_win), value(:points_bye)]
+      assert_select "select[name='tournament[game_format]'] option[selected][value=commander]"
+      assert_select "[data-format-fields-target=matchGames][hidden]"
+      assert_select "[data-format-fields-target=pairing]:not([hidden])"
+    end
+  ensure
+    Features.settings = nil
+  end
+
   test "another organizer's event is never copied" do
     @event.update_columns(event_organizer_id: other_organizer.id) # rubocop:disable Rails/SkipsModelValidations
     get new_organizer_tournament_path(from: @event.id, locale: :en)

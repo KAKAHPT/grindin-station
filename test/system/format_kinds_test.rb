@@ -54,6 +54,22 @@ class FormatKindsTest < ApplicationSystemTestCase
     assert_equal %w[one_v_one modern], [created.format, created.game_format]
   end
 
+  # A browser going back puts the format back in the select, with the rest of the page as the server drew it.
+  test "a form that opens with a 1v1 format already in the select shows that kind's fields" do
+    visit new_organizer_tournament_path
+    execute_script(<<~JS)
+      const form = document.querySelector("form[data-controller~=format-fields]");
+      const fresh = form.cloneNode(true);
+      fresh.querySelector("[name='tournament[game_format]']").replaceChildren(new Option("Modern", "modern"));
+      form.replaceWith(fresh);
+    JS
+
+    assert_field "tournament[match_games]"
+    assert_no_field "tournament[pairing_mode]"
+    assert_checked_field "format_kind", with: "one_v_one", visible: :all
+    assert_selector "[name='tournament[top_cut_size]'] option", text: "Top 8", visible: :all
+  end
+
   test "a saved tournament keeps its kind, so there is only the format" do
     event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer),
                                     state: :registration_open)
