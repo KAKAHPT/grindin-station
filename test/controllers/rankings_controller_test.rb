@@ -13,12 +13,12 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get rankings_path(tab: "points")
 
     assert_response :success
-    assert_select "h1", text: "Rankings"
+    assert_select "h1", text: "Ranking Points"
     assert_select "header[data-list-header]", 0
     assert_select "form[data-filter-bar][data-filter-fold] [data-filter-fold-toggle]"
     assert_equal ["Elo", "Points", "Teams"], css_select("[data-rankings-tabs] a").map(&:text)
     assert_select "[data-rankings-tabs] a.on[href=?]", rankings_path(tab: "points")
-    assert_select "header a.on[href=?]", rankings_path
+    assert_select "header a.on[href=?]", rankings_path(tab: "points"), text: "Ranking Points"
     assert_select "[data-filter-chips]", 0
     assert_select "[data-rankings-line]", text: "4 players in 3 events"
     assert_select "tr[data-player]", 4
@@ -194,7 +194,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
   test "renders in pt and es" do
     get rankings_path(locale: "pt")
-    assert_select "h1", text: "Rankings"
+    assert_select "h1", text: "Elo Leaderboard"
     get rankings_path(locale: "es", tab: "elo")
     assert_response :success
   end

@@ -35,6 +35,15 @@
       <div class="field"><%= f.label :country %><%= f.select :country, country_options(user.country), { include_blank: "—" }, class: input %></div>
     </div>
     <div class="field"><%= f.label :bio %><%= f.text_area :bio, rows: 4, maxlength: 500, class: input %></div>
+    <%# Where else one is: a name or a pasted link (ProfileLinks), shown under the name on the profile. %>
+    <div class="ac-two" data-account-profile-links>
+      <% ProfileLinks::NETWORKS.each do |key, network| %>
+        <div class="field">
+          <%= label_tag "user_links_#{key}", key == "x" ? "X (Twitter)" : network.label %>
+          <%= text_field_tag "user[links][#{key}]", user.links[key], id: "user_links_#{key}", placeholder: t("accounts.show.link_placeholder"), maxlength: 300, autocapitalize: "none", autocomplete: "off", spellcheck: false, class: input %>
+        </div>
+      <% end %>
+    </div>
 
     <div class="ac-two" data-controller="email-change" data-email-change-current-value="<%= user.email_address %>">
       <div class="field">

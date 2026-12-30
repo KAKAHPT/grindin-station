@@ -1,0 +1,19 @@
+<%# Leaderboards: one entry whose tables (Elo, points, teams) open under it, each at its own address. From 1280 px in
+    the Euro entry's glass menu; in the drawer one line that a tap opens in place (topbar_group_controller). Local: here. %>
+<% on = here.(rankings_path) %>
+<% open_tab = RankingsController::TABS.include?(params[:tab]) ? params[:tab] : "elo" %>
+<div class="topbar-group topbar-fold<%= " on" if on %>" data-topbar-leaderboards data-controller="topbar-group"
+     data-action="pointerenter->topbar-group#enter pointerleave->topbar-group#leave focusin->topbar-group#focus keydown.esc@window->topbar-group#escape turbo:before-cache@document->topbar-group#close">
+  <button type="button" class="topbar-group-label" data-topbar-group-target="label" data-action="click->topbar-group#click"
+          aria-haspopup="true" aria-expanded="false" aria-controls="topbar-leaderboards-sub">
+    <%= icon("ranking", class: "topbar-link-icon w-5 h-5 min-[1280px]:hidden") %><span><%= t("topbar.rankings") %></span><%= icon("caret-down", class: "topbar-group-caret") %>
+  </button>
+  <div id="topbar-leaderboards-sub" class="topbar-sub">
+    <div class="topbar-sub-card">
+      <% ranking_boards.each do |tab| %>
+        <% current = on && tab == open_tab %>
+        <%= link_to t("rankings.boards.#{tab}"), rankings_path(locale: params[:locale], tab: tab), class: ("on" if current), "aria-current": ("page" if current), data: { leaderboard: tab } %>
+      <% end %>
+    </div>
+  </div>
+</div>

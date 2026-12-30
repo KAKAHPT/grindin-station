@@ -107,7 +107,7 @@ class LayoutTest < ActionDispatch::IntegrationTest
     assert_select "[data-topbar]", count: 1
     assert_select "[data-topbar] .topbar-brand svg.gsm", count: 1
     assert_select "[data-topbar] nav a[href^=?]", events_path, text: "Events"
-    assert_select "[data-topbar] nav a[href^=?]", rankings_path, text: "Rankings"
+    assert_select "[data-topbar] nav a[href^=?]", rankings_path(tab: "elo"), text: "Elo Leaderboard"
     assert_select "[data-topbar] nav a[href^=?]", circuits_path, text: "Circuits"
     assert_select "[data-topbar] nav a[href^=?]", organizers_path, text: "Organizers"
     assert_select "[data-topbar] nav a[href$=?]", "#about", count: 0

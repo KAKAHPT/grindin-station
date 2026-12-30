@@ -1,12 +1,12 @@
 import { Controller } from "@hotwired/stimulus";
 
-// The top bar's Euro entry (shared/_topbar_euro_group). From 1280 px its menu shows
+// The top bar's entries with a menu: Euro (shared/_topbar_euro_group) and Leaderboards (shared/_topbar_leaderboards). From 1280 px its menu shows
 // under the mouse (data-hover, set here from the mouse's own pointer events, since a browser may say it cannot hover
 // while a mouse is plugged in: a touch laptop in tablet mode, CI's Chrome; plus CSS :hover where it can) and the
 // keyboard's focus (:focus-within); a tap or a pen toggles it here (data-open),
 // and a press outside, Escape or leaving the page closes it (data-shut hides it whatever :hover or focus say, which an
 // iPhone or iPad keeps after a tap). The mouse coming back or a keyboard focus opens it again. Below 1280 px the CSS
-// draws the two links as drawer lines and none of this shows.
+// draws Euro's two links as drawer lines, and Leaderboards is a line whose click, by finger or mouse, opens and closes it.
 export default class extends Controller {
   static targets = ["label"];
 
@@ -31,7 +31,7 @@ export default class extends Controller {
     const target = event.target instanceof Element ? event.target : null;
     if (target && this.labelTarget.contains(target)) {
       // A mouse opens it by passing over the label; only a touch or a pen toggles it.
-      if (event.pointerType === "mouse") return;
+      if (event.pointerType === "mouse" || this.drawer) return;
       this.pressedAt = Date.now();
       this.held ? this.close() : this.open();
       return;
@@ -42,7 +42,7 @@ export default class extends Controller {
 
   // The click of a press answered above changes nothing; Enter or Space on the label (a click with no press) toggles.
   click(event) {
-    if (Date.now() - (this.pressedAt || 0) < 600 || event.detail !== 0) return;
+    if (!this.drawer && (Date.now() - (this.pressedAt || 0) < 600 || event.detail !== 0)) return;
     this.held ? this.close() : this.open();
   }
 
@@ -76,6 +76,10 @@ export default class extends Controller {
     this.element.dataset.shut = "";
     this.labelTarget.setAttribute("aria-expanded", "false");
     if (this.element.contains(document.activeElement)) document.activeElement.blur();
+  }
+
+  get drawer() {
+    return !matchMedia("(min-width: 1280px)").matches;
   }
 
   get held() {

@@ -151,7 +151,7 @@ pt:
     events: "Eventos"
     my_events: "Os meus eventos"
     my_decks: "Os meus decks"
-    rankings: "Rankings"
+    rankings: "Leaderboards"
     metagame: "Metagame"
     organizers: "Organizadores"
     circuits: "Circuitos"
@@ -325,7 +325,7 @@ pt:
         feed: "Feed"
         leagues: "Ligas"
         circuits: "Circuitos"
-        rankings: "Rankings"
+        rankings: "Leaderboards"
         teams: "Equipas"
         one_v_one: "Torneios 1v1"
         fairness: "Relatório de lugares"
@@ -593,7 +593,7 @@ pt:
             lead: "Mais ninguém se pode inscrever. O evento continua no site."
             button: "Fechar inscrições"
           tournament:
-            lead: "O torneio termina agora com a classificação como está, e os resultados contam para os rankings. Uma ronda sem todos os resultados é retirada e não conta."
+            lead: "O torneio termina agora com a classificação como está, e os resultados contam para as leaderboards. Uma ronda sem todos os resultados é retirada e não conta."
             button: "Terminar torneio"
           league:
             lead: "Não se abrem mais mesas. As que estão a jogar ainda acabam."
@@ -635,7 +635,7 @@ pt:
       organizer_handle: "Handle do organizador"
       tier_for: "Nível de %{name}"
       set_tier: "Definir nível"
-      tier_saved: "Nível atualizado. Os rankings são recalculados dentro de cinco minutos."
+      tier_saved: "Nível atualizado. As leaderboards são recalculadas dentro de cinco minutos."
       tier_invalid: "Nível desconhecido; nada foi alterado."
       metagame: "Metagame"
       metagame_counts: "Conta para o metagame"
@@ -978,6 +978,7 @@ pt:
               not_in_list: "%{name} não está na lista de comandantes: escolhe um nome da lista."
         user:
           current_password_invalid: "A palavra-passe atual está incorreta"
+          link_not_a_profile: "%{label}: escreve o teu nome lá, ou cola o link do teu perfil."
           attributes:
             avatar:
               content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
@@ -2973,6 +2974,7 @@ pt:
       choose: "Escolhe primeiro uma imagem."
       failed: "O banner não foi guardado. Tenta outra vez."
     show:
+      link_placeholder: "Nome ou link"
       judge:
         states:
           pending: "À espera de resposta"
@@ -3958,7 +3960,11 @@ pt:
     remove: "Remover %{label}"
     clear_all: "Limpar tudo"
   rankings:
-    title: "Rankings"
+    title: "Leaderboards"
+    boards:
+      elo: "Elo Leaderboard"
+      points: "Ranking Points"
+      teams: "Teams Rank"
     tabs:
       points: "Pontos"
       elo: "Elo"
@@ -4145,7 +4151,7 @@ pt:
     data_title: "O que guardamos e porquê"
     data:
       account_title: "A tua conta"
-      account: "O teu nome, e-mail e palavra-passe (guardada só como hash de sentido único, nunca legível), o teu handle e o que escolheres juntar: país, bio, equipa, avatar, banner, visibilidade do perfil e preferência do feed; também os eventos e circuitos que guardas, que só tu vês. Serve para gerir a tua conta. Fundamento: o contrato que aceitas ao criar a conta (art. 6.º, n.º 1, al. b) do RGPD)."
+      account: "O teu nome, e-mail e palavra-passe (guardada só como hash de sentido único, nunca legível), o teu handle e o que escolheres juntar: país, bio, equipa, avatar, banner, links do teu Moxfield, X, YouTube e Instagram, visibilidade do perfil e preferência do feed; também os eventos e circuitos que guardas, que só tu vês. Serve para gerir a tua conta. Fundamento: o contrato que aceitas ao criar a conta (art. 6.º, n.º 1, al. b) do RGPD)."
       oauth_title: "Entrar com Google ou Discord"
       oauth_title_google: "Entrar com Google"
       oauth: "Só se usares estes botões: o id da conta no fornecedor e o e-mail e o nome que ele nos envia. Nunca vemos a tua palavra-passe lá. Mesma finalidade e fundamento da tua conta."
@@ -4202,8 +4208,8 @@ pt:
     self_service_html: "Quase tudo isto podes fazer tu na página %{account}: editar o perfil, mudar o e-mail ou a palavra-passe, desligar a Google ou o Discord e apagar a conta."
     self_service_google_html: "Quase tudo isto podes fazer tu na página %{account}: editar o perfil, mudar o e-mail ou a palavra-passe, desligar a Google e apagar a conta."
     account_link: "Conta"
-    deletion: "Apagar a conta remove o teu nome, e-mail, palavra-passe, avatar, banner, handle, bio, país, equipa, sessões e as contas Google ou Discord ligadas. Os teus resultados passados ficam nos eventos, e as tuas publicações, gostos e seguimentos ficam no feed, com o nome \"Jogador removido\", para que as classificações continuem certas. As entradas do registo de segurança ficam até acabarem os seus 12 meses."
-    deletion_google: "Apagar a conta remove o teu nome, e-mail, palavra-passe, avatar, banner, handle, bio, país, equipa, sessões e a conta Google ligada. Os teus resultados passados ficam nos eventos, e as tuas publicações, gostos e seguimentos ficam no feed, com o nome \"Jogador removido\", para que as classificações continuem certas. As entradas do registo de segurança ficam até acabarem os seus 12 meses."
+    deletion: "Apagar a conta remove o teu nome, e-mail, palavra-passe, avatar, banner, handle, bio, país, equipa, links, sessões e as contas Google ou Discord ligadas. Os teus resultados passados ficam nos eventos, e as tuas publicações, gostos e seguimentos ficam no feed, com o nome \"Jogador removido\", para que as classificações continuem certas. As entradas do registo de segurança ficam até acabarem os seus 12 meses."
+    deletion_google: "Apagar a conta remove o teu nome, e-mail, palavra-passe, avatar, banner, handle, bio, país, equipa, links, sessões e a conta Google ligada. Os teus resultados passados ficam nos eventos, e as tuas publicações, gostos e seguimentos ficam no feed, com o nome \"Jogador removido\", para que as classificações continuem certas. As entradas do registo de segurança ficam até acabarem os seus 12 meses."
     contact: "Para o que não consigas fazer na página da conta, contacta o operador."
     complaint_html: "Podes também apresentar reclamação à Comissão Nacional de Proteção de Dados (%{cnpd})."
     changes: "Quando esta página mudar, a data no topo muda também."

@@ -133,9 +133,9 @@ class AccountsController < ApplicationController
 
   def account_params
     params.expect(user: [:name, :email_address, :handle, :country, :pronouns, :bio, :visibility, :show_results,
-                         :share_decklists, :feed_scope, :show_team,
-                         :avatar, :judge_public, :judge_first, :judge_available,
-                         :banner, :password, :password_confirmation, { player_attributes: [:wizards_email] }])
+                         :share_decklists, :feed_scope, :show_team, :avatar, :banner,
+                         :judge_public, :judge_first, :judge_available, :password, :password_confirmation,
+                         { player_attributes: [:wizards_email], links: ProfileLinks::NETWORKS.keys }])
       .tap { |user| user[:handle] = User.tidy_handle(user[:handle]) if user.key?(:handle) }
   end
 

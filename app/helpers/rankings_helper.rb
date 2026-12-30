@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 module RankingsHelper # rubocop:disable Metrics/ModuleLength -- filters, chips and the cells of three tables
+  # The tables there are, in order (the top bar's menu and the page's tabs).
+  def ranking_boards = Features.on?(:teams) ? RankingsController::TABS : RankingsController::TABS - ["teams"]
+
   QUERY_KEYS = %w[season country organizer play team q tab sort all].freeze
 
   # The /rankings URL of the current query with changes merged in (nil values drop a key); filter changes reset all=1.

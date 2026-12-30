@@ -11,10 +11,8 @@ class RankingsController < ApplicationController
   TABS = BOARDS.keys.freeze
   LIMIT = 20
 
-  helper_method :ranking_tabs
-
   def show
-    @tab = ranking_tabs.include?(params[:tab]) ? params[:tab] : "elo"
+    @tab = helpers.ranking_boards.include?(params[:tab]) ? params[:tab] : "elo"
     @board = Rankings::Board.new(board_params, tab: @tab)
     @rows = @board.public_send(BOARDS.fetch(@tab))
     @all = params[:all] == "1"
@@ -32,8 +30,6 @@ class RankingsController < ApplicationController
     row = @rows.find { |listed| listed.user&.id == current_user.id }
     @board.standing(row.player, @rows) if row
   end
-
-  def ranking_tabs = Features.on?(:teams) ? TABS : TABS - ["teams"]
 
   def board_params
     filters = params.permit(:season, :country, :organizer, :play, :team, :q, :sort)

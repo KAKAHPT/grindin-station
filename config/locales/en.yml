@@ -151,7 +151,7 @@ en:
     events: "Events"
     my_events: "My events"
     my_decks: "My decks"
-    rankings: "Rankings"
+    rankings: "Leaderboards"
     metagame: "Metagame"
     organizers: "Organizers"
     circuits: "Circuits"
@@ -325,7 +325,7 @@ en:
         feed: "Feed"
         leagues: "Leagues"
         circuits: "Circuits"
-        rankings: "Rankings"
+        rankings: "Leaderboards"
         teams: "Teams"
         one_v_one: "1v1 tournaments"
         fairness: "Seat report"
@@ -593,7 +593,7 @@ en:
             lead: "Nobody else can register. The event stays on the site."
             button: "Close registration"
           tournament:
-            lead: "The tournament ends now with the standings as they are, and its results count in the rankings. A round without all its results is removed and does not count."
+            lead: "The tournament ends now with the standings as they are, and its results count in the leaderboards. A round without all its results is removed and does not count."
             button: "Finish tournament"
           league:
             lead: "No new tables can be opened. The tables being played still finish."
@@ -635,7 +635,7 @@ en:
       organizer_handle: "Organizer handle"
       tier_for: "Tier of %{name}"
       set_tier: "Set tier"
-      tier_saved: "Tier updated. The rankings are recomputed within five minutes."
+      tier_saved: "Tier updated. The leaderboards are recomputed within five minutes."
       tier_invalid: "Unknown tier; nothing changed."
       metagame: "Metagame"
       metagame_counts: "Counts in the metagame"
@@ -978,6 +978,7 @@ en:
               not_in_list: "%{name} is not in the commander list: pick a name from the list."
         user:
           current_password_invalid: "Current password is incorrect"
+          link_not_a_profile: "%{label}: write your name there, or paste the link to your profile."
           attributes:
             avatar:
               content_type: "must be a JPEG, PNG or WebP image"
@@ -2973,6 +2974,7 @@ en:
       choose: "Choose a picture first."
       failed: "The banner was not saved. Try again."
     show:
+      link_placeholder: "Name or link"
       judge:
         states:
           pending: "Waiting for an answer"
@@ -3958,7 +3960,11 @@ en:
     remove: "Remove %{label}"
     clear_all: "Clear all"
   rankings:
-    title: "Rankings"
+    title: "Leaderboards"
+    boards:
+      elo: "Elo Leaderboard"
+      points: "Ranking Points"
+      teams: "Teams Rank"
     tabs:
       points: "Points"
       elo: "Elo"
@@ -4145,7 +4151,7 @@ en:
     data_title: "What we keep and why"
     data:
       account_title: "Your account"
-      account: "Your name, e-mail address and password (stored only as a one-way hash, never readable), your handle, and what you choose to add: country, bio, team, avatar, banner, profile visibility and feed preference; also the events and circuits you save, which only you see. Used to run your account. Legal basis: the contract you accept by creating an account (GDPR art. 6(1)(b))."
+      account: "Your name, e-mail address and password (stored only as a one-way hash, never readable), your handle, and what you choose to add: country, bio, team, avatar, banner, links to your Moxfield, X, YouTube and Instagram, profile visibility and feed preference; also the events and circuits you save, which only you see. Used to run your account. Legal basis: the contract you accept by creating an account (GDPR art. 6(1)(b))."
       oauth_title: "Sign in with Google or Discord"
       oauth_title_google: "Sign in with Google"
       oauth: "Only if you use these buttons: the provider's account id and the e-mail and name it gives us. We never see your password there. Same purpose and legal basis as your account."
@@ -4202,8 +4208,8 @@ en:
     self_service_html: "Most of this you can do yourself on your %{account} page: edit your profile, change your e-mail or password, unlink Google or Discord and delete your account."
     self_service_google_html: "Most of this you can do yourself on your %{account} page: edit your profile, change your e-mail or password, unlink Google and delete your account."
     account_link: "Account"
-    deletion: "Deleting your account removes your name, e-mail, password, avatar, banner, handle, bio, country, team, sign-ins and linked Google or Discord accounts. Your past results stay in the events, and your posts, likes and follows stay on the feed, under the name \"Removed player\", so that standings stay correct. Security log entries are kept until their 12 months end."
-    deletion_google: "Deleting your account removes your name, e-mail, password, avatar, banner, handle, bio, country, team, sign-ins and linked Google account. Your past results stay in the events, and your posts, likes and follows stay on the feed, under the name \"Removed player\", so that standings stay correct. Security log entries are kept until their 12 months end."
+    deletion: "Deleting your account removes your name, e-mail, password, avatar, banner, handle, bio, country, team, links, sign-ins and linked Google or Discord accounts. Your past results stay in the events, and your posts, likes and follows stay on the feed, under the name \"Removed player\", so that standings stay correct. Security log entries are kept until their 12 months end."
+    deletion_google: "Deleting your account removes your name, e-mail, password, avatar, banner, handle, bio, country, team, links, sign-ins and linked Google account. Your past results stay in the events, and your posts, likes and follows stay on the feed, under the name \"Removed player\", so that standings stay correct. Security log entries are kept until their 12 months end."
     contact: "For anything you cannot do on your account page, contact the operator."
     complaint_html: "You can also complain to the Portuguese data protection authority, the Comissão Nacional de Proteção de Dados (%{cnpd})."
     changes: "When this page changes, the date at the top changes too."

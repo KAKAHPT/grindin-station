@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1250,6 +1250,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
     t.string "pronouns"
     t.jsonb "banner_position"
     t.boolean "show_team", default: true, null: false
+    t.jsonb "links", default: {}, null: false
     t.virtual "search_text", type: :string, as: "translate(lower(regexp_replace(NORMALIZE((((name)::text || ' '::text) || (COALESCE(handle, ''::character varying))::text), NFD), '[\\u0300-\\u036f]'::text, ''::text, 'g'::text)), 'øłđðħıØŁĐÐĦ'::text, 'olddhiolddh'::text)", stored: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true

@@ -1,0 +1,12 @@
+<%# Under the line of the name: Moxfield with its name (its symbol alone says nothing), the others by their symbol.
+    Local: user. %>
+<% if user.link_list.any? %>
+  <div class="pp-net" data-profile-links>
+    <% user.link_list.each do |key, address| %>
+      <% network = ProfileLinks::NETWORKS.fetch(key) %>
+      <% named = key == "moxfield" %>
+      <%= link_to address, target: "_blank", rel: "noopener nofollow", title: (network.label unless named),
+                           "aria-label": (network.label unless named), data: { profile_link: key } do %><%= icon(network.icon) %><% if named %><span><%= network.label %></span><% end %><% end %>
+    <% end %>
+  </div>
+<% end %>

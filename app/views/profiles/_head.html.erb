@@ -13,6 +13,7 @@
   <div class="pp-id">
     <h1><%= user.display_name %></h1>
     <%= render "profiles/who", user: user, badge: badge, team_window: team %>
+    <%= render "profiles/links", user: user %>
     <% if view == :judge %>
       <p class="pp-type" data-judge-type><%= judge_profile_line(user) %></p>
     <% elsif bio && !long %>

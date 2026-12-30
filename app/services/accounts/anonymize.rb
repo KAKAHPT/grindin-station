@@ -72,7 +72,7 @@ module Accounts
     def self.removed_attributes
       { name: REMOVED, email_address: "deleted-#{SecureRandom.uuid}@removed.invalid",
         password: SecureRandom.base58(32), password_set: false, admin: false, handle: nil, bio: nil, country: nil,
-        unconfirmed_email: nil, banner_position: nil,
+        unconfirmed_email: nil, banner_position: nil, links: {},
         team: nil, anonymized_at: Time.current, **removed_judge_attributes }
     end
     private_class_method :removed_attributes

@@ -13421,3 +13421,22 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
   .cx-nextbox > :is(.card-title, .cxc-list, .cx-ev-all), body:not(:has(#circuit_all_events:checked)) .cx-nextbox { display: none; }
   .cx-nextbox:not([data-calendar-view=calendar]) > .cxc { display: block; }
 }
+
+/* A player's own pages elsewhere, under the line of their name (profiles/_links). */
+.pp-net { display: flex; flex-wrap: wrap; margin-left: -8px; }
+.pp-net a { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 8px; color: #e3e7eb; font-size: 14px; font-weight: 600; }
+.pp-net a:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+.pp-net svg { width: 20px; height: 20px; }
+
+/* Leaderboards in the top bar (shared/_topbar_leaderboards): the Euro entry's glass menu from 1280 px; in the drawer one
+   line like the others, whose caret opens the three under it. */
+@media (max-width: 1279.98px) {
+  .topbar-fold { display: block; }
+  .topbar-fold .topbar-group-label { display: flex; width: 100%; min-height: 46px; gap: 14px; padding: 0 12px; border-radius: 10px; text-align: left; }
+  .topbar-fold.on .topbar-group-label { background: rgb(255 255 255 / 0.08); font-weight: 600; }
+  .topbar-fold.on .topbar-group-label .topbar-link-icon { color: var(--color-ink); }
+  .topbar-fold .topbar-group-caret { width: 16px; height: 16px; margin-left: auto; }
+  .topbar-fold[data-open] .topbar-group-caret { transform: rotate(180deg); }
+  .topbar-fold:not([data-open]) .topbar-sub-card { display: none; }
+  .topbar-fold .topbar-sub-card a { padding-left: 46px; }
+}

@@ -1,11 +1,11 @@
-<%# /rankings (M13026-12-27, CSS .rk-*): the title with who is listed in one line and the
+<%# /rankings (M13026-12-27, CSS .rk-*): the open table's name with who is listed in one line and the
     "How is it calculated?" dialog, the signed-in player's own place, the tabs beside the search and Filters, and the
     table as plain lines. No banner, no boxes. %>
-<% content_for :title, t("rankings.title") %>
+<% content_for :title, t("rankings.boards.#{@tab}") %>
 <% count = t("rankings.count_#{@tab == "teams" ? "teams" : "players"}", count: @rows.size) %>
 <% shown = @all || @tab == "teams" ? @rows : @rows.first(RankingsController::LIMIT) %>
 <div class="col-span-full w-full rk" data-controller="dialog" data-rankings-page>
-  <h1><%= t("rankings.title") %></h1>
+  <h1><%= t("rankings.boards.#{@tab}") %></h1>
   <p class="rk-sub"><span data-rankings-line><%= rankings_line(count, @summary, average: @tab == "elo" && !@me) %></span>.
     <button type="button" data-action="dialog#open" data-how-open="<%= @tab %>"><%= t("rankings.how.open") %></button></p>
 
@@ -14,7 +14,7 @@
   <%# Computers hold the whole line under the top bar while the page scrolls; a phone only the search and Filters. %>
   <div class="rk-bar desk-bar" data-controller="stuck" data-rankings-search>
     <nav class="rk-tabs" data-rankings-tabs aria-label="<%= t("rankings.title") %>">
-      <% ranking_tabs.each do |tab| %>
+      <% ranking_boards.each do |tab| %>
         <%= link_to t("rankings.tabs.#{tab}"), rankings_url(tab: tab, all: nil, sort: nil), class: ("on" if tab == @tab),
                     "aria-current": ("page" if tab == @tab) %>
       <% end %>

@@ -2,6 +2,7 @@
 
 class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include PictureLimits
+  include ProfileLinks
 
   VISIBILITIES = %w[public participants private].freeze
   # Pronouns from a fixed list (2026-12-12), shown as a tag after the name in standings and tables.
