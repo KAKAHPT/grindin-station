@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Admin
-  # What is played in each multiplayer format (Admin → Formats): the events played, those of the last three months,
-  # those to come or being played, and the different players with an account of the played ones, as the leaderboards
-  # list them. Off the site, draft and canceled events are left out. Two queries.
+  # What is played in each multiplayer format (Admin → Formats): the events played, those that ended in the last
+  # three months, those to come or being played, and the different players with an account of the played ones. Off
+  # the site, draft and canceled events are left out. Two queries.
   class FormatFigures
     Row = Data.define(:played, :recent, :to_come, :players)
     RECENT = 3.months
@@ -27,7 +27,7 @@ module Admin
       @events ||=
         scope.group(play).pluck(
           play, Arel.sql("COUNT(*) FILTER (WHERE #{finished})"),
-          Arel.sql("COUNT(*) FILTER (WHERE #{finished} AND events.start_time >= ?)", RECENT.ago),
+          Arel.sql("COUNT(*) FILTER (WHERE #{finished} AND events.end_time >= ?)", RECENT.ago),
           Arel.sql("COUNT(*) FILTER (WHERE events.id IN (#{scope.not_over.select(:id).to_sql}))")
         ).to_h { |name, *figures| [name, figures] }
     end

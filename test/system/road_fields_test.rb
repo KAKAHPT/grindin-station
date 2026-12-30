@@ -46,6 +46,22 @@ class RoadFieldsTest < ApplicationSystemTestCase
     assert_equal [nil, "casual"], [@tournament.reload.road_ticket_count, @tournament.game_format]
   end
 
+  test "a refused save in another format does not lose the tickets of who goes back to cEDH" do
+    @tournament.update!(road_ticket_count: 4)
+    visit edit_organizer_tournament_path(@tournament)
+    select "Casual", from: "tournament[game_format]"
+    page.execute_script(<<~JS) # an end before the start
+      const ends = document.getElementsByName("tournament[end_time]")[0];
+      ends.value = ends.value.replace(/^\\d+/, "2020");
+    JS
+    find("[data-settings] form [type=submit]").click
+    assert_selector "[data-road-fields-kept-value='4']", visible: :all
+
+    select "cEDH", from: "tournament[game_format]"
+    assert_checked_field "road_gives"
+    assert_field "tournament[road_ticket_count]", with: "4"
+  end
+
   test "a new tournament in a 1v1 format hides the section" do
     visit new_organizer_tournament_path
     assert_selector "[data-road-fields]"

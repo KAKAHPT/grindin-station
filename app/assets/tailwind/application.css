@@ -5669,6 +5669,13 @@ body:has(.fr-wrap) {
 .admin-page .ctable tbody tr:nth-child(even of :not([data-admin-detail])) td { background: transparent; }
 .admin-page .ctable tbody tr:not([data-admin-detail]):hover td { background: rgb(255 255 255 / 0.05); }
 
+/* Admin, Formats on a phone: a format's figures belong to the row above them. */
+.admin-page .ctable tbody tr[data-format-words]:nth-child(n) td {
+  padding-top: 0;
+  border-top: 0;
+  background: rgb(255 255 255 / 0.025);
+}
+
 /* Phones: the row a "+" opens, a tone darker than the rows. */
 .admin-page .ctable tbody tr[data-admin-detail] td { background: rgb(0 0 0 / 0.14); }
 

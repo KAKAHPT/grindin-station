@@ -30,6 +30,11 @@ module Admin
       assert_equal 1, FormatFigures.new.fetch("multiplayer").played
     end
 
+    test "a long league that has just ended is recent" do
+      event("casual", state: :finished, start: 5.months.ago).update_columns(end_time: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+      assert_equal 1, FormatFigures.new.fetch("casual").recent
+    end
+
     test "events off the site are left out" do
       event("casual", state: :finished, start: 1.month.ago).update_columns(hidden_by_admin: true) # rubocop:disable Rails/SkipsModelValidations
       assert_equal 0, FormatFigures.new.fetch("casual").played

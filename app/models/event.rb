@@ -173,7 +173,8 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validate :player_limits_in_order, if: :player_limits_changed?
   validate :road_qualifier_rules, if: lambda {
     will_save_change_to_road_ticket_count? ||
-      (will_save_change_to_game_format? && road_ticket_count && !road_excluded && Features.on?(:road))
+      (will_save_change_to_game_format? && road_ticket_count &&
+        ((!road_excluded && Features.on?(:road)) || road_tickets.exists?))
   }
   validate :euro_circuit_is_cedh, if: -> { persisted? && will_save_change_to_game_format? && !cedh? }
   validate :dates_in_order, if: -> { start_time && end_time && (start_time_changed? || end_time_changed?) }

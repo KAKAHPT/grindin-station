@@ -4,8 +4,10 @@ import { Controller } from "@hotwired/stimulus";
 // unticking empties it (saved as not a qualifier). The section shows only while the Format select says cEDH.
 export default class extends Controller {
   static targets = ["gives", "count", "number"];
+  static values = { kept: String };
 
   connect() {
+    if (this.keptValue) this.kept = this.keptValue;
     this.format = this.element.closest("form")?.querySelector("select[name='tournament[game_format]']");
     this.followFormat = () => this.showForFormat();
     this.format?.addEventListener("change", this.followFormat);
@@ -34,7 +36,7 @@ export default class extends Controller {
     this.element.hidden = !cedh;
     if (!this.hasGivesTarget) return;
     if (!cedh && this.givesTarget.checked) {
-      this.kept = this.numberTarget.value;
+      this.kept = this.numberTarget.value || this.kept;
       this.givesTarget.checked = false;
       this.toggle();
     } else if (cedh && this.kept !== undefined) {

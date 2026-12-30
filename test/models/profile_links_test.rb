@@ -13,6 +13,7 @@ class ProfileLinksTest < ActiveSupport::TestCase
     },
     "x" => {
       "@clara" => "https://x.com/clara",
+      "@reels" => "https://x.com/reels",
       "https://twitter.com/clara" => "https://x.com/clara",
       "http://mobile.twitter.com/clara/" => "https://x.com/clara",
       "https://x.com/clara?s=21&t=abc" => "https://x.com/clara"
@@ -29,6 +30,7 @@ class ProfileLinksTest < ActiveSupport::TestCase
     },
     "instagram" => {
       "clara.barker" => "https://www.instagram.com/clara.barker",
+      "home" => "https://www.instagram.com/home",
       "@clara.com" => "https://www.instagram.com/clara.com",
       "Instagram.com/clara.barker/?igsh=abc" => "https://www.instagram.com/clara.barker"
     }

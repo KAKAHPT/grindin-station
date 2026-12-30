@@ -140,7 +140,12 @@ class EventFormatTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassL
     event.update!(road_ticket_count: 2, road_excluded: true)
     assert event.update(game_format: "bracket_3")
 
-    event.update!(game_format: "commander", road_excluded: false)
+    event.update!(game_format: "commander")
+    event.road_tickets.create!(event_participant: event.event_participants.first, number: 1)
+    assert_not event.update(game_format: "bracket_3"), "a ticket is given already"
+    event.reload.road_tickets.destroy_all
+
+    event.update!(road_excluded: false)
     Features.settings = Features.settings.merge(road: false)
     assert event.update(game_format: "bracket_3")
     assert_not event.road_qualifier?

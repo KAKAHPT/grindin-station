@@ -1,8 +1,10 @@
 <%# Road to the cEDH European Championship (module road, 2026-12-16): the organizer marks this cEDH tournament as a
     qualifier with its number of tickets. The checkbox has no name: unticking empties the number, which saves "not
-    a qualifier". road-fields hides the section when the Format select turns to a 1v1 format. A tournament taken off
+    a qualifier". road-fields hides the section unless the Format select says cEDH. A tournament taken off
     the Road by an admin shows a note instead. Locals: f, tournament. %>
-<%= tag.section data: { road_fields: true, controller: "road-fields" } do %>
+<%# Drawn again after a refused save in another format: the tickets saved, for who goes back to cEDH. %>
+<% kept = tournament.road_ticket_count_in_database unless tournament.cedh? %>
+<%= tag.section data: { road_fields: true, controller: "road-fields", road_fields_kept_value: kept } do %>
   <h2 class="form-section"><%= t("road.form.title") %></h2>
   <% if tournament.road_excluded %>
     <p class="form-help mb-4" data-road-excluded-note><%= t("road.form.excluded") %></p>

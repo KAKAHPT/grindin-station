@@ -3,7 +3,7 @@
     line of words under the name's row. %>
 <section class="col-span-full card max-w-4xl overflow-clip" data-admin-formats>
   <h2 class="card-title"><%= t("admin.formats.title") %></h2>
-  <p class="border-b border-line px-4 py-2.5 text-[13px] text-ink"><%= t("admin.formats.lead") %></p>
+  <p class="border-b border-line px-[18px] py-2.5 text-[13px] text-ink"><%= t("admin.formats.lead") %></p>
   <table class="ctable">
     <thead>
       <tr>
@@ -34,7 +34,7 @@
           <% end %>
         </tr>
         <tr class="sm:hidden" data-format-words="<%= play %>">
-          <td colspan="3" class="pt-0! text-[13px] text-muted"><%= format_figures_line(row) %></td>
+          <td colspan="3" class="text-[13px] text-muted"><%= format_figures_line(row) %></td>
         </tr>
       </tbody>
     <% end %>
