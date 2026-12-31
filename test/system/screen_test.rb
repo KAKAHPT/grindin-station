@@ -36,6 +36,16 @@ class ScreenTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLeng
     })()
   JS
 
+  # How far the tables have climbed, how far a whole turn takes them and how far it should: to the first copy.
+  CLIMBED = "-new DOMMatrix(getComputedStyle(document.querySelector('.sc-tables')).transform).m42"
+  CLIMB = <<~JS
+    (() => {
+      const frames = document.querySelector(".sc-tables").getAnimations()[0].effect.getKeyframes()
+      return Math.round(-parseFloat(frames[1].transform.replace("translateY(", "")))
+    })()
+  JS
+  LENGTH = "Math.round(document.querySelector('.screen-tables [data-roll-copy=line]').offsetTop)"
+
   setup do
     @tournament = TournamentBuilder.build(players: 104, organizer: event_organizers(:standard_organizer))
     @round = @tournament.rounds.create!(type: SwissRound, number: 1)
@@ -86,6 +96,7 @@ class ScreenTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLeng
                                                                             deviceScaleFactor: 1, mobile: false)
       visit play_screen_path(@tournament.slug)
       assert_selector "[data-screen-clock]", text: /\A149:\d\d\z/
+      assert_selector ".screen-tables[data-rolling]"
 
       assert_equal [], outside_the_window, "#{width}x#{height}"
       assert_equal (width < height * 0.8).to_s, find("[data-screen]")["data-upright"], "#{width}x#{height}"
@@ -97,8 +108,7 @@ class ScreenTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLeng
   test "on an upright screen the latest results are whole, under the clock" do
     @tournament.update!(hide_finished_tables: true)
     (1..9).each { |table| travel_to((20 - table).minutes.ago) { report(table, winner: 0) } }
-    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1080, height: 1920,
-                                                                          deviceScaleFactor: 1, mobile: false)
+    upright
     visit play_screen_path(@tournament.slug)
 
     assert_selector "[data-screen][data-upright=true] [data-screen-latest]", text: /Table 9/i
@@ -112,6 +122,47 @@ class ScreenTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLeng
     assert_equal [], outside_the_window
   ensure
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
+  test "upright, a live refresh keeps the tables where they are" do
+    upright
+    visit "#{play_screen_path(@tournament.slug)}?seconds=60"
+    assert_selector "[data-upright=true] .screen-tables[data-rolling]"
+    page.execute_script("document.querySelector('.sc-tables').getAnimations()[0].currentTime = 70000")
+    before = page.evaluate_script(CLIMBED)
+    2.times { refresh_live }
+
+    assert_in_delta before, page.evaluate_script(CLIMBED), 150
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
+  test "upright, the tables that come back after the last one finished climb their whole length" do
+    @tournament.update!(hide_finished_tables: true)
+    (1..26).each { |table| report(table, winner: 0) }
+    upright
+    visit play_screen_path(@tournament.slug)
+    assert_selector "[data-screen-all-finished]"
+    refresh_live
+    @tournament.update!(hide_finished_tables: false)
+    refresh_live
+
+    assert_selector "[data-upright=true] .screen-tables[data-rolling]"
+    assert_equal page.evaluate_script(LENGTH), page.evaluate_script(CLIMB)
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
+  test "the keyboard on a name below the window does not move the window" do
+    visit play_screen_path(@tournament.slug)
+    assert_selector ".screen-tables[data-rolling]"
+    page.execute_script(<<~JS)
+      const name = document.querySelector(".screen-tables article[data-pod-number='25']")
+      name.tabIndex = 0
+      name.focus()
+    JS
+
+    assert_equal 0, page.evaluate_script("document.querySelector('.screen-tables .sc-window').scrollTop")
   end
 
   test "a live refresh keeps the tables where they are, and a finished one leaves without moving the others back" do
@@ -145,6 +196,22 @@ class ScreenTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLeng
   private
 
   def box(part) = find(part).evaluate_script("this.getBoundingClientRect().toJSON()")
+
+  def upright
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1080, height: 1920,
+                                                                          deviceScaleFactor: 1, mobile: false)
+  end
+
+  # Somebody else's change reaches the screen, as the stream asks for it: the page is drawn again in place.
+  def refresh_live
+    page.execute_script(<<~JS)
+      window.drawn = false
+      addEventListener("turbo:render", () => { window.drawn = true }, { once: true })
+      import("@hotwired/turbo-rails").then(({ Turbo }) => Turbo.session.refresh(document.baseURI))
+    JS
+    page.document.synchronize { raise Capybara::ElementNotFound, "no refresh" unless page.evaluate_script("window.drawn") }
+    sleep 0.2 # the stage is fitted a frame later
+  end
 
   def outside_the_window = page.evaluate_script(OUTSIDE_THE_WINDOW)
 

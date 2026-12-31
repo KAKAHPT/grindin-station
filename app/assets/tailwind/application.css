@@ -13521,7 +13521,7 @@ body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:
 /* The TV screen's tables, and its earlier results when they are many: what does not fit climbs (screen_roll_controller),
    fading at both edges of its window. */
 .screen-tables { min-height: 0; display: grid; }
-.sc-window { min-height: 0; overflow: hidden; }
+.sc-window { min-height: 0; overflow: clip; } /* never moved by a name in focus */
 .screen-tables > .sc-window { container-type: size; }
 .sc-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc((100cqh - 32px) / 3); gap: 16px; }
 .sc-earlier > ol { position: relative; }

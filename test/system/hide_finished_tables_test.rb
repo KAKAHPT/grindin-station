@@ -41,7 +41,8 @@ class HideFinishedTablesTest < ApplicationSystemTestCase
     @tournament.update!(hide_finished_tables: true)
     visit organizer_tournament_round_path(@tournament, @round)
     assert_tables @second, @third
-    fill_in "table-search", with: @first.event_participants.first.name
+    # The longest name: "Jogador 1" is found in "Jogador 12" too.
+    fill_in "table-search", with: @first.event_participants.map(&:name).max_by { |name| name[/\d+/].to_i }
     assert_tables @first
     fill_in "table-search", with: ""
     assert_tables @second, @third

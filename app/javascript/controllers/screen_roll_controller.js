@@ -8,36 +8,55 @@ export default class extends Controller {
   static targets = ["window", "track"]
   static values = { seconds: { type: Number, default: 20 } }
 
+  initialize() {
+    this.observer = new ResizeObserver(() => this.resized())
+  }
+
   connect() {
-    this.note = () => { this.seen = this.top() }
-    this.again = () => this.roll(this.seen)
+    this.note = () => { this.seen = this.top() ?? this.seen }
+    // A frame later, once the stage is fitted to its window again (screen_fit_controller) and before anything is seen.
+    this.again = () => {
+      cancelAnimationFrame(this.frame)
+      this.frame = requestAnimationFrame(() => this.roll(this.seen))
+    }
     document.addEventListener("turbo:before-render", this.note)
     document.addEventListener("turbo:morph", this.again)
-    // The first call comes at once; the next ones when the stage changes shape (a window turned upright).
-    this.observer = new ResizeObserver(() => this.resized())
-    this.observer.observe(this.windowTarget)
   }
 
   disconnect() {
     document.removeEventListener("turbo:before-render", this.note)
     document.removeEventListener("turbo:morph", this.again)
+    cancelAnimationFrame(this.frame)
     this.observer.disconnect()
     this.animation?.cancel()
   }
 
+  // The window goes with the last table and may come back. The first call comes at once; the next ones when the stage
+  // changes shape (a window turned upright).
+  windowTargetConnected(view) {
+    this.height = null
+    this.observer.observe(view)
+  }
+
+  windowTargetDisconnected(view) {
+    this.observer.unobserve(view)
+  }
+
   resized() {
-    if (this.windowTarget.clientHeight !== this.height) this.roll(this.top())
+    if (this.hasWindowTarget && this.windowTarget.clientHeight !== this.height) this.roll(this.top())
   }
 
   roll(seen) {
     this.animation?.cancel()
     this.animation = null
+    if (!this.hasTrackTarget) return this.element.removeAttribute("data-rolling")
+
     this.trackTarget.querySelectorAll("[data-roll-copy]").forEach((copy) => copy.remove())
     const lines = [...this.trackTarget.children]
     this.height = this.windowTarget.clientHeight
     // A window squeezed to nothing has nothing to show, nor a time to climb it in.
     this.element.toggleAttribute("data-rolling", this.height > 0 && this.trackTarget.offsetHeight > this.height + 1)
-    if (!this.element.hasAttribute("data-rolling")) return
+    if (!this.element.hasAttribute("data-rolling")) return (this.seen = null)
 
     const gap = parseFloat(getComputedStyle(this.trackTarget).rowGap) || 0
     this.loop = this.trackTarget.offsetHeight + gap
@@ -76,11 +95,13 @@ export default class extends Controller {
     return copy
   }
 
-  // Where the list is: the lines from the first one in the window on, and how far above its edge that one starts.
+  // Where the list is, by the rows as they are now: the lines from the first one in the window on, and how far above
+  // its edge that one starts.
   top() {
-    if (!this.animation) return null
+    const copy = this.animation && this.element.querySelector("[data-roll-copy=line]")
+    if (!copy) return null
     const progress = (this.animation.currentTime / this.animation.effect.getTiming().duration) % 1
-    const gone = progress * this.loop
+    const gone = progress * copy.offsetTop
     const lines = [...this.trackTarget.children].filter((line) => !line.dataset.rollCopy)
     const first = lines.findIndex((line) => line.offsetTop + line.offsetHeight > gone)
     const from = first < 0 ? 0 : first
