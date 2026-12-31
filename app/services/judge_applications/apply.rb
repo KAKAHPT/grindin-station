@@ -16,13 +16,20 @@ module JudgeApplications
       check!
       application = JudgeApplication.transaction { save_row }
       Audit.record(:judge_application_sent, actor: @user, subject: application, event: @event)
-      Notify.create_for([@event.event_organizer&.user_id], kind: "judge_application_received", subject: application)
+      tell(application)
       application
     rescue ActiveRecord::RecordNotUnique # sent twice in the same moment
       JudgeApplications.refuse!("already")
     end
 
     private
+
+    # One notice per judge: sent again, it takes the place of the earlier one.
+    def tell(application)
+      kind = "judge_application_received"
+      Notification.where(subject: application, kind: kind).delete_all
+      Notify.create_for([@event.event_organizer&.user_id], kind: kind, subject: application)
+    end
 
     def check!
       JudgeApplications.refuse!("not_judge") unless @user.judge?

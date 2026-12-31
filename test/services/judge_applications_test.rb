@@ -119,6 +119,7 @@ class JudgeApplicationsTest < ActiveSupport::TestCase # rubocop:disable Metrics/
     assert_refused("answered") { JudgeApplications::Withdraw.call(event: @event, user: @judge) }
     assert_equal application, apply(message: "Second")
     assert_equal ["pending", "Second"], application.reload.slice(:state, :message).values
+    assert_equal 1, Notification.where(kind: "judge_application_received").count, "one notice per judge"
   end
 
   test "accepting refuses whoever plays by now or is on the staff, and changes nothing" do
