@@ -151,11 +151,13 @@ class NearMeListsTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     EventOrganizer.update_all(listed: false) # rubocop:disable Rails/SkipsModelValidations
     alfa, beta, coast, = organizers("Alfa", "Beta", "Coast", "Delta", countries: ["PT", "ES", nil, "PT"])
     2.times { |i| event_in("Porto", "Alfa #{i}", organizer: alfa, starts: (6 + i).days.from_now) }
-    event_in("Porto", "Beta 1", organizer: beta, starts: 1.day.ago, end_time: 3.days.from_now, state: "swiss")
+    playing = { starts: 1.day.ago, end_time: 3.days.from_now, state: "swiss" }
+    3.times { |i| event_in("Porto", "Beta #{i}", organizer: beta, **playing) }
     event_in("Porto", "Coast 1", organizer: coast, starts: 2.days.from_now)
 
-    { nil => %w[Alfa Beta Coast Delta], "bogus" => %w[Alfa Beta Coast Delta], "near" => %w[Alfa Beta Coast Delta],
-      "events" => %w[Alfa Beta Coast Delta], "next" => %w[Coast Alfa Beta Delta],
+    # At first those with most events, so that nobody opens the list on organizers with none.
+    { nil => %w[Beta Alfa Coast Delta], "bogus" => %w[Beta Alfa Coast Delta], "near" => %w[Beta Alfa Coast Delta],
+      "events" => %w[Beta Alfa Coast Delta], "name" => %w[Alfa Beta Coast Delta], "next" => %w[Coast Alfa Beta Delta],
       "country" => %w[Alfa Delta Beta Coast] }.each do |sort, names|
       get organizers_path(sort: sort, locale: :en)
 

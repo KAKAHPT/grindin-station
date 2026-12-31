@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 module Organizers
-  # The orders of /organizers over the list by name, which also settles the ties: most events, the soonest event still
-  # to start (then those with one being played or with no date yet, then none), country, and the nearest event.
+  # The orders of /organizers over the list by name, which also settles the ties: most events (the one it opens on),
+  # the soonest event still to start (then those with one being played or with no date yet, then none), country, and
+  # the nearest event.
   class Order
-    SORTS = %w[name events next country near].freeze
+    SORTS = %w[events name next country near].freeze
 
     # counts and nearest (km): by organizer id; next_events: the event each card shows.
     def initialize(sort, counts:, next_events:, nearest:, country_name:)

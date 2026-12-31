@@ -27,7 +27,7 @@ class OrganizersControllerTest < ActionDispatch::IntegrationTest # rubocop:disab
     assert_select "[data-organizer='porto-grinders-org'] [data-organizer-events]", text: "2 events"
   end
 
-  test "/organizers lists every organizer A–Z with their event count and next event, and filters by name and country" do # rubocop:disable Metrics/BlockLength
+  test "/organizers lists every organizer with their event count and next event, and filters by name and country" do # rubocop:disable Metrics/BlockLength
     @user.update!(country: "PT")
     soon = event("Next Cup", starts: 2.days.from_now)
     event("Done Cup", starts: 30.days.ago, state: :finished)
