@@ -44,12 +44,14 @@
   <% end %>
 
   <% if @document.checks.any? %>
+    <% time_given = @document.checks.any?(&:time_given) %>
     <%= render "table", name: "checks", title: doc_t("checks"), row: "check", none: nil,
-                        columns: %i[time round table player result judge took note], wide: %i[note],
+                        columns: [:time, :round, :table, :player, :result, :judge, :took, *(:extra if time_given), :note], wide: %i[note],
                         rows: @document.checks.map { |check|
                           [doc_time(@document, check.created_at), *doc_place(@document, check), check.event_participant.real_name,
                            t("organizer.judge_tools.checks.#{check.outcome}"), check.user&.display_name,
-                           doc_minutes((check.created_at - check.started_at if check.started_at)), check.body]
+                           doc_minutes((check.created_at - check.started_at if check.started_at)),
+                           *((check.time_given ? "+#{doc_t('minutes', count: check.time_given)}" : "") if time_given), check.body]
                         } %>
   <% end %>
 

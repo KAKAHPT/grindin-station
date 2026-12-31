@@ -1,0 +1,28 @@
+<%# Extra time for the table with the check: the minutes follow the clock (deck_check_controller.js) until the judge types
+    a number. Off when an earlier check of this table gave it time: four lists of one table are one stop. Locals: check,
+    pod. %>
+<% time = DeckChecks::TableTime.new(pod) %>
+<% if time.offered? %>
+  <% typed = params[:deck_check] if check.errors.any? %>
+  <% given = time.given %>
+  <% on = typed ? typed[:give_time] == "1" && typed[:known_time].to_i == given : given.zero? %>
+  <% minutes = typed && typed[:minutes] %>
+  <% line = "organizer.judge_tools.check.time_line_#{pod.round.event.format}" %>
+  <div class="border-t border-line pt-3" data-table-time>
+    <%= hidden_field_tag "deck_check[known_time]", given, id: nil %>
+    <div class="table-time">
+      <label class="min-w-0 flex-1" for="deck_check_give_time"><%= t("organizer.judge_tools.check.time") %></label>
+      <%= number_field_tag "deck_check[minutes]", minutes || (time.extra + 1), min: 1, max: Pods::ExtraTime::MAX, step: 1, required: true, id: nil,
+                           class: "field-input", inputmode: "numeric", disabled: !on, "aria-label": t("organizer.judge_calls.custom_time_label"),
+                           data: { deck_check_target: "minutes", extra: time.extra, typed: (minutes && true), action: "deck-check#typed" } %>
+      <span aria-hidden="true"><%= t("organizer.judge_tools.check.time_unit") %></span>
+      <%= check_box_tag "deck_check[give_time]", "1", on, id: "deck_check_give_time", class: "switch", role: "switch", autocomplete: "off",
+                        data: { deck_check_target: "give", action: "deck-check#give" } %>
+    </div>
+    <% if given.zero? %>
+      <p class="mt-1 text-[12px] text-ink/80" data-table-time-line data-deck-check-target="line" data-one="<%= t("#{line}.one", count: 1, extra: time.extra) %>" data-other="<%= t("#{line}.other", count: "#", extra: time.extra) %>"><%= t(line, count: 1, extra: time.extra) %></p>
+    <% else %>
+      <p class="mt-1 text-[12px] text-ink/80" data-table-time-line><%= t("organizer.judge_tools.check.time_given", count: given) %></p>
+    <% end %>
+  </div>
+<% end %>

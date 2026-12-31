@@ -1433,6 +1433,7 @@ es:
         ok: "Todo bien"
         problem: "Problema encontrado"
         took: "tardó %{minutes} min"
+        time_given: "%{minutes} min dados a la mesa"
         none: "Aún no hubo deck check."
       penalties:
         none: "Sin penalizaciones en este evento."
@@ -1458,6 +1459,21 @@ es:
         optional: "Opcional cuando todo está bien."
         required: "Obligatorio: di qué estaba mal. Después se abre la penalización."
         save: "Guardar deck check"
+        time: "Dar tiempo a la mesa"
+        time_unit: "min"
+        time_line_multiplayer:
+          one: "%{count} minuto del deck check, más %{extra} en Commander."
+          other: "%{count} minutos del deck check, más %{extra} en Commander."
+        time_line_one_v_one:
+          one: "%{count} minuto del deck check, más %{extra} en 1v1."
+          other: "%{count} minutos del deck check, más %{extra} en 1v1."
+        time_given:
+          one: "Esta mesa ya recibió %{count} minuto por un deck check."
+          other: "Esta mesa ya recibió %{count} minutos por un deck check."
+        time_over: "El deck check quedó guardado. La mesa ya no está jugando y no recibió tiempo extra."
+        time_had:
+          one: "El deck check quedó guardado. La mesa ya había recibido %{count} minuto por otro deck check y no recibió más."
+          other: "El deck check quedó guardado. La mesa ya había recibido %{count} minutos por otro deck check y no recibió más."
         save_penalty: "Guardar y dar penalización"
         invalid: "Di qué estaba mal antes de guardar un problema."
     staff_messages:

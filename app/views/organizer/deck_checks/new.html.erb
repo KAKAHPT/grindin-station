@@ -28,7 +28,7 @@
 
   <%= form_with model: @check, scope: :deck_check, url: [:organizer, @event, :deck_checks], class: "grid gap-3 border-t border-line pt-3", data: { deck_check_form: true, action: "turbo:submit-end->deck-check#saved" } do |f| %>
     <% if @check.errors.any? %>
-      <p role="alert" class="rounded-md border border-danger/60 bg-danger/10 px-3 py-2 text-[13px] text-danger"><%= t("organizer.judge_tools.check.invalid") %></p>
+      <p role="alert" class="rounded-md border border-danger/60 bg-danger/10 px-3 py-2 text-[13px] text-danger"><%= t(@check.errors.include?(:time_given) ? "organizer.judge_calls.custom_time_refused" : "organizer.judge_tools.check.invalid") %></p>
     <% end %>
     <%= hidden_field_tag "deck_check[event_participant_id]", @participant.id, id: nil %>
     <%= hidden_field_tag "deck_check[pod_id]", @pod&.id, id: nil %>
@@ -50,6 +50,7 @@
                              placeholder: t("organizer.judge_tools.check.what_placeholder") %>
       <span class="mt-1 block text-[12px] font-normal normal-case tracking-normal text-ink/80" data-deck-check-target="hint"><%= t("organizer.judge_tools.check.optional") %></span>
     </label>
+    <%= render "organizer/deck_checks/table_time", check: @check, pod: @pod %>
     <div class="flex justify-end">
       <%= f.submit t("organizer.judge_tools.check.save"), class: button_classes(:primary, size: :sm), data: { deck_check_target: "submit", deck_check_save: true,
                    ok_label: t("organizer.judge_tools.check.save"), problem_label: t("organizer.judge_tools.check.save_penalty"),

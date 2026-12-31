@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus";
 // not match (accents and capitals ignored). Each card has a box to tick and "Only the missing ones" hides the ticked,
 // but a search always looks through the whole list. The ticks stay on this device until the check is saved, so closing
 // the window by mistake loses nothing (KEPT_FOR is how long a check left halfway is remembered). Problem found makes
-// "What was wrong" required and the button say that the penalty comes next.
+// "What was wrong" required and the button say that the penalty comes next. The minutes the table gets back follow the
+// clock, with the few extra ones, until the judge types a number; the switch beside them says whether it gets any.
 const PREFIX = "grindin:deck-check:";
 const KEPT_FOR = 24 * 60 * 60 * 1000;
 // The player's sheet, or the penalty form after a problem.
@@ -13,7 +14,7 @@ const SAVED = /\/judge_sheets\/|\/infractions?\/new/;
 
 export default class extends Controller {
   static targets = ["clock", "startedAt", "search", "none", "problem", "body", "hint", "submit",
-                    "list", "card", "ticked", "missing", "all"];
+                    "list", "card", "ticked", "missing", "all", "minutes", "give", "line"];
   static values = { optional: String, required: String };
 
   connect() {
@@ -32,6 +33,25 @@ export default class extends Controller {
   tick() {
     const seconds = Math.max(0, Math.floor((Date.now() - this.start) / 1000));
     this.clockTarget.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    if (this.hasMinutesTarget) this.tableTime(Math.max(1, Math.ceil(seconds / 60)));
+  }
+
+  tableTime(minutes) {
+    const field = this.minutesTarget;
+    const wanted = String(Math.min(minutes + Number(field.dataset.extra), Number(field.max)));
+    if (!("typed" in field.dataset) && field.value !== wanted) field.value = wanted;
+    if (!this.hasLineTarget) return;
+    const { one, other } = this.lineTarget.dataset;
+    const line = minutes === 1 ? one : other.replace("#", minutes);
+    if (this.lineTarget.textContent !== line) this.lineTarget.textContent = line;
+  }
+
+  typed() {
+    this.minutesTarget.dataset.typed = "";
+  }
+
+  give() {
+    this.minutesTarget.disabled = !this.giveTarget.checked;
   }
 
   outcome() {

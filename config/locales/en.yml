@@ -1433,6 +1433,7 @@ en:
         ok: "All good"
         problem: "Problem found"
         took: "took %{minutes} min"
+        time_given: "%{minutes} min given to the table"
         none: "No deck check yet."
       penalties:
         none: "No penalties in this event."
@@ -1458,6 +1459,21 @@ en:
         optional: "Optional when all is good."
         required: "Required: say what was wrong. The penalty form opens next."
         save: "Save deck check"
+        time: "Give the table time"
+        time_unit: "min"
+        time_line_multiplayer:
+          one: "%{count} minute of deck check, plus %{extra} in Commander."
+          other: "%{count} minutes of deck check, plus %{extra} in Commander."
+        time_line_one_v_one:
+          one: "%{count} minute of deck check, plus %{extra} in 1v1."
+          other: "%{count} minutes of deck check, plus %{extra} in 1v1."
+        time_given:
+          one: "This table already got %{count} minute for a deck check."
+          other: "This table already got %{count} minutes for a deck check."
+        time_over: "The check is saved. The table is not playing any more, so it got no extra time."
+        time_had:
+          one: "The check is saved. The table had already got %{count} minute for another deck check, so it got no more."
+          other: "The check is saved. The table had already got %{count} minutes for another deck check, so it got no more."
         save_penalty: "Save and give a penalty"
         invalid: "Say what was wrong before saving a problem."
     staff_messages:

@@ -38,4 +38,18 @@ class JudgeToolsBroadcastTest < ActiveJob::TestCase
     assert_equal 1, capture_turbo_stream_broadcasts(LiveBroadcasts.judge_tools_stream(@event.id, :en)).size
     assert_empty capture_turbo_stream_broadcasts(LiveBroadcasts.judge_center_stream(@event.id, :en))
   end
+
+  test "a deck check that gives its table time refreshes what +5 minutes does: the calls' stream and a league's page" do
+    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    pod = LeagueBuilder.fill_table!(league, league.event_participants.to_a)
+    clear_enqueued_jobs
+    DeckChecks::Record.call(event: league, judge: @judge, participant: pod.event_participants.first, pod: pod,
+                            outcome: "ok", body: nil, started_at: nil, time: { minutes: "5", known: 0 })
+    perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob)
+
+    [LiveBroadcasts.judge_tools_stream(league.id, :en), LiveBroadcasts.judge_center_stream(league.id, :en),
+     [league, :tables]].each do |stream|
+      assert_equal %w[refresh], capture_turbo_stream_broadcasts(stream).pluck("action"), stream.inspect
+    end
+  end
 end
