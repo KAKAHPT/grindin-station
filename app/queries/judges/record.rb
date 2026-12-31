@@ -11,7 +11,7 @@ module Judges
     # A call closed straight from open has its two times a few microseconds apart: not a ruling.
     SHORTEST_RULING = 1
     LONGEST_RULING = 3600
-    RULING = "EXTRACT(EPOCH FROM closed_at - acknowledged_at)"
+    RULING = "EXTRACT(EPOCH FROM closed_at - COALESCE(asked_at, acknowledged_at))"
     CAPPED = "LEAST(#{RULING}, #{LONGEST_RULING})".freeze
 
     Row = Data.define(:event, :head_judge, :players)
@@ -91,8 +91,8 @@ module Judges
       Profiles::Months.of(dated.map { |row| [row.event.start_time.to_date, row.head_judge, row.event.name] })
     end
 
-    # The calls this judge closed on those events: closed_at − acknowledged_at, under a second left out, an hour
-    # at most.
+    # The calls this judge closed on those events: closed_at − acknowledged_at (asked_at, for a call passed on to them),
+    # under a second left out, an hour at most.
     def ruling_figures(ids)
       calls = JudgeCall.closed.where(event_id: ids, acknowledged_by_user_id: @user.id)
       count, total, longest = calls.where(Arel.sql("#{RULING} >= #{SHORTEST_RULING}"))

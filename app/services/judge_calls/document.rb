@@ -15,7 +15,8 @@ module JudgeCalls
     end
 
     def calls
-      @calls ||= event.judge_calls.includes(:acknowledged_by, { pod: :round }, participant: { player: :user })
+      @calls ||= event.judge_calls
+        .includes(:acknowledged_by, :asked_by, { pod: :round }, participant: { player: :user })
         .order(:created_at, :id).to_a
     end
 

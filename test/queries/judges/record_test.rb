@@ -45,6 +45,14 @@ class JudgesRecordTest < ActiveSupport::TestCase
     assert_equal({ "multiplayer" => 2 }, record.plays)
   end
 
+  test "a call another judge passed on counts from when it was passed" do
+    now = Time.current
+    call_for(@started, acknowledged_at: now - 20.minutes, closed_at: now - 5.minutes)
+      .update_columns(asked_at: now - 7.minutes) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal 120, Judges::Record.call(@judge).ruling_seconds
+  end
+
   test "ruling time leaves out calls closed from open and caps a call at an hour" do
     call_for(@started, acknowledged_at: 10.minutes.ago, closed_at: 5.minutes.ago)
     call_for(@started, acknowledged_at: 3.hours.ago, closed_at: 1.minute.ago)

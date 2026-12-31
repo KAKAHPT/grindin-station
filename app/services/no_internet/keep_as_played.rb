@@ -65,7 +65,7 @@ module NoInternet
                     drop_reason: (drop.last if player["dropped"]))
     end
 
-    def end_judge_calls = @event.judge_calls.open_or_acknowledged.find_each { |call| call.close!(by: @by) }
+    def end_judge_calls = @event.judge_calls.open_or_acknowledged.find_each { |call| call.settle!(by: @by) }
 
     # From the first round that differs on. Those rounds are opened first and closed again one by one, so each keeps the
     # standings of its own moment.

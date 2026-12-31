@@ -10,6 +10,15 @@ module Organizer
 
     before_action :require_judge_center, only: :create
 
+    ALERTS = { passed: "judge_call_passed", waiting: "judge_call_waiting", taken: "judge_call_taken",
+               yourself: "judge_ask_yourself", ruling: "judge_ask_ruling" }.freeze
+
+    rescue_from JudgeCalls::Refused do |refused|
+      key = ALERTS[refused.reason]
+      name = refused.name || t("organizer.judge_tools.removed_user")
+      redirect_to judge_center_path, alert: key ? t("flash.alert.#{key}", name: name) : over_alert
+    end
+
     def index # rubocop:disable Metrics/AbcSize
       @tournament = load_event
       @tournament.judge_calls.stale.find_each(&:expire!)
@@ -43,10 +52,17 @@ module Organizer
     # The head judge sends one of the event's judges to the call.
     def assign
       judge = judge_to_assign
-      load_call.assign!(to: judge)
+      load_call.assign!(to: judge, by: current_user)
       redirect_to judge_center_path, notice: t("flash.notice.judge_call_assigned", name: judge.name)
     rescue ActiveRecord::RecordInvalid
       redirect_to judge_center_path, alert: over_alert
+    end
+
+    # The judge passes the call to the head judge, or to the organizer, with what they ruled.
+    def ask_head
+      asked = JudgeCalls::AskHead.call(call: load_call, by: current_user, ruling: params[:ruling],
+                                       appeal: params[:appeal] == "1")
+      redirect_to judge_center_path, notice: t("flash.notice.judge_call_asked", name: asked.display_name)
     end
 
     # The judge's stopwatch at the table: Start, Stop, and Resume after a stop.
@@ -70,13 +86,15 @@ module Organizer
 
     # give_time: the stopwatch's time goes to the table as the call closes (the Resolved pop-up's first answer).
     # Resolved: minutes (picked or typed in the pop-up, 1 to PodsController::CUSTOM_TIME_MAX) go to the table as
-    # extra time; anything else typed there is refused and the call stays open.
-    def close
+    # extra time; anything else typed there is refused and the call stays open. outcome: on a call passed on, whether
+    # the ruling was kept or changed.
+    def close # rubocop:disable Metrics/AbcSize
       minutes = resolve_minutes
       return redirect_to(judge_center_path, alert: t("organizer.judge_calls.custom_time_refused")) if minutes == false
 
       call = load_call
-      call.close!(by: current_user, give_time: params[:give_time].present?, minutes: minutes)
+      call.close!(by: current_user, give_time: params[:give_time].present?, minutes: minutes,
+                  outcome: params[:outcome])
       redirect_to judge_center_path, notice: closed_notice(call, minutes)
     rescue ActiveRecord::RecordInvalid
       redirect_to judge_center_path, alert: over_alert

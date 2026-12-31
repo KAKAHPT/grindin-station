@@ -9,7 +9,8 @@ module Push
   KINDS = {
     "round_published" => 1.hour, "event_message" => 1.hour, "staff_message" => 1.hour,
     "result_contested" => 30.minutes, "waitlist_promoted" => 1.day, "waitlist_invited" => 1.day,
-    "table_result_missing" => 30.minutes, "judge_call" => JudgeCall::ANSWER_WINDOW, "table_contested" => JudgeCall::ANSWER_WINDOW,
+    "table_result_missing" => 30.minutes, "head_judge_asked" => 30.minutes,
+    "judge_call" => JudgeCall::ANSWER_WINDOW, "table_contested" => JudgeCall::ANSWER_WINDOW,
     "announcement" => 1.day
   }.freeze
 

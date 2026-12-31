@@ -5,6 +5,7 @@ require "test_helper"
 # A player's notice links to a page only while that page is there.
 class NotificationLinksTest < ActionView::TestCase
   include NotificationsHelper
+  include JudgeCenterHelper
 
   setup do
     @tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :swiss)
@@ -29,6 +30,17 @@ class NotificationLinksTest < ActionView::TestCase
     assert_includes line, play_me_path(@tournament.slug)
     pod.destroy!
     assert_equal I18n.t("notifications.table_result_missing_gone"), notification_line(Notification.find(notice.id))
+  end
+
+  test "a judge asked for their decision goes to the event's Judge Center" do
+    { @tournament => organizer_tournament_judge_calls_path(@tournament),
+      @league => organizer_league_path(@league, tab: "judge") }.each do |event, path|
+      notice = Notification.new(user: users(:organizer_user), kind: "head_judge_asked",
+                                subject: event.judge_calls.create!(reason: "Rules"))
+
+      assert_equal path, notification_target(notice)
+      assert_includes notification_line(notice), "A judge asks for your decision at #{ERB::Util.h(event.name)}."
+    end
   end
 
   test "an event taken off the site leaves its notices without a link" do

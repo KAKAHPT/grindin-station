@@ -156,6 +156,7 @@
                     <%= t("organizer.judge_calls.by", name: call.acknowledged_by.name, minutes: ((call.closed_at - call.created_at) / 60).ceil) %>
                   <% end %>
                 </p>
+                <% if call.asked? %><p class="mt-0.5 text-white [overflow-wrap:anywhere]" data-judge-asked><%= judge_asked_words(call) %></p><% end %>
               </div>
               <%= desk_chip(if call.unanswered? then :bad elsif call.closed? then :good else :neutral end) { t("organizer.judge_calls.statuses.#{call.status}") } %>
             </li>

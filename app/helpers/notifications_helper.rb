@@ -67,7 +67,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                    featured_declined invitation_declined event_canceled event_restored event_closed
                    event_reopened],
     "wait" => %w[waitlisted waitlist_invited],
-    "judge" => %w[judge_call table_contested result_contested league_suspended league_suspension_lifted],
+    "judge" => %w[judge_call table_contested result_contested head_judge_asked league_suspended
+                  league_suspension_lifted],
     "result" => %w[table_result_missing league_result_reported league_confirm_result league_correction_requested
                    league_correction_done league_correction_kept],
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
@@ -275,7 +276,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Ateam_/ then account_path(locale: locale, section: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
     when /\Acircuit_request_/ then circuit_request_notification_path(notification, event, locale)
-    when "judge_call", "table_contested", "staff_message" then event && judge_call_path_for(event, locale)
+    when "judge_call", "table_contested", "head_judge_asked", "staff_message"
+      event && judge_call_path_for(event, locale)
     when "event_restored", Circuits::NewEvent::KIND, *Follows::NewEvent::KINDS
       event && admin_notice_path(event, locale, public: true)
     when "event_corrected", "event_closed", "event_reopened" then event && admin_notice_path(event, locale)

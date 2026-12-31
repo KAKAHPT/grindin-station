@@ -7,6 +7,9 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
   STATUSES = %w[open acknowledged closed unanswered].freeze
   ANSWER_WINDOW = 5.minutes
   REASON_MAX_LENGTH = 500
+  RULING_MAX_LENGTH = 300
+  # What became of the ruling of a call passed on (ask!).
+  OUTCOMES = %w[kept changed].freeze
 
   belongs_to :event
   belongs_to :pod, optional: true
@@ -14,6 +17,7 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
                            optional: true, inverse_of: false
   belongs_to :acknowledged_by, class_name: "User", foreign_key: :acknowledged_by_user_id,
                                optional: true, inverse_of: false
+  belongs_to :asked_by, class_name: "User", foreign_key: :asked_by_user_id, optional: true, inverse_of: false
 
   scope :open_or_acknowledged, -> { where(status: %w[open acknowledged]) }
   scope :closed, -> { where(status: "closed") }
@@ -62,12 +66,38 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
     end
   end
 
-  # The head judge sends a judge to the call, or moves it to another one.
-  def assign!(to:)
+  # The head judge sends a judge to the call, or moves it to another one. A call passed on is moved only by who has it
+  # now or an organizer, never back to the judge who asked.
+  def assign!(to:, by: nil)
     in_turn do
+      refuse_passed if asked? && live? && (to.id == asked_by_user_id || !decided_by?(by))
       update!(status: "acknowledged", acknowledged_by: to, acknowledged_at: acknowledged_at || Time.current)
       judge_comes
     end
+  end
+
+  # The judge at the call passes it to the head judge (to, or the event's organizer: of), with what they ruled; the
+  # call's clock goes on. false when the same judge had passed it already (pressed twice).
+  def ask!(to:, of:, by:, ruling:, appeal: false)
+    in_turn do
+      next false if live? && asked? && asked_by_user_id == by.id
+
+      refuse_asking(to, by)
+      update!(asked_by: by, asked_at: Time.current, ruling: ruling, appeal: appeal, acknowledged_by: to,
+              details: details + [{ "kind" => "asked", "of" => of }])
+      judge_comes
+      true
+    end
+  end
+
+  def asked? = asked_at.present?
+
+  # Whom it was passed to: "head_judge", or "organizer" when the event had no head judge.
+  def asked_of = details.find { |detail| detail["kind"] == "asked" }&.dig("of")
+
+  # Who says what becomes of the ruling: whoever the call is with now, and the event's organizers.
+  def decided_by?(user)
+    user.present? && (user.id == acknowledged_by_user_id || user.staff_role_for(event) == "organizer")
   end
 
   # Nobody took the call in time: it leaves the queue. A call a judge is on, or one already over, stays as it is.
@@ -127,15 +157,27 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
 
   # Allowed from open too; whoever closes an unacknowledged call is recorded as handling it. A running stopwatch
   # stops; give_time hands its time to the table on the way out, minutes gives the table those minutes instead (the
-  # caller checks their range).
-  def close!(by:, give_time: false, minutes: nil)
+  # caller checks their range). A call passed on closes only with its outcome, under the name of whoever decided.
+  def close!(by:, give_time: false, minutes: nil, outcome: nil)
     in_turn do
-      raise ActiveRecord::RecordInvalid, self unless status.in?(%w[open acknowledged])
+      raise ActiveRecord::RecordInvalid, self unless live?
 
-      self.timer_stopped_at ||= Time.current if timer_started_at
+      if asked?
+        refuse_passed unless outcome.in?(OUTCOMES) && decided_by?(by)
+        assign_attributes(ruling_outcome: outcome, acknowledged_by: by)
+      end
+      stop_the_stopwatch
       give_on_close!(give_time, minutes)
-      update!(status: "closed", closed_at: Time.current,
-              acknowledged_by: acknowledged_by || by, acknowledged_at: acknowledged_at || Time.current)
+      over!(by)
+    end
+  end
+
+  # The table's result was entered, or the event moved on: the call ends with it, whatever was being decided.
+  def settle!(by:)
+    in_turn do
+      raise ActiveRecord::RecordInvalid, self unless live?
+
+      over!(by)
     end
   end
 
@@ -156,6 +198,29 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
       reload(lock: true)
       yield
     end
+  end
+
+  def live? = status.in?(%w[open acknowledged])
+
+  def stop_the_stopwatch
+    self.timer_stopped_at ||= Time.current if timer_started_at
+  end
+
+  def over!(by)
+    stop_the_stopwatch
+    update!(status: "closed", closed_at: Time.current,
+            acknowledged_by: acknowledged_by || by, acknowledged_at: acknowledged_at || Time.current)
+  end
+
+  def refuse_asking(to, by)
+    refuse_passed if live? && asked?
+    raise JudgeCalls::Refused, (live? ? :waiting : :over) unless acknowledged?
+    raise JudgeCalls::Refused, :yourself if to == by
+    raise JudgeCalls::Refused.new(:taken, name: to.display_name) if to.id == acknowledged_by_user_id
+  end
+
+  def refuse_passed
+    raise JudgeCalls::Refused.new(:passed, name: acknowledged_by&.display_name)
   end
 
   # Whoever answers the call is not watching another table any more.

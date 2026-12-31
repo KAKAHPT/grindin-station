@@ -24,6 +24,23 @@ module JudgeCalls
       @judges ||= [event.event_organizer.user, *staff_judges].compact.uniq
     end
 
+    # Whom a judge asks when a ruling is not settled: the head judge, else the event's owner ("organizer").
+    def head = head_judge || event.event_organizer.user
+    def head_kind = head_judge ? "head_judge" : "organizer"
+
+    # Whether the viewer may pass this call on: a judge is on it, it was not passed on yet, and there is somebody else
+    # to ask.
+    def ask_head?(call, viewer)
+      call.acknowledged? && !call.asked? && [viewer.id, call.acknowledged_by_user_id].exclude?(head.id)
+    end
+
+    # Whether the head judge's phone rings too.
+    def head_phone?
+      return @head_phone if defined?(@head_phone)
+
+      @head_phone = Push.configured? && head.push_subscriptions.exists?
+    end
+
     # The round being played: the latest published one. Its results are read from this one preload. A league has
     # none: each table keeps its own clock.
     def round
@@ -122,11 +139,14 @@ module JudgeCalls
     end
 
     def calls
-      event.judge_calls.includes(:acknowledged_by, pod: POD_PRELOAD, participant: { player: :user })
+      event.judge_calls.includes(:acknowledged_by, :asked_by, pod: POD_PRELOAD, participant: { player: :user })
     end
 
-    def staff_judges
-      event.event_staff.where(role: Notify::STAFF_ROLES).includes(:user).order(:created_at).map(&:user)
+    def staff_judges = staff.map(&:user)
+    def head_judge = staff.find(&:head_judge)&.user
+
+    def staff
+      @staff ||= event.event_staff.where(role: Notify::STAFF_ROLES).includes(:user).order(:created_at).to_a
     end
 
     def tables

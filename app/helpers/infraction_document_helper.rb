@@ -57,10 +57,11 @@ module InfractionDocumentHelper
 
   def doc_caller(doc, call) = call.participant&.real_name || doc.opened_by(call)
 
-  # Without the line that says who opened it: they have their own column.
+  # Without the line that says who opened it: they have their own column. Then what was ruled, on a call passed on.
   def doc_reason(doc, call)
     opener = doc.opened_by(call)
-    safe_join(judge_call_lines(call) - [(t("organizer.judge_calls.opened_by", name: opener) if opener)], tag.br)
+    lines = judge_call_lines(call) - [(t("organizer.judge_calls.opened_by", name: opener) if opener)]
+    safe_join([*lines, (judge_asked_words(call) if call.asked?)].compact, tag.br)
   end
 
   def doc_call_judge(call)

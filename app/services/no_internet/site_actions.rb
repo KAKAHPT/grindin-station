@@ -102,7 +102,7 @@ module NoInternet
 
     def close_out(pod)
       pod.clear_report_state!
-      pod.judge_calls.open_or_acknowledged.find_each { |call| call.close!(by: @by) }
+      pod.judge_calls.open_or_acknowledged.find_each { |call| call.settle!(by: @by) }
     end
 
     # Organizer::TournamentsController#update
