@@ -22,4 +22,41 @@ module InfractionsHelper
 
     t("organizer.infractions.about_table", table: pod.number, round: pod.round.display_name, event: event.name)
   end
+
+  # "Second warning for slow play.": the next one counted (Infractions::Repeats). When an earlier one was not a Warning
+  # it is the second time, not the second Warning.
+  def repeat_count_words(repeat)
+    number = repeat.next_number
+    key = number <= 5 ? "n#{number}" : "more"
+    t("organizer.infractions.repeat.#{repeat_noun(repeat)}.#{key}", count: number,
+                                                                    category: repeat_category(repeat.category))
+  end
+
+  # "The first was in round 1, given by Ana.", with only what is known of it.
+  def repeat_first_words(repeat)
+    place = repeat_place(repeat.first.pod&.round)
+    judge = repeat.first.given_by
+    known = { place: place, judge: (judge.name if judge && !judge.anonymized?) }.compact
+    t("organizer.infractions.repeat.#{repeat_noun(repeat)}.first_#{known.keys.join('_')}", **known) if known.any?
+  end
+
+  private
+
+  def repeat_noun(repeat) = repeat.only_warnings ? "warning" : "time"
+
+  # "slow play", inside a sentence; Minor and Major say nothing without their kind.
+  def repeat_category(category)
+    return t("organizer.infractions.repeat.#{category}") if category.in?(%w[minor major])
+
+    infraction_word(:categories, category).sub(/\A./, &:downcase)
+  end
+
+  def repeat_place(round)
+    case round
+    when nil then nil
+    when LeagueGameRound then t("organizer.infractions.repeat.in_game", number: round.number)
+    when SingleEliminationRound then t("organizer.infractions.repeat.in_cut", name: round.display_name)
+    else t("organizer.infractions.repeat.in_round", number: round.number)
+    end
+  end
 end

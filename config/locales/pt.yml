@@ -1368,6 +1368,32 @@ pt:
       record: "Registar infração"
       record_for: "Registar infração de %{name}"
       recorded_for: "Infrações registadas de %{name}"
+      repeat:
+        warning:
+          n2: "Segundo aviso por %{category}."
+          n3: "Terceiro aviso por %{category}."
+          n4: "Quarto aviso por %{category}."
+          n5: "Quinto aviso por %{category}."
+          more: "Aviso número %{count} por %{category}."
+          first_place_judge: "O primeiro foi %{place}, dado por %{judge}."
+          first_place: "O primeiro foi %{place}."
+          first_judge: "O primeiro foi dado por %{judge}."
+        time:
+          n2: "Segunda vez por %{category}."
+          n3: "Terceira vez por %{category}."
+          n4: "Quarta vez por %{category}."
+          n5: "Quinta vez por %{category}."
+          more: "Vez número %{count} por %{category}."
+          first_place_judge: "A primeira foi %{place}, dada por %{judge}."
+          first_place: "A primeira foi %{place}."
+          first_judge: "A primeira foi dada por %{judge}."
+        in_round: "na ronda %{number}"
+        in_cut: "no corte (%{name})"
+        in_game: "no jogo %{number}"
+        minor: "conduta antidesportiva menor"
+        major: "conduta antidesportiva grave"
+        rule_game_loss: "A regra diz derrota de jogo."
+        change_to_game_loss: "Mudar para derrota de jogo"
     judge_tools:
       marks:
         notes:

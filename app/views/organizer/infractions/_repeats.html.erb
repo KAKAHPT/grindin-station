@@ -1,0 +1,14 @@
+<%# What the player already has in this event today, one line per category; repeat_warning_controller.js shows the one of
+    the chosen category while the penalty is a Warning. Advice only. Local: infraction. %>
+<div role="status">
+  <% Infractions::Repeats.new(infraction.event, infraction.player).all.each do |repeat| %>
+    <%= tag.div class: "-mt-1 mb-5 grid justify-items-start gap-2.5", data: { repeat: repeat.category, repeat_warning_target: "line" },
+                hidden: !(infraction.warning? && infraction.category == repeat.category) do %>
+      <p class="text-[14px] text-white [overflow-wrap:anywhere]"><span class="text-[#f3cf5b]"><%= repeat_count_words(repeat) %></span>
+        <%= safe_join([repeat_first_words(repeat), (t("organizer.infractions.repeat.rule_#{repeat.rule}") if repeat.rule)].compact, " ") %></p>
+      <% if repeat.rule %>
+        <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="repeat-warning#change" data-repeat-warning-penalty-param="<%= repeat.rule %>"><%= t("organizer.infractions.repeat.change_to_#{repeat.rule}") %></button>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

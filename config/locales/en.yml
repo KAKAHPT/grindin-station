@@ -1368,6 +1368,32 @@ en:
       record: "Record infraction"
       record_for: "Record infraction for %{name}"
       recorded_for: "Infractions recorded for %{name}"
+      repeat:
+        warning:
+          n2: "Second warning for %{category}."
+          n3: "Third warning for %{category}."
+          n4: "Fourth warning for %{category}."
+          n5: "Fifth warning for %{category}."
+          more: "Warning number %{count} for %{category}."
+          first_place_judge: "The first was %{place}, given by %{judge}."
+          first_place: "The first was %{place}."
+          first_judge: "The first was given by %{judge}."
+        time:
+          n2: "Second time for %{category}."
+          n3: "Third time for %{category}."
+          n4: "Fourth time for %{category}."
+          n5: "Fifth time for %{category}."
+          more: "Time number %{count} for %{category}."
+          first_place_judge: "The first was %{place}, given by %{judge}."
+          first_place: "The first was %{place}."
+          first_judge: "The first was given by %{judge}."
+        in_round: "in round %{number}"
+        in_cut: "in the cut (%{name})"
+        in_game: "in game %{number}"
+        minor: "minor unsporting conduct"
+        major: "major unsporting conduct"
+        rule_game_loss: "The rule says game loss."
+        change_to_game_loss: "Change to game loss"
     judge_tools:
       marks:
         notes:
