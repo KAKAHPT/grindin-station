@@ -74,10 +74,10 @@ export default class extends Controller {
     this.offer(size, whole);
   }
 
-  // Every match, once the page is whole; under 1024 px, where no box chooses the page, once anybody is chosen.
+  // Every match (when there are several), once the page is whole; under 1024 px, where no box chooses the page, once anybody is chosen.
   offer(size, whole) {
     const asked = whole || (size > 0 && !matchMedia("(min-width: 1024px)").matches);
-    const more = size < this.mostValue && this.allValue.some((id) => !this.ids.has(id));
+    const more = this.allValue.length > 1 && size < this.mostValue && this.allValue.some((id) => !this.ids.has(id));
     this.offerTargets.forEach((line) => { line.hidden = !(asked && more); });
     this.limitTargets.forEach((line) => { line.hidden = size < this.mostValue; });
   }

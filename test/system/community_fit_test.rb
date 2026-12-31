@@ -11,6 +11,7 @@ class CommunityFitTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
 
   TABS = %w[players champions euro metagame statistics].freeze
   WIDTHS = [360, 390, 768, 1024, 1440].freeze
+  PHONES = [360, 380, 390, 412, 430].freeze
   LONG = ["Maximiliano Bartolomeu Vasconcelos de Albuquerque", "Wolfeschlegelsteinhausenbergerdorff"].freeze
   CUP = "Grande Torneio Nacional de Commander Competitivo do Algarve"
   DECKS = ["Rograkh, Son of Rohgahh / Silas Renn, Seeker Adept", "Thrasios, Triton Hero / Tymna the Weaver",
@@ -70,6 +71,19 @@ class CommunityFitTest < ApplicationSystemTestCase # rubocop:disable Metrics/Cla
           use_phone_viewport(width: width, height: 900)
           assert_empty page.evaluate_script(FAULTS), "#{tab} at #{width} px"
         end
+      end
+    end
+  end
+
+  test "on a phone the search has room for a long name, whatever country is chosen" do
+    %w[en pt es].each do |locale|
+      PHONES.each do |width|
+        use_phone_viewport(width: width, height: 844)
+        visit organizer_community_path(locale: locale, country: "GB", q: "Maximiliano Bartolomeu")
+        cut = page.evaluate_script(<<~JS)
+          (() => { const box = document.querySelector(".cm-filters input[type=search]"); return box.scrollWidth - box.clientWidth; })()
+        JS
+        assert_operator cut, :<=, 0, "#{width} px in #{locale}"
       end
     end
   end

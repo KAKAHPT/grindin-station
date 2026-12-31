@@ -58,6 +58,17 @@ class CommunityTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassL
     assert_text "3 selected"
   end
 
+  test "one match alone is not offered as every match" do
+    use_phone_viewport(width: 390, height: 844)
+    visit organizer_community_path(sort: "player")
+    choose(0)
+    assert_button "Select all 28"
+    find("form[data-filter-bar] input[name=q]").fill_in(with: "player 03")
+    assert_selector "tr[data-community-player]", count: 1
+    assert_text "1 selected"
+    assert_no_button "Select all 1"
+  end
+
   test "inviting everybody chosen asks first, then marks them and chooses nobody" do
     choose(0)
     choose(1)
