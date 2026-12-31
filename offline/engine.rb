@@ -260,6 +260,7 @@ end
 
 # ---- What the files name but a laptop never needs --------------------------------------------------------------------
 module EventJudges; end
+module EventProxies; end
 module EventLink; end
 module EventTimes; end
 module PictureLimits; end

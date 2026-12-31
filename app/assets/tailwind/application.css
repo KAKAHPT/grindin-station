@@ -13493,4 +13493,4 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
 .fmt-kinds .seg label > span { padding: 8px 12px; font-size: 13px; text-align: center; }
 .fmt-kinds .seg input:checked + span { background: rgb(255 255 255 / 0.14); color: #fff; box-shadow: none; }
 @media (min-width: 640px) { .fmt-kinds .seg { width: calc(50% - 6px); } }
-@media (scripting: none) { .fmt-kinds { display: none; } }
+@media (scripting: none) { .fmt-kinds[data-format-kinds] { display: none; } }

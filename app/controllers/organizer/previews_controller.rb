@@ -10,7 +10,8 @@ module Organizer
 
     LEAGUE_ATTRIBUTES = %i[name description start_time end_time minimum_participants maximum_participants prizes
                            address country time_zone schedule rules price currency wager_percentage starting_points
-                           draw_rule top_cut_size min_games_for_cut round_minutes game_format].freeze
+                           draw_rule top_cut_size min_games_for_cut round_minutes game_format
+                           proxy_friendly proxies proxy_policy].freeze
 
     layout "play"
     helper_method :current_event, :current_participant, :current_round

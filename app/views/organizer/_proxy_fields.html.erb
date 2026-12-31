@@ -1,0 +1,16 @@
+<%# Whether the event takes proxies; how many and the policy show only once it is on (CSS .jf). For tournaments and leagues.
+    Local: f. %>
+<div class="jf" data-proxy-fields>
+  <%= f.check_box_with_label :proxy_friendly %>
+  <div class="jf-only">
+    <fieldset class="field mb-4 fmt-kinds">
+      <legend class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= f.object.class.human_attribute_name(:proxies) %></legend>
+      <div class="seg">
+        <% EventProxies::PROXIES.each do |kind| %>
+          <label><%= f.radio_button :proxies, kind, class: "sr-only" %><span><%= t("organizer.settings.proxies.#{kind}") %></span></label>
+        <% end %>
+      </div>
+    </fieldset>
+    <%= f.text_area_with_label :proxy_policy, rows: 2, maxlength: EventProxies::PROXY_POLICY, placeholder: t("organizer.settings.proxy_policy_placeholder") %>
+  </div>
+</div>

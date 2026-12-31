@@ -1246,6 +1246,9 @@ pt:
         accepting_judges: "Aceitar candidaturas de juízes"
         judges_wanted: "De quantos juízes precisas"
         judges_offer: "O que lhes ofereces"
+        proxy_friendly: "Aceita proxies"
+        proxies: "Quantos"
+        proxy_policy: "Política de proxies"
         result_confirmation: "Confirmação de resultados"
         confirmation_timeout_minutes: "Tempo limite de confirmação (minutos)"
         invitation_only: "Só por convite"
@@ -1890,6 +1893,10 @@ pt:
       no_limit: "Sem limite"
       prizes_placeholder: "- 1.º: Black Lotus\n- 2.º a 4.º: Timetwister"
       schedule_placeholder: "- 9:00 Check-in\n- 10:00 Primeira ronda"
+      proxies:
+        full: "100%"
+        partial: "Parcial"
+      proxy_policy_placeholder: "Quantas cartas, quais, qualidade da impressão"
       description_placeholder: "Como chegar ao local, onde comer, etc."
       payment_on_site_help: "Os jogadores não veem o preço."
       featured_help: "Um administrador do site aprova primeiro."
@@ -2545,6 +2552,10 @@ pt:
       format_badge: "%{game_format} · Bo%{games}"
       about: "Sobre"
       format: "Formato"
+      proxies:
+        title: "Proxies"
+        full: "100% proxies permitidos"
+        partial: "Alguns proxies permitidos"
       registration: "Inscrição"
       registration_opens: "As inscrições abrem a %{day} às %{time}."
       counts_waitlist:

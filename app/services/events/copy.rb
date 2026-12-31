@@ -12,7 +12,7 @@ module Events
       starting_points draw_rule top_cut_size min_games_for_cut max_games_per_week max_games_vs_same_opponent
       round_minutes result_confirmation live_counter_enabled pods_of_three judge_center_enabled registration_mode
       online discord_invite_url unlisted player_names circuit_id show_penalty_history game_format
-      accepting_judges judges_wanted judges_offer
+      accepting_judges judges_wanted judges_offer proxy_friendly proxies proxy_policy
     ].freeze
     TOURNAMENT = (Tournament::SETTINGS_ATTRIBUTES - %i[
       state slug cover start_time end_time registration_opens_at date_tba featured_requested road_ticket_count

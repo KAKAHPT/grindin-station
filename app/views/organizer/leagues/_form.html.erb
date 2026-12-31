@@ -71,6 +71,7 @@
   <% end %>
   <%= f.text_area_with_label :prizes, rows: 3, placeholder: t("organizer.settings.prizes_placeholder") %>
   <%= f.text_area_with_label :rules, rows: 4 %>
+  <%= render "organizer/proxy_fields", f: f %>
   <%= f.text_area_with_label :description, rows: 3, placeholder: t("organizer.settings.description_placeholder") %>
 
   <h2 class="form-section"><%= t("league_desk.scoring") %></h2>

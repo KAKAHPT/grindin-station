@@ -31,6 +31,7 @@
       <% end %>
       <dt class="text-muted"><%= t("play.events.format") %></dt>
       <dd data-event-format><%= play_format_line(event) %></dd>
+      <%= render "play/events/proxies", event: event %>
     </dl>
 
     <% [[:description, event.description], [:prizes, event.prizes], [:schedule, event.schedule], [:rules, event.rules]].each do |key, text| %>

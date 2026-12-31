@@ -1,0 +1,8 @@
+<%# About's line on proxies, for an event that takes them: how many, then its policy as the organizer wrote it. Local: event. %>
+<% if event.proxy_friendly? %>
+  <dt class="text-muted"><%= t("play.events.proxies.title") %></dt>
+  <dd data-event-proxies>
+    <%= t("play.events.proxies.#{event.proxies}") %>
+    <% if event.proxy_policy %><p class="mt-0.5 break-words"><%= safe_join(event.proxy_policy.split("\n"), tag.br) %></p><% end %>
+  </dd>
+<% end %>

@@ -79,6 +79,7 @@
   <%= f.text_area_with_label :prizes, rows: 3, placeholder: t("organizer.settings.prizes_placeholder") %>
   <%= f.text_area_with_label :schedule, rows: 3, placeholder: t("organizer.settings.schedule_placeholder") %>
   <%= f.text_area_with_label :rules, rows: 4 %>
+  <%= render "organizer/proxy_fields", f: f %>
   <%= f.text_area_with_label :description, rows: 3, placeholder: t("organizer.settings.description_placeholder") %>
   <%= f.check_box_with_label :featured_requested, help: t("organizer.settings.featured_help") %>
   <% if f.object.featured? %>

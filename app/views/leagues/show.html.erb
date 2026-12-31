@@ -154,6 +154,7 @@
           <dt class="text-muted"><%= t("lists.league.players") %></dt>
           <dd class="[&_em]:not-italic"><%= ticket_count(league, playing.size, word: true) %></dd>
         <% end %>
+        <%= render "play/events/proxies", event: league %>
       </dl>
 
       <% [[t("lists.league.description"), league.description], [t("play.events.schedule"), league.schedule],

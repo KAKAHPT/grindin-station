@@ -391,6 +391,9 @@ module Organizer
           accepting_judges
           judges_wanted
           judges_offer
+          proxy_friendly
+          proxies
+          proxy_policy
           registration_mode
           online
           discord_invite_url

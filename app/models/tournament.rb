@@ -13,6 +13,7 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
     circuit_id
     judge_center_enabled live_counter_enabled road_ticket_count registration_opens_at unlisted slug player_names
     time_zone show_penalty_history accepting_judges judges_wanted judges_offer
+    proxy_friendly proxies proxy_policy
   ].freeze
 
   # The form has one Format select: cEDH, a bracket or casual is the pods, any other game format is 1v1.
