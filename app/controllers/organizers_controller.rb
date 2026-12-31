@@ -15,9 +15,10 @@ class OrganizersController < ApplicationController
 
   ON_THE_LIST = { listed: true, hidden_by_admin: false, suspended_at: nil, users: { anonymized_at: nil } }.freeze
 
-  # /organizers: every organizer with a public handle who did not hide from the list (Organizer mode → About),
-  # those with most events first, with their public event count and next event, those they organize with another organizer included, as on
-  # their page (2026-12-22); filtered by name (q), country and Near me, in one of Organizers::Order's orders.
+  # /organizers: every organizer with a public handle who did not hide from the list (Organizer mode → About), those
+  # with most events first, with their public event count and next event, those they organize with another organizer
+  # included, as on their page (2026-12-22); filtered by name (q), country and Near me, in one of Organizers::Order's
+  # orders.
   def index
     read_filters
     organizers = listed_organizers
