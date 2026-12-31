@@ -25,10 +25,10 @@ module Organizers
 
     delegate :any?, to: :members
 
-    # Newest first.
+    # Newest first, each with when it was played (played_at, Played).
     def tournaments
       @tournaments ||= Tournament.where(state: "finished").organized_by(organizer.id)
-        .order(start_time: :desc, id: :asc).to_a
+        .select("events.*", Played.at.as("played_at")).order(Arel.sql("played_at DESC"), id: :asc).to_a
     end
 
     # Every player, one Member each, in no order (List orders them).

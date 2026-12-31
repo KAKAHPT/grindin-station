@@ -28,6 +28,28 @@ module Organizers
         assert_equal [0, 0, 0, 1, 0, 1], months.map(&:first_time)
       end
 
+      test "a tournament played before the date it says counts on the day its first round started" do
+        played([@marek], on: "2026-11-20")
+        ahead = played([@rita], on: "2027-06-30", registered: Time.zone.local(2026, 12, 18, 12))
+        tba = played([@rita], on: "2027-03-10", date_tba: true)
+        [ahead, tba].zip([20, 5]) do |event, day|
+          SwissRound.create!(event: event, number: 1, started_at: Time.zone.local(2026, 12, day, 10))
+        end
+
+        assert_equal [Date.new(2026, 12, 1), 1, 1], statistics.months(6).last.to_h.values
+        rita = Community.new(@organizer).members.find { |member| member.player_id == @rita.id }
+        assert_equal [Date.new(2026, 12, 5), Date.new(2026, 12, 20)], [rita.first_on, rita.last_on]
+        assert_equal Date.new(2026, 12, 20), Community.new(@organizer).champions.rows.first.last_on
+        assert_equal({ earlier: 0, weeks: 0, week: 1, day: 2 }, statistics.registration)
+      end
+
+      test "a tournament with a date ahead and no round started counts when it ended" do
+        event = played([@rita], on: "2027-06-30")
+        event.update_columns(updated_at: Time.zone.local(2026, 12, 30, 12)) # rubocop:disable Rails/SkipsModelValidations
+
+        assert_equal Date.new(2026, 12, 30), Community.new(@organizer).members.sole.last_on
+      end
+
       test "a first time before the months shown is no first time in them; an unknown span is six" do
         played([@rita], on: "2025-02-01")
         played([@rita], on: "2026-12-05")
@@ -75,6 +97,8 @@ module Organizers
         end
         played([@marek, "By hand"], registered: start - 2.days).event_participants
           .update_all(added_by_organizer: true) # rubocop:disable Rails/SkipsModelValidations
+        played([@marek], registered: start - 2.days).event_participants
+          .update_all(added_by_email: true) # rubocop:disable Rails/SkipsModelValidations
 
         assert_equal({ earlier: 1, weeks: 2, week: 2, day: 2 }, statistics.registration)
       end

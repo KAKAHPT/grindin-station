@@ -193,6 +193,12 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_equal [@lisbon, @madrid], Site.new({}, organizer: mine).events
   end
 
+  test "for an organizer the period before is not read, since their page shows no change" do
+    given = { period: "2026" }
+    assert_not_nil Site.new(given).commanders.first.move
+    assert_nil Site.new(given, organizer: event_organizers(:standard_organizer)).commanders.first.move
+  end
+
   test "for an organizer: what an admin left out and formats that do not count stay out" do
     mine = event_organizers(:standard_organizer)
     @lisbon.update_columns(metagame_excluded: true) # rubocop:disable Rails/SkipsModelValidations

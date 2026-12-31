@@ -4,15 +4,15 @@ module Organizers
   class Community
     # The members of these tournaments, read and added up by the database in one question.
     class Members
-      # The day where the event is, as start_time.to_date in Ruby.
-      DAY = "(events.start_time AT TIME ZONE 'UTC' AT TIME ZONE events.time_zone)::date"
       ENTRIES = <<~SQL.squish
-        event_participants.player_id, event_participants.event_id, event_participants.final_position, events.start_time,
-        #{DAY} AS day, COUNT(*) OVER (PARTITION BY event_participants.event_id) AS field
+        event_participants.player_id, event_participants.event_id, event_participants.final_position,
+        events.time_zone, COUNT(*) OVER (PARTITION BY event_participants.event_id) AS field
       SQL
+      # The day where the event is, as Played.day_of in Ruby.
+      DAY = "(entries.played_at AT TIME ZONE 'UTC' AT TIME ZONE entries.time_zone)::date"
       # The lowest place, then the bigger field, then the newer.
       BEST = <<~SQL.squish
-        ORDER BY entries.final_position, entries.field DESC, entries.start_time DESC, entries.event_id)
+        ORDER BY entries.final_position, entries.field DESC, entries.played_at DESC, entries.event_id)
           FILTER (WHERE entries.final_position IS NOT NULL))[1]
       SQL
       ELO = <<~SQL.squish
@@ -22,7 +22,7 @@ module Organizers
       COLUMNS = {
         player_id: "players.id", user_id: "users.id", name: "users.name", handle: "users.handle",
         visibility: "users.visibility", country: "users.country", elo: "elo_ratings.rating", tournaments: "COUNT(*)",
-        first_on: "MIN(entries.day)", last_on: "MAX(entries.day)", position: "MIN(entries.final_position)",
+        first_on: "MIN(#{DAY})", last_on: "MAX(#{DAY})", position: "MIN(entries.final_position)",
         field: "(ARRAY_AGG(entries.field #{BEST}", best_event: "(ARRAY_AGG(entries.event_id #{BEST}"
       }.transform_values { |column| Arel.sql(column) }.freeze
 
@@ -41,7 +41,10 @@ module Organizers
 
       private
 
-      def entries = EventParticipant.counted.where(event_id: @events.keys).joins(:event).select(ENTRIES)
+      def entries
+        EventParticipant.counted.where(event_id: @events.keys).joins(:event)
+          .select(ENTRIES, Played.at.as("played_at"))
+      end
 
       def member(row)
         visible = @visibility.shown?(row[:user_id], row.delete(:visibility))

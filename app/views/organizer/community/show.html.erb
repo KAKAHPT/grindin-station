@@ -21,7 +21,7 @@
       <% end %>
     <% else %>
       <h1 class="cm-title"><%= t("community.title") %></h1>
-      <p class="cm-note" data-empty-note><%= t("community.none") %></p>
+      <p class="cm-note" data-empty-note><%= t(@community.tournaments.any? ? "community.none_with_account" : "community.none") %></p>
     <% end %>
     <% if @community.added_by_name.positive? && (@tab.nil? || @tab == "players") %>
       <p class="cm-note" data-community-guests><%= t("community.guests", count: @community.added_by_name) %></p>

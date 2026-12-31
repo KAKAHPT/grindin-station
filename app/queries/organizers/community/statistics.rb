@@ -13,6 +13,8 @@ module Organizers
       HIGHEST = 3
       # How long before the start: at least this for each, the last day being the rest.
       REGISTERED = { earlier: 4.weeks + 1, weeks: 1.week, week: 1.day }.transform_values(&:to_i).freeze
+      # The staff made the entry, without the e-mail or with it.
+      ADDED = Arel.sql("event_participants.added_by_organizer OR event_participants.added_by_email")
 
       def initialize(community)
         @community = community
@@ -20,9 +22,9 @@ module Organizers
 
       delegate :countries, to: :@community
 
-      # The last `span` months up to this one (or to a tournament dated after it).
+      # The last `span` months up to this one (or the next, where a tournament's new month started first).
       def months(span)
-        last = [Date.current, *@community.tournaments.first(1).map { |event| event.start_time.to_date }].max
+        last = [Date.current, *@community.tournaments.first(1).map { |event| Played.day_of(event) }].max
         last = last.beginning_of_month
         span = SPANS.first unless SPANS.include?(span)
         (0...span).reverse_each.map { |back| month(last << back) }
@@ -63,13 +65,13 @@ module Organizers
 
       def members = @community.members
 
-      # { event id => its start }, each read once: thousands of entries ask for it.
-      def starts = @starts ||= @community.tournaments.to_h { |event| [event.id, event.start_time] }
+      # { event id => when it was played }, each read once: thousands of entries ask for it.
+      def starts = @starts ||= @community.tournaments.to_h { |event| [event.id, event.played_at] }
 
       # The members' entries.
       def entries
         @entries ||=
-          @community.entries.pluck(:player_id, :event_id, :created_at, :added_by_organizer)
+          @community.entries.pluck(:player_id, :event_id, :created_at, ADDED)
             .map { |row| Entry.new(*row) }.select { |entry| @community.member(entry.player_id) }
       end
 
@@ -83,7 +85,7 @@ module Organizers
       def players_by_month
         @players_by_month ||=
           begin
-            months = starts.transform_values { |start| start.to_date.beginning_of_month }
+            months = @community.tournaments.to_h { |event| [event.id, Played.day_of(event).beginning_of_month] }
             entries.group_by { |entry| months.fetch(entry.event_id) }
               .transform_values { |rows| rows.map(&:player_id).uniq }
           end

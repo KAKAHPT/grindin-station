@@ -75,6 +75,7 @@ module Organizer
       played(%w[Ana Rui])
       get organizer_community_path
 
+      assert_select "[data-empty-note]", text: "Players with an account appear here."
       assert_select "[data-community-guests]", text: /\A2 entries were added by name/
       assert_select "[data-community-tabs]", 0
     end
@@ -252,6 +253,22 @@ module Organizer
       assert_equal ["Porto Winter Open", "Aveiro Sunday"], rows.first.css("[data-col=won] a").map(&:text)
       assert_equal 1, rows.first.css("input[type=checkbox]").size
       assert_empty rows.last.css("input[type=checkbox], [data-community-menu]")
+    end
+
+    test "who the staff added by typing an e-mail did not register" do
+      event = open_event("Shop night")
+      @rita.user.update!(email_address: "rita@example.com")
+      [[@rita.user.email_address, ""], ["new@example.com", "New Person"]].each do |email, name|
+        entry = { player_email: email, player_name: name, accepted_terms: "1" }
+        post organizer_tournament_event_participants_path(event), params: { mode: "email", event_participant: entry }
+      end
+      assert_equal 2, event.event_participants.count
+      event.update_columns(state: "finished", start_time: 1.hour.from_now) # rubocop:disable Rails/SkipsModelValidations
+
+      get organizer_community_path(tab: "statistics")
+      assert_select "[data-community-strip=often]", 1
+      assert_select "[data-community-strip=registration]", 0
+      assert event.event_participants.all?(&:reporting_email), "their e-mail still goes in the exports"
     end
 
     test "tournaments finished without places leave Champions with a note" do

@@ -9,7 +9,7 @@
   </thead>
   <tbody>
     <% tickets.rows.each do |ticket| %>
-      <% day = l(ticket.event.start_time, format: "%-d %b %Y") %>
+      <% day = event_date(ticket.event, "%-d %b %Y") %>
       <% chosen = community_chosen(ticket) %>
       <tr data-community-ticket="<%= "#{ticket.event.id}-#{ticket.number}" %>">
         <td class="cm-p"><span class="cm-words"><b><%= ticket.event.name %></b><small class="cm-narrow"><%= day %></small>

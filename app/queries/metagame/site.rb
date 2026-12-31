@@ -40,7 +40,7 @@ class Metagame
     def events = @events ||= selected(period_range)
 
     # Most played first. share = of the decks with a commander; move = share now minus share in the period before
-    # (nil for all time and when no tournament was played then).
+    # (nil for all time, for an organizer and when no tournament was played then).
     def commanders
       @commanders ||=
         begin
@@ -151,9 +151,10 @@ class Metagame
       end
     end
 
-    # { names => share } of the period before; nil when it has no tournament (or for all time).
+    # { names => share } of the period before; nil when it has no tournament (or for all time). An organizer's page
+    # shows no change, so the tournaments of the period before are not read for it.
     def previous_shares
-      range = previous_range or return
+      range = (previous_range unless @organizer) or return
       rows = tally(selected(range))
       total = rows.values.sum { |row| row[:decks] }
       rows.transform_values { |row| row[:decks].fdiv(total) } if total.positive?

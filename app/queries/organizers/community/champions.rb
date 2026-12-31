@@ -31,7 +31,7 @@ module Organizers
         won = entries.to_set(&:event_id)
         events = @community.tournaments.select { |event| won.include?(event.id) }
         Row.new(name: entries.first.player.name, member: @community.member(player_id), events: events,
-                last_on: events.first.start_time.to_date)
+                last_on: Played.day_of(events.first))
       end
     end
   end

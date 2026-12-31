@@ -16,7 +16,7 @@ module Organizer
       return unless @community.any?
 
       @tabs = @community.euro_tickets.any? ? TABS : TABS - ["euro"]
-      @tab = params[:tab].to_s.presence_in(@tabs) || TABS.first
+      @tab = @tabs.find { |tab| tab == params[:tab] } || TABS.first
       load_tab
     end
 
