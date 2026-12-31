@@ -2,10 +2,16 @@ import { Controller } from "@hotwired/stimulus";
 
 // The deck check dialog (Judge Center, 2026-12-12). The clock counts from the moment the dialog opened (kept in
 // started_at, so a form drawn again with an error keeps the same start); the search hides the cards whose name does
-// not match (accents and capitals ignored); Problem found makes "What was wrong" required and the button say that
-// the penalty comes next.
+// not match (accents and capitals ignored). Each card has a box to tick and "Only the missing ones" hides the ticked,
+// but a search always looks through the whole list. The ticks stay on this device until the check is saved, so closing
+// the window by mistake loses nothing (KEPT_FOR is how long a check left halfway is remembered). Problem found makes
+// "What was wrong" required and the button say that the penalty comes next.
+const PREFIX = "grindin:deck-check:";
+const KEPT_FOR = 24 * 60 * 60 * 1000;
+
 export default class extends Controller {
-  static targets = ["clock", "startedAt", "search", "none", "problem", "body", "hint", "submit"];
+  static targets = ["clock", "startedAt", "search", "none", "problem", "body", "hint", "submit",
+                    "list", "card", "ticked", "missing", "all"];
   static values = { optional: String, required: String };
 
   connect() {
@@ -14,6 +20,7 @@ export default class extends Controller {
     this.tick();
     this.timer = setInterval(() => this.tick(), 1000);
     this.outcome();
+    if (this.hasListTarget) this.recall();
   }
 
   disconnect() {
@@ -34,20 +41,64 @@ export default class extends Controller {
     button.value = problem ? button.dataset.problemLabel : button.dataset.okLabel;
   }
 
-  filter() {
+  mark(event) {
+    this.keep();
+    this.show();
+    // A card that leaves the list takes the keyboard's place with it: the next one gets it.
+    if (!event.target.closest("li").hidden) return;
+    this.cardTargets.find((card) => !card.closest("li").hidden)?.focus({ preventScroll: true });
+  }
+
+  // Which cards are in sight, how many each group has there and how many are ticked.
+  show() {
     const words = this.plain(this.searchTarget.value);
+    const missing = this.missingTarget.checked && words === "";
     let shown = 0;
     this.element.querySelectorAll("[data-deck-group]").forEach((group) => {
-      let inGroup = 0;
+      let inSight = 0;
       group.querySelectorAll("li").forEach((row) => {
-        const match = words === "" || this.plain(row.textContent).includes(words);
-        row.hidden = !match;
-        if (match) inGroup += 1;
+        const card = row.querySelector("input");
+        row.hidden = missing ? card.checked : !this.plain(row.textContent).includes(words);
+        if (!row.hidden) inSight += Number(card.value);
       });
-      group.hidden = inGroup === 0;
-      shown += inGroup;
+      group.hidden = group.querySelector("li:not([hidden])") === null;
+      group.querySelector("[data-group-count]").textContent = inSight;
+      shown += inSight;
     });
-    if (this.hasNoneTarget) this.noneTarget.hidden = shown > 0;
+    const ticked = this.cardTargets.filter((card) => card.checked);
+    this.tickedTarget.textContent = ticked.reduce((sum, card) => sum + Number(card.value), 0);
+    this.noneTarget.hidden = missing || shown > 0;
+    this.allTarget.hidden = !missing || shown > 0;
+  }
+
+  // Saved: the next check of this player starts with nothing ticked.
+  saved(event) {
+    if (event.detail.success && this.hasListTarget) this.store((storage) => storage.removeItem(this.key));
+  }
+
+  keep() {
+    const ticks = this.cardTargets.flatMap((card, index) => (card.checked ? [index] : []));
+    this.store((storage) => storage.setItem(this.key, JSON.stringify({ at: Date.now(), ticks })));
+  }
+
+  recall() {
+    this.store((storage) => {
+      Object.keys(storage).filter((key) => key.startsWith(PREFIX)).forEach((key) => {
+        if (!(Date.now() - JSON.parse(storage.getItem(key)).at < KEPT_FOR)) storage.removeItem(key);
+      });
+      const kept = JSON.parse(storage.getItem(this.key) || "null");
+      kept?.ticks.forEach((index) => { if (this.cardTargets[index]) this.cardTargets[index].checked = true; });
+    });
+    this.show();
+  }
+
+  // A browser that keeps nothing (private window, full storage) still ticks.
+  store(work) {
+    try { work(window.localStorage); } catch { /* nothing kept */ }
+  }
+
+  get key() {
+    return PREFIX + this.listTarget.dataset.key;
   }
 
   plain(text) {

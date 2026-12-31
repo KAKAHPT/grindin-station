@@ -1,5 +1,5 @@
 <%# A deck check (Judge Center, 2026-12-12): the list the player registered (the frozen copy, grouped by type, with a
-    search), a clock from the moment this opened, then the result. Problem found asks what was wrong and opens the
+    search and a box to tick per card), a clock from the moment this opened, then the result. Problem found asks what was wrong and opens the
     penalty form filled in. A player with only a link or typed commanders still gets a check. %>
 <% player = @participant.player %>
 <% content_for :title do %><%= t("organizer.judge_tools.check.title", name: player.name) %><% end %>
@@ -15,10 +15,9 @@
   </div>
 
   <% if @participant.deck_snapshot.present? %>
-    <input type="search" autocomplete="off" class="field-input" data-deck-check-target="search" data-action="input->deck-check#filter"
+    <input type="search" autocomplete="off" class="field-input" data-deck-check-target="search" data-action="deck-check#show"
            placeholder="<%= t("organizer.judge_tools.check.search") %>" aria-label="<%= t("organizer.judge_tools.check.search") %>" data-deck-check-search>
-    <div class="deck-check-list" data-deck-check-list><%= render "decks/list", data: @participant.deck_snapshot, frozen_at: @participant.deck_snapshot_at %></div>
-    <p hidden class="text-[13px] text-ink" data-deck-check-target="none"><%= t("organizer.judge_tools.check.no_card") %></p>
+    <%= render "cards", participant: @participant, pod: @pod %>
   <% elsif (url = @participant.decklist_url) %>
     <p class="text-[13px] text-ink" data-deck-check-link><%= t("organizer.judge_tools.check.link_only") %>
       <%= link_to t("organizer.judge_tools.check.open_link"), url, target: "_blank", rel: "noopener noreferrer", class: "font-semibold underline" %></p>
@@ -27,7 +26,7 @@
       <% if @participant.decklist.present? %><span class="font-semibold"><%= @participant.decklist %></span><% end %></p>
   <% end %>
 
-  <%= form_with model: @check, scope: :deck_check, url: [:organizer, @event, :deck_checks], class: "grid gap-3 border-t border-line pt-3", data: { deck_check_form: true } do |f| %>
+  <%= form_with model: @check, scope: :deck_check, url: [:organizer, @event, :deck_checks], class: "grid gap-3 border-t border-line pt-3", data: { deck_check_form: true, action: "turbo:submit-end->deck-check#saved" } do |f| %>
     <% if @check.errors.any? %>
       <p role="alert" class="rounded-md border border-danger/60 bg-danger/10 px-3 py-2 text-[13px] text-danger"><%= t("organizer.judge_tools.check.invalid") %></p>
     <% end %>
