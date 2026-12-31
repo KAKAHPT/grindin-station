@@ -1,0 +1,244 @@
+# Organizer mode → Community (organizer/community): the players of the organizer's tournaments, inviting and writing to them.
+en:
+  community:
+    title: "Community"
+    none: "Players appear here once one of your tournaments ends."
+    nothing: "–"
+    guests:
+      one: "1 entry was added by name, without an account."
+      other: "%{count} entries were added by name, without an account."
+    head:
+      players:
+        one: "%{count} player"
+        other: "%{count} players"
+      from:
+        one: "from %{count} country"
+        other: "from %{count} countries"
+      line:
+        one: "%{who} has played your tournaments."
+        other: "%{who} have played your tournaments."
+      came_back:
+        one: "came back"
+        other: "came back"
+      recent: "in the last 30 days"
+      average_elo: "average Elo"
+    tabs:
+      label: "Community"
+      players: "Players"
+      champions: "Champions"
+      euro: "Euro tickets"
+      metagame: "Metagame"
+      statistics: "Statistics"
+    short_tabs:
+      players: "Players"
+      champions: "Champions"
+      euro: "Euro"
+      metagame: "Meta"
+      statistics: "Stats"
+    filters:
+      search: "Search players by name"
+      country: "Country"
+      regularity: "Regularity"
+      seen: "Last seen"
+      any_country: "All countries"
+      any_regularity: "Any regularity"
+      any_seen: "Seen any time"
+      seen_in:
+        s30d: "Last 30 days"
+        s3m: "Last 3 months"
+        s6m: "Last 6 months"
+        s1y: "Last year"
+    regularity:
+      first: "First time"
+      returning: "Returning"
+      regular: "Regular"
+      away: "Away"
+    columns:
+      player: "Player"
+      country: "Country"
+      regularity: "Regularity"
+      elo: "Elo"
+      tournaments: "Tournaments"
+      last: "Last one"
+      best: "Best result"
+      euro: "Euro"
+      more: "More"
+    elo: "Elo %{elo}"
+    place: "%{ordinal} of %{total}"
+    tournaments:
+      one: "%{count} tournament"
+      other: "%{count} tournaments"
+    tickets:
+      one: "%{count} Euro ticket"
+      other: "%{count} Euro tickets"
+    no_match: "No player matches."
+    choose:
+      one: "Choose %{name}"
+      page: "Choose everyone on this page"
+      all: "Select all %{count}"
+      most: "Select the first %{count}"
+      limit: "%{count} players at most at once."
+      clear: "Clear"
+      count:
+        one: "{n} selected"
+        other: "{n} selected"
+    menu:
+      actions: "Actions"
+      label: "Actions for %{name}"
+      profile: "View profile"
+      invite: "Invite to an event"
+      message: "Send a message"
+      back: "Back"
+      invite_to: "Invite %{name} to"
+      players_selected:
+        one: "{n} player selected"
+        other: "{n} players selected"
+      invite_players_to:
+        one: "Invite {n} player to"
+        other: "Invite {n} players to"
+      by_invitation: "by invitation"
+      no_events: "None of your tournaments takes registrations."
+      create: "Create a tournament"
+    answers:
+      registered: "Registered"
+      invited: "Invited"
+      declined: "Said no"
+    invite:
+      title:
+        one: "Invite %{count} player to %{event}?"
+        other: "Invite %{count} players to %{event}?"
+      title_one: "Invite %{name} to %{event}?"
+      title_none: "Invite players"
+      more:
+        one: "%{count} more"
+        other: "%{count} more"
+      left_out:
+        registered:
+          one: "%{names} is already registered."
+          other: "%{names} are already registered."
+        invited:
+          one: "%{names} was already invited."
+          other: "%{names} were already invited."
+        declined:
+          one: "%{names} said no."
+          other: "%{names} said no."
+        not_taking:
+          one: "%{names} takes no invitations."
+          other: "%{names} take no invitations."
+      going:
+        one: "%{count} invitation goes out by e-mail."
+        other: "%{count} invitations go out by e-mail."
+      nobody: "Nobody is left to invite."
+      back: "Go back"
+      send:
+        one: "Send %{count} invitation"
+        other: "Send %{count} invitations"
+      sending: "Sending…"
+      sent:
+        zero: "Nobody was left to invite."
+        one: "%{count} invitation sent."
+        other: "%{count} invitations sent."
+    message:
+      title:
+        one: "Message %{count} player"
+        other: "Message %{count} players"
+      title_one: "Message %{name}"
+      title_none: "Send a message"
+      label: "Message"
+      help: "It appears under their bell."
+      written: "{n} of %{max}"
+      left_out:
+        not_taking:
+          one: "%{count} player takes no messages."
+          other: "%{count} players take no messages."
+        over_limit:
+          one: "%{count} player already had 2 messages from you in 24 hours."
+          other: "%{count} players already had 2 messages from you in 24 hours."
+      nobody: "Nobody is left to write to."
+      send: "Send message"
+      sent:
+        one: "Message sent to %{count} player."
+        other: "Message sent to %{count} players."
+    refused:
+      too_many: "At most 500 players at once."
+      not_yours: "This event is not yours."
+      event_closed: "This event no longer takes registrations."
+      too_often: "Too many tries. Wait a few minutes and try again."
+      told: "They already have this message."
+      nobody: "None of them can get a message from you now."
+      text: "Write a message of up to 300 characters."
+      messages_limit: "You have sent 20 messages in 24 hours. Try again later."
+      invitations_left:
+        zero: "You have sent 500 invitations in 24 hours. Try again later."
+        one: "Only %{count} invitation left today. Choose fewer players."
+        other: "Only %{count} invitations left today. Choose fewer players."
+    champions:
+      wins: "Wins"
+      won: "Won"
+      last_win: "Last win"
+      none: "No tournament of yours has a winner yet."
+    euro:
+      set:
+        one: "%{count} winner set"
+        other: "%{count} winners set"
+      to_choose:
+        one: "%{count} to choose"
+        other: "%{count} to choose"
+      tournament: "Tournament"
+      date: "Date"
+      winner: "Winner"
+      chosen_by: "Chosen by"
+      choose: "Choose winner"
+      not_chosen: "Not chosen yet"
+      you: "You"
+      grindin: "Grindin, by final place"
+      days_left:
+        zero: "Last day to choose"
+        one: "%{count} day left to choose"
+        other: "%{count} days left to choose"
+    metagame:
+      title: "Your metagame"
+      period: "Period"
+      line: "%{decks} and %{commanders} in %{tournaments}."
+      decks:
+        one: "%{count} deck"
+        other: "%{count} decks"
+      commanders:
+        one: "%{count} commander"
+        other: "%{count} commanders"
+      commander: "Commander"
+      win: "Win"
+      top_cut: "Top cut"
+      decks_head: "Decks"
+      see_all: "See all %{count}"
+      champions: "Champions"
+      none: "No commander was registered in your cEDH tournaments in this period."
+    statistics:
+      months: "Players per month"
+      first_time:
+        one: "First time with you. Each square is %{count} player."
+        other: "First time with you. Each square is %{count} players."
+      month_title:
+        one: "%{month}: %{count} player, %{first} for the first time"
+        other: "%{month}: %{count} players, %{first} for the first time"
+      countries: "Countries"
+      more_countries: "%{count} more"
+      often: "How often they come"
+      often_parts:
+        first: "First time"
+        returning: "2 to 4"
+        regular: "5+"
+        away: "Away"
+      elo: "Elo"
+      average: "average %{elo}"
+      elo_parts:
+        under: "Under 1500"
+        middle: "1500 to 1600"
+        over: "Over 1600"
+      registration: "When they register"
+      registration_parts:
+        earlier: "Earlier"
+        weeks: "1 to 4 weeks"
+        week: "Last week"
+        day: "Last day"
+      highest: "Highest Elo"

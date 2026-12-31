@@ -1,0 +1,30 @@
+<%# Organizer mode → Community: the head with the figures, then one of the tabs. The players' two lists and the Euro
+    tickets stand in a glass card with the tabs on top; Metagame and Statistics have no box. community_controller keeps
+    who is chosen, across pages, filters and tabs. @community, @tabs, @tab and what the tab reads. %>
+<% content_for :title, t("community.title") %>
+<%= render layout: "organizer/frame" do %>
+  <div class="col-span-full odt cm" data-community>
+    <% if @community.any? %>
+      <%= render "organizer/community/head", head: @community.head %>
+      <% boxed = %w[players champions euro].include?(@tab) %>
+      <%= tag.section class: ("odt-card" if boxed), aria: { label: t("community.tabs.#{@tab}") },
+                      data: { community_tab_panel: @tab, controller: "community",
+                              community_key_value: "grindin:community:#{@community.organizer.id}",
+                              community_most_value: Community::MOST,
+                              community_all_value: (@list.ids if @list) || [],
+                              action: "turbo:morph@document->community#draw turbo:submit-end@document->community#sent" } do %>
+        <div class="cm-top">
+          <%= render "organizer/community/tabs", community: @community, tabs: @tabs, on: @tab %>
+          <% if @tab == "champions" %><%= render "organizer/community/actions", events: @events %><% end %>
+        </div>
+        <%= render "organizer/community/#{@tab}" %>
+      <% end %>
+    <% else %>
+      <h1 class="cm-title"><%= t("community.title") %></h1>
+      <p class="cm-note" data-empty-note><%= t("community.none") %></p>
+    <% end %>
+    <% if @community.added_by_name.positive? && (@tab.nil? || @tab == "players") %>
+      <p class="cm-note" data-community-guests><%= t("community.guests", count: @community.added_by_name) %></p>
+    <% end %>
+  </div>
+<% end %>

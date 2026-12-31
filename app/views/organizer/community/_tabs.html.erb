@@ -1,0 +1,11 @@
+<%# The tabs, each with how many it holds; on a phone short words alone. Locals: community, tabs, on. %>
+<nav class="glass-seg cm-tabs" aria-label="<%= t("community.tabs.label") %>" data-community-tabs>
+  <% tabs.each do |tab| %>
+    <% count = community_tab_count(community, tab) %>
+    <%= link_to organizer_community_path(tab: (tab unless tab == tabs.first), locale: params[:locale]),
+                "aria-current": ("page" if tab == on), data: { community_tab: tab, in_place: true } do %>
+      <span class="cm-wide"><%= t("community.tabs.#{tab}") %></span><span class="cm-narrow"><%= t("community.short_tabs.#{tab}") %></span>
+      <% if count %><b class="cm-wide"><%= count %></b><% end %>
+    <% end %>
+  <% end %>
+</nav>

@@ -1,0 +1,31 @@
+<%# Before invitations go: to which event, who gets none and why, how many go. Refused (closed meanwhile, the day's limit),
+    it says so and there is nothing to send. @event, @list (Community::Invite::List), @refused, @chosen. %>
+<% accounts = @list ? @list.to_h.values.flatten : [] %>
+<% going = @list ? @list.to_invite.size : 0 %>
+<% content_for :title do %><% if @event.nil? || accounts.empty? %><%= t("community.invite.title_none") %><% elsif accounts.one? %><%= t("community.invite.title_one", name: accounts.first.name, event: @event.name) %><% else %><%= t("community.invite.title", count: accounts.size, event: @event.name) %><% end %><% end %>
+<div class="cm-window" data-community-window="invite">
+  <% if @refused %>
+    <p role="alert" class="cm-refused"><%= community_refusal(@refused, :invitations) %></p>
+  <% else %>
+    <% %i[registered invited declined not_taking].each do |reason| %>
+      <% users = @list.public_send(reason) %>
+      <% if users.any? %><p data-community-left-out="<%= reason %>"><%= t("community.invite.left_out.#{reason}", count: users.size, names: community_names(users)) %></p><% end %>
+    <% end %>
+    <p data-community-going><%= going.positive? ? t("community.invite.going", count: going) : t("community.invite.nobody") %></p>
+  <% end %>
+</div>
+<% content_for :footer do %>
+  <div class="cm-foot">
+    <button type="button" autofocus class="<%= button_classes(:secondary) %>" data-controller="modal-close"
+            data-action="modal-close#close keydown.esc@window->modal-close#escape"><%= t("community.invite.back") %></button>
+    <% if going.positive? %>
+      <%= form_with url: organizer_community_invitations_path, data: { community_send: true, chosen: @chosen || nil } do %>
+        <%= hidden_field_tag :players, @player_ids.join(" "), id: nil %>
+        <%= hidden_field_tag :event_id, @event.id, id: nil %>
+        <% if @chosen %><%= hidden_field_tag :chosen, 1, id: nil %><% end %>
+        <%= button_tag t("community.invite.send", count: going), type: :submit, name: nil, class: button_classes(:primary),
+                       data: { turbo_submits_with: t("community.invite.sending") } %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

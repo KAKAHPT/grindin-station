@@ -1,0 +1,244 @@
+# Modo organizador → Comunidade (organizer/community).
+pt:
+  community:
+    title: "Comunidade"
+    none: "Os jogadores aparecem aqui quando um dos teus torneios terminar."
+    nothing: "–"
+    guests:
+      one: "1 inscrição foi feita pelo nome, sem conta."
+      other: "%{count} inscrições foram feitas pelo nome, sem conta."
+    head:
+      players:
+        one: "%{count} jogador"
+        other: "%{count} jogadores"
+      from:
+        one: "de %{count} país"
+        other: "de %{count} países"
+      line:
+        one: "%{who} já jogou os teus torneios."
+        other: "%{who} já jogaram os teus torneios."
+      came_back:
+        one: "voltou"
+        other: "voltaram"
+      recent: "nos últimos 30 dias"
+      average_elo: "Elo médio"
+    tabs:
+      label: "Comunidade"
+      players: "Jogadores"
+      champions: "Campeões"
+      euro: "Tickets do Euro"
+      metagame: "Metagame"
+      statistics: "Estatísticas"
+    short_tabs:
+      players: "Jogadores"
+      champions: "Campeões"
+      euro: "Euro"
+      metagame: "Meta"
+      statistics: "Dados"
+    filters:
+      search: "Pesquisar jogadores pelo nome"
+      country: "País"
+      regularity: "Regularidade"
+      seen: "Última vez"
+      any_country: "Todos os países"
+      any_regularity: "Qualquer regularidade"
+      any_seen: "Última vez: qualquer"
+      seen_in:
+        s30d: "Últimos 30 dias"
+        s3m: "Últimos 3 meses"
+        s6m: "Últimos 6 meses"
+        s1y: "Último ano"
+    regularity:
+      first: "Primeira vez"
+      returning: "Voltou"
+      regular: "Regular"
+      away: "Ausente"
+    columns:
+      player: "Jogador"
+      country: "País"
+      regularity: "Regularidade"
+      elo: "Elo"
+      tournaments: "Torneios"
+      last: "Último"
+      best: "Melhor resultado"
+      euro: "Euro"
+      more: "Mais"
+    elo: "Elo %{elo}"
+    place: "%{position}.º de %{total}"
+    tournaments:
+      one: "%{count} torneio"
+      other: "%{count} torneios"
+    tickets:
+      one: "%{count} ticket do Euro"
+      other: "%{count} tickets do Euro"
+    no_match: "Nenhum jogador corresponde."
+    choose:
+      one: "Escolher %{name}"
+      page: "Escolher todos os desta página"
+      all: "Escolher os %{count}"
+      most: "Escolher os primeiros %{count}"
+      limit: "No máximo %{count} jogadores de cada vez."
+      clear: "Limpar"
+      count:
+        one: "{n} escolhido"
+        other: "{n} escolhidos"
+    menu:
+      actions: "Ações"
+      label: "Ações para %{name}"
+      profile: "Ver perfil"
+      invite: "Convidar para um evento"
+      message: "Enviar mensagem"
+      back: "Voltar"
+      invite_to: "Convidar %{name} para"
+      players_selected:
+        one: "{n} jogador escolhido"
+        other: "{n} jogadores escolhidos"
+      invite_players_to:
+        one: "Convidar {n} jogador para"
+        other: "Convidar {n} jogadores para"
+      by_invitation: "por convite"
+      no_events: "Nenhum dos teus torneios aceita inscrições."
+      create: "Criar um torneio"
+    answers:
+      registered: "Inscrito"
+      invited: "Convidado"
+      declined: "Disse que não"
+    invite:
+      title:
+        one: "Convidar %{count} jogador para %{event}?"
+        other: "Convidar %{count} jogadores para %{event}?"
+      title_one: "Convidar %{name} para %{event}?"
+      title_none: "Convidar jogadores"
+      more:
+        one: "mais %{count}"
+        other: "mais %{count}"
+      left_out:
+        registered:
+          one: "%{names} já tem inscrição."
+          other: "%{names} já têm inscrição."
+        invited:
+          one: "%{names} já recebeu convite."
+          other: "%{names} já receberam convite."
+        declined:
+          one: "%{names} disse que não."
+          other: "%{names} disseram que não."
+        not_taking:
+          one: "%{names} não aceita convites."
+          other: "%{names} não aceitam convites."
+      going:
+        one: "Segue %{count} convite por e-mail."
+        other: "Seguem %{count} convites por e-mail."
+      nobody: "Não falta convidar ninguém."
+      back: "Voltar"
+      send:
+        one: "Enviar %{count} convite"
+        other: "Enviar %{count} convites"
+      sending: "A enviar…"
+      sent:
+        zero: "Não faltava convidar ninguém."
+        one: "%{count} convite enviado."
+        other: "%{count} convites enviados."
+    message:
+      title:
+        one: "Mensagem para %{count} jogador"
+        other: "Mensagem para %{count} jogadores"
+      title_one: "Mensagem para %{name}"
+      title_none: "Enviar mensagem"
+      label: "Mensagem"
+      help: "Aparece no sino de cada um."
+      written: "{n} de %{max}"
+      left_out:
+        not_taking:
+          one: "%{count} jogador não aceita mensagens."
+          other: "%{count} jogadores não aceitam mensagens."
+        over_limit:
+          one: "%{count} jogador já recebeu 2 mensagens tuas em 24 horas."
+          other: "%{count} jogadores já receberam 2 mensagens tuas em 24 horas."
+      nobody: "Não há ninguém a quem escrever."
+      send: "Enviar mensagem"
+      sent:
+        one: "Mensagem enviada a %{count} jogador."
+        other: "Mensagem enviada a %{count} jogadores."
+    refused:
+      too_many: "No máximo 500 jogadores de cada vez."
+      not_yours: "Este evento não é teu."
+      event_closed: "Este evento já não aceita inscrições."
+      too_often: "Demasiadas tentativas. Espera uns minutos e tenta de novo."
+      told: "Já receberam esta mensagem."
+      nobody: "Nenhum deles pode receber agora uma mensagem tua."
+      text: "Escreve uma mensagem com até 300 caracteres."
+      messages_limit: "Já enviaste 20 mensagens em 24 horas. Tenta mais tarde."
+      invitations_left:
+        zero: "Já enviaste 500 convites em 24 horas. Tenta mais tarde."
+        one: "Hoje só podes enviar mais %{count} convite. Escolhe menos jogadores."
+        other: "Hoje só podes enviar mais %{count} convites. Escolhe menos jogadores."
+    champions:
+      wins: "Vitórias"
+      won: "Ganhou"
+      last_win: "Última vitória"
+      none: "Nenhum torneio teu tem ainda um vencedor."
+    euro:
+      set:
+        one: "%{count} vencedor escolhido"
+        other: "%{count} vencedores escolhidos"
+      to_choose:
+        one: "%{count} por escolher"
+        other: "%{count} por escolher"
+      tournament: "Torneio"
+      date: "Data"
+      winner: "Vencedor"
+      chosen_by: "Escolhido por"
+      choose: "Escolher vencedor"
+      not_chosen: "Ainda por escolher"
+      you: "Tu"
+      grindin: "Grindin, pelo lugar final"
+      days_left:
+        zero: "Último dia para escolher"
+        one: "Falta %{count} dia para escolher"
+        other: "Faltam %{count} dias para escolher"
+    metagame:
+      title: "O teu metagame"
+      period: "Período"
+      line: "%{decks} e %{commanders} em %{tournaments}."
+      decks:
+        one: "%{count} deck"
+        other: "%{count} decks"
+      commanders:
+        one: "%{count} comandante"
+        other: "%{count} comandantes"
+      commander: "Comandante"
+      win: "Vitórias"
+      top_cut: "Top cut"
+      decks_head: "Decks"
+      see_all: "Ver os %{count}"
+      champions: "Campeões"
+      none: "Nenhum comandante registado nos teus torneios de cEDH neste período."
+    statistics:
+      months: "Jogadores por mês"
+      first_time:
+        one: "Primeira vez contigo. Cada quadrado é %{count} jogador."
+        other: "Primeira vez contigo. Cada quadrado são %{count} jogadores."
+      month_title:
+        one: "%{month}: %{count} jogador, %{first} pela primeira vez"
+        other: "%{month}: %{count} jogadores, %{first} pela primeira vez"
+      countries: "Países"
+      more_countries: "mais %{count}"
+      often: "Quantas vezes vieram"
+      often_parts:
+        first: "Uma vez"
+        returning: "2 a 4"
+        regular: "5+"
+        away: "Ausentes"
+      elo: "Elo"
+      average: "média %{elo}"
+      elo_parts:
+        under: "Menos de 1500"
+        middle: "1500 a 1600"
+        over: "Mais de 1600"
+      registration: "Quando se inscrevem"
+      registration_parts:
+        earlier: "Antes"
+        weeks: "1 a 4 semanas"
+        week: "Última semana"
+        day: "Último dia"
+      highest: "Elo mais alto"

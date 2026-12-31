@@ -401,6 +401,18 @@ Rails.application.routes.draw do
         delete "docks/:id", action: :disconnect, as: :dock
       end
     end
+    # The players of the organizer's tournaments; window: the question before an invitation or a message goes.
+    constraints(Features.constraint(:community)) do
+      resource :community, only: :show, controller: "community"
+      scope "community", as: :community do
+        resources :invitations, only: :create, controller: "community_invitations" do
+          post :window, on: :collection
+        end
+        resources :messages, only: :create, controller: "community_messages" do
+          post :window, on: :collection
+        end
+      end
+    end
     get "dashboard/export", to: "dashboard#export", as: :dashboard_export, defaults: { format: :csv }
     resources :activity_dismissals, only: :create do
       post :dismiss_all, on: :collection

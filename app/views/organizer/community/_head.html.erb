@@ -1,0 +1,20 @@
+<%# The title, how many players from how many countries, and at the right (under them on a phone) the figures and the
+    countries with most players. Local: head. %>
+<header class="cm-head" data-community-head>
+  <div>
+    <h1 class="cm-title"><%= t("community.title") %></h1>
+    <p data-community-line><%= community_line(head) %></p>
+  </div>
+  <div class="cm-figures">
+    <% community_figures(head).each do |figure, words| %>
+      <div data-community-figure><b><%= figure %></b><span><%= words %></span></div>
+    <% end %>
+    <% if head.top_countries.any? %>
+      <ul class="cm-lands">
+        <% head.top_countries.each do |country| %>
+          <li data-community-country><span><%= community_from(country.code) %></span> <b><%= community_share(country.share) %></b></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</header>

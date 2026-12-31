@@ -1,0 +1,13 @@
+<%# One strip in parts as wide as what they count, the figure and the words under each. Locals: name, counts, gold (the
+    part in gold); optional beside (at the title's right) and share (say each part in percent). %>
+<% parts = community_parts(counts) %>
+<% total = parts.sum(&:last) %>
+<section data-community-strip="<%= name %>">
+  <div class="cm-h"><h2><%= t("community.statistics.#{name}") %></h2><% if local_assigns[:beside] %><span><%= beside %></span><% end %></div>
+  <div class="cm-strip">
+    <% parts.each do |part, count| %>
+      <div style="flex-grow: <%= count %>" data-community-part="<%= part %>"><%= tag.i(class: ("g" if part == gold), aria: { hidden: true }) %>
+        <b><%= local_assigns[:share] ? community_share(count.fdiv(total)) : count %></b><span><%= t("community.statistics.#{name}_parts.#{part}") %></span></div>
+    <% end %>
+  </div>
+</section>

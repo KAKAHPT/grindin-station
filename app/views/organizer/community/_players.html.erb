@@ -1,0 +1,34 @@
+<%# The players: the search and the filters (all but Country in the Filters drawer on a phone), Actions, then a table;
+    under 1024 px each player is a row of two lines. @community, @list, @page, @people, @events, @answers. %>
+<% euro = @community.euro_tickets.any? %>
+<div class="cm-tools">
+  <%= render "organizer/community/filters", list: @list %>
+  <%= render "organizer/community/actions", events: @events %>
+</div>
+<%= render "organizer/community/choose_more", total: @list.rows.size %>
+<% if @page.any? %>
+  <table class="odt-table cm-table cm-list">
+    <thead>
+      <tr>
+        <th scope="col" class="cm-c"><%= render "organizer/community/tick_page" %></th>
+        <%= community_sort_head(@list, "player") %>
+        <%= community_sort_head(@list, "country") %>
+        <%= community_sort_head(@list, "regularity") %>
+        <%= community_sort_head(@list, "elo", number: true) %>
+        <%= community_sort_head(@list, "tournaments", number: true) %>
+        <%= community_sort_head(@list, "last") %>
+        <%= community_sort_head(@list, "best") %>
+        <% if euro %><%= community_sort_head(@list, "euro", number: true) %><% end %>
+        <th scope="col"><span class="sr-only"><%= t("community.columns.more") %></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @page.each do |member| %>
+        <%= render "organizer/community/player", member: member, euro: euro, user: @people[member.user_id] %>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @page.total_pages > 1 %><div class="cm-pages" data-standings-pages><%= paginate @page %></div><% end %>
+<% else %>
+  <p class="cm-note" data-empty-note><%= t("community.no_match") %></p>
+<% end %>

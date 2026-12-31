@@ -1,0 +1,58 @@
+<%# Their players in figures. Each month's players as squares, gold for a first time with this organizer; the others as
+    strips in parts. @statistics, @months, @highest, @people. %>
+<% scale = Organizers::Community::Squares.scale(@months.map(&:players).max) %>
+<% spans = Organizers::Community::Statistics::SPANS.map { |span| [t("profiles.monthly.spans.m#{span}"), span] } %>
+<div class="cm-two">
+  <section data-community-months-box>
+    <div class="cm-h"><h2><%= t("community.statistics.months") %></h2>
+      <%= render "organizer/community/period", field: :months, options: spans, on: @months.size, label: t("profiles.monthly.period") %></div>
+    <ol class="cm-months" data-span="<%= @months.size %>" data-community-months>
+      <% @months.each do |month| %>
+        <% squares, gold = Organizers::Community::Squares.of(month.players, month.first_time, scale) %>
+        <li title="<%= t("community.statistics.month_title", month: l(month.first_day, format: "%B %Y"), count: month.players, first: month.first_time) %>">
+          <span aria-hidden="true"><% squares.times do |i| %><%= tag.i(class: ("g" if i >= squares - gold)) %><% end %></span>
+          <strong><%= month.players %></strong><small><%= t("date.abbr_month_names")[month.first_day.month] %></small></li>
+      <% end %>
+    </ol>
+    <p class="cm-key"><i class="g" aria-hidden="true"></i><%= t("community.statistics.first_time", count: scale) %></p>
+  </section>
+
+  <% if @statistics.countries.any? %>
+    <section data-community-countries>
+      <div class="cm-h"><h2><%= t("community.statistics.countries") %></h2><span><%= @statistics.countries.size %></span></div>
+      <% first, rest = @statistics.countries.first(CommunityHelper::COMMUNITY_COUNTRIES), @statistics.countries.drop(CommunityHelper::COMMUNITY_COUNTRIES) %>
+      <ul class="cm-tiles"><% first.each do |country| %><li><%= community_from(country.code) %> <b><%= country.players %></b></li><% end %></ul>
+      <% if rest.any? %>
+        <details class="cm-rest" data-community-more-countries>
+          <summary><%= t("community.statistics.more_countries", count: rest.size) %></summary>
+          <ul class="cm-tiles"><% rest.each do |country| %><li><%= community_from(country.code) %> <b><%= country.players %></b></li><% end %></ul>
+        </details>
+      <% end %>
+    </section>
+  <% end %>
+
+  <%= render "organizer/community/strip", name: :often, counts: @statistics.regularity, gold: :first %>
+
+  <% if (elo = @statistics.elo) %>
+    <%= render "organizer/community/strip", name: :elo, counts: { under: elo.under, middle: elo.middle, over: elo.over }, gold: :over,
+                                            beside: t("community.statistics.average", elo: elo.average) %>
+  <% end %>
+
+  <% registered = @statistics.registration %>
+  <% if registered.values.any?(&:positive?) %>
+    <%= render "organizer/community/strip", name: :registration, counts: registered, gold: registered.max_by(&:last).first, share: true %>
+  <% end %>
+
+  <% if @highest.any? %>
+    <section data-community-highest>
+      <div class="cm-h"><h2><%= t("community.statistics.highest") %></h2></div>
+      <ol class="cm-lines">
+        <% @highest.each do |member| %>
+          <li><%= community_face(member.name, @people[member.user_id]) %>
+            <span class="cm-words"><b><%= member.name %></b><% if member.country %><small><%= community_from(member.country) %></small><% end %></span>
+            <strong><%= member.elo %></strong></li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+</div>

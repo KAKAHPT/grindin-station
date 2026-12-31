@@ -29,6 +29,11 @@
       <span><%= organizer.name %></span>
     <% end %>
   <% end %>
+  <% if current_user.organizer? && Features.on?(:community) %>
+    <%= link_to organizer_community_path, class: (controller_name == "community" ? on : idle), "aria-current": ("page" if controller_name == "community"), data: { sidebar_line: "community" } do %>
+      <%= icon("users-three", class: "text-[16px]") %><span><%= t("community.title") %></span>
+    <% end %>
+  <% end %>
   <%= link_to organizer_root_path, class: (controller_name == "dashboard" ? on : idle), "aria-current": ("page" if controller_name == "dashboard"), data: { sidebar_line: "dashboard" } do %>
     <%= icon("house", class: "text-[16px]") %><span><%= t("organizer.dashboard.title") %></span>
   <% end %>

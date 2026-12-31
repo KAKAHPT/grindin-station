@@ -1,0 +1,5 @@
+<%# Under the tools: choosing every match, and the most that go at once (community_controller shows them). Local: total. %>
+<p class="cm-more" data-community-target="offer" hidden>
+  <button type="button" data-action="community#chooseAll"><%= total > Community::MOST ? t("community.choose.most", count: Community::MOST) : t("community.choose.all", count: total) %></button>
+</p>
+<p class="cm-more" role="status" data-community-target="limit" hidden><%= t("community.choose.limit", count: Community::MOST) %></p>

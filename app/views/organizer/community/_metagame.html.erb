@@ -1,0 +1,57 @@
+<%# What is played in their cEDH tournaments: the three most played with their art, every commander, and the champions with
+    what they played. @site (Metagame::Site), @commanders, @meta_champions, @arts. %>
+<% figures = @site.figures %>
+<div class="cm-h">
+  <h2><%= t("community.metagame.title") %></h2>
+  <%= render "organizer/community/period", field: :period, options: site_metagame_periods(@site), on: @site.period, label: t("community.metagame.period") %>
+</div>
+<% if @commanders.empty? %>
+  <p class="cm-note" data-empty-note><%= t("community.metagame.none") %></p>
+<% else %>
+  <p class="cm-lead" data-community-decks><%= t("community.metagame.line", decks: t("community.metagame.decks", count: figures[:decks]),
+       commanders: t("community.metagame.commanders", count: figures[:commanders]), tournaments: t("community.tournaments", count: figures[:events])) %></p>
+  <ol class="cm-podium" data-community-podium>
+    <% @commanders.first(3).each do |row| %>
+      <li><%= metagame_art(row.name, @arts) %>
+        <div><b><%= row.name %></b><strong><%= metagame_percent(row.share) %></strong> <span><%= t("community.metagame.decks", count: row.decks) %></span></div></li>
+    <% end %>
+  </ol>
+  <% shown = params[:all].present? ? @commanders : @commanders.first(CommunityHelper::COMMUNITY_COMMANDERS) %>
+  <div class="cm-two cm-meta">
+    <section>
+      <table class="cm-plays">
+        <thead>
+          <tr>
+            <th scope="col"><%= t("community.metagame.commander") %></th>
+            <% %w[win top_cut decks_head].each do |column| %><th scope="col"><%= t("community.metagame.#{column}") %></th><% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% shown.each do |row| %>
+            <tr data-community-commander>
+              <td><span class="cm-play"><span class="cm-art"><%= metagame_art(row.name, @arts) %></span><span class="cm-words"><%= row.name %></span></span></td>
+              <td><%= metagame_win_rate(row.wins, row.losses, row.draws) %></td>
+              <td><%= site_metagame_cut(row) %></td>
+              <td><strong><%= row.decks %></strong></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if shown.size < @commanders.size %>
+        <%= link_to t("community.metagame.see_all", count: @commanders.size), organizer_community_path(tab: @tab, period: @site.period, all: 1, locale: params[:locale]),
+                    class: "cm-all", data: { in_place: true, community_see_all: true } %>
+      <% end %>
+    </section>
+    <% if @meta_champions.any? %>
+      <section>
+        <div class="cm-h"><h2><%= t("community.metagame.champions") %></h2></div>
+        <ol class="cm-lines">
+          <% @meta_champions.each do |row| %>
+            <li data-community-meta-champion><span class="cm-art"><%= metagame_art(row.commander, @arts) %></span>
+              <span class="cm-words"><b><%= row.entry.real_name %></b><small><%= link_to row.event.name, play_metagame_path(row.event.slug, locale: params[:locale]) %></small></span></li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+  </div>
+<% end %>

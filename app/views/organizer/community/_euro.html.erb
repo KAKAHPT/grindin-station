@@ -1,0 +1,32 @@
+<%# The tickets of their Road to Euro qualifiers, one line each: those to choose first. @community. %>
+<% tickets = @community.euro_tickets %>
+<p class="cm-sum" data-community-euro><%= t("community.euro.set", count: tickets.set) %><% if tickets.to_choose.positive? %>, <span class="cm-warn"><%= t("community.euro.to_choose", count: tickets.to_choose) %></span><% end %></p>
+<table class="odt-table cm-table cm-tickets">
+  <thead>
+    <tr>
+      <% %w[tournament date winner chosen_by].each do |column| %><th scope="col"><%= t("community.euro.#{column}") %></th><% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% tickets.rows.each do |ticket| %>
+      <% day = l(ticket.event.start_time, format: "%-d %b %Y") %>
+      <% chosen = community_chosen(ticket) %>
+      <tr data-community-ticket="<%= "#{ticket.event.id}-#{ticket.number}" %>">
+        <td class="cm-p"><span class="cm-words"><b><%= ticket.event.name %></b><small class="cm-narrow"><%= day %></small>
+          <% if chosen && !ticket.given? %><small class="cm-narrow cm-warn"><%= chosen %></small><% end %></span></td>
+        <td data-col="date"><%= day %></td>
+        <td data-col="winner">
+          <% if ticket.given? %>
+            <span class="cm-who"><%= community_face(ticket.name, ticket.person) %><span class="cm-words"><%= ticket.name %></span></span>
+          <% elsif ticket.can_choose %>
+            <%= link_to t("community.euro.choose"), edit_organizer_tournament_path(ticket.event, anchor: "road-tickets"),
+                        class: button_classes(:secondary, size: :sm), data: { community_choose: true } %>
+          <% else %>
+            <%= t("community.euro.not_chosen") %>
+          <% end %>
+        </td>
+        <td data-col="chosen" class="<%= "cm-warn" unless ticket.given? %>"><%= chosen %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

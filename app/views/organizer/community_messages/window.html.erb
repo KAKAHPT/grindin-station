@@ -1,0 +1,38 @@
+<%# Writing to players: how many of the chosen do not get it, then the words. Refused, it says why and keeps what was
+    written. @list (Community::SendMessage::List), @refused, @chosen. %>
+<% accounts = @list ? @list.to_h.values.flatten : [] %>
+<% open = @list && @list.to_tell.any? %>
+<% max = CommunityMessage::MAX_LENGTH %>
+<% content_for :title do %><% if accounts.empty? %><%= t("community.message.title_none") %><% elsif accounts.one? %><%= t("community.message.title_one", name: accounts.first.name) %><% else %><%= t("community.message.title", count: accounts.size) %><% end %><% end %>
+<% content_for :close do %><%= render "organizer/judge_tools/close" %><% end %>
+<div class="cm-window" data-community-window="message">
+  <% if @refused %><p role="alert" class="cm-refused"><%= community_refusal(@refused, :messages) %></p><% end %>
+  <% if @list %>
+    <% %i[not_taking over_limit].each do |reason| %>
+      <% count = @list.public_send(reason).size %>
+      <% if count.positive? %><p data-community-left-out="<%= reason %>"><%= t("community.message.left_out.#{reason}", count: count) %></p><% end %>
+    <% end %>
+    <% if !open && !@refused %><p><%= t("community.message.nobody") %></p><% end %>
+  <% end %>
+  <% if open %>
+    <%= form_with url: organizer_community_messages_path, id: "community_message", data: { community_send: true, chosen: @chosen || nil, controller: "letters" } do %>
+      <%= hidden_field_tag :players, @player_ids.join(" "), id: nil %>
+      <% if @chosen %><%= hidden_field_tag :chosen, 1, id: nil %><% end %>
+      <label class="cm-label" for="community_message_body"><%= t("community.message.label") %></label>
+      <%= text_area_tag :body, params[:body].to_s, id: "community_message_body", rows: 4, maxlength: max, required: true, autofocus: true, class: "field-input",
+                        data: { letters_target: "field", action: "input->letters#count" } %>
+      <p class="cm-under"><span><%= t("community.message.help") %></span>
+        <span data-letters-target="written" data-text="<%= t("community.message.written", max: max) %>"></span></p>
+    <% end %>
+  <% end %>
+</div>
+<% content_for :footer do %>
+  <div class="cm-foot">
+    <% if open %>
+      <%= button_tag t("community.message.send"), type: :submit, name: nil, form: "community_message", class: button_classes(:primary),
+                     data: { turbo_submits_with: t("community.invite.sending") } %>
+    <% else %>
+      <button type="button" autofocus class="<%= button_classes(:secondary) %>" data-controller="modal-close" data-action="modal-close#close"><%= t("common.close") %></button>
+    <% end %>
+  </div>
+<% end %>

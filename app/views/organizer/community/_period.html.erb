@@ -1,0 +1,6 @@
+<%# The list at a section's right that changes how much of it shows, drawn in place. Locals: field, options, on, label. %>
+<%= form_with url: organizer_community_path, method: :get, class: "contents", data: { in_place: true, turbo_frame: "_top" } do %>
+  <%= hidden_field_tag :tab, @tab, id: nil %>
+  <%= select_tag field, options_for_select(options, on), id: nil, "aria-label": label, class: "pp-select",
+                 data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } %>
+<% end %>

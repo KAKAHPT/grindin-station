@@ -1,0 +1,23 @@
+<%# The search and the three lists, as shared/_filter_bar's: sent as one types or picks, drawn in place
+    (application.js). On a phone Regularity and Last seen are in the Filters drawer (filter_fold_controller). Local: list. %>
+<% more = %i[regularity seen] %>
+<%= form_with url: organizer_community_path, method: :get, class: "cm-filters",
+              data: { turbo_frame: "_top", filter_bar: true, controller: "filter-fold",
+                      action: "keydown.esc@window->filter-fold#close turbo:morph@document->filter-fold#restore turbo:before-morph-attribute->filter-fold#keep" } do %>
+  <label class="odt-search"><%= icon("magnifying-glass") %>
+    <%= search_field_tag :q, list.filters[:q], id: nil, autocomplete: "off", placeholder: t("filters.search"), "aria-label": t("community.filters.search") %></label>
+  <%= render "organizer/community/filter", field: :country, list: list %>
+  <button type="button" class="odt-chip cm-fold" aria-expanded="false" aria-controls="filter-fold-panel" data-filter-fold-target="button"
+          data-action="filter-fold#toggle" data-on="<%= more.any? { |field| list.filters[field] } %>"><%= icon("funnel-simple") %><span class="sr-only"><%= t("filters.toggle") %></span></button>
+  <div class="filter-fold-shade" data-filter-fold-shade data-filter-fold-target="shade" data-action="click->filter-fold#close"></div>
+  <div id="filter-fold-panel" class="filter-fold-panel" data-filter-fold-target="panel">
+    <p class="filter-fold-title"><%= t("filters.toggle") %></p>
+    <button type="button" class="filter-fold-close close-x" aria-label="<%= t("filters.close") %>" data-action="filter-fold#close"><%= icon("x") %></button>
+    <% more.each do |field| %><%= render "organizer/community/filter", field: field, list: list %><% end %>
+    <button type="button" class="<%= button_classes(:primary, "cm-done") %>" data-action="filter-fold#close"><%= t("filters.done") %></button>
+  </div>
+  <button type="submit" class="sr-only"><%= t("filters.apply") %></button>
+  <% if list.sort != "tournaments" || list.dir != "desc" %>
+    <%= hidden_field_tag :sort, list.sort, id: nil %><%= hidden_field_tag :dir, list.dir, id: nil %>
+  <% end %>
+<% end %>

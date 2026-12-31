@@ -1,0 +1,71 @@
+<%# The ⋯ of a player, or the Actions of everybody chosen (member nil): View profile, Invite to an event, Send a message.
+    The events open beside it on a computer; on a phone all of it is a sheet from the bottom, where the events take the
+    place of the actions (community_menu_controller). Each choice asks for its window (turbo-frame#modal). Locals:
+    member, events; optional user (their account, when the profile opens) and answers (Community::Answers). %>
+<% user = local_assigns[:user] %>
+<% answers = local_assigns[:answers] %>
+<%= tag.details class: ["seat-menu cm-menu", ("cm-menu-all" unless member)],
+                data: { controller: "seat-menu community-menu", community_menu: member ? "player" : "chosen",
+                        community_target: ("actions" unless member),
+                        action: "toggle->seat-menu#toggled toggle->community-menu#reset" } do %>
+  <% if member %>
+    <summary class="seat-more" aria-label="<%= t("community.menu.label", name: member.name) %>"><%= icon("dots-three-vertical") %></summary>
+  <% else %>
+    <summary class="<%= button_classes(:secondary, "cm-do") %>" aria-disabled="true" data-community-target="opener"
+             data-action="click->community#guard"><%= t("community.menu.actions") %><%= icon("caret-down") %></summary>
+  <% end %>
+  <div class="seat-menu-panel cm-panel" data-community-menu-target="panel">
+    <%= form_with url: window_organizer_community_invitations_path, data: { turbo_frame: "modal" } do %>
+      <%= hidden_field_tag :players, member&.player_id, id: nil, data: { community_target: ("field" unless member) } %>
+      <% unless member %><%= hidden_field_tag :chosen, 1, id: nil %><% end %>
+      <div class="cm-acts">
+        <div class="cm-sheet-head">
+          <% if member %>
+            <span class="cm-who"><%= community_face(member.name, user) %>
+              <span class="cm-words"><b><%= member.name %></b>
+                <small><%= safe_join([(community_from(member.country) if member.country), t("community.tournaments", count: member.tournaments)].compact, " · ") %></small></span></span>
+          <% else %>
+            <b data-community-target="words" data-one="<%= t("community.menu.players_selected.one") %>" data-other="<%= t("community.menu.players_selected.other") %>"></b>
+          <% end %>
+          <button type="button" class="close-x" aria-label="<%= t("common.close") %>" data-action="seat-menu#close"><%= icon("x") %></button>
+        </div>
+        <% if member&.profile? %>
+          <%= link_to profile_path(member.handle, locale: params[:locale]), class: "cm-item", data: { community_profile: true, action: "seat-menu#picked" } do %>
+            <%= icon("user-circle") %><%= t("community.menu.profile") %>
+          <% end %>
+        <% end %>
+        <button type="button" class="cm-item" aria-expanded="false" data-community-menu-target="opener" data-action="community-menu#toggle"
+                data-community-invite><%= icon("ticket") %><%= t("community.menu.invite") %><%= icon("caret-right", class: "cm-end") %></button>
+        <button type="submit" class="cm-item" formaction="<%= window_organizer_community_messages_path %>" data-action="seat-menu#picked"
+                data-community-write><%= icon("megaphone") %><%= t("community.menu.message") %></button>
+      </div>
+      <div class="cm-events" data-community-events>
+        <div class="cm-sheet-head">
+          <button type="button" class="cm-back" aria-label="<%= t("community.menu.back") %>" data-action="community-menu#toggle"><%= icon("caret-left") %></button>
+          <% if member %>
+            <b><%= t("community.menu.invite_to", name: member.name) %></b>
+          <% else %>
+            <b data-community-target="words" data-one="<%= t("community.menu.invite_players_to.one") %>" data-other="<%= t("community.menu.invite_players_to.other") %>"></b>
+          <% end %>
+          <button type="button" class="close-x" aria-label="<%= t("common.close") %>" data-action="seat-menu#close"><%= icon("x") %></button>
+        </div>
+        <% events.each do |event| %>
+          <% answer = answers&.of(event.id, member.user_id) %>
+          <div data-community-event="<%= event.id %>">
+            <% if answer %>
+              <p class="cm-item cm-off"><span class="cm-words"><b><%= event.name %></b><small><%= community_event_line(event) %></small></span>
+                <%= tag.em t("community.answers.#{answer}"), class: "cm-end", data: { community_answer: answer } %></p>
+            <% else %>
+              <button type="submit" name="event_id" value="<%= event.id %>" class="cm-item" data-action="seat-menu#picked">
+                <span class="cm-words"><b><%= event.name %></b><small><%= community_event_line(event) %></small></span></button>
+            <% end %>
+          </div>
+        <% end %>
+        <% if events.empty? %>
+          <p class="cm-item cm-off" data-community-no-events><span class="cm-words"><%= t("community.menu.no_events") %>
+            <%= link_to t("community.menu.create"), new_organizer_tournament_path, class: "cm-link" %></span></p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,20 @@
+<%# One player. Locals: member, euro (whether there is a column for the tickets), user. %>
+<% place = community_place(member) %>
+<tr data-community-player="<%= member.player_id %>">
+  <td class="cm-c"><%= render "organizer/community/tick", member: member %></td>
+  <td class="cm-p">
+    <span class="cm-who"><%= community_face(member.name, user) %>
+      <span class="cm-words"><b data-community-name><%= member.name %></b><small class="cm-narrow"><%= community_facts(member) %></small></span></span>
+  </td>
+  <td data-col="country"><%= community_from(member.country) %></td>
+  <td data-col="regularity"><%= t("community.regularity.#{member.regularity}") %></td>
+  <td data-col="elo" class="odt-num"><%= member.elo || t("community.nothing") %></td>
+  <td data-col="tournaments" class="odt-num"><b><%= member.tournaments %></b><small class="cm-narrow"><%= place %></small></td>
+  <td data-col="last"><%= l(member.last_on, format: "%-d %b %Y") %></td>
+  <td data-col="best"><% if place %><b><%= place %></b> <%= link_to member.best_event.name, play_event_path(member.best_event.slug, locale: params[:locale]) %><% else %><%= t("community.nothing") %><% end %></td>
+  <% if euro %>
+    <% tickets = @community.tickets(member.player_id) %>
+    <td data-col="euro" class="odt-num"><% if tickets.positive? %><span class="cm-euro" title="<%= t("community.tickets", count: tickets) %>"><%= icon("ticket") %><%= tickets %></span><% end %></td>
+  <% end %>
+  <td class="cm-d"><%= render "organizer/community/menu", member: member, user: user, events: @events, answers: @answers %></td>
+</tr>

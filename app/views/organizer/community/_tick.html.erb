@@ -1,0 +1,3 @@
+<%# The box that chooses a player. Local: member. %>
+<label class="cm-box"><input type="checkbox" class="cm-tick" value="<%= member.player_id %>" autocomplete="off"
+       aria-label="<%= t("community.choose.one", name: member.name) %>" data-community-target="box" data-action="community#toggle"></label>

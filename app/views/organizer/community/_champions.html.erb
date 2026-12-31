@@ -1,0 +1,39 @@
+<%# Who won their tournaments, most wins first. Somebody added by name is only named. @champions, @people, @events,
+    @answers. %>
+<%= render "organizer/community/choose_more", total: 0 %>
+<% if @champions.any? %>
+  <table class="odt-table cm-table">
+    <thead>
+      <tr>
+        <th scope="col" class="cm-c"><%= render "organizer/community/tick_page" if @champions.any?(&:member) %></th>
+        <th scope="col"><%= t("community.columns.player") %></th>
+        <th scope="col" class="odt-num"><%= t("community.champions.wins") %></th>
+        <th scope="col"><%= t("community.champions.won") %></th>
+        <th scope="col"><%= t("community.champions.last_win") %></th>
+        <th scope="col"><span class="sr-only"><%= t("community.columns.more") %></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @champions.each do |row| %>
+        <% member = row.member %>
+        <% user = @people[member.user_id] if member %>
+        <% won = safe_join(row.events.map { |event| link_to(event.name, play_event_path(event.slug, locale: params[:locale])) }, ", ") %>
+        <tr data-community-champion>
+          <td class="cm-c"><%= render "organizer/community/tick", member: member if member %></td>
+          <td class="cm-p">
+            <span class="cm-who"><%= community_face(row.name, user) %>
+              <span class="cm-words"><b data-community-name><%= row.name %></b>
+                <% if member&.country %><small class="cm-wide"><%= community_from(member.country) %></small><% end %>
+                <small class="cm-narrow cm-won"><%= won %></small></span></span>
+          </td>
+          <td data-col="wins" class="odt-num"><b class="cm-gold"><%= row.wins %></b></td>
+          <td data-col="won" class="cm-won"><%= won %></td>
+          <td data-col="last"><%= l(row.last_on, format: "%-d %b %Y") %></td>
+          <td class="cm-d"><%= render "organizer/community/menu", member: member, user: user, events: @events, answers: @answers if member %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="cm-note" data-empty-note><%= t("community.champions.none") %></p>
+<% end %>

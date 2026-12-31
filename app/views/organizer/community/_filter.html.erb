@@ -1,0 +1,4 @@
+<%# One list of the filters. Locals: field, list. %>
+<% on = list.filters[field] %>
+<%= select_tag field, options_for_select(community_choices(list, field), on), id: nil, "aria-label": t("community.filters.#{field}"), class: "pp-select cm-pick",
+               data: { on: on.present?, controller: "submit-on-change", action: "change->submit-on-change#submit" } %>

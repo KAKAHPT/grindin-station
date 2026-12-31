@@ -10,7 +10,7 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
   # Where the paused modules live. Kept apart from config/routes.rb on purpose: a route added to one of these
   # modules without its switch fails here.
   PAUSED = %r{\A/(feed|follows|rankings|circuits|organizers|o/|teams|team_memberships|euro|eurostaff|metagame|
-                  road-to-euro|no-internet|stream|developers|embed|organizer/(circuits|about|stream-kit|api)|
+                  road-to-euro|no-internet|stream|developers|embed|organizer/(circuits|about|stream-kit|api|community)|
                   admin/(feed|circuits|invitational|euro|road|stream-kit|api)|
                   api/v1/(players|circuits))(/|\z|\(|\.)}x
   # Answers with its module off too, with nothing about any event: the computers that kept the emergency page ask for

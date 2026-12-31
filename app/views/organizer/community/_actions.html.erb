@@ -1,0 +1,9 @@
+<%# What is done to everybody chosen: how many they are, Clear and the Actions menu, faint until somebody is
+    (community_controller). Local: events. %>
+<div class="cm-act" data-community-actions>
+  <p class="cm-count" data-community-target="chosen" hidden>
+    <b data-community-target="words" data-one="<%= t("community.choose.count.one") %>" data-other="<%= t("community.choose.count.other") %>"></b>
+    <button type="button" data-action="community#clear" data-community-clear><%= t("community.choose.clear") %></button>
+  </p>
+  <%= render "organizer/community/menu", member: nil, events: events %>
+</div>
