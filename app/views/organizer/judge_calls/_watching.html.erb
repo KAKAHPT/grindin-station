@@ -1,0 +1,13 @@
+<%# A judge at a table: who, why and for how long, and the way out for them and the organizers. Locals: mark, event. %>
+<div class="flex items-center gap-2.5 border-b border-white/10 px-4 py-2.5 text-white" data-judge-watching>
+  <div class="min-w-0 flex-1 leading-[1.4]">
+    <p class="text-[14px] [overflow-wrap:anywhere]"><%= t("organizer.judge_marks.watching", name: mark.user.name) %></p>
+    <p class="text-[12px] text-white/80" data-controller="call-clock" data-call-clock-since-value="<%= mark.created_at.iso8601 %>">
+      <%= "#{t("organizer.judge_marks.reasons.#{mark.reason}")} · " if mark.reason %><span class="tabular" data-call-clock-target="elapsed"><%= clock_since(mark.created_at) %></span>
+    </p>
+  </div>
+  <% if mark.user_id == current_user.id || staff_role(event) == "organizer" %>
+    <%= button_to t("organizer.judge_marks.leave"), [:organizer, event, mark], method: :delete, class: button_classes(:secondary, size: :xs),
+                  data: { judge_leave: true } %>
+  <% end %>
+</div>

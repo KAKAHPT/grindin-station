@@ -52,4 +52,15 @@ class JudgeToolsBroadcastTest < ActiveJob::TestCase
       assert_equal %w[refresh], capture_turbo_stream_broadcasts(stream).pluck("action"), stream.inspect
     end
   end
+
+  test "a judge at a table refreshes the other Judge Centers; their own page is drawn by its answer" do
+    Turbo.current_request_id = "request-of-the-judge"
+    JudgeMarks::Watch.call(event: @event, pod: @event.rounds.sole.tap(&:publish!).pods.first, judge: @judge)
+    perform_enqueued_jobs(only: Turbo::Streams::BroadcastStreamJob)
+
+    refresh = capture_turbo_stream_broadcasts(LiveBroadcasts.judge_tools_stream(@event.id, :en)).last
+    assert_equal %w[refresh request-of-the-judge], refresh.to_h.values_at("action", "request-id")
+  ensure
+    Turbo.current_request_id = nil
+  end
 end

@@ -52,9 +52,10 @@ module LiveBroadcasts
 
   # Morph-refreshes every open Judge Center of the event after a note or a deck check, the author's page too (no
   # request id): behind the sheet it shows the new mark at once; the sheet itself is in the permanent modal frame.
-  def refresh_judge_tools(event_id)
+  # request_id: for a step whose answer draws the author's page.
+  def refresh_judge_tools(event_id, request_id: nil)
     each_locale do |locale|
-      Turbo::StreamsChannel.broadcast_refresh_later_to(judge_tools_stream(event_id, locale), request_id: nil)
+      Turbo::StreamsChannel.broadcast_refresh_later_to(judge_tools_stream(event_id, locale), request_id: request_id)
     end
   end
 

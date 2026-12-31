@@ -22,6 +22,7 @@ class AuditEventTest < ActiveSupport::TestCase
                   league_table_cancel_decided league_end_changed module_switched circuit_rules_changed
                   circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
                   event_message_sent staff_message_sent judge_note_added deck_check_recorded
+                  judge_mark_added judge_mark_ended
                   judge_requested judge_approved judge_declined judge_revoked
                   judge_application_sent judge_application_withdrawn judge_application_accepted
                   judge_application_declined

@@ -62,6 +62,13 @@ module JudgeCalls
       tables.select { |pod| pod.extra_time.positive? && !pod.finished? }
     end
 
+    # Who is watching the table: only while it is being played (its result ends it, with nothing written) and only
+    # who is a judge of the event now.
+    def watching(pod) = watches.select { |mark| mark.pod_id == pod.id }
+
+    # The table a judge is watching, or nil.
+    def watch_of(judge) = watches.find { |mark| mark.user_id == judge.id }
+
     # The marks beside each seated player (2026-12-12): how many notes the staff wrote about them (table notes left
     # out) and the outcome of their latest deck check, by event participant id.
     def note_counts
@@ -81,6 +88,17 @@ module JudgeCalls
     end
 
     private
+
+    def watches = @watches ||= marks.select { |mark| mark.kind == "watching" && judges.include?(mark.user) }
+
+    # What the judges said of the tables still being played, each with its table.
+    def marks
+      @marks ||=
+        tables.reject(&:finished?).index_by(&:id).then do |playing|
+          event.judge_marks.open.where(pod_id: playing.keys).includes(:user).order(:created_at)
+            .each { |mark| mark.association(:pod).target = playing[mark.pod_id] }
+        end
+    end
 
     def calls
       event.judge_calls.includes(:acknowledged_by, pod: POD_PRELOAD, participant: { player: :user })

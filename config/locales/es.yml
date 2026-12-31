@@ -2315,6 +2315,17 @@ es:
       minutes: "%{count} min"
       hours: "%{hours} h %{minutes} min"
       footer: "Generado por Grindin Station el %{at}. Para el organizador y los jueces de este evento."
+    judge_marks:
+      watch: "Ver esta mesa"
+      reasons:
+        none: "Solo mirando"
+        slow_play: "Juego lento"
+        last_tables: "Últimas mesas de la ronda"
+        problem: "Problema en la mesa"
+      watching: "%{name} está viendo esta mesa"
+      leave: "Dejar la mesa"
+      at_table: "Viendo la mesa %{number}"
+      at_game: "Viendo la partida %{number}"
     judge_calls:
       see_infractions: "Ver infracciones"
       all_rounds: "Todas las rondas"
@@ -3019,6 +3030,8 @@ es:
       staff_user_not_found: "Elige a la persona en la lista o escribe su correo completo. Tiene que tener cuenta."
       judge_call_closed: "Esa llamada de juez ya se ha atendido."
       judge_call_ran_out: "Nadie respondió a esa llamada de juez en cinco minutos, así que salió de la lista."
+      judge_mark_over: "Esa mesa ya no está en juego."
+      judge_mark_ended: "Eso ya se había deshecho."
       judge_call_old_table: "Esa mesa es de la ronda anterior. Elígela otra vez."
       table_gone: "Esa mesa ya no existe: la ronda se anuló o se hizo de nuevo."
       judge_call_taken: "%{name} ya va a esa mesa."

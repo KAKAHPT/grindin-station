@@ -1,0 +1,11 @@
+<%# "Watch this table" in a table's head: the reasons in the ⋯ menus' panel, a tap acts at once. Locals: pod, event. %>
+<details id="judge_watch_<%= pod.id %>" class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-judge-watch-menu>
+  <summary class="<%= button_classes(:secondary, size: :xs) %> cursor-pointer"><%= t("organizer.judge_marks.watch") %></summary>
+  <div class="seat-menu-panel" role="menu" data-action="click->seat-menu#picked">
+    <p class="seat-menu-head"><%= judge_table_name(pod) %></p>
+    <% [nil, *JudgeMark::REASONS].each do |reason| %>
+      <%= button_to t("organizer.judge_marks.reasons.#{reason || "none"}"), [:organizer, event, :judge_marks],
+                    params: { pod_id: pod.id, reason: reason }.compact, form: { role: "none" }, role: "menuitem", data: { judge_watch: reason || "none" } %>
+    <% end %>
+  </div>
+</details>

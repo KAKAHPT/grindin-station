@@ -15,4 +15,12 @@ class JudgeMark < ApplicationRecord
   validates :reason, absence: true, unless: -> { kind == "watching" }
 
   scope :open, -> { where(ended_at: nil) }
+
+  # A judge is at one table at a time: going to this one (nil: to a player without a table) ends the watch they had at
+  # any other.
+  def self.leave_for(pod_id, event_id:, user_id:)
+    now = Time.current
+    open.where(kind: "watching", event_id: event_id, user_id: user_id).where.not(pod_id: pod_id)
+      .update_all(ended_at: now, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+  end
 end

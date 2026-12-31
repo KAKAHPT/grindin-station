@@ -9,8 +9,8 @@ class NoInternetRefusalsWhileHeldTest < ActionDispatch::IntegrationTest # ruboco
   include NoInternetEvent
   include StreamKitTestHelper
 
-  ROWS = [Event, Round, Pod, Seating, Result, EventParticipant, Infraction, JudgeCall, JudgeCallMute, JudgeNote,
-          DeckCheck, EventStaff, EventInvitation, EventMessage, Notification].freeze
+  ROWS = [Event, Round, Pod, Seating, Result, EventParticipant, Infraction, JudgeCall, JudgeCallMute, JudgeMark,
+          JudgeNote, DeckCheck, EventStaff, EventInvitation, EventMessage, Notification].freeze
 
   setup do
     @event = running_event

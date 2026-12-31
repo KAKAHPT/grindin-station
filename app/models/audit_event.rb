@@ -35,7 +35,7 @@ class AuditEvent < ApplicationRecord
     euro_article_submitted euro_article_sent_back
     circuit_request_sent circuit_request_approved circuit_request_declined circuit_event_removed
     circuit_final_set circuit_final_invited circuit_final_removed circuit_final_put_back invitation_declined
-    event_message_sent staff_message_sent judge_note_added deck_check_recorded
+    event_message_sent staff_message_sent judge_note_added deck_check_recorded judge_mark_added judge_mark_ended
     league_discord_connected league_discord_changed league_discord_disconnected discord_staff_command
     emergency_hold_taken emergency_hold_taken_back updated_from_emergency emergency_site_kept
     announcement_sent announcement_taken_down

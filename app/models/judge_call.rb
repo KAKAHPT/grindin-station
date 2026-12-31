@@ -56,12 +56,18 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
   def waiting_since = updated_at
 
   def acknowledge!(by:)
-    in_turn { update!(status: "acknowledged", acknowledged_by: by, acknowledged_at: Time.current) }
+    in_turn do
+      update!(status: "acknowledged", acknowledged_by: by, acknowledged_at: Time.current)
+      judge_comes
+    end
   end
 
   # The head judge sends a judge to the call, or moves it to another one.
   def assign!(to:)
-    in_turn { update!(status: "acknowledged", acknowledged_by: to, acknowledged_at: acknowledged_at || Time.current) }
+    in_turn do
+      update!(status: "acknowledged", acknowledged_by: to, acknowledged_at: acknowledged_at || Time.current)
+      judge_comes
+    end
   end
 
   # Nobody took the call in time: it leaves the queue. A call a judge is on, or one already over, stays as it is.
@@ -151,6 +157,9 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
       yield
     end
   end
+
+  # Whoever answers the call is not watching another table any more.
+  def judge_comes = JudgeMark.leave_for(pod_id, event_id: event_id, user_id: acknowledged_by_user_id)
 
   # The stopwatch's time or picked minutes, whichever the judge chose on resolving. A table that has this call's time
   # already keeps it (another judge gave it meanwhile), and the call closes.

@@ -1,0 +1,62 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require_relative "../support/behind_each_other"
+
+# Marks put on tables in the same instant. Real requests on real connections, so no wrapping transaction; the test
+# removes what it made.
+class JudgeMarksAtOnceTest < ActionDispatch::IntegrationTest
+  include BehindEachOther
+
+  self.use_transactional_tests = false
+
+  setup do
+    @started = Time.current
+    @players = Player.pluck(:id)
+    @event = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    @round = @event.rounds.create!(type: SwissRound, number: 1)
+    @round.update!(published: true, started_at: Time.current)
+    @pod, @other = @round.pods.order(:number).to_a
+  end
+
+  teardown do
+    Tournament.where(created_at: @started..).find_each(&:destroy!)
+    users = Player.where.not(id: @players).filter_map(&:user)
+    Player.where.not(id: @players).find_each(&:destroy!)
+    users.each(&:destroy!)
+    [Notification, AuditEvent, Session].each { |model| model.where(created_at: @started..).delete_all }
+  end
+
+  test "one judge at two tables from two devices stays at the later one" do
+    phone, computer = Array.new(2) { judge }
+    behind_each_other(-> { watch(phone, @pod) }, -> { watch(computer, @other) }, table: [@pod, @other])
+
+    assert_equal([303, 303], [phone, computer].map { |device| device.response.status })
+    assert_equal 1, JudgeMark.open.count
+    assert_equal 2, JudgeMark.count
+  end
+
+  test "the table's result arrives as a judge goes to it" do
+    staff, late = Array.new(2) { judge }
+    behind_each_other(-> { result(staff) }, -> { watch(late, @pod) })
+
+    assert_equal "That table is not being played any more.", late.flash[:alert]
+    assert_equal 0, JudgeMark.count
+  end
+
+  private
+
+  def watch(person, pod) = person.post(organizer_tournament_judge_marks_path(@event), params: { pod_id: pod.id })
+
+  def result(person)
+    person.post organizer_tournament_round_pod_results_path(@event, @round, @pod),
+                params: { result: { type: "Win", event_participant_id: @pod.event_participants.first.id } }
+  end
+
+  def judge
+    user = users(:organizer_user).tap { |person| person.update!(password: "password123") }
+    ActionDispatch::Integration::Session.new(Rails.application).tap do |person|
+      person.post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
+    end
+  end
+end

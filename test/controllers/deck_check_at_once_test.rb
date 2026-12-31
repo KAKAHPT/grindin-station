@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require_relative "../support/behind_each_other"
 
 # Deck checks of one table in the same instant: the table gets the time once and every check is kept. Real requests on
 # real connections, so no wrapping transaction; the test removes what it made.
 class DeckCheckAtOnceTest < ActionDispatch::IntegrationTest
+  include BehindEachOther
+
   self.use_transactional_tests = false
 
   setup do
@@ -63,27 +66,6 @@ class DeckCheckAtOnceTest < ActionDispatch::IntegrationTest
     user = users(:organizer_user).tap { |person| person.update!(password: "password123") }
     ActionDispatch::Integration::Session.new(Rails.application).tap do |person|
       person.post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
-    end
-  end
-
-  # Somebody else has the table for a moment: the first request waits for it, then the second one.
-  def behind_each_other(*acts)
-    Pod.transaction do
-      Pod.lock.find(@pod.id)
-      acts.each_with_object([]) do |act, threads|
-        threads << Thread.new { Rails.application.executor.wrap(&act) }
-        Timeout.timeout(20) { sleep 0.02 until waiting >= threads.count(&:alive?) }
-      end
-    end.each(&:join)
-  end
-
-  # Inside a transaction the activity is read once and kept, unless it is cleared.
-  def waiting
-    Pod.connection.execute("SELECT pg_stat_clear_snapshot()")
-    Pod.connection.uncached do
-      Pod.connection.select_value(<<~SQL.squish)
-        SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'
-      SQL
     end
   end
 end

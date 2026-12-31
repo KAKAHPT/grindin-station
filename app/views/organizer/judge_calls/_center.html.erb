@@ -107,15 +107,15 @@
 
     <% if on %>
     <section class="lg:hidden" data-judge-who>
-      <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, bell_off: bell_off %>
+      <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, desk: desk, bell_off: bell_off %>
     </section>
     <% end %>
   </div>
 
-  <aside class="grid gap-4 lg:col-start-2 lg:row-span-2">
+  <aside class="grid grid-cols-1 gap-4 lg:col-start-2 lg:row-span-2">
     <% if on %>
       <section class="hidden lg:block">
-        <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, bell_off: bell_off %>
+        <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, desk: desk, bell_off: bell_off %>
       </section>
     <% end %>
 
