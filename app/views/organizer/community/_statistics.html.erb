@@ -21,13 +21,15 @@
     <section data-community-countries>
       <div class="cm-h"><h2><%= t("community.statistics.countries") %></h2><span><%= @statistics.countries.size %></span></div>
       <% first, rest = @statistics.countries.first(CommunityHelper::COMMUNITY_COUNTRIES), @statistics.countries.drop(CommunityHelper::COMMUNITY_COUNTRIES) %>
-      <ul class="cm-tiles"><% first.each do |country| %><li><%= community_from(country.code) %> <b><%= country.players %></b></li><% end %></ul>
-      <% if rest.any? %>
-        <details class="cm-rest" data-community-more-countries>
-          <summary><%= t("community.statistics.more_countries", count: rest.size) %></summary>
-          <ul class="cm-tiles"><% rest.each do |country| %><li><%= community_from(country.code) %> <b><%= country.players %></b></li><% end %></ul>
-        </details>
-      <% end %>
+      <ul class="cm-tiles">
+        <% first.each do |country| %><li><%= community_from(country.code) %> <b><%= country.players %></b></li><% end %>
+        <% if rest.any? %>
+          <li class="cm-rest"><details data-community-more-countries>
+            <summary><%= t("community.statistics.more_countries", count: rest.size) %></summary>
+            <ul class="cm-tiles"><% rest.each do |country| %><li><%= community_from(country.code) %> <b><%= country.players %></b></li><% end %></ul>
+          </details></li>
+        <% end %>
+      </ul>
     </section>
   <% end %>
 

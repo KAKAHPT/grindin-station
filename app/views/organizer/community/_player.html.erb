@@ -4,7 +4,7 @@
   <td class="cm-c"><%= render "organizer/community/tick", member: member %></td>
   <td class="cm-p">
     <span class="cm-who"><%= community_face(member.name, user) %>
-      <span class="cm-words"><b data-community-name><%= member.name %></b><small class="cm-narrow"><%= community_facts(member) %></small></span></span>
+      <span class="cm-words"><b data-community-name><%= member.name %></b><small class="cm-narrow cm-facts"><%= community_facts(member) %></small></span></span>
   </td>
   <td data-col="country"><%= community_from(member.country) %></td>
   <td data-col="regularity"><%= t("community.regularity.#{member.regularity}") %></td>

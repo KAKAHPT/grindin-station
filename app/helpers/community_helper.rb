@@ -18,7 +18,7 @@ module CommunityHelper
   # [[figure, its words]], without the average while nobody is rated.
   def community_figures(head)
     figures = [[head.came_back, t("community.head.came_back", count: head.came_back)],
-               [head.recent, t("community.head.recent")]]
+               [head.recent, t("community.head.recent", count: head.recent)]]
     figures << [head.average_elo, t("community.head.average_elo")] if head.average_elo
     figures
   end
@@ -34,6 +34,12 @@ module CommunityHelper
 
   # Whole, for a share between 0 and 1.
   def community_share(share) = percent((share * 100).round)
+
+  # A commander's games won out of those played, a dash without one.
+  def community_win_rate(row)
+    games = row.wins + row.losses + row.draws
+    games.positive? ? community_share(row.wins.fdiv(games)) : t("community.nothing")
+  end
 
   # The picture of a profile the organizer can open (user), else the initials.
   def community_face(name, user = nil)
@@ -53,11 +59,11 @@ module CommunityHelper
     safe_join([tag.span(country_flag(code), class: "cm-flag", aria: { hidden: true }), country_name(code)], " ")
   end
 
-  # "Portugal · Elo 1648", what of the two there is (a phone's second line).
+  # "Portugal · Elo 1648", what of the two there is (a phone's second line, where a long country is cut, never the Elo).
   def community_facts(member)
-    facts = [(community_from(member.country) if member.country),
-             (tag.span(t("community.elo", elo: member.elo), class: "whitespace-nowrap") if member.elo)].compact
-    facts.any? ? safe_join(facts, " · ") : t("community.nothing")
+    facts = [(tag.span(community_from(member.country), class: "cm-cut") if member.country),
+             (tag.span(t("community.elo", elo: member.elo)) if member.elo)].compact
+    facts.any? ? safe_join(facts, tag.span(" · ")) : t("community.nothing")
   end
 
   # "1st of 48", nil without a place.

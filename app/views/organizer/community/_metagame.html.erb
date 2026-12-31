@@ -30,8 +30,8 @@
           <% shown.each do |row| %>
             <tr data-community-commander>
               <td><span class="cm-play"><span class="cm-art"><%= metagame_art(row.name, @arts) %></span><span class="cm-words"><%= row.name %></span></span></td>
-              <td><%= metagame_win_rate(row.wins, row.losses, row.draws) %></td>
-              <td><%= site_metagame_cut(row) %></td>
+              <td><%= community_win_rate(row) %></td>
+              <td><%= community_share(row.cut.fdiv(row.decks)) %></td>
               <td><strong><%= row.decks %></strong></td>
             </tr>
           <% end %>
