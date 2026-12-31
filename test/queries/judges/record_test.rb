@@ -36,6 +36,15 @@ class JudgesRecordTest < ActiveSupport::TestCase
     assert_equal [true, false], record.months.last.last.map(&:first), "the one as head judge first"
   end
 
+  test "the formats beside the tournaments leave the leagues out" do
+    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer), state: :play)
+    EventStaff.create!(event: league, user: @judge, role: "judge")
+    record = Judges::Record.call(@judge)
+
+    assert_equal [2, 1], [record.tournaments_count, record.leagues_count]
+    assert_equal({ "multiplayer" => 2 }, record.plays)
+  end
+
   test "ruling time leaves out calls closed from open and caps a call at an hour" do
     call_for(@started, acknowledged_at: 10.minutes.ago, closed_at: 5.minutes.ago)
     call_for(@started, acknowledged_at: 3.hours.ago, closed_at: 1.minute.ago)

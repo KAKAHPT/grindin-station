@@ -82,7 +82,7 @@ module Judges
     def place_figures(events)
       { since: events.filter_map(&:start_time).min&.to_date,
         organizers_count: events.map(&:event_organizer_id).uniq.size,
-        countries: events.filter_map(&:country).tally, plays: events.map(&:play).tally }
+        countries: events.filter_map(&:country).tally, plays: events.grep(Tournament).map(&:play).tally }
     end
 
     # The bar of events per month (Profiles::Months), gold = head judge.
