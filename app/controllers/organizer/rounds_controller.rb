@@ -5,8 +5,8 @@ module Organizer
     include RoundGone
 
     allow_roles :organizer, :judge, :scorekeeper, :caster, only: %i[index show print slips]
-    allow_roles :organizer, :judge, :scorekeeper, only: :update
-    allow_roles :organizer, :judge, except: %i[index show print slips update]
+    allow_roles :organizer, :judge, :scorekeeper, only: %i[update finished_tables]
+    allow_roles :organizer, :judge, except: %i[index show print slips update finished_tables]
 
     layout "print", only: %i[print slips]
 
@@ -46,6 +46,17 @@ module Organizer
       else
         head :unprocessable_content
       end
+    end
+
+    # Hide finished: kept for the whole tournament, so the TV screen follows it too. An older event whose settings are
+    # no longer valid can use it all the same.
+    def finished_tables
+      event = load_tournament
+      @round = load_round(event)
+      event.update_columns(hide_finished_tables: params[:hide] == "true") # rubocop:disable Rails/SkipsModelValidations
+      LiveBroadcasts.refresh_round(@round.id, request_id: Turbo.current_request_id)
+      LiveBroadcasts.refresh_pairings(event.id)
+      redirect_to [:organizer, event, @round.becomes(Round)]
     end
 
     # Round 1 cannot be undone: the state machine has no way back from swiss to registration_closed.

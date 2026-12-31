@@ -2723,7 +2723,6 @@ en:
     time_played: "Time played"
     latest: "Latest result"
     tables_finished_html: "%{done} / %{total} tables finished"
-    tables_range: "Tables %{from}–%{to}"
   timer:
     waiting: "Waiting for the next round"
     closed: "Round closed"
@@ -2813,6 +2812,9 @@ en:
     on_time_hint: "time"
     finished_in: "Finished in %{time}"
     search_players: "Search for players"
+    hide_finished: "Hide finished"
+    hide_finished_where: "Here and on the TV screen"
+    all_finished: "All tables have finished."
     cancel: "Cancel"
     confirm_pick: "Confirm result"
     confirm_winner: "Confirm: %{name} wins"
