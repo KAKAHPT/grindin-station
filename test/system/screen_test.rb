@@ -94,6 +94,26 @@ class ScreenTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLeng
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 
+  test "on an upright screen the latest results are whole, under the clock" do
+    @tournament.update!(hide_finished_tables: true)
+    (1..9).each { |table| travel_to((20 - table).minutes.ago) { report(table, winner: 0) } }
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 1080, height: 1920,
+                                                                          deviceScaleFactor: 1, mobile: false)
+    visit play_screen_path(@tournament.slug)
+
+    assert_selector "[data-screen][data-upright=true] [data-screen-latest]", text: /Table 9/i
+    results = box("[data-screen-results]")
+    latest = box("[data-screen-latest]")
+    earlier = box(".sc-earlier")
+    assert_operator latest["bottom"], :<=, results["bottom"]
+    assert_operator earlier["height"], :>=, 150, "three of the earlier ones in sight, the others climbing"
+    assert_operator earlier["bottom"], :<=, results["bottom"] + 1
+    assert_selector ".sc-earlier[data-rolling]"
+    assert_equal [], outside_the_window
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   test "a live refresh keeps the tables where they are, and a finished one leaves without moving the others back" do
     @tournament.update!(hide_finished_tables: true)
     visit "#{play_screen_path(@tournament.slug)}?seconds=60"
@@ -123,6 +143,8 @@ class ScreenTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLeng
   end
 
   private
+
+  def box(part) = find(part).evaluate_script("this.getBoundingClientRect().toJSON()")
 
   def outside_the_window = page.evaluate_script(OUTSIDE_THE_WINDOW)
 

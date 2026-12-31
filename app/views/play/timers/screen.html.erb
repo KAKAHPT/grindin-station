@@ -26,7 +26,8 @@
     clock card goes on top and the tables under it in two columns. %>
 <div class="fixed inset-0 overflow-hidden" data-controller="screen-fit">
 <div class="screen-stage group/stage grid grid-cols-[minmax(0,5fr)_minmax(0,8fr)] data-[upright=true]:grid-cols-1 data-[upright=true]:grid-rows-[auto_minmax(0,1fr)] gap-6 p-8" data-screen data-screen-fit-target="stage">
-  <aside class="card flex flex-col gap-6 p-10 min-h-0 group-data-[upright=true]/stage:h-[600px]">
+  <%# Upright, the card grows with the first result: the clock leaves no room for the results otherwise. %>
+  <%= tag.aside class: ["card flex flex-col gap-6 p-10 min-h-0", finished.any? ? "group-data-[upright=true]/stage:h-[900px]" : "group-data-[upright=true]/stage:h-[600px]"] do %>
     <div class="flex items-center gap-4 min-w-0">
       <%= render "shared/mark", size: 40 %>
       <div class="min-w-0">
@@ -104,7 +105,7 @@
       <div class="h-2 rounded-full bg-surface-raised overflow-hidden"><div class="h-full rounded-full bg-accent transition-[width] duration-700" style="width: <%= total.zero? ? 0 : (finished.size * 100 / total) %>%"></div></div>
       <p class="mt-2 text-sm font-semibold uppercase tracking-[0.08em] text-muted"><%= t("screen.tables_finished_html", done: tag.b(finished.size, class: "text-ink font-display text-lg"), total: total) %></p>
     </div>
-  </aside>
+  <% end %>
 
   <%# Nine tables fit, big enough to read from across the room; with more, they climb slowly (screen_roll_controller). %>
   <%= tag.section class: "screen-tables", data: { controller: "screen-roll", screen_roll_seconds_value: (params[:seconds].to_i.clamp(1, 120) if params[:seconds].present?) } do %>

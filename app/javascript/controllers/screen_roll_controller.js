@@ -35,7 +35,8 @@ export default class extends Controller {
     this.trackTarget.querySelectorAll("[data-roll-copy]").forEach((copy) => copy.remove())
     const lines = [...this.trackTarget.children]
     this.height = this.windowTarget.clientHeight
-    this.element.toggleAttribute("data-rolling", this.trackTarget.offsetHeight > this.height + 1)
+    // A window squeezed to nothing has nothing to show, nor a time to climb it in.
+    this.element.toggleAttribute("data-rolling", this.height > 0 && this.trackTarget.offsetHeight > this.height + 1)
     if (!this.element.hasAttribute("data-rolling")) return
 
     const gap = parseFloat(getComputedStyle(this.trackTarget).rowGap) || 0
