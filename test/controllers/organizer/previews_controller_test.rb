@@ -31,6 +31,17 @@ module Organizer
       assert_select "main", text: /Foil Mox/
     end
 
+    test "a tournament not created yet previews with a price, and says nothing to search engines" do
+      %w[0 5].each do |price|
+        get preview_organizer_tournaments_path,
+            params: { tournament: { name: "Priced Cup", start_time: "2027-01-20T18:00", end_time: "2027-01-20T23:00",
+                                    price: price, currency: "euro" } }
+
+        assert_response :success, "price #{price}"
+        assert_select "script[type='application/ld+json']", 0
+      end
+    end
+
     test "editing previews the typed values and leaves the record untouched" do
       tournament = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
 
