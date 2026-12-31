@@ -12,7 +12,7 @@ module Organizers
       MIDDLE = 1500..1600
       HIGHEST = 3
       # How long before the start: at least this for each, the last day being the rest.
-      REGISTERED = { earlier: 4.weeks + 1, weeks: 1.week, week: 1.day }.freeze
+      REGISTERED = { earlier: 4.weeks + 1, weeks: 1.week, week: 1.day }.transform_values(&:to_i).freeze
 
       def initialize(community)
         @community = community
@@ -63,7 +63,8 @@ module Organizers
 
       def members = @community.members
 
-      def events = @events ||= @community.tournaments.index_by(&:id)
+      # { event id => its start }, each read once: thousands of entries ask for it.
+      def starts = @starts ||= @community.tournaments.to_h { |event| [event.id, event.start_time] }
 
       # The members' entries.
       def entries
@@ -81,12 +82,15 @@ module Organizers
       # { first day of the month => ids of who played in it }
       def players_by_month
         @players_by_month ||=
-          entries.group_by { |entry| events.fetch(entry.event_id).start_time.to_date.beginning_of_month }
-            .transform_values { |rows| rows.map(&:player_id).uniq }
+          begin
+            months = starts.transform_values { |start| start.to_date.beginning_of_month }
+            entries.group_by { |entry| months.fetch(entry.event_id) }
+              .transform_values { |rows| rows.map(&:player_id).uniq }
+          end
       end
 
       def lead(entry)
-        before = events.fetch(entry.event_id).start_time - entry.registered_at
+        before = starts.fetch(entry.event_id) - entry.registered_at
         REGISTERED.find { |_group, least| before >= least }&.first || :day
       end
     end

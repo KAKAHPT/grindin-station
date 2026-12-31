@@ -191,13 +191,14 @@ module Organizers
     test "the page asks the same number of questions for three players as for thirty" do
       mate = community_player("Mate", visibility: "participants")
       event = played([@rita, @duarte, mate, "Guest"], road_ticket_count: 1)
-      event.road_tickets.create!(number: 1, event_participant: event.event_participants.first)
+      event.road_tickets.create!(number: 1, event_participant: event.event_participants.find_by!(player: @rita))
       questions # the modules' switches are read once
       few = questions
       8.times do |i|
         players = Array.new(4) { |n| community_player("P#{i}#{n}", visibility: %w[public participants][n % 2]) }
         event = played(players + ["Guest #{i}"], on: "2026-0#{i + 1}-10", road_ticket_count: 2)
-        event.road_tickets.create!(number: 1, event_participant: event.event_participants.first)
+        holder = event.event_participants.find_by!(player: players.first)
+        event.road_tickets.create!(number: 1, event_participant: holder)
       end
 
       assert_equal few, questions
