@@ -52,8 +52,8 @@
       <% next if list.empty? %>
       <%= tag.section hidden: feats_kind != kind, data: { feats: true, kind: feats_kind } do %>
         <h2><%= t("profiles.feats.title") %></h2>
-        <ul class="pp-facts-list">
-          <% list.each do |feat| %><li data-feat="<%= feat.key %>"><%= t("profiles.feats.#{feat.key}", count: feat.count) %></li><% end %>
+        <ul class="pp-facts-list pp-feats">
+          <% list.each do |feat| %><li data-feat="<%= feat.key %>"><%= profile_feat_symbol(feat.key) %><span><%= t("profiles.feats.#{feat.key}", count: feat.count) %></span></li><% end %>
         </ul>
       <% end %>
     <% end %>

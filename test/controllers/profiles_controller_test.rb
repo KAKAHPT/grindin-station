@@ -152,6 +152,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     get profile_path("rita")
 
     assert_select "[data-feats][data-kind=tournament]:not([hidden]) li[data-feat=peak_elo]", text: "Peak Elo 1712"
+    assert_select "li[data-feat=peak_elo] > svg[aria-hidden=true]", 1
   end
 
   test "feats: no peak Elo while the rating is provisional" do

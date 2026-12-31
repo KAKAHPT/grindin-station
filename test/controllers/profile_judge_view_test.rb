@@ -33,6 +33,7 @@ class ProfileJudgeViewTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_select "[data-months] li:last-child i.won", 1
     assert_select "[data-fact=verified]", text: "Verified 10 Dec 2026"
     assert_select "[data-fact=tournaments]", text: "1 tournament"
+    assert_select "[data-fact=tournaments] > svg[aria-hidden=true]", 1
     assert_select "[data-profile-figures], [data-commanders], [data-judge-penalties], [data-judge-line]", 0
   end
 

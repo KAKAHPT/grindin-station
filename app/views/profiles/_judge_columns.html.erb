@@ -55,7 +55,7 @@
     <% if (facts = judge_facts(user, record)).any? %>
       <section data-judge-record>
         <h2><%= t("profiles.judge.record") %></h2>
-        <ul class="pp-facts-list"><% facts.each do |key, text| %><li data-fact="<%= key %>"><%= text %></li><% end %></ul>
+        <ul class="pp-facts-list pp-feats"><% facts.each do |key, text| %><li data-fact="<%= key %>"><%= profile_feat_symbol(key) %><span><%= text %></span></li><% end %></ul>
       </section>
     <% end %>
   </aside>
