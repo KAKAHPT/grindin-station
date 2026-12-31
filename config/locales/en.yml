@@ -372,6 +372,7 @@ en:
         stream_kit: "Stream Kit"
         stream_kit_open: "Stream Kit: open to organizers"
         api: "API: keys and the box to paste"
+        community: "Community"
       descriptions:
         feed: "Posts, likes and following players"
         rankings: "With the invitational table"
@@ -384,6 +385,7 @@ en:
         road: "Qualifiers and their tickets"
         no_internet: "A tournament goes on without internet"
         stream_kit_open: "Off: its page says Available soon"
+        community: "Players, invitations and messages in Organizer mode"
     accounts:
       title: "Accounts"
       actions: 'Actions'
@@ -3383,6 +3385,7 @@ en:
       judge_application_accepted: "You are now a judge of %{event}."
       judge_application_declined: "Your application to judge %{event} was declined."
       event_message: "%{event}: %{message}"
+      community_message: "%{org}: %{message}"
       staff_message: "%{event} · %{name} to the team: %{message}"
       saved_few_seats: "Only a few places left in %{event}."
       saved_date_announced: "%{event} has a date now."

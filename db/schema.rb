@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -208,6 +208,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name_key"], name: "index_commander_cards_on_name_key", unique: true, opclass: :varchar_pattern_ops
+  end
+
+  create_table "community_messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_organizer_id", null: false
+    t.uuid "user_id"
+    t.string "body", limit: 300, null: false
+    t.integer "recipients_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_organizer_id", "created_at"], name: "index_community_messages_on_event_organizer_id_and_created_at"
+    t.index ["user_id"], name: "index_community_messages_on_user_id"
   end
 
   create_table "csp_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1272,6 +1283,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
     t.boolean "show_team", default: true, null: false
     t.jsonb "links", default: {}, null: false
     t.virtual "search_text", type: :string, as: "translate(lower(regexp_replace(NORMALIZE((((name)::text || ' '::text) || (COALESCE(handle, ''::character varying))::text), NFD), '[\\u0300-\\u036f]'::text, ''::text, 'g'::text)), 'øłđðħıØŁĐÐĦ'::text, 'olddhiolddh'::text)", stored: true
+    t.boolean "organizer_messages", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["organizes_as_id"], name: "index_users_on_organizes_as_id"
@@ -1315,6 +1327,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
   add_foreign_key "circuit_standings", "players"
   add_foreign_key "circuits", "event_organizers"
   add_foreign_key "circuits", "events", column: "final_event_id", on_delete: :nullify
+  add_foreign_key "community_messages", "event_organizers", on_delete: :cascade
+  add_foreign_key "community_messages", "users", on_delete: :nullify
   add_foreign_key "deck_checks", "event_participants", on_delete: :cascade
   add_foreign_key "deck_checks", "events", on_delete: :cascade
   add_foreign_key "deck_checks", "pods", on_delete: :nullify

@@ -41,6 +41,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     named = { event_organizer: :user }
     collabs, others = rows.partition { |row| row.subject.is_a?(EventCollaboration) }
     preload_words_of(collabs.map(&:subject), [named, { event: named }])
+    preload_words_of(others.map(&:subject).grep(CommunityMessage), named)
     preload_words_of(others.select { |row| row.kind == Follows::NewEvent::OPENED }.filter_map(&:subject), named)
   end
 
@@ -72,7 +73,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                    league_correction_kept],
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
     "mention" => %w[mentioned],
-    "message" => %w[event_message followed_event followed_event_together],
+    "message" => %w[event_message community_message followed_event followed_event_together],
     "staff" => %w[staff_message staff_added event_collab_invited event_collab_accepted event_collab_declined
                   event_collab_removed event_collab_left event_corrected],
     "team" => %w[team_requested team_invited team_accepted],
@@ -197,14 +198,20 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # What the texts may name: the event, the user or team behind the subject, and the round that was published; the
   # deploy-day decklist notice (decklist_public) also asks a registration with a link but no copy to confirm.
-  def notification_words(subject, event) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity -- one word per kind
+  def notification_words(subject, event) # rubocop:disable Metrics/AbcSize -- one word per kind
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
       position: subject.try(:waitlist_position), table: subject.try(:pod).try(:number),
-      message: (subject.body if subject.is_a?(EventMessage) || subject.is_a?(Announcement)),
-      org: (subject.name if subject.is_a?(EventOrganizer)),
+      message: (subject.body if [EventMessage, Announcement, CommunityMessage].include?(subject.class)),
+      org: organization_word(subject),
       role: (t("organizer.staff.roles.#{subject.role}") if subject.is_a?(EventStaff)),
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
+  end
+
+  # The organizer a notice is about, or who wrote it.
+  def organization_word(subject)
+    organizer = subject.is_a?(CommunityMessage) ? subject.event_organizer : subject
+    organizer.name if organizer.is_a?(EventOrganizer)
   end
 
   # Organizing together: the host's and the invited organization's names.
@@ -269,6 +276,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     case notification.kind
     when "mentioned" then mention_path(locale)
     when "announcement" then notification.subject&.link
+    when "community_message" then organizer_page_path(notification.subject&.event_organizer, locale)
     when "decklist_public" then account_path(locale: locale, section: "visibility")
     when /\Ateam_/ then account_path(locale: locale, section: "team")
     when /\Aleague_/ then league_notification_path(notification.kind, event, locale)
@@ -348,6 +356,13 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   def kit_end(notification)
     kit = notification.subject
     l(kit.ends_on, format: "%-d %b %Y") if kit.is_a?(StreamKit::Kit) && kit.ends_on
+  end
+
+  # The organizer's public page while there are such pages and theirs opens, else the notices.
+  def organizer_page_path(organizer, locale)
+    return notifications_path(locale: locale) unless Features.on?(:organizers) && organizer&.reachable?
+
+    organizer_profile_path(organizer.user.handle, locale: locale)
   end
 
   # A request for a key → Admin → API; the answer → its page in Organizer mode.

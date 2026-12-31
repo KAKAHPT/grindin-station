@@ -41,6 +41,7 @@ class AuditEvent < ApplicationRecord
     announcement_sent announcement_taken_down
     stream_kit_given stream_kit_changed stream_kit_new_link stream_kit_asked stream_kit_declined
     api_key_created api_key_changed api_key_taken api_asked api_given api_declined api_asking_switched
+    community_invited community_message_sent
   ].freeze
 
   belongs_to :actor_user, class_name: "User", optional: true

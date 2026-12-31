@@ -11,6 +11,7 @@ class EventOrganizer < ApplicationRecord
   has_many :circuits, dependent: :destroy
   has_one :stream_kit, class_name: "StreamKit::Kit", dependent: :destroy
   has_one :api_key, dependent: :destroy
+  has_many :community_messages, dependent: :destroy
   # European Championship roles held through this organizer account; a removed role's row outlives it.
   has_many :euro_roles, class_name: "Euro::Role", dependent: :nullify
 

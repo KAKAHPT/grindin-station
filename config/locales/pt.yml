@@ -372,6 +372,7 @@ pt:
         stream_kit: "Stream Kit"
         stream_kit_open: "Stream Kit: aberto aos organizadores"
         api: "API: chaves e quadro para colar"
+        community: "Comunidade"
       descriptions:
         feed: "Publicações, gostos e seguir jogadores"
         rankings: "Com a página Convites do Admin"
@@ -384,6 +385,7 @@ pt:
         road: "Torneios qualificadores e os seus tickets"
         no_internet: "O torneio continua sem internet"
         stream_kit_open: "Desligado: a página diz Disponível em breve"
+        community: "Jogadores, convites e mensagens no modo organizador"
     accounts:
       title: "Contas"
       actions: 'Ações'
@@ -3383,6 +3385,7 @@ pt:
       judge_application_accepted: "És agora juiz em %{event}."
       judge_application_declined: "A tua candidatura a juiz em %{event} foi recusada."
       event_message: "%{event}: %{message}"
+      community_message: "%{org}: %{message}"
       staff_message: "%{event} · %{name} à equipa: %{message}"
       saved_few_seats: "Restam poucos lugares em %{event}."
       saved_date_announced: "%{event} já tem data."

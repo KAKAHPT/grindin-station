@@ -22,6 +22,7 @@ shared:
   stream_kit: false    # Stream Kit: /stream (the OBS dock and overlay), Organizer mode → Stream Kit, Admin → Stream Kit (2026-12-24)
   stream_kit_open: false # the kit is out: until then the home and Organizer mode show it as available soon and nobody can ask (2026-12-25)
   api: false           # the API's keys, the box to paste (/embed), /developers, Organizer mode → API, Admin → API (2026-12-26); the keyless /api/v1 addresses are always on
+  community: false     # Organizer mode → Community: who plays their tournaments, invitations and messages, and the account's switch for them
 
 # The tests run with everything on, so a paused module cannot rot; test/integration/launch_phase_test.rb
 # switches to the set above.
@@ -43,6 +44,7 @@ test:
   stream_kit: true
   stream_kit_open: true
   api: true
+  community: true
 
 # The test site (staging.grindin.cedhpt.com, GS_STAGING=1; see lib/staging.rb) runs with everything on, so new
 # work can be tried there before a module is switched on here.
@@ -64,3 +66,4 @@ staging:
   stream_kit: true
   stream_kit_open: false
   api: true
+  community: true
