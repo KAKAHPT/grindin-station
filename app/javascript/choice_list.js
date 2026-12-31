@@ -189,6 +189,13 @@ class ChoiceList {
       if (row && row !== this.active && !unusable(row)) this.activate(row, { still: true });
     }, { signal });
     this.layer.addEventListener("keydown", (event) => this.key(event), { signal });
+    // The page behind stands still: on a phone it moves before a script can bring the list along with its field.
+    ["touchmove", "wheel"].forEach((name) => this.layer.addEventListener(name, (event) => this.hold(event), { signal, passive: false }));
+    this.layer.addEventListener("touchend", (event) => {
+      if (!this.slid) return;
+      if (event.cancelable) event.preventDefault(); // or the tap goes to what is under the list
+      this.close();
+    }, { signal, passive: false });
     document.addEventListener("close", () => this.close(), { signal, capture: true }); // the window it is in
     // Android's Back closes the list, not the page or the window it is in.
     if (window.CloseWatcher) {
@@ -200,8 +207,17 @@ class ChoiceList {
     this.beside();
   }
 
-  // It goes along with its field (a scroll, a drawer still sliding in, a phone's keyboard) and leaves with it, when the
-  // page is drawn again without it.
+  // Only a list longer than its box moves. A finger that slides outside the box wants the page: the list closes once it
+  // is lifted, and the next slide moves the page. Two fingers, or a wheel with Ctrl, enlarge.
+  hold(event) {
+    if (event.ctrlKey || event.touches?.length > 1) return;
+    if (this.list.contains(event.target) && this.list.scrollHeight > this.list.clientHeight) return;
+    if (event.cancelable) event.preventDefault();
+    if (event.type === "touchmove" && event.target === this.layer) this.slid = true;
+  }
+
+  // It goes along with its field (a drawer still sliding in, a phone's keyboard, the page's scrollbar) and leaves with
+  // it, when the page is drawn again without it.
   beside() {
     if (open !== this) return;
     if (!this.select.isConnected || !this.layer.isConnected) return this.close();

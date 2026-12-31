@@ -158,6 +158,49 @@ class ChoiceListTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
   end
 
+  # The list is laid on the screen: on a page moving under it, it came off its field and jumped after it.
+  test "the page behind stands still while the list is open, and a slide outside closes it" do
+    use_phone_viewport
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
+    open_account
+    show_field PRONOUNS
+    wait_until_still
+    tap(PRONOUNS)
+    assert_selector LIST
+    stood = page.evaluate_script("scrollY")
+
+    slide(*middle("#{LIST} [role=option]:last-child"), by: 80)
+    wheel(*middle("#{LIST} [role=option]"))
+    wheel(195, 90)
+    assert_equal stood, page.evaluate_script("scrollY")
+    assert_selector LIST
+
+    slide(195, 180, by: 80)
+    assert_equal stood, page.evaluate_script("scrollY")
+    assert_no_selector LIST
+    slide(195, 180, by: 80)
+    assert_operator page.evaluate_script("scrollY"), :>, stood, "the page moves again"
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+  end
+
+  test "a list longer than its box still moves under the finger" do
+    use_phone_viewport
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
+    open_account
+    show_field COUNTRY
+    wait_until_still
+    tap(COUNTRY)
+    rows = "document.querySelector('#{LIST} [role=listbox]').scrollTop"
+    before = page.evaluate_script(rows)
+    stood = page.evaluate_script("scrollY")
+    slide(*middle("#{LIST} [role=listbox]"), by: 80)
+    assert_operator page.evaluate_script(rows), :>, before
+    assert_equal stood, page.evaluate_script("scrollY")
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+  end
+
   test "it stays inside the screen from every field of a form, in every language" do
     sign_in_as users(:organizer_user)
     [[360, 640, :pt], [390, 844, :es], [1280, 720, :en]].each do |width, height, locale|
@@ -367,10 +410,32 @@ class ChoiceListTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     page.driver.browser.action.send_keys(*pressed).perform
   end
 
-  def tap(selector, slide: 0)
-    x, y = page.evaluate_script(<<~JS, selector)
+  def middle(selector)
+    page.evaluate_script(<<~JS, selector)
       ((box) => [box.left + box.width / 2, box.top + box.height / 2])(document.querySelector(arguments[0]).getBoundingClientRect())
     JS
+  end
+
+  # A finger going up in small steps, as a real one.
+  def slide(from_left, from_top, by:)
+    finger_at("touchStart", from_left, from_top)
+    (10..by).step(10) { |gone| finger_at("touchMove", from_left, from_top - gone) }
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
+    wait_until_still
+  end
+
+  def finger_at(type, left, top)
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type: type, touchPoints: [{ x: left, y: top }])
+  end
+
+  def wheel(left, top)
+    page.driver.browser.execute_cdp("Input.dispatchMouseEvent", type: "mouseWheel", x: left, y: top,
+                                                                deltaX: 0, deltaY: 200)
+    wait_until_still
+  end
+
+  def tap(selector, slide: 0)
+    x, y = middle(selector)
     browser = page.driver.browser
     browser.execute_cdp("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [{ x: x, y: y }])
     if slide.positive?
