@@ -43,6 +43,35 @@ module Community
       assert @event.invited?(@rita.user)
     end
 
+    test "to an event organized with somebody else, the mail names who invited, not who created it" do
+      theirs = open_event("Theirs", organizer: event_organizers(:standard_organizer))
+      EventStaff.create!(event: theirs, user: @me, role: "organizer")
+      perform_enqueued_jobs { invite(@rita, event: theirs) }
+
+      ActionMailer::Base.deliveries.last.then { |mail| [mail.text_part, mail.html_part] }.each do |part|
+        assert_includes CGI.unescapeHTML(part.decoded), "#{@organizer.name} invited you to Theirs on Grindin Station."
+      end
+    end
+
+    test "never to an event of a suspended organizer, whose page is closed to everybody" do
+      theirs = open_event("Theirs", organizer: event_organizers(:standard_organizer))
+      EventStaff.create!(event: theirs, user: @me, role: "organizer")
+      assert_includes Invite.events(@me), theirs
+      theirs.event_organizer.update!(suspended_at: Time.current)
+
+      assert_not_includes Invite.events(@me), theirs
+      assert_equal(:event_closed, refusal { invite(@rita, event: theirs) })
+    end
+
+    test "a judge of the event, who cannot play in it, is left out" do
+      EventStaff.create!(event: @event, user: @rita.user, role: "judge")
+      EventStaff.create!(event: @event, user: @marek.user, role: "scorekeeper")
+
+      assert_equal :judging, Answers.new([@event], [@rita.user_id]).of(@event.id, @rita.user_id)
+      assert_equal 1, invite(@rita, @marek)
+      assert_equal %w[Marek], invited
+    end
+
     test "asked again nobody gets anything, and nothing is audited" do
       invite(@rita)
 
@@ -65,8 +94,8 @@ module Community
 
       everybody = [@rita, @marek, @ines, gone, blocked, silent, dropped, waiting, free]
       list = Invite.preview(organizer: @organizer, by: @me, event: @event, player_ids: everybody.map(&:id))
-      assert_equal({ to_invite: %w[Free], registered: %w[Dropped Marek Waiting], invited: %w[Rita], declined: %w[Ines],
-                     not_taking: %w[Blocked Silent] },
+      assert_equal({ to_invite: %w[Free], registered: %w[Dropped Marek Waiting], judging: [], invited: %w[Rita],
+                     declined: %w[Ines], not_taking: %w[Blocked Silent] },
                    list.to_h.transform_values { |users| users.map(&:name).sort })
       assert_equal 1, invite(*everybody)
       assert_equal %w[Free Ines Rita], invited
@@ -153,7 +182,7 @@ module Community
       Audit.record("community_invited", actor: @me, subject: event_organizers(:standard_organizer), count: 400)
 
       full = assert_raises(Refused) { invite(@rita, @marek, @ines) }
-      assert_equal [:day_limit, 2], [full.reason, full.left]
+      assert_equal [:day_limit, 2], [full.reason, full.count]
       assert_empty invited
       assert_equal 2, invite(@rita, @marek)
       @event.event_invitations.destroy_all

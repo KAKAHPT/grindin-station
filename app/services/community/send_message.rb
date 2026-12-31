@@ -61,12 +61,18 @@ module Community
 
     # Who has these words already is told so before the day's limit: a second click is no message more.
     def send_to(list)
-      raise Refused, (list.told.any? ? :told : :nobody) if list.to_tell.empty?
+      refuse_all(list) if list.to_tell.empty?
 
       check_day!
       tell(list.to_tell)
       Sent.new(message: @message, recipients: list.to_tell.size, not_taking: list.not_taking.size,
                over_limit: list.over_limit.size)
+    end
+
+    def refuse_all(list)
+      raise Refused.new(:told, count: list.told.size) if list.told.any?
+
+      raise Refused.new(:nobody, count: list.not_taking.size + list.over_limit.size)
     end
 
     def check_day!

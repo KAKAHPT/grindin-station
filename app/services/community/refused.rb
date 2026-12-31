@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
 module Community
-  # An invitation or a message that cannot go: too_many (players at once), day_limit (left: how many still can today),
+  # An invitation or a message that cannot go: too_many (players at once), day_limit (count: how many still can today),
   # not_yours (the organizer or the event is not the person's), event_closed (it takes no registrations or is over),
-  # told (they have this very message already), nobody (none of them can get it) or text (empty or too long).
+  # told (count players have this very message already), nobody (none of the count can get it) or text (empty or too
+  # long).
   class Refused < StandardError
-    attr_reader :reason, :left
+    attr_reader :reason, :count
 
-    def initialize(reason, left: 0)
+    def initialize(reason, count: 0)
       @reason = reason
-      @left = left
+      @count = count
       super(reason.to_s)
     end
   end

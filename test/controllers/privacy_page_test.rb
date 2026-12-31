@@ -39,11 +39,13 @@ class PrivacyPageTest < ActionDispatch::IntegrationTest
       assert_includes css_select("h3[data-privacy-community] + p").text,
                       I18n.t("accounts.show.organizer_messages", locale: locale)
       assert_select "p[data-privacy-community-emails]", text: I18n.t("community.privacy.emails", locale: locale)
+      assert_select "[data-privacy-updated]", text: I18n.t("community.privacy.updated", locale: locale)
     end
 
     Features.settings = Features.settings.merge(community: false)
-    get privacy_path
+    get privacy_path(locale: "en")
     assert_select "[data-privacy-community], [data-privacy-community-emails]", 0
+    assert_select "[data-privacy-updated]", text: "Last updated: 30 December 2026"
   ensure
     Features.settings = nil
   end

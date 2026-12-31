@@ -3,6 +3,7 @@ en:
   community:
     title: "Community"
     none: "Players appear here once one of your tournaments ends."
+    none_with_account: "Players with an account appear here."
     nothing: "–"
     guests:
       one: "1 entry was added by name, without an account."
@@ -103,6 +104,7 @@ en:
       create: "Create a tournament"
     answers:
       registered: "Registered"
+      judging: "Judge"
       invited: "Invited"
       declined: "Said no"
     invite:
@@ -118,6 +120,9 @@ en:
         registered:
           one: "%{names} is already registered."
           other: "%{names} are already registered."
+        judging:
+          one: "%{names} is a judge of this event."
+          other: "%{names} are judges of this event."
         invited:
           one: "%{names} was already invited."
           other: "%{names} were already invited."
@@ -166,8 +171,12 @@ en:
       not_yours: "This event is not yours."
       event_closed: "This event no longer takes registrations."
       too_often: "Too many tries. Wait a few minutes and try again."
-      told: "They already have this message."
-      nobody: "None of them can get a message from you now."
+      told:
+        one: "They already have this message."
+        other: "They already have this message."
+      nobody:
+        one: "They cannot get a message from you now."
+        other: "None of them can get a message from you now."
       text: "Write a message of up to 300 characters."
       messages_limit: "You have sent 20 messages in 24 hours. Try again later."
       invitations_left:
@@ -245,6 +254,7 @@ en:
         day: "Last day"
       highest: "Highest Elo"
     privacy:
+      updated: "Last updated: 31 December 2026"
       title: "Organizers whose tournaments you played"
-      body: "An organizer sees the players of their finished tournaments together: your name, the tournaments of theirs you played and your results there, and your country, picture and Elo only when they can see your profile. They can invite you to an event and send you a short message; both go through the site, which never shows them your e-mail. We keep each message with who sent it and how many people received it. To stop both, turn off \"Messages and invitations from organizers whose tournaments I played\" in Visibility, on your account. Legal basis: our legitimate interest in helping organizers bring back the players they already know (art. 6(1)(f))."
-      emails: "If you have played an organizer's tournaments, they can also have the site e-mail you an invitation to an event, unless you turned that off in your account."
+      body: "An organizer sees the players of their finished tournaments together: your name, the tournaments of theirs you played and your results there, and your country, picture and Elo only when they can see your profile. They can invite you to an event and send you a short message; both go through the site, which never shows them your e-mail. We keep each message with who sent it and how many people received it. To stop both, turn off \"Messages and invitations from organizers whose tournaments I played\" in Visibility, on your account. An invitation sent from an event's own list still arrives. Legal basis: our legitimate interest in helping organizers bring back the players they already know (art. 6(1)(f))."
+      emails: "If you have played an organizer's tournaments, they can also have the site e-mail you an invitation to an event, unless you turned that off in your account. An invitation sent from an event's own list still arrives."

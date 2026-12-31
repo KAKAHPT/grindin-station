@@ -3,11 +3,11 @@
 module Community
   # Invites players of an organizer's community to one of the events the person runs: the event's own invitation
   # (EventInvitation) and its e-mail. In an event open to anyone it is only the e-mail and the mark. Who is registered,
-  # was invited, said no or takes none is left out, read under the organizer's and the event's locks, so two clicks
-  # invite and mail each player once. Returns how many were sent.
+  # judges it, was invited, said no or takes none is left out, read under the organizer's and the event's locks, so two
+  # clicks invite and mail each player once. Returns how many were sent.
   class Invite
     # Who gets one and why the others do not, as accounts.
-    List = Data.define(:to_invite, :registered, :invited, :declined, :not_taking)
+    List = Data.define(:to_invite, :registered, :judging, :invited, :declined, :not_taking)
 
     PER_DAY = 500
     ACTION = "community_invited"
@@ -27,9 +27,9 @@ module Community
         person.organizer? ? staffed.or(Tournament.where(event_organizer_id: person.event_organizer.id)) : staffed
       end
 
-      # As Event#registration_over? says it.
+      # As Event#registration_over? says it; the page of a suspended organizer's event opens for nobody.
       def taking(events)
-        events.where(state: "registration_open")
+        events.not_suspended.where(state: "registration_open")
           .where("events.date_tba OR events.end_time IS NULL OR events.end_time >= ?", Time.current)
       end
     end
@@ -42,7 +42,8 @@ module Community
 
     def call(player_ids)
       created = Community.in_turn(@organizer, @person) { @event.with_lock(Round::STEP_LOCK) { invite(player_ids) } }
-      ActionMailer.deliver_all_later(created.map { |invitation| InvitationsMailer.invited(invitation) })
+      mails = created.map { |invitation| InvitationsMailer.invited(invitation, organizer: @organizer) }
+      ActionMailer.deliver_all_later(mails)
       created.size
     end
 
@@ -62,7 +63,7 @@ module Community
     def invite(player_ids)
       accounts = preview(player_ids).to_invite
       return [] if accounts.empty?
-      raise Refused.new(:day_limit, left: left) if accounts.size > left
+      raise Refused.new(:day_limit, count: left) if accounts.size > left
 
       write(accounts).tap do |created|
         Audit.record(ACTION, actor: @person, subject: @organizer, event: @event, count: created.size)
@@ -83,7 +84,8 @@ module Community
 
     # One insert; somebody the event's own Invitations tab invited in the same instant is skipped by the unique index.
     def write(accounts)
-      rows = accounts.map { |user| { event_id: @event.id, user_id: user.id, invited_by_id: @person.id } }
+      shared = { event_id: @event.id, invited_by_id: @person.id, from_community: true }
+      rows = accounts.map { |user| { user_id: user.id, **shared } }
       added = EventInvitation.insert_all(rows, unique_by: %i[event_id user_id], returning: :id) # rubocop:disable Rails/SkipsModelValidations
       EventInvitation.where(id: added.rows.flatten).preload(:user, :event).to_a
     end

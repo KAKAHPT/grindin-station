@@ -3,6 +3,7 @@ es:
   community:
     title: "Comunidad"
     none: "Los jugadores aparecen aquí cuando termine uno de tus torneos."
+    none_with_account: "Los jugadores con cuenta aparecen aquí."
     nothing: "–"
     guests:
       one: "1 inscripción se añadió por nombre, sin cuenta."
@@ -103,6 +104,7 @@ es:
       create: "Crear un torneo"
     answers:
       registered: "Inscrito"
+      judging: "Juez"
       invited: "Invitado"
       declined: "Dijo que no"
     invite:
@@ -118,6 +120,9 @@ es:
         registered:
           one: "%{names} ya tiene inscripción."
           other: "%{names} ya tienen inscripción."
+        judging:
+          one: "%{names} es juez de este evento."
+          other: "%{names} son jueces de este evento."
         invited:
           one: "%{names} ya recibió la invitación."
           other: "%{names} ya recibieron la invitación."
@@ -166,8 +171,12 @@ es:
       not_yours: "Este evento no es tuyo."
       event_closed: "Este evento ya no acepta inscripciones."
       too_often: "Demasiados intentos. Espera unos minutos y prueba otra vez."
-      told: "Ya tienen este mensaje."
-      nobody: "Ninguno puede recibir ahora un mensaje tuyo."
+      told:
+        one: "Ya tiene este mensaje."
+        other: "Ya tienen este mensaje."
+      nobody:
+        one: "No puede recibir ahora un mensaje tuyo."
+        other: "Ninguno puede recibir ahora un mensaje tuyo."
       text: "Escribe un mensaje de hasta 300 caracteres."
       messages_limit: "Ya has enviado 20 mensajes en 24 horas. Inténtalo más tarde."
       invitations_left:
@@ -245,6 +254,7 @@ es:
         day: "Último día"
       highest: "Elo más alto"
     privacy:
+      updated: "Última actualización: 31 de diciembre de 2026"
       title: "Organizadores en cuyos torneos has jugado"
-      body: "Un organizador ve juntos a los jugadores de sus torneos terminados: tu nombre, los torneos suyos que has jugado y tus resultados en ellos, y tu país, tu imagen y tu Elo solo cuando puede ver tu perfil. Puede invitarte a un evento y enviarte un mensaje corto; las dos cosas pasan por el sitio, que nunca le muestra tu e-mail. Guardamos cada mensaje con quién lo envió y cuántas personas lo recibieron. Para parar las dos, apaga \"Mensajes e invitaciones de organizadores en cuyos torneos he jugado\" en Visibilidad, en tu cuenta. Base jurídica: nuestro interés legítimo en ayudar a los organizadores a que vuelvan los jugadores que ya conocen (art. 6.1.f)."
-      emails: "Si has jugado torneos de un organizador, también puede pedir al sitio que te envíe por e-mail una invitación a un evento, salvo que lo hayas apagado en tu cuenta."
+      body: "Un organizador ve juntos a los jugadores de sus torneos terminados: tu nombre, los torneos suyos que has jugado y tus resultados en ellos, y tu país, tu imagen y tu Elo solo cuando puede ver tu perfil. Puede invitarte a un evento y enviarte un mensaje corto; las dos cosas pasan por el sitio, que nunca le muestra tu e-mail. Guardamos cada mensaje con quién lo envió y cuántas personas lo recibieron. Para parar las dos, apaga \"Mensajes e invitaciones de organizadores en cuyos torneos he jugado\" en Visibilidad, en tu cuenta. Una invitación enviada desde la lista de un evento sigue llegando. Base jurídica: nuestro interés legítimo en ayudar a los organizadores a que vuelvan los jugadores que ya conocen (art. 6.1.f)."
+      emails: "Si has jugado torneos de un organizador, también puede pedir al sitio que te envíe por e-mail una invitación a un evento, salvo que lo hayas apagado en tu cuenta. Una invitación enviada desde la lista de un evento sigue llegando."

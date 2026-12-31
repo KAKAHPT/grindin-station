@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -471,6 +471,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "declined_at"
+    t.boolean "from_community", default: false, null: false
     t.index ["event_id", "user_id"], name: "index_event_invitations_on_event_id_and_user_id", unique: true
     t.index ["invited_by_id"], name: "index_event_invitations_on_invited_by_id"
     t.index ["user_id"], name: "index_event_invitations_on_user_id"
@@ -544,6 +545,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
     t.string "suspension_reason", limit: 300
     t.boolean "left_waitlist", default: false, null: false
     t.boolean "added_by_organizer", default: false, null: false
+    t.boolean "added_by_email", default: false, null: false
     t.index ["deck_id"], name: "index_event_participants_on_deck_id"
     t.index ["event_id", "fixed_table"], name: "index_event_participants_on_event_id_and_fixed_table", unique: true, where: "(fixed_table IS NOT NULL)"
     t.index ["event_id", "player_id"], name: "index_event_participants_on_event_id_and_player_id", unique: true, where: "(player_id IS NOT NULL)"

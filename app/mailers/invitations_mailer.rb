@@ -4,9 +4,11 @@
 class InvitationsMailer < ApplicationMailer
   helper EventZoneHelper
 
-  def invited(invitation)
+  # organizer: who invites, when it is not the event's own.
+  def invited(invitation, organizer: nil)
     @user = invitation.user
     @event = invitation.event
+    @organizer = organizer || @event.event_organizer
     mail subject: t("invitations_mailer.invited.subject", event: @event.name), to: @user.email_address
   end
 

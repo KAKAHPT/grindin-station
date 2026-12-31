@@ -62,6 +62,43 @@ module Organizer
       assert_select "button", text: "Go back"
     end
 
+    test "a judge of the event reads so in the window" do
+      EventStaff.create!(event: @event, user: @rita.user, role: "judge")
+      ask(@rita, @marek)
+      assert_select "[data-community-left-out=judging]", text: "Rita is a judge of this event."
+      assert_select "[data-community-going]", text: "1 invitation goes out by e-mail."
+    end
+
+    test "a hidden profile invited from here shows no e-mail in the event's own list, nor is it mailed again there" do
+      @rita.user.update!(visibility: "private")
+      @event.update!(invitation_only: true)
+      send_to(@rita)
+      get organizer_tournament_invitations_path(@event)
+      assert_select "[data-invitation]", text: /Rita/
+      assert_no_match(/@example\.com/, css_select("[data-invitations]").text)
+
+      again = -> { post organizer_tournament_invitations_path(@event), params: { player_id: @rita.id, q: "Rita" } }
+      assert_no_enqueued_emails(&again)
+      assert_equal I18n.t("invitations.no_account"), flash[:alert]
+
+      # Whoever types the whole e-mail knows it.
+      post organizer_tournament_invitations_path(@event),
+           params: { player_id: @rita.id, q: @rita.user.email_address }
+      get organizer_tournament_invitations_path(@event)
+      assert_select "[data-invitation]", text: /p…@example\.com/
+    end
+
+    test "an invitation to an event open to anyone opens no door once that event is a circuit's final" do
+      send_to(@rita)
+      circuit = Circuit.create!(name: "Season", event_organizer: @organizer)
+      patch organizer_circuit_path(circuit),
+            params: { circuit: { ending: "final", final_event_id: @event.id, final_spots: 1 } }
+
+      assert_predicate @event.reload, :invitation_only
+      assert_not @event.invited?(@rita.user)
+      assert_raises(Registrations::NotInvited) { Registrations::Enroll.call(event: @event, player: @rita) }
+    end
+
     test "many names end in how many more" do
       players = Array.new(5) { |i| community_player("P#{i}") }
       played(players, on: 3.days.ago.to_date.iso8601)

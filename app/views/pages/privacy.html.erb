@@ -9,7 +9,7 @@
 <article class="text-[14px] leading-relaxed text-muted" data-privacy>
   <p class="lp-eyebrow"><%= t("privacy.eyebrow") %></p>
   <h1 class="mt-1.5 font-display text-3xl font-semibold text-ink"><%= t("privacy.title") %></h1>
-  <p class="mt-1 text-[12px]"><%= t("privacy.updated") %></p>
+  <p class="mt-1 text-[12px]" data-privacy-updated><%= t(Features.on?(:community) ? "community.privacy.updated" : "privacy.updated") %></p>
   <p class="mt-4"><%= t("privacy.lead") %></p>
 
   <h2 class="<%= heading %>"><%= t("privacy.controller_title") %></h2>

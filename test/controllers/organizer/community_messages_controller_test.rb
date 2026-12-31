@@ -68,6 +68,20 @@ module Organizer
       assert_select "turbo-frame#modal [role=alert]", text: "They already have this message."
     end
 
+    test "a refusal speaks of one player or of several" do
+      { "pt" => ["Já recebeu esta mensagem.", "Já receberam esta mensagem."],
+        "es" => ["Ya tiene este mensaje.", "Ya tienen este mensaje."] }.each do |locale, texts|
+        write(@rita, @marek, body: "In #{locale}")
+        [[@rita], [@rita, @marek]].zip(texts) do |players, text|
+          write(*players, body: "In #{locale}", locale: locale)
+          assert_select "[role=alert]", text: text
+        end
+      end
+
+      write(@rita, body: "A third", locale: "pt")
+      assert_select "[role=alert]", text: "Não pode receber agora uma mensagem tua."
+    end
+
     test "a refusal keeps what was written and who was chosen" do
       Community::SendMessage::SENDS_A_DAY.times { |i| @organizer.community_messages.create!(body: "m#{i}") }
       write(@rita, @marek, body: "Keep these words", chosen: "1")

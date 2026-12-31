@@ -7,7 +7,7 @@
   <% if @refused %>
     <p role="alert" class="cm-refused"><%= community_refusal(@refused, :invitations) %></p>
   <% else %>
-    <% %i[registered invited declined not_taking].each do |reason| %>
+    <% %i[registered judging invited declined not_taking].each do |reason| %>
       <% users = @list.public_send(reason) %>
       <% if users.any? %><p data-community-left-out="<%= reason %>"><%= t("community.invite.left_out.#{reason}", count: users.size, names: community_names(users)) %></p><% end %>
     <% end %>

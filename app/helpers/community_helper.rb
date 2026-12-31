@@ -119,10 +119,10 @@ module CommunityHelper
 
   # Why an invitation or a message was not sent. kind: :invitations or :messages, whose limits of a day differ.
   def community_refusal(refused, kind)
-    return t("community.refused.#{refused.reason}") unless refused.reason == :day_limit
+    return t("community.refused.#{refused.reason}", count: refused.count) unless refused.reason == :day_limit
     return t("community.refused.messages_limit") if kind == :messages
 
-    t("community.refused.invitations_left", count: refused.left)
+    t("community.refused.invitations_left", count: refused.count)
   end
 
   # Who chose a Euro ticket's holder, or how long is left to; nil when there is neither.

@@ -55,13 +55,14 @@ module Organizer
     def invite(user)
       invitation = load_tournament.event_invitations.find_or_initialize_by(user: user)
       again = invitation.persisted?
-      invitation.update!(invited_by: current_user, declined_at: nil)
+      invitation.update!(invited_by: current_user, declined_at: nil, from_community: false)
       InvitationsMailer.invited(invitation).deliver_later
       again
     end
 
     # A private profile is invited only by someone who knows its e-mail (the search by e-mail that found it is sent
-    # along) or who has it in the event or among its invitations already: an id alone, read elsewhere, is refused.
+    # along) or who has it in the event or among its invitations already (not one sent from Community, which names a
+    # hidden profile without its e-mail): an id alone, read elsewhere, is refused.
     def invitable_user
       user = Player.find_by(id: params.expect(:player_id))&.user
       return if user.nil? || user.anonymized_at
@@ -71,7 +72,7 @@ module Organizer
 
     def known_here?(user)
       user.email_address.casecmp?(params[:q].to_s.strip) ||
-        load_tournament.event_invitations.exists?(user: user) ||
+        load_tournament.event_invitations.exists?(user: user, from_community: false) ||
         load_tournament.event_participants.exists?(player: user.player)
     end
 

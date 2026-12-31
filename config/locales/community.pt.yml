@@ -3,6 +3,7 @@ pt:
   community:
     title: "Comunidade"
     none: "Os jogadores aparecem aqui quando um dos teus torneios terminar."
+    none_with_account: "Os jogadores com conta aparecem aqui."
     nothing: "–"
     guests:
       one: "1 inscrição foi feita pelo nome, sem conta."
@@ -103,6 +104,7 @@ pt:
       create: "Criar um torneio"
     answers:
       registered: "Inscrito"
+      judging: "Juiz"
       invited: "Convidado"
       declined: "Disse que não"
     invite:
@@ -118,6 +120,9 @@ pt:
         registered:
           one: "%{names} já tem inscrição."
           other: "%{names} já têm inscrição."
+        judging:
+          one: "%{names} é juiz neste evento."
+          other: "%{names} são juízes neste evento."
         invited:
           one: "%{names} já recebeu convite."
           other: "%{names} já receberam convite."
@@ -166,8 +171,12 @@ pt:
       not_yours: "Este evento não é teu."
       event_closed: "Este evento já não aceita inscrições."
       too_often: "Demasiadas tentativas. Espera uns minutos e tenta de novo."
-      told: "Já receberam esta mensagem."
-      nobody: "Nenhum deles pode receber agora uma mensagem tua."
+      told:
+        one: "Já recebeu esta mensagem."
+        other: "Já receberam esta mensagem."
+      nobody:
+        one: "Não pode receber agora uma mensagem tua."
+        other: "Nenhum deles pode receber agora uma mensagem tua."
       text: "Escreve uma mensagem com até 300 caracteres."
       messages_limit: "Já enviaste 20 mensagens em 24 horas. Tenta mais tarde."
       invitations_left:
@@ -245,6 +254,7 @@ pt:
         day: "Último dia"
       highest: "Elo mais alto"
     privacy:
+      updated: "Última atualização: 31 de dezembro de 2026"
       title: "Organizadores em cujos torneios jogaste"
-      body: "Um organizador vê juntos os jogadores dos seus torneios terminados: o teu nome, os torneios dele em que jogaste e os teus resultados neles, e o país, a imagem e o Elo só quando pode ver o teu perfil. Pode convidar-te para um evento e enviar-te uma mensagem curta; as duas coisas passam pelo site, que nunca lhe mostra o teu e-mail. Guardamos cada mensagem com quem a enviou e quantas pessoas a receberam. Para parar as duas, desliga \"Mensagens e convites de organizadores em cujos torneios joguei\" em Visibilidade, na tua conta. Fundamento: o nosso interesse legítimo em ajudar os organizadores a trazer de volta os jogadores que já conhecem (art. 6.º, n.º 1, al. f))."
-      emails: "Se jogaste em torneios de um organizador, ele também pode pedir ao site que te envie por e-mail um convite para um evento, a não ser que o tenhas desligado na tua conta."
+      body: "Um organizador vê juntos os jogadores dos seus torneios terminados: o teu nome, os torneios dele em que jogaste e os teus resultados neles, e o país, a imagem e o Elo só quando pode ver o teu perfil. Pode convidar-te para um evento e enviar-te uma mensagem curta; as duas coisas passam pelo site, que nunca lhe mostra o teu e-mail. Guardamos cada mensagem com quem a enviou e quantas pessoas a receberam. Para parar as duas, desliga \"Mensagens e convites de organizadores em cujos torneios joguei\" em Visibilidade, na tua conta. Um convite enviado da lista de um evento continua a chegar. Fundamento: o nosso interesse legítimo em ajudar os organizadores a trazer de volta os jogadores que já conhecem (art. 6.º, n.º 1, al. f))."
+      emails: "Se jogaste em torneios de um organizador, ele também pode pedir ao site que te envie por e-mail um convite para um evento, a não ser que o tenhas desligado na tua conta. Um convite enviado da lista de um evento continua a chegar."

@@ -1,5 +1,5 @@
 <p><%= t("invitations_mailer.invited.greeting", name: @user.name) %></p>
-<p><%= t("invitations_mailer.invited.body", organizer: @event.event_organizer&.name, event: @event.name) %></p>
+<p><%= t("invitations_mailer.invited.body", organizer: @organizer&.name, event: @event.name) %></p>
 <% if @event.start_time %><p><%= @event.date_tba ? t("play.events.date_tba") : event_time(@event, @event.start_time, t("play.events.time_format")) %><% if @event.address.present? %> · <%= @event.address %><% end %></p><% end %>
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 16px;">
   <tr>

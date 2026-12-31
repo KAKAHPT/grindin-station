@@ -80,6 +80,7 @@ module Organizer
       # Add player asks for no deck (2026-12-13): the player gives it on the event's You card.
       @event_participant.attributes = event_participant_params.except(:decklist, :commanders)
       @event_participant.added_by_organizer = picked_without_email?
+      @event_participant.added_by_email = email_given_by_staff?
 
       # In turn with the player's own registration, which holds the event too.
       if picked_by_name? && email_given? && saved_in_turn?
@@ -309,6 +310,9 @@ module Organizer
     end
 
     def picked_without_email? = @event_participant.player_id.present? && !email_typed?
+
+    # Whether an account was there or was made for it (EventParticipant#reporting_email stays the same).
+    def email_given_by_staff? = @event_participant.player_email.present? && !picked_without_email?
 
     # The "by e-mail" tab with an account picked from its list: the organizer typed that account's whole e-mail.
     def email_typed?
