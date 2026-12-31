@@ -68,8 +68,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
                    event_reopened],
     "wait" => %w[waitlisted waitlist_invited],
     "judge" => %w[judge_call table_contested result_contested league_suspended league_suspension_lifted],
-    "result" => %w[league_result_reported league_confirm_result league_correction_requested league_correction_done
-                   league_correction_kept],
+    "result" => %w[table_result_missing league_result_reported league_confirm_result league_correction_requested
+                   league_correction_done league_correction_kept],
     "clock" => %w[league_table_stale league_cancel_requested league_cancel_approved league_cancel_refused],
     "mention" => %w[mentioned],
     "message" => %w[event_message followed_event followed_event_together],
@@ -131,7 +131,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
 
   # Notices with words of their own for when what they are about is gone.
   GONE = %w[judge_staff_revoked staff_added stream_kit_asked api_asked judge_application_received
-            judge_application_accepted].freeze
+            judge_application_accepted table_result_missing].freeze
 
   # The line for one notification, linked to where it is dealt with when there is such a page.
   def notification_line(notification)
@@ -200,12 +200,14 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
   def notification_words(subject, event) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity -- one word per kind
     { event: event&.name, name: subject.try(:user).try(:display_name), team: subject.try(:team).try(:name),
       round: (subject.display_name if subject.is_a?(Round)), circuit: subject.try(:circuit).try(:name),
-      position: subject.try(:waitlist_position), table: subject.try(:pod).try(:number),
+      position: subject.try(:waitlist_position), table: notification_table(subject).try(:number),
       message: (subject.body if subject.is_a?(EventMessage) || subject.is_a?(Announcement)),
       org: (subject.name if subject.is_a?(EventOrganizer)),
       role: (t("organizer.staff.roles.#{subject.role}") if subject.is_a?(EventStaff)),
       confirm: (subject.try(:deck_unconfirmed?) ? " #{t('notifications.decklist_confirm')}" : "") }
   end
+
+  def notification_table(subject) = subject.is_a?(Pod) ? subject : subject.try(:pod)
 
   # Organizing together: the host's and the invited organization's names.
   def collab_words(subject, event)
@@ -282,7 +284,8 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     when /\Aevent_collab_/ then event && collab_notification_path(notification.kind, event, locale)
     when "judge_approved", "judge_declined", "judge_revoked", "judge_staff_revoked"
       judge_badge_notification_path(notification.kind, event, locale)
-    when "result_contested", "round_published" then (own_table_path(event, locale) if page_there?(event))
+    when "result_contested", "round_published", "table_result_missing"
+      (own_table_path(event, locale) if page_there?(event))
     when /\Aeuro_/ then euro_notification_path(notification.kind, locale)
     when /\Aroad_/ then road_notification_path(event, locale)
     when /\Astream_kit_/ then stream_kit_notification_path(notification.kind, locale)

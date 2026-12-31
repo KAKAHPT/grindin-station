@@ -9308,6 +9308,16 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .jt-custom-input::-webkit-outer-spin-button, .jt-custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .jt-custom-input::placeholder { color: rgb(255 255 255 / 0.5); }
 .jt-custom-input:focus { outline: none; border-color: rgb(255 255 255 / 0.45); box-shadow: none; }
+/* One height, with or without Watch this table, so the seats of the tables side by side stay level. */
+.px-head[data-judge-table-head] { min-height: 51px; }
+/* Words in a table's foot, and the foot of a table whose result is missing: only in the list of those, in the place of
+   the usual one; that nobody is there is said in every list. */
+.jt-foot > .jt-words { flex: 0 1 auto; min-width: 0; font-size: 14px; line-height: 1.4; color: #fff; }
+.jt-attention { color: #f3cf5b; }
+.jt-foot.jt-nobody { flex-wrap: nowrap; }
+.jt-nobody + .jt-foot { margin-top: 0; }
+.jt-foot.jt-missing, [data-judge-tables][data-view="open"] .jt-foot[data-judge-foot] { display: none; }
+[data-judge-tables][data-view="open"] .jt-foot.jt-missing { display: flex; }
 /* The Judge Center's empty notes: plain words under their title, at the left (2026-12-24). */
 .jc-empty { padding: 6px 0; color: #fff; font-size: 13px; font-weight: 600; }
 /* The round's tables: as many columns as fit, so two tables share the row instead of leaving a third empty. */

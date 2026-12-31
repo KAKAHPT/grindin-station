@@ -20,6 +20,17 @@ class NotificationLinksTest < ActionView::TestCase
     assert_equal pages + [nil, nil], links
   end
 
+  test "a missing result names the table and opens the player's own; with the table gone it still reads whole" do
+    pod = @round.pods.first
+    notice = Notification.create!(user: users(:player_one), kind: "table_result_missing", subject: pod)
+    line = notification_line(notice)
+
+    assert_includes line, "The result of your table #{pod.number} at #{@tournament.name} is missing."
+    assert_includes line, play_me_path(@tournament.slug)
+    pod.destroy!
+    assert_equal I18n.t("notifications.table_result_missing_gone"), notification_line(Notification.find(notice.id))
+  end
+
   test "an event taken off the site leaves its notices without a link" do
     [@tournament, @league].each { |event| event.update_columns(state: :canceled) } # rubocop:disable Rails/SkipsModelValidations
 

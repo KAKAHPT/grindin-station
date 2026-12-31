@@ -30,10 +30,12 @@ module Live
       broadcast_tables(pod) if current_round?(pod.round)
     end
 
-    # Pairings follow every pod change; standings only move when a round closes, so a pod change
-    # moves them only when it corrects a closed round.
+    # Pairings and a tournament's Judge Center (its tables without a result; a league's follows the league's own stream)
+    # follow every pod change; standings only move when a round closes, so a pod change moves them only when it corrects
+    # a closed round.
     def refresh_public_pages(pod)
       RefreshPublicJob.schedule!(pod.round.event_id, "pairings")
+      RefreshPublicJob.schedule!(pod.round.event_id, "judges") if pod.event.is_a?(Tournament)
       RefreshPublicJob.schedule!(pod.round.event_id, "standings") if pod.round.past?
     end
 

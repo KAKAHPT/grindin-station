@@ -69,6 +69,27 @@ module JudgeCalls
     # The table a judge is watching, or nil.
     def watch_of(judge) = watches.find { |mark| mark.user_id == judge.id }
 
+    # The mark that nobody is at the table, while its result is missing, and when its players were told (nil: nobody to
+    # tell).
+    def nobody(pod) = marks.find { |mark| mark.kind == "nobody" && mark.pod_id == pod.id }
+
+    def told_at(pod)
+      @told ||= JudgeMarks::Nobody.told(marks.select { |mark| mark.kind == "nobody" }.map(&:pod_id))
+      @told[pod.id]
+    end
+
+    # The lists over a tournament's tables: every one of them, those without a result and those still playing on extra
+    # time. A league's tables are all without one.
+    def views
+      @views ||=
+        if event.is_a?(League)
+          {}
+        else
+          open = pods.reject(&:finished?)
+          { all: pods, open: open, extra: open & extra_pods }
+        end
+    end
+
     # The marks beside each seated player (2026-12-12): how many notes the staff wrote about them (table notes left
     # out) and the outcome of their latest deck check, by event participant id.
     def note_counts

@@ -59,6 +59,7 @@ module Push
       when "staff_message"
         I18n.t("phone_notices.staff_message", name: @subject.user&.name, message: @subject.body.truncate(MESSAGE))
       when "judge_call" then judge_call_words
+      when "table_result_missing" then I18n.t("phone_notices.table_result_missing", table: table_number)
       else I18n.t("notifications.kinds.#{@kind}", event: event_name, table: table_number)
       end
     end
@@ -74,7 +75,7 @@ module Push
     def url
       case @kind
       when "staff_message", "judge_call", "table_contested" then judge_center
-      when "round_published", "result_contested" then table_page
+      when "round_published", "result_contested", "table_result_missing" then table_page
       else event_page
       end
     end

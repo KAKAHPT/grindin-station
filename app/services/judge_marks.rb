@@ -4,12 +4,13 @@
 # people at once come one after the other, and the other Judge Centers of the event follow.
 module JudgeMarks
   # Not taken, with the reason: over (the table is not being played any more), gone (its round was undone), ended (the
-  # mark had been taken away) or not_yours.
+  # mark had been taken away), not_yours, or taken (somebody else said it, by name).
   class Refused < StandardError
-    attr_reader :reason
+    attr_reader :reason, :name
 
-    def initialize(reason)
+    def initialize(reason, name: nil)
       @reason = reason
+      @name = name
       super(reason.to_s)
     end
   end

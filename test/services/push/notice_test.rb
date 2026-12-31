@@ -70,6 +70,15 @@ class PushNoticeTest < ActiveSupport::TestCase
     assert_equal "/t/#{@event.slug}?locale=en", notice("waitlist_promoted", @event, owner)[:url]
   end
 
+  test "a table without its result asks its players for it and opens their table" do
+    pod = @round.pods.first
+    words = notice("table_result_missing", pod, pod.users.first, "pt")
+
+    assert_equal ["Lisbon Open", "Falta o resultado da tua mesa #{pod.number}.", "/t/#{@event.slug}/me?locale=pt"],
+                 words.values_at(:title, :body, :url)
+    assert_equal 30.minutes, Push::KINDS.fetch("table_result_missing")
+  end
+
   test "a notice from the site's admins says it whole, in the device's language, with the site's name over it" do
     announcement = Announcement.create!(place: "bell", audience: "everyone", body_en: "Down at 23:00",
                                         body_pt: "Parado às 23:00")

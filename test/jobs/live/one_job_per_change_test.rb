@@ -69,6 +69,15 @@ module Live
       end
     end
 
+    test "a table's change refreshes the Judge Centers too, a few seconds later" do
+      assert_enqueued_with(job: RefreshPublicJob, args: [@event.id, "judges"]) do
+        BroadcastPodJob.perform_now(pod_id: @pod.id)
+      end
+      assert_enqueued_jobs(I18n.available_locales.size, only: Turbo::Streams::BroadcastStreamJob) do
+        RefreshPublicJob.perform_now(@event.id, "judges")
+      end
+    end
+
     test "reports at many tables ask the public pages to refresh once" do
       cache = ActiveSupport::Cache::MemoryStore.new
       jobs = @round.pods.map { |pod| -> { RefreshPublicJob.schedule!(pod.round.event_id, "pairings", cache: cache) } }

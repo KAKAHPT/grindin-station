@@ -36,6 +36,21 @@ class JudgeMarksAtOnceTest < ActionDispatch::IntegrationTest
     assert_equal 2, JudgeMark.count
   end
 
+  test "two judges say nobody is at the table: it is said once and its players are told once" do
+    other = User.create!(name: "Rui", email_address: "rui@example.com", password: "password123")
+    EventStaff.create!(event: @event, user: other, role: "judge")
+    first = judge
+    second = judge(other)
+    behind_each_other(-> { nobody(first) }, -> { nobody(second) })
+
+    assert_nil first.flash[:alert]
+    assert_match "already said nobody is at that table", second.flash[:alert]
+    assert_equal [1, 4], [JudgeMark.count, Notification.where(kind: "table_result_missing").count]
+  ensure
+    @event.event_staff.destroy_all
+    other&.destroy!
+  end
+
   test "the table's result arrives as a judge goes to it" do
     staff, late = Array.new(2) { judge }
     behind_each_other(-> { result(staff) }, -> { watch(late, @pod) })
@@ -48,13 +63,16 @@ class JudgeMarksAtOnceTest < ActionDispatch::IntegrationTest
 
   def watch(person, pod) = person.post(organizer_tournament_judge_marks_path(@event), params: { pod_id: pod.id })
 
+  def nobody(person)
+    person.post organizer_tournament_judge_marks_path(@event), params: { pod_id: @pod.id, kind: "nobody" }
+  end
+
   def result(person)
     person.post organizer_tournament_round_pod_results_path(@event, @round, @pod),
                 params: { result: { type: "Win", event_participant_id: @pod.event_participants.first.id } }
   end
 
-  def judge
-    user = users(:organizer_user).tap { |person| person.update!(password: "password123") }
+  def judge(user = users(:organizer_user).tap { |person| person.update!(password: "password123") })
     ActionDispatch::Integration::Session.new(Rails.application).tap do |person|
       person.post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
     end

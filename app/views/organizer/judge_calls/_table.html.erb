@@ -58,7 +58,9 @@
 </ul>
 <%# The foot (2026-12-13): Call on the left, a little bigger; at the right end the minutes typed by hand
     (1 to 60, added to the table's extra time) and +5 min. %>
-<div class="ox-foot jt-foot">
+<% nobody = desk.nobody(pod) %>
+<% if nobody %><%= render "organizer/judge_calls/nobody", mark: nobody, event: event, desk: desk %><% end %>
+<div class="ox-foot jt-foot" data-judge-foot>
   <% if heading %>
     <%= button_to t("organizer.judge_calls.open_call"), [:organizer, event, :judge_calls], params: { pod_id: pod.id },
                   class: button_classes(:primary, size: :sm), data: { judge_open_call: true } %>
@@ -75,3 +77,14 @@
                   class: button_classes(:primary, size: :xs), data: { judge_add_time: true } %>
   </div>
 </div>
+<%# In the list of tables without a result this foot stands in the place of the one above: is anybody there, and when the
+    table's time ends or ended. %>
+<% if heading && !nobody && desk.views.any? && !pod.finished? %>
+  <div class="ox-foot jt-foot jt-missing">
+    <%= button_to t("organizer.judge_marks.nobody"), [:organizer, event, :judge_marks], params: { pod_id: pod.id, kind: "nobody" },
+                  class: button_classes(:secondary, size: :xs), data: { judge_nobody: true } %>
+    <% if (at = desk.ends_at(pod)) %>
+      <p class="jt-words" data-judge-ends><%= minutes_clock(at, before: "organizer.judge_marks.time_left", after: "organizer.judge_marks.time_over") %></p>
+    <% end %>
+  </div>
+<% end %>
