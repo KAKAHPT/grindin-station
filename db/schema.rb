@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_223000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -232,6 +232,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
     t.datetime "started_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "time_given"
     t.index ["event_id", "created_at"], name: "index_deck_checks_on_event_id_and_created_at"
     t.index ["event_participant_id"], name: "index_deck_checks_on_event_participant_id"
     t.index ["pod_id"], name: "index_deck_checks_on_pod_id"
@@ -735,9 +736,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
     t.datetime "timer_stopped_at"
     t.integer "time_given"
     t.jsonb "details", default: [], null: false
+    t.uuid "asked_by_user_id"
+    t.datetime "asked_at"
+    t.string "ruling", limit: 300
+    t.boolean "appeal", default: false, null: false
+    t.string "ruling_outcome"
     t.index ["event_id", "status"], name: "index_judge_calls_on_event_id_and_status"
     t.index ["pod_id"], name: "index_judge_calls_on_pod_id"
     t.index ["pod_id"], name: "index_judge_calls_one_open_per_pod", unique: true, where: "(((status)::text = 'open'::text) AND (pod_id IS NOT NULL))"
+  end
+
+  create_table "judge_marks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.uuid "pod_id", null: false
+    t.uuid "user_id"
+    t.string "kind", null: false
+    t.string "reason", limit: 30
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "user_id"], name: "index_judge_marks_one_watch_per_judge", unique: true, where: "(((kind)::text = 'watching'::text) AND (ended_at IS NULL))"
+    t.index ["pod_id"], name: "index_judge_marks_on_pod_id"
+    t.index ["pod_id"], name: "index_judge_marks_one_nobody_per_pod", unique: true, where: "(((kind)::text = 'nobody'::text) AND (ended_at IS NULL))"
+    t.index ["user_id"], name: "index_judge_marks_on_user_id"
   end
 
   create_table "judge_notes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1377,6 +1398,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_180000) do
   add_foreign_key "judge_calls", "events"
   add_foreign_key "judge_calls", "pods", on_delete: :nullify
   add_foreign_key "judge_calls", "users", column: "acknowledged_by_user_id", on_delete: :nullify
+  add_foreign_key "judge_calls", "users", column: "asked_by_user_id", on_delete: :nullify
+  add_foreign_key "judge_marks", "events", on_delete: :cascade
+  add_foreign_key "judge_marks", "pods", on_delete: :cascade
+  add_foreign_key "judge_marks", "users", on_delete: :nullify
   add_foreign_key "judge_notes", "event_participants", on_delete: :cascade
   add_foreign_key "judge_notes", "events", on_delete: :cascade
   add_foreign_key "judge_notes", "pods", on_delete: :nullify
