@@ -20,7 +20,9 @@ es:
       came_back:
         one: "volvió"
         other: "volvieron"
-      recent: "en los últimos 30 días"
+      recent:
+        one: "jugó en los últimos 30 días"
+        other: "jugaron en los últimos 30 días"
       average_elo: "Elo medio"
     tabs:
       label: "Comunidad"
@@ -242,3 +244,7 @@ es:
         week: "Última semana"
         day: "Último día"
       highest: "Elo más alto"
+    privacy:
+      title: "Organizadores en cuyos torneos has jugado"
+      body: "Un organizador ve juntos a los jugadores de sus torneos terminados: tu nombre, los torneos suyos que has jugado y tus resultados en ellos, y tu país, tu imagen y tu Elo solo cuando puede ver tu perfil. Puede invitarte a un evento y enviarte un mensaje corto; las dos cosas pasan por el sitio, que nunca le muestra tu e-mail. Guardamos cada mensaje con quién lo envió y cuántas personas lo recibieron. Para parar las dos, apaga \"Mensajes e invitaciones de organizadores en cuyos torneos he jugado\" en Visibilidad, en tu cuenta. Base jurídica: nuestro interés legítimo en ayudar a los organizadores a que vuelvan los jugadores que ya conocen (art. 6.1.f)."
+      emails: "Si has jugado torneos de un organizador, también puede pedir al sitio que te envíe por e-mail una invitación a un evento, salvo que lo hayas apagado en tu cuenta."

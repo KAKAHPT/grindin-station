@@ -1,4 +1,5 @@
-<%# Visibility: who sees the profile, what it shows and what the social feed shows. Local: user. %>
+<%# Visibility: who sees the profile, what it shows, whether organizers may
+    write to the person, and what the social feed shows. Local: user. %>
 <%= form_with model: user, url: account_path(locale: params[:locale], section: "visibility"), method: :patch, class: "ac-form", data: { account_form: true } do |f| %>
   <div class="field">
     <%= f.label :visibility, t("accounts.show.visibility_label") %>
@@ -9,6 +10,9 @@
   <%= switch_row f.check_box(:show_results, class: "switch"), t("accounts.show.show_results") %>
   <%# Moxfield decks: the registered list goes public when the event ends, unless turned off. %>
   <%= switch_row f.check_box(:share_decklists, class: "switch"), t("accounts.show.share_decklists") %>
+  <% if Features.on?(:community) %>
+    <%= switch_row f.check_box(:organizer_messages, class: "switch"), t("accounts.show.organizer_messages") %>
+  <% end %>
   <% if Features.on?(:feed) %>
     <div class="field">
       <%= f.label :feed_scope %>

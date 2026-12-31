@@ -15,12 +15,14 @@ pt:
         one: "de %{count} país"
         other: "de %{count} países"
       line:
-        one: "%{who} já jogou os teus torneios."
-        other: "%{who} já jogaram os teus torneios."
+        one: "%{who} já jogou nos teus torneios."
+        other: "%{who} já jogaram nos teus torneios."
       came_back:
         one: "voltou"
         other: "voltaram"
-      recent: "nos últimos 30 dias"
+      recent:
+        one: "jogou nos últimos 30 dias"
+        other: "jogaram nos últimos 30 dias"
       average_elo: "Elo médio"
     tabs:
       label: "Comunidade"
@@ -242,3 +244,7 @@ pt:
         week: "Última semana"
         day: "Último dia"
       highest: "Elo mais alto"
+    privacy:
+      title: "Organizadores em cujos torneios jogaste"
+      body: "Um organizador vê juntos os jogadores dos seus torneios terminados: o teu nome, os torneios dele em que jogaste e os teus resultados neles, e o país, a imagem e o Elo só quando pode ver o teu perfil. Pode convidar-te para um evento e enviar-te uma mensagem curta; as duas coisas passam pelo site, que nunca lhe mostra o teu e-mail. Guardamos cada mensagem com quem a enviou e quantas pessoas a receberam. Para parar as duas, desliga \"Mensagens e convites de organizadores em cujos torneios joguei\" em Visibilidade, na tua conta. Fundamento: o nosso interesse legítimo em ajudar os organizadores a trazer de volta os jogadores que já conhecem (art. 6.º, n.º 1, al. f))."
+      emails: "Se jogaste em torneios de um organizador, ele também pode pedir ao site que te envie por e-mail um convite para um evento, a não ser que o tenhas desligado na tua conta."

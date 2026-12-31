@@ -31,6 +31,23 @@ class PrivacyPageTest < ActionDispatch::IntegrationTest
     assert_match "Moxfield, from which our server reads the public decks", response.body
   end
 
+  test "says what organizers see of their players and how to stop their messages, only while Community is on" do
+    %w[en pt es].each do |locale|
+      get privacy_path(locale: locale)
+      assert_select "h3[data-privacy-community]", text: I18n.t("community.privacy.title", locale: locale)
+      # The account's switch is named as it reads there.
+      assert_includes css_select("h3[data-privacy-community] + p").text,
+                      I18n.t("accounts.show.organizer_messages", locale: locale)
+      assert_select "p[data-privacy-community-emails]", text: I18n.t("community.privacy.emails", locale: locale)
+    end
+
+    Features.settings = Features.settings.merge(community: false)
+    get privacy_path
+    assert_select "[data-privacy-community], [data-privacy-community-emails]", 0
+  ensure
+    Features.settings = nil
+  end
+
   test "is translated" do
     get privacy_path(locale: "pt")
     assert_select "h1", text: "Privacidade"

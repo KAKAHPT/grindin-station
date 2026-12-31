@@ -67,6 +67,26 @@ class AccountSectionsTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_redirected_to account_path(section: "delete")
   end
 
+  test "messages and invitations from organizers are a switch of Visibility, on until turned off" do
+    get account_path(section: "visibility")
+    assert_select "label.switch-row", text: /Messages and invitations from organizers whose tournaments I played/ do
+      assert_select "input.switch[name='user[organizer_messages]'][checked]", 1
+    end
+    patch account_path(section: "visibility"), params: { user: { organizer_messages: "0" } }
+    assert_redirected_to account_path(section: "visibility")
+    assert_not @user.reload.organizer_messages?
+    get account_path(section: "visibility")
+    assert_select "input.switch[name='user[organizer_messages]']:not([checked])", 1
+  end
+
+  test "the switch is not there while Community is off" do
+    Features.settings = Features.settings.merge(community: false)
+    get account_path(section: "visibility")
+    assert_select "[name='user[organizer_messages]']", 0
+  ensure
+    Features.settings = nil
+  end
+
   test "a refusal is drawn on the page it was made on, beside its button" do
     patch account_path(section: "password"),
           params: { user: { password: "newpassword1", password_confirmation: "other",

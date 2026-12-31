@@ -35,11 +35,18 @@
     <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-api><%= t("api_keys.privacy.title") %></h3>
     <p><%= t("api_keys.privacy.body") %></p>
   <% end %>
+  <% if Features.on?(:community) %>
+    <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-community><%= t("community.privacy.title") %></h3>
+    <p><%= t("community.privacy.body") %></p>
+  <% end %>
   <h3 class="mt-4 mb-1 font-semibold text-ink" data-privacy-judges><%= t("privacy.judges_title") %></h3>
   <p><%= t("privacy.judges") %></p>
 
   <h2 class="<%= heading %>"><%= t("privacy.emails_title") %></h2>
   <p><%= t("privacy.emails") %></p>
+  <% if Features.on?(:community) %>
+    <p class="mt-2" data-privacy-community-emails><%= t("community.privacy.emails") %></p>
+  <% end %>
 
   <h2 class="<%= heading %>"><%= t("privacy.cookies_title") %></h2>
   <p><%= t("privacy.cookies") %></p>

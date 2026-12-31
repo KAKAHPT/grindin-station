@@ -3055,6 +3055,7 @@ en:
       pronouns_none: "Don't show"
       show_results: "Show my results on my profile"
       share_decklists: "Show my decklists after an event"
+      organizer_messages: "Messages and invitations from organizers whose tournaments I played"
       visibility_label: "Who can see your profile"
       visibility:
         public: "Public"
@@ -4287,7 +4288,7 @@ en:
     title: "Privacy"
     description: "What personal data Grindin Station keeps, why, for how long, who receives it and how to use your rights."
     eyebrow: "Grindin Station · privacy"
-    updated: "Last updated: 30 December 2026"
+    updated: "Last updated: 31 December 2026"
     lead: "Grindin Station runs tournaments, leagues and rankings for card game events. This page explains what personal data the site keeps, why, for how long and what you can do about it, under the EU General Data Protection Regulation (GDPR)."
     controller_title: "Who is responsible"
     controller: "Grindin Station is operated from Portugal. Its operator decides how the data below is used and is the controller under the GDPR."
