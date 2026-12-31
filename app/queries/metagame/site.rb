@@ -5,7 +5,7 @@ class Metagame
   # format an admin counts), as one page. Each tournament is read once through Metagame and kept (cache, until the
   # tournament or an entry changes); the page adds the kept summaries up. Filters: period (a year, "3m" = the last three
   # months, "all"), country and size (at least that many players). A circuit's Metagame tab is the same page over that
-  # circuit's tournaments.
+  # circuit's tournaments, an organizer's Community over the tournaments they organize.
   class Site # rubocop:disable Metrics/ClassLength -- filters, options and the page's five lists
     SIZES = EventTickets::SIZES
     RECENT = "3m"
@@ -20,10 +20,12 @@ class Metagame
 
     attr_reader :period, :country, :size
 
-    # circuit: only that circuit's tournaments (its Metagame tab), opening on all time.
-    def initialize(params = {}, circuit = nil)
-      given = params.to_h.symbolize_keys
+    # circuit: only that circuit's tournaments (its Metagame tab), opening on all time. organizer: only theirs, for
+    # their own eyes, so those kept off the site are in it.
+    def initialize(params = {}, circuit = nil, organizer: nil, **filters) # rubocop:disable Metrics/AbcSize -- one line each
+      given = params.to_h.symbolize_keys.merge(filters)
       @circuit = circuit
+      @organizer = organizer
       @period = given[:period].to_s.presence_in(periods) || opening_period
       @country = given[:country].to_s.upcase.presence_in(countries)
       @size = given[:size].to_i.presence_in(SIZES)
@@ -111,9 +113,14 @@ class Metagame
         begin
           # A tournament a site admin left out (Admin → Events) counts nowhere here.
           scope = Tournament.visible.where(state: :finished, metagame_excluded: false).counting_for(:metagame)
-          scope = @circuit ? scope.where(circuit_id: @circuit.id).shown_in(@circuit) : scope.shown
-          scope.order(start_time: :desc, id: :asc).to_a
+          of_the_page(scope).order(start_time: :desc, id: :asc).to_a
         end
+    end
+
+    def of_the_page(scope)
+      return scope.organized_by(@organizer.id) if @organizer
+
+      @circuit ? scope.where(circuit_id: @circuit.id).shown_in(@circuit) : scope.shown
     end
 
     def selected(range)

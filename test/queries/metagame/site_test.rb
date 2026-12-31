@@ -176,4 +176,28 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_equal ["PT"], site.countries
     assert_equal [KINNAN, TIVIT], site.commanders.map(&:name)
   end
+
+  test "for an organizer: only their tournaments, organized together and off the site included, on the latest year" do
+    mine = event_organizers(:standard_organizer)
+    other = EventOrganizer.create!(user: users(:player_one), name: "Another")
+    @madrid.update_columns(event_organizer_id: other.id) # rubocop:disable Rails/SkipsModelValidations
+    @lisbon.update_columns(hidden_by_admin: true, unlisted: true) # rubocop:disable Rails/SkipsModelValidations
+
+    site = Site.new({}, organizer: mine)
+    assert_equal ["2026", %w[2026 2025], [@lisbon]], [site.period, site.years, site.events]
+    assert_equal [@lisbon, @older], Site.new({ period: "all" }, organizer: mine).events
+    assert_equal [@madrid], Site.new({}, organizer: other).events
+    assert_equal [@madrid, @older], Site.new(period: "all").events, "off the site, it stays out of everybody's page"
+
+    EventCollaboration.create!(event: @madrid, event_organizer: mine, state: "accepted")
+    assert_equal [@lisbon, @madrid], Site.new({}, organizer: mine).events
+  end
+
+  test "for an organizer: what an admin left out and formats that do not count stay out" do
+    mine = event_organizers(:standard_organizer)
+    @lisbon.update_columns(metagame_excluded: true) # rubocop:disable Rails/SkipsModelValidations
+    @madrid.update_columns(game_format: "casual") # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal [@older], Site.new({ period: "all" }, organizer: mine).events
+  end
 end
