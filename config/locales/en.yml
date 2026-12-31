@@ -1418,6 +1418,7 @@ en:
         search: "Find a card…"
         no_card: "No card with that name in the list."
         commanders: "Commanders"
+        sideboard: "Sideboard"
         ticked_html: "<b>%{ticked} of %{total}</b> ticked"
         only_missing: "Only the missing ones"
         all_ticked: "Every card is ticked."

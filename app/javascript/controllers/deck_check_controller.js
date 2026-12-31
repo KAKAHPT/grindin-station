@@ -8,6 +8,8 @@ import { Controller } from "@hotwired/stimulus";
 // "What was wrong" required and the button say that the penalty comes next.
 const PREFIX = "grindin:deck-check:";
 const KEPT_FOR = 24 * 60 * 60 * 1000;
+// The player's sheet, or the penalty form after a problem.
+const SAVED = /\/judge_sheets\/|\/infractions?\/new/;
 
 export default class extends Controller {
   static targets = ["clock", "startedAt", "search", "none", "problem", "body", "hint", "submit",
@@ -44,9 +46,11 @@ export default class extends Controller {
   mark(event) {
     this.keep();
     this.show();
-    // A card that leaves the list takes the keyboard's place with it: the next one gets it.
+    // A card that leaves the list takes the keyboard's place with it: the card after it gets it, else the last one left.
     if (!event.target.closest("li").hidden) return;
-    this.cardTargets.find((card) => !card.closest("li").hidden)?.focus({ preventScroll: true });
+    const at = this.cardTargets.indexOf(event.target);
+    const left = this.cardTargets.filter((card) => !card.closest("li").hidden);
+    (left.find((card) => this.cardTargets.indexOf(card) > at) ?? left.at(-1))?.focus();
   }
 
   // Which cards are in sight, how many each group has there and how many are ticked.
@@ -71,9 +75,12 @@ export default class extends Controller {
     this.allTarget.hidden = !missing || shown > 0;
   }
 
-  // Saved: the next check of this player starts with nothing ticked.
+  // Saved: the next check of this player starts with nothing ticked. Only when the answer is one of the pages that follow
+  // a saved check: a session that was over also answers well, with the sign-in page.
   saved(event) {
-    if (event.detail.success && this.hasListTarget) this.store((storage) => storage.removeItem(this.key));
+    const page = event.detail.fetchResponse?.response.url ?? "";
+    if (!event.detail.success || !SAVED.test(page) || !this.hasListTarget) return;
+    this.store((storage) => storage.removeItem(this.key));
   }
 
   keep() {

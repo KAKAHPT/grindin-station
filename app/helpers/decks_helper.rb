@@ -49,11 +49,13 @@ module DecksHelper
     Moxfield::GROUPS.filter_map { |group| [group, rows[group]] if rows[group].present? }
   end
 
-  # The Judge Center's deck check: the same groups by name, the commanders first (they are cards of the deck too).
+  # The Judge Center's deck check: the same groups by name, the commanders first and the sideboard last (they are cards
+  # of the deck too).
   def deck_check_groups(data)
     commanders = Array(data["commanders"]).map { |name| { "name" => name, "quantity" => 1 } }
     groups = deck_groups(data["cards"]).map { |group, rows| [t("decks.groups.#{group}"), rows] }
-    commanders.any? ? [[t("organizer.judge_tools.check.commanders"), commanders], *groups] : groups
+    [[t("organizer.judge_tools.check.commanders"), commanders], *groups,
+     [t("organizer.judge_tools.check.sideboard"), Array(data["sideboard"])]].reject { |_, rows| rows.empty? }
   end
 
   def cards_in(rows) = rows.sum { |row| row["quantity"].to_i }

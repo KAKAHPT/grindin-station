@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The deck check's cards are ticked one by one: how many are ticked, only the missing ones, the search over the whole
 # list, and the ticks kept on the device until the check is saved.
-class DeckCheckTicksTest < ApplicationSystemTestCase
+class DeckCheckTicksTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength -- one short test per thing the ticks do
   setup do
     @tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     @tournament.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: Time.current)
@@ -60,6 +60,14 @@ class DeckCheckTicksTest < ApplicationSystemTestCase
     assert_no_selector ".deck-check"
     open_check
     assert_ticked 0
+
+    tick "Island"
+    find(".check-choice-problem").click
+    fill_in "deck_check[body]", with: "99 cards"
+    find("[data-deck-check-save]").click
+    assert_no_selector ".deck-check"
+    open_check
+    assert_ticked 0
   end
 
   test "another player's list starts with nothing ticked, and a check left halfway is forgotten after a day" do
@@ -96,6 +104,41 @@ class DeckCheckTicksTest < ApplicationSystemTestCase
     assert_selector ".deck-ticks-bar p", text: "1 of 65 ticked"
   end
 
+  test "with only the missing ones in sight, the keyboard goes on to the card after the one ticked" do
+    open_check
+    find(".deck-ticks-bar label").click
+    page.execute_script(<<~JS)
+      [...document.querySelectorAll(".deck-ticks li")].find((li) => li.textContent.includes("Dark Ritual"))
+        .querySelector("input").focus();
+    JS
+    page.driver.browser.action.send_keys(:space).perform
+    assert_ticked 1
+    page.driver.browser.action.send_keys(:space).perform
+    assert_ticked 2
+    assert_no_selector "[data-deck-check-list] li", text: "Underground Sea"
+    assert_selector "[data-deck-check-list] li", text: "Kraum"
+  end
+
+  test "the ticks stay when the check was not saved: the session was over" do
+    open_check
+    tick "Island"
+    Session.destroy_all
+    click_button "Save deck check"
+    assert_no_selector "[data-deck-check-save]"
+    kept = page.evaluate_script("Object.keys(localStorage)").grep(/\Agrindin:deck-check:/)
+    assert_equal 1, kept.size
+  end
+
+  test "a sideboard is a group too, and counts" do
+    deck = @tournament.event_participants.first.deck_snapshot
+    deck["sideboard"] = [{ "name" => "Pyroblast", "quantity" => 3, "group" => "Instant" }]
+    @tournament.event_participants.update_all(deck_snapshot: deck) # rubocop:disable Rails/SkipsModelValidations
+    open_check
+    assert_selector "[data-deck-group]:last-of-type h4", text: "Sideboard (3)"
+    tick "Pyroblast"
+    assert_ticked 3, of: 20
+  end
+
   private
 
   def open_check(seat: 0)
@@ -107,5 +150,5 @@ class DeckCheckTicksTest < ApplicationSystemTestCase
 
   def tick(name) = find("[data-deck-check-list] li", text: name).click
 
-  def assert_ticked(count) = assert_selector(".deck-ticks-bar p", text: "#{count} of 17 ticked")
+  def assert_ticked(count, of: 17) = assert_selector(".deck-ticks-bar p", text: "#{count} of #{of} ticked")
 end

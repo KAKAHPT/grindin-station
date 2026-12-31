@@ -1418,6 +1418,7 @@ pt:
         search: "Procurar uma carta…"
         no_card: "Nenhuma carta com esse nome na lista."
         commanders: "Comandantes"
+        sideboard: "Sideboard"
         ticked_html: "<b>%{ticked} de %{total}</b> marcadas"
         only_missing: "Só as que faltam"
         all_ticked: "Todas as cartas estão marcadas."
