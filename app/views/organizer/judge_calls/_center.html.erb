@@ -107,15 +107,15 @@
 
     <% if on %>
     <section class="lg:hidden" data-judge-who>
-      <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, bell_off: bell_off %>
+      <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, desk: desk, bell_off: bell_off %>
     </section>
     <% end %>
   </div>
 
-  <aside class="grid gap-4 lg:col-start-2 lg:row-span-2">
+  <aside class="grid grid-cols-1 gap-4 lg:col-start-2 lg:row-span-2">
     <% if on %>
       <section class="hidden lg:block">
-        <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, bell_off: bell_off %>
+        <%= render "organizer/judge_calls/judges", judges: judges, busy: busy, event: event, desk: desk, bell_off: bell_off %>
       </section>
     <% end %>
 
@@ -156,6 +156,7 @@
                     <%= t("organizer.judge_calls.by", name: call.acknowledged_by.name, minutes: ((call.closed_at - call.created_at) / 60).ceil) %>
                   <% end %>
                 </p>
+                <% if call.asked? %><p class="mt-0.5 text-white [overflow-wrap:anywhere]" data-judge-asked><%= judge_asked_words(call) %></p><% end %>
               </div>
               <%= desk_chip(if call.unanswered? then :bad elsif call.closed? then :good else :neutral end) { t("organizer.judge_calls.statuses.#{call.status}") } %>
             </li>
@@ -165,7 +166,7 @@
     <% end %>
   </aside>
 
-  <section class="min-w-0 lg:col-start-1 lg:row-start-2" data-judge-tables data-controller="pod-filter" data-pod-filter-cards-value="[data-judge-table]">
+  <section class="min-w-0 lg:col-start-1 lg:row-start-2" data-judge-tables data-controller="pod-filter" data-pod-filter-cards-value="[data-judge-table]" data-pod-filter-keep-value="judge-tables:<%= event.id %>">
     <% if on && pods.any? %>
       <%# Search a player's name or a table number: only the matching tables stay (2026-12-05). From
           xl up it stands on the buttons' line, at the end of the tables' column (17rem + the gap from the edge). %>
@@ -177,11 +178,25 @@
                data-judge-search data-pod-filter-target="input" data-action="input->pod-filter#filter">
       </label>
       <h2 class="mb-2 font-display text-[16px] font-semibold text-white"><%= league ? t("organizer.judge_calls.tables_in_play") : t("organizer.judge_calls.tables", number: pods.first.round.number) %></h2>
+      <%# Which tables to show, kept in this browser through a refresh (pod_filter_controller.js). %>
+      <% views = desk.views %>
+      <% if views.any? %>
+        <div class="glass-seg mb-3" role="group" aria-label="<%= t("organizer.judge_calls.views.label") %>" data-judge-views>
+          <% views.each do |view, tables| %>
+            <button type="button" aria-pressed="<%= view == :all %>" data-view="<%= view %>" data-pod-filter-target="view" data-action="pod-filter#pick"><span><%= t("organizer.judge_calls.views.#{view}") %> <%= tables.size %></span></button>
+          <% end %>
+        </div>
+        <% %i[open extra].each do |view| %>
+          <p data-empty-note class="jc-empty" data-view="<%= view %>" data-pod-filter-target="viewNone" hidden><%= t("organizer.judge_calls.views.none_#{view}") %></p>
+        <% end %>
+      <% end %>
+      <p data-empty-note class="jc-empty" data-pod-filter-target="none" hidden><%= t("organizer.judge_calls.no_match") %></p>
       <%# As many columns as fit, never an empty column (2026-12-13). %>
       <div class="grid gap-3 jt-grid" data-judge-table-grid>
         <% pods.each do |pod| %>
           <%# Ids keep each card (and an open ⋯ menu in it) with its own table when a live refresh moves the grid. %>
-          <div id="<%= dom_id(pod, :judge_table) %>" class="card px-card flex flex-col" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>">
+          <div id="<%= dom_id(pod, :judge_table) %>" class="card px-card flex flex-col" data-judge-table="<%= pod.number %>" data-table-number="<%= pod.number %>"
+               data-table-views="<%= views.except(:all).filter_map { |view, tables| view if tables.include?(pod) }.join(" ") %>">
             <%= render "organizer/judge_calls/table", pod: pod, event: event, infractions: infractions, desk: desk %>
           </div>
         <% end %>

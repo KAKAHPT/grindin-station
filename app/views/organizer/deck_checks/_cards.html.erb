@@ -1,0 +1,40 @@
+<%# The registered list with a box to tick per card. A tick is kept on this device until the check is saved
+    (deck_check_controller.js). Locals: participant, pod. %>
+<% data = participant.deck_snapshot %>
+<% groups = deck_check_groups(data) %>
+<div>
+  <div class="deck-ticks-bar">
+    <p role="status"><%= t("organizer.judge_tools.check.ticked_html", ticked: tag.span(0, data: { deck_check_target: "ticked" }), total: groups.sum { |_, rows| cards_in(rows) }) %></p>
+    <label><%= t("organizer.judge_tools.check.only_missing") %>
+      <input type="checkbox" role="switch" class="switch" autocomplete="off" data-deck-check-target="missing" data-action="deck-check#show">
+    </label>
+  </div>
+  <div class="deck-check-list" data-deck-check-list data-deck-check-target="list" data-key="<%= deck_check_key(participant, pod) %>">
+    <div class="deck-list grid gap-3" data-deck-list>
+      <div>
+        <h3 class="text-[16px] font-semibold text-ink"><%= data["name"] %></h3>
+        <%= mana_symbols(data["color_identity"]) %>
+        <% if participant.deck_snapshot_at %>
+          <p class="mt-1 text-[12px] text-ink"><%= t("decks.registered_on", date: l(participant.deck_snapshot_at, format: "%-d %b %Y, %H:%M")) %></p>
+        <% end %>
+      </div>
+      <div class="deck-cols deck-ticks">
+        <% groups.each do |name, rows| %>
+          <section data-deck-group>
+            <h4><%= name %> (<span data-group-count><%= cards_in(rows) %></span>)</h4>
+            <ul>
+              <% rows.each do |row| %>
+                <li><label><input type="checkbox" autocomplete="off" value="<%= row["quantity"].to_i %>" data-deck-check-target="card" data-action="deck-check#mark"><span><%= row["quantity"] %></span> <b><%= row["name"] %></b></label></li>
+              <% end %>
+            </ul>
+          </section>
+        <% end %>
+      </div>
+      <% if data["url"].present? %>
+        <%= link_to t("decks.open"), data["url"], target: "_blank", rel: "noopener noreferrer", class: button_classes(:secondary, "justify-self-start", size: :sm) %>
+      <% end %>
+    </div>
+  </div>
+</div>
+<p hidden class="text-[13px] text-ink" data-deck-check-target="none"><%= t("organizer.judge_tools.check.no_card") %></p>
+<p hidden class="text-[13px] text-ink" data-deck-check-target="all"><%= t("organizer.judge_tools.check.all_ticked") %></p>

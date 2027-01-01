@@ -1,0 +1,46 @@
+<%# Resolved, or on a call passed on Keep ruling and Change ruling (outcome "kept" / "changed"). At a table it first asks
+    about extra time: the stopwatch's minutes first when it was used, then +1, +2, +3, +5, other minutes, No extra time and
+    Back. Locals: call, event, outcome (nil: Resolved), kind (the button's). %>
+<% label = t(outcome ? "organizer.judge_calls.ask.#{outcome}" : "organizer.judge_calls.resolve") %>
+<% close_path = [:close, :organizer, event, call] %>
+<% decided = { outcome: outcome }.compact %>
+<% if call.asks_extra_time? %>
+  <div class="contents" data-controller="dialog">
+    <button type="button" class="<%= button_classes(kind, size: :sm) %>" data-action="dialog#open" data-judge-resolve="<%= outcome || true %>" data-judge-resolve-ask><%= label %></button>
+    <dialog id="<%= dom_id(call, ["resolve", outcome].compact.join("_")) %>" data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card m-auto w-[min(26rem,92vw)] p-0 text-ink backdrop:bg-black/60" data-judge-resolve-dialog="<%= outcome || true %>">
+      <div class="p-4">
+        <h3 class="font-display text-[16px] font-semibold"><%= t("organizer.judge_calls.resolve_ask_title", table: judge_table_name(call.pod)) %></h3>
+        <% if call.time_to_give? %>
+          <p class="mt-1 text-[13px] text-muted"><%= call.timer_running? ? t("organizer.judge_calls.resolve_ask_running") : t("organizer.judge_calls.resolve_ask_stopped", minutes: call.timer_minutes) %></p>
+        <% end %>
+        <div class="mt-4 grid gap-2">
+          <% if call.time_to_give? %>
+            <%= button_to (call.timer_running? ? t("organizer.judge_calls.resolve_give") : t("organizer.judge_calls.resolve_give_minutes", minutes: call.timer_minutes)),
+                          close_path, method: :patch, params: { give_time: 1, **decided },
+                          class: button_classes(:primary, "w-full", size: :sm), data: { judge_resolve_give: true } %>
+          <% end %>
+          <div class="grid grid-cols-4 gap-2">
+            <% [1, 2, 3, 5].each do |minutes| %>
+              <%= button_to "+#{minutes}", close_path, method: :patch, params: { minutes: minutes, **decided },
+                            "aria-label": t("organizer.judge_calls.resolve_give_minutes", minutes: minutes),
+                            class: button_classes(:secondary, "w-full", size: :sm), data: { judge_resolve_minutes: minutes } %>
+            <% end %>
+          </div>
+          <%= form_with url: url_for(close_path), method: :patch, class: "grid grid-cols-[1fr_auto] gap-2", data: { judge_resolve_custom: true } do %>
+            <% if outcome %><%= hidden_field_tag :outcome, outcome, id: nil %><% end %>
+            <%= number_field_tag :minutes, nil, min: 1, max: Organizer::PodsController::CUSTOM_TIME_MAX, step: 1, required: true, id: nil,
+                                 placeholder: t("organizer.judge_calls.resolve_other"), "aria-label": t("organizer.judge_calls.resolve_other"),
+                                 class: "field-input h-9 w-full min-w-0 text-[13px]" %>
+            <button type="submit" class="<%= button_classes(:secondary, nil, size: :sm) %>"><%= t("organizer.judge_calls.resolve_other_give") %></button>
+          <% end %>
+          <%= button_to t("organizer.judge_calls.resolve_keep"), close_path, method: :patch, params: decided,
+                        class: button_classes(:secondary, "w-full", size: :sm), data: { judge_resolve_keep: true } %>
+          <button type="button" class="<%= button_classes(:ghost, "w-full", size: :sm) %>" data-action="dialog#close"><%= t("organizer.judge_calls.resolve_back") %></button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+<% else %>
+  <%= button_to label, close_path, method: :patch, params: decided,
+                class: button_classes(kind, size: :sm), data: { judge_resolve: outcome || true } %>
+<% end %>

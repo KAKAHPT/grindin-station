@@ -52,7 +52,7 @@ module Organizer
 
       assert_select "[data-past-penalty]", count: 1 do |rows|
         assert_match(/Game loss.*Tardiness/m, rows.first.text)
-        assert_match(/Lisbon Cup.*2026/m, rows.first.text)
+        assert_match(/Lisbon Cup.*#{@before.start_time.year}/m, rows.first.text)
       end
       assert_no_match(/Late by ten minutes/, response.body)
       assert_no_match(/#{Regexp.escape(users(:organizer_user).name)}/, css_select("[data-past-penalty]").to_s)

@@ -52,6 +52,29 @@ module JudgeCenterHelper
     t("organizer.judge_calls.table", number: pod.number)
   end
 
+  # "Watching table 4", or a league's game by its number.
+  def judge_watching_words(pod)
+    return t("organizer.judge_marks.at_game", number: pod.round.number) if pod.round.is_a?(LeagueGameRound)
+
+    t("organizer.judge_marks.at_table", number: pod.number)
+  end
+
+  # Minutes and seconds since then, as the page's own clock goes on writing them (call_clock_controller.js).
+  def clock_since(time)
+    seconds = (Time.current - time).to_i.clamp(0..)
+    "#{seconds / 60}:#{(seconds % 60).to_s.rjust(2, '0')}"
+  end
+
+  # Whole minutes to a moment (before, when there is something to say of it) or since it (after), in words that go on
+  # by themselves (minutes_clock_controller.js). before and after: keys with zero, one and other.
+  def minutes_clock(at, after:, before: nil)
+    minutes = ((at - Time.current) / 60).ceil
+    words = before && at.future? ? before : after
+    tag.span(t(words, count: minutes.abs),
+             data: { controller: "minutes-clock", minutes_clock_at_value: at.iso8601,
+                     minutes_clock_before_value: (t(before) if before), minutes_clock_after_value: t(after) })
+  end
+
   # Who a note or a deck check is about: the player, else the table (the numbers kept, the table may be gone).
   def judge_note_subject(item)
     return item.event_participant.name if item.event_participant

@@ -49,6 +49,20 @@ module DecksHelper
     Moxfield::GROUPS.filter_map { |group| [group, rows[group]] if rows[group].present? }
   end
 
+  # The Judge Center's deck check: the same groups by name, the commanders first and the sideboard last (they are cards
+  # of the deck too).
+  def deck_check_groups(data)
+    commanders = Array(data["commanders"]).map { |name| { "name" => name, "quantity" => 1 } }
+    groups = deck_groups(data["cards"]).map { |group, rows| [t("decks.groups.#{group}"), rows] }
+    [[t("organizer.judge_tools.check.commanders"), commanders], *groups,
+     [t("organizer.judge_tools.check.sideboard"), Array(data["sideboard"])]].reject { |_, rows| rows.empty? }
+  end
+
+  def cards_in(rows) = rows.sum { |row| row["quantity"].to_i }
+
+  # Names the ticks of one check on the judge's device: this copy of the deck, at this table.
+  def deck_check_key(participant, pod) = [participant.id, participant.deck_snapshot_at.to_i, pod&.id].compact.join(":")
+
   # The site's hours, also when drawn by a job started from an event's page, which runs in the event's zone.
   def deck_time(time) = time.in_time_zone(Time.zone_default)
 

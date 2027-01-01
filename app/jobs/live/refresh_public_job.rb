@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Live
-  # Refreshes an event's public pairings or standings pages for everybody watching, a few seconds after a table
-  # changed: many tables reporting together are one refresh, whoever reported (a refresh reloads the whole page).
+  # Refreshes an event's public pairings or standings pages, or its Judge Centers, for everybody watching, a few seconds
+  # after a table changed: many tables reporting together are one refresh, whoever reported (a refresh reloads the
+  # whole page).
   class RefreshPublicJob < ApplicationJob
     DELAY = 4.seconds
 
@@ -27,6 +28,7 @@ module Live
       case page
       when "pairings" then LiveBroadcasts.refresh_pairings(event_id)
       when "standings" then LiveBroadcasts.refresh_standings(event_id)
+      when "judges" then LiveBroadcasts.refresh_judge_tools(event_id)
       end
     end
   end

@@ -141,6 +141,25 @@ module Organizer
       assert_select "form[data-deck-check-form]"
     end
 
+    test "every card of the deck check has a box to tick, the commanders too, in a tournament and in a league" do
+      sign_in_as("judge")
+      league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      EventStaff.create!(event: league, user: @users["judge"], role: "judge")
+      deck = decks(:four_c_p).data.deep_dup
+      deck["cards"] << { "name" => "Island", "quantity" => 12, "group" => "Land" }
+
+      [@participant, league.event_participants.first].each do |entry|
+        entry.update_columns(deck_snapshot: deck, deck_snapshot_at: 1.day.ago) # rubocop:disable Rails/SkipsModelValidations
+        get polymorphic_path([:new, :organizer, entry.event, :deck_check], participant_id: entry.id)
+
+        assert_select "[data-deck-check-list] li input[type=checkbox]", count: 6
+        assert_select "[data-deck-group]:first-of-type", text: /Commanders \(2\)\s+1\s+Kraum, Ludevic's Opus/
+        assert_select "[data-deck-group]", text: /Lands \(13\)/
+        assert_select ".deck-ticks-bar p", text: "0 of 17 ticked"
+        assert_select ".deck-ticks-bar input.switch[role=switch]", count: 1
+      end
+    end
+
     test "a problem found opens the penalty form filled in" do
       sign_in_as("judge")
       post organizer_tournament_deck_checks_path(@tournament),

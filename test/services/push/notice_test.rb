@@ -70,6 +70,28 @@ class PushNoticeTest < ActiveSupport::TestCase
     assert_equal "/t/#{@event.slug}?locale=en", notice("waitlist_promoted", @event, owner)[:url]
   end
 
+  test "a table without its result asks its players for it and opens their table" do
+    pod = @round.pods.first
+    words = notice("table_result_missing", pod, pod.users.first, "pt")
+
+    assert_equal ["Lisbon Open", "Falta o resultado da tua mesa #{pod.number}.", "/t/#{@event.slug}/me?locale=pt"],
+                 words.values_at(:title, :body, :url)
+    assert_equal 30.minutes, Push::KINDS.fetch("table_result_missing")
+  end
+
+  test "a judge asked for their decision reads the table and opens the Judge Center" do
+    pod = @round.pods.first
+    call = @event.judge_calls.create!(pod: pod, reason: "Rules")
+    words = notice("head_judge_asked", call, users(:organizer_user), "pt")
+
+    assert_equal ["Lisbon Open", "Um juiz pede a tua decisão na mesa #{pod.number}."], words.values_at(:title, :body)
+    assert_match(%r{\A/organizer/tournaments/.*/judge_calls\?locale=pt\z}, words[:url])
+    call.update_columns(pod_id: nil) # rubocop:disable Rails/SkipsModelValidations
+    assert_equal "A judge asks for your decision at Lisbon Open.",
+                 notice("head_judge_asked", call.reload, users(:organizer_user))[:body]
+    assert_equal 30.minutes, Push::KINDS.fetch("head_judge_asked")
+  end
+
   test "a notice from the site's admins says it whole, in the device's language, with the site's name over it" do
     announcement = Announcement.create!(place: "bell", audience: "everyone", body_en: "Down at 23:00",
                                         body_pt: "Parado às 23:00")

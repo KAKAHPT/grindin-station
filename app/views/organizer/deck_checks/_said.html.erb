@@ -1,0 +1,8 @@
+<%# What a saved deck check says of its table's time, on the page it leads to (the player's sheet, the penalty form). In
+    the window over the Judge Center the notices of the corner are out of sight; opened as a page, they say it. A notice
+    of something else waits for the next page that shows the corner. Local: spaced (the page
+    has no gaps of its own). %>
+<% if turbo_frame_request_id == "modal" %>
+  <% if flash[:table_time] then said = flash[:alert] || flash[:notice] else flash.keep end %>
+<% end %>
+<% if said %><p role="status" class="<%= "mb-3 " if local_assigns[:spaced] %>text-[14px] <%= flash[:alert] ? "text-[#f3cf5b]" : "text-white" %>" data-table-time-said><%= said %></p><% end %>

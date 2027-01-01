@@ -1,10 +1,11 @@
-<%= modal_form_for [:organizer, @infraction.event, @infraction], html: { data: { turbo: false } } do |f| %>
+<%= modal_form_for [:organizer, @infraction.event, @infraction], html: { data: { turbo: false, controller: "repeat-warning", action: "change->repeat-warning#show" } } do |f| %>
   <% content_for :title do %><%= t("organizer.infractions.record_for", name: @infraction.player.name) %><% end %>
 
   <% if @infraction.errors.present? %>
     <%= safe_join(@infraction.errors.full_messages, tag.br) %>
   <% end %>
 
+  <%= render "organizer/deck_checks/said", spaced: true %>
   <%= hidden_field_tag :back, params[:back] if params[:back].present? %>
   <%= f.hidden_field :pod_id %>
   <%= f.hidden_field :player_id %>
@@ -14,6 +15,7 @@
   <%= f.select_with_label :kind, infraction_options(:kinds, Infraction.kinds.keys) %>
   <%= f.select_with_label :category, grouped_options_for_select(infraction_categories_grouped_by_kind, @infraction.category) %>
   <%= f.select_with_label :penalty, infraction_options(:penalties, Infraction.penalties.keys) %>
+  <%= render "organizer/infractions/repeats", infraction: @infraction %>
   <%= f.text_area_with_label :description %>
 
   <% content_for :footer do %>

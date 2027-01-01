@@ -457,13 +457,17 @@ Rails.application.routes.draw do
         member do
           patch :acknowledge
           patch :assign
+          patch :ask_head
+          patch :take_back
           patch :timer
           patch :give_time
           patch :close
         end
       end
-      # Judge Center tools (2026-12-12): notes, the player and table sheets, deck checks, messages to the staff.
+      # Judge Center tools (2026-12-12): notes, marks on a table, the player and table sheets, deck checks, messages to
+      # the staff.
       resources :judge_notes, only: :create
+      resources :judge_marks, only: %i[create destroy]
       resources :judge_sheets, only: :show
       resource :infraction_document, only: :show
       resource :infraction_log, only: :show
@@ -484,6 +488,7 @@ Rails.application.routes.draw do
         member do
           get :print
           get :slips
+          patch :finished_tables
         end
         resources :seatings, only: [] do
           patch :swap, on: :collection
@@ -545,11 +550,13 @@ Rails.application.routes.draw do
         resources :judge_calls, only: :create do
           patch :bell, on: :collection
           member do
-            %i[acknowledge assign timer give_time close].each { |action| patch action }
+            %i[acknowledge assign ask_head take_back timer give_time close].each { |action| patch action }
           end
         end
-        # Judge Center tools (2026-12-12): notes, the player and table sheets, deck checks, messages to the staff.
+        # Judge Center tools (2026-12-12): notes, marks on a table, the player and table sheets, deck checks, messages
+        # to the staff.
         resources :judge_notes, only: :create
+        resources :judge_marks, only: %i[create destroy]
         resources :judge_sheets, only: :show
         resource :infraction_document, only: :show
         resources :table_sheets, only: :show

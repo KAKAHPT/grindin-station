@@ -26,12 +26,14 @@
       <p class="text-[13px] text-ink" data-sheet-empty><%= t("organizer.judge_tools.notes.none") %></p>
     <% end %>
   <% when "checks" %>
+    <%= render "organizer/deck_checks/said" %>
     <% if checks.any? %>
       <ul class="card divide-y divide-line/60" data-sheet-checks>
         <% checks.each do |check| %>
           <li class="px-3 py-2.5 text-[13px]" data-deck-check="<%= check.outcome %>">
             <p><span class="font-semibold <%= check.ok? ? "text-ok" : "text-danger" %>"><%= t("organizer.judge_tools.checks.#{check.outcome}") %></span>
-              <% if check.started_at %><span class="text-ink/75"> · <%= t("organizer.judge_tools.checks.took", minutes: [((check.created_at - check.started_at) / 60).ceil, 1].max) %></span><% end %></p>
+              <% if check.started_at %><span class="text-ink/75"> · <%= t("organizer.judge_tools.checks.took", minutes: [((check.created_at - check.started_at) / 60).ceil, 1].max) %></span><% end %>
+              <% if check.time_given %><span class="text-ink/75"> · <%= t("organizer.judge_tools.checks.time_given", minutes: check.time_given) %></span><% end %></p>
             <% if check.body %><p class="mt-0.5 whitespace-pre-line text-ink"><%= check.body %></p><% end %>
             <p class="mt-1 text-[12px] text-ink/75"><%= judge_note_where(check) %> · <%= l(check.created_at, format: "%-d %b, %H:%M") %></p>
           </li>

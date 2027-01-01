@@ -1,0 +1,11 @@
+<%# Nobody is at the table: said to every judge, with when its players were told, until its result comes or it is undone.
+    Locals: mark, event, desk. %>
+<% told = desk.told_at(mark.pod) %>
+<div class="ox-foot jt-foot jt-nobody" data-judge-nobody-here>
+  <div class="jt-words">
+    <p class="jt-attention"><%= t("organizer.judge_marks.nobody_here") %></p>
+    <% if told %><p><%= minutes_clock(told, after: "organizer.judge_marks.told") %></p><% end %>
+  </div>
+  <%= button_to t("organizer.judge_marks.undo"), [:organizer, event, mark], method: :delete, class: button_classes(:secondary, size: :xs),
+                data: { judge_undo: true } %>
+</div>

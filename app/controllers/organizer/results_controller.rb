@@ -118,7 +118,7 @@ module Organizer
 
     def close_out_table
       @pod.clear_report_state!
-      @pod.judge_calls.open_or_acknowledged.find_each { |call| call.close!(by: current_user) }
+      @pod.judge_calls.open_or_acknowledged.find_each { |call| call.settle!(by: current_user) }
     end
 
     # A staff result overrides the players' report: their pending result, confirmations and dispute

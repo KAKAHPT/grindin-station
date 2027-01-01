@@ -4,7 +4,7 @@ module JudgeCalls
   # What the Judge Center of one event shows: the calls waiting (oldest first), the ones a judge is on, the latest
   # ones that are over, who may take a call, and the tables being played: a tournament's round, or a league's
   # tables in play (its games, then the cut round's tables).
-  class Desk
+  class Desk # rubocop:disable Metrics/ClassLength -- one short method per thing the page shows
     CLOSED_SHOWN = 20
     LATEST_NOTES = 8
     POD_PRELOAD = { seatings: { event_participant: WhoHelper::WHO } }.freeze
@@ -22,6 +22,24 @@ module JudgeCalls
     # Who may take a call: the event's owner, then its staff organizers and judges.
     def judges
       @judges ||= [event.event_organizer.user, *staff_judges].compact.uniq
+    end
+
+    # Whom a judge asks when a ruling is not settled: the head judge, else the event's owner ("organizer"); never
+    # somebody who cannot sign in any more (nil with nobody left).
+    def head = head_judge || [event.event_organizer.user].find { |user| signs_in?(user) }
+    def head_kind = head_judge ? "head_judge" : "organizer"
+
+    # Whether the viewer may pass this call on: a judge is on it, it was not passed on yet, and there is somebody else
+    # to ask.
+    def ask_head?(call, viewer)
+      call.acknowledged? && !call.asked? && [nil, viewer.id, call.acknowledged_by_user_id].exclude?(head&.id)
+    end
+
+    # Whether the head judge's phone rings too.
+    def head_phone?
+      return @head_phone if defined?(@head_phone)
+
+      @head_phone = Push.configured? && head.push_subscriptions.exists?
     end
 
     # The round being played: the latest published one. Its results are read from this one preload. A league has
@@ -62,6 +80,40 @@ module JudgeCalls
       tables.select { |pod| pod.extra_time.positive? && !pod.finished? }
     end
 
+    # Who is watching the table: only while it is being played (its result ends it, with nothing written) and only
+    # who is a judge of the event now.
+    def watching(pod) = watches.select { |mark| mark.pod_id == pod.id }
+
+    # The table a judge is watching, or nil.
+    def watch_of(judge) = watches.find { |mark| mark.user_id == judge.id }
+
+    # A canceled event's tables are not played any more, whatever their round says.
+    def playing?(pod) = !pod.finished? && !event.canceled?
+
+    # Whether "Nobody at the table" is offered: a tournament's table whose players can report and did not yet.
+    def result_missing?(pod) = views.any? && playing?(pod) && pod.round.started?
+
+    # The mark that nobody is at the table, while its result is missing, and when its players were told (nil: nobody to
+    # tell).
+    def nobody(pod) = marks.find { |mark| mark.kind == "nobody" && mark.pod_id == pod.id }
+
+    def told_at(pod)
+      @told ||= JudgeMarks::Nobody.told(marks.select { |mark| mark.kind == "nobody" }.map(&:pod_id))
+      @told[pod.id]
+    end
+
+    # The lists over a tournament's tables: every one of them, those without a result and those still playing on extra
+    # time. A league's tables are all without one.
+    def views
+      @views ||=
+        if event.is_a?(League)
+          {}
+        else
+          open = pods.reject(&:finished?)
+          { all: pods, open: open, extra: open & extra_pods }
+        end
+    end
+
     # The marks beside each seated player (2026-12-12): how many notes the staff wrote about them (table notes left
     # out) and the outcome of their latest deck check, by event participant id.
     def note_counts
@@ -82,12 +134,27 @@ module JudgeCalls
 
     private
 
-    def calls
-      event.judge_calls.includes(:acknowledged_by, pod: POD_PRELOAD, participant: { player: :user })
+    def watches = @watches ||= marks.select { |mark| mark.kind == "watching" && judges.include?(mark.user) }
+
+    # What the judges said of the tables still being played, each with its table.
+    def marks
+      @marks ||=
+        event.judge_marks.open.where(pod_id: played.keys).includes(:user).order(:created_at)
+          .each { |mark| mark.association(:pod).target = played[mark.pod_id] }
     end
 
-    def staff_judges
-      event.event_staff.where(role: Notify::STAFF_ROLES).includes(:user).order(:created_at).map(&:user)
+    def played = @played ||= tables.select { |pod| playing?(pod) }.index_by(&:id)
+
+    def calls
+      event.judge_calls.includes(:acknowledged_by, :asked_by, pod: POD_PRELOAD, participant: { player: :user })
+    end
+
+    def staff_judges = staff.map(&:user)
+    def head_judge = staff.find { |row| row.head_judge && signs_in?(row.user) }&.user
+    def signs_in?(user) = user.present? && !user.anonymized? && !user.blocked?
+
+    def staff
+      @staff ||= event.event_staff.where(role: Notify::STAFF_ROLES).includes(:user).order(:created_at).to_a
     end
 
     def tables

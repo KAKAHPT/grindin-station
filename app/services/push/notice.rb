@@ -58,23 +58,24 @@ module Push
       when "event_message" then @subject.body.truncate(MESSAGE)
       when "staff_message"
         I18n.t("phone_notices.staff_message", name: @subject.user&.name, message: @subject.body.truncate(MESSAGE))
-      when "judge_call" then judge_call_words
+      when "judge_call", "head_judge_asked" then judge_call_words
+      when "table_result_missing" then I18n.t("phone_notices.table_result_missing", table: table_number)
       else I18n.t("notifications.kinds.#{@kind}", event: event_name, table: table_number)
       end
     end
 
     def judge_call_words
-      return I18n.t("phone_notices.judge_call_table", table: table_number) if table_number
+      return I18n.t("phone_notices.#{@kind}_table", table: table_number) if table_number
 
-      I18n.t("notifications.kinds.judge_call", event: event_name)
+      I18n.t("notifications.kinds.#{@kind}", event: event_name)
     end
 
     def table_number = @table_number ||= (@subject.is_a?(Pod) ? @subject : @subject.try(:pod))&.number
 
     def url
       case @kind
-      when "staff_message", "judge_call", "table_contested" then judge_center
-      when "round_published", "result_contested" then table_page
+      when "staff_message", "judge_call", "table_contested", "head_judge_asked" then judge_center
+      when "round_published", "result_contested", "table_result_missing" then table_page
       else event_page
       end
     end

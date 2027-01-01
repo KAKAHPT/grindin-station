@@ -8,6 +8,34 @@ module JudgeCallsHelper
       .compact_blank
   end
 
+  # A person of a call, whose account may be gone.
+  def judge_name(user) = user&.display_name || t("organizer.judge_tools.removed_user")
+
+  # Who is on the call; the head judge it was passed to with their title.
+  def judge_on_call(call, desk)
+    name = judge_name(call.acknowledged_by)
+    return name unless call.asked? && call.acknowledged_by_user_id == desk.head&.id
+
+    t("organizer.judge_calls.ask.#{desk.head_kind}.on_call", name: name)
+  end
+
+  # "Appeal", or whom it was passed to.
+  def judge_asked_what(call)
+    return t("organizer.judge_calls.ask.appeal") if call.appeal
+
+    t("organizer.judge_calls.ask.#{call.asked_of || 'head_judge'}.asked")
+  end
+
+  # The whole of a call passed on, once it is over: what was ruled, and what became of it when somebody decided.
+  def judge_asked_words(call)
+    ruled = t("organizer.judge_calls.ask.log", what: judge_asked_what(call), name: judge_name(call.asked_by),
+                                               ruling: call.ruling.delete_suffix("."))
+    return ruled unless call.ruling_outcome
+
+    decided = t("organizer.judge_calls.ask.log_#{call.ruling_outcome}", name: judge_name(call.acknowledged_by))
+    "#{ruled} #{decided}"
+  end
+
   private
 
   def ready_made_reason?(reason)

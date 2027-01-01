@@ -17,7 +17,8 @@ class JudgesRecordTest < ActiveSupport::TestCase
   end
 
   test "events of two time zones in one month are both in that month" do
-    @started.update!(time_zone: "Europe/Madrid")
+    middle = Time.zone.local(Time.zone.today.year - 1, 6, 15, 12)
+    @started.update!(time_zone: "Europe/Madrid", start_time: middle, end_time: middle + 5.hours)
     @finished.update!(time_zone: "America/Sao_Paulo", start_time: @started.start_time, end_time: @started.end_time)
 
     assert_equal 2, Judges::Record.call(@judge).months.last.last.size
@@ -43,6 +44,14 @@ class JudgesRecordTest < ActiveSupport::TestCase
 
     assert_equal [2, 1], [record.tournaments_count, record.leagues_count]
     assert_equal({ "multiplayer" => 2 }, record.plays)
+  end
+
+  test "a call another judge passed on counts from when it was passed" do
+    now = Time.current
+    call_for(@started, acknowledged_at: now - 20.minutes, closed_at: now - 5.minutes)
+      .update_columns(asked_at: now - 7.minutes) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal 120, Judges::Record.call(@judge).ruling_seconds
   end
 
   test "ruling time leaves out calls closed from open and caps a call at an hour" do

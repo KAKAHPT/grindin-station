@@ -1,0 +1,20 @@
+<%# "Ask the head judge" (the organizer, in an event without one): what the judge ruled goes with the call to that one person.
+    Locals: call, event, desk. %>
+<% ask = t("organizer.judge_calls.ask.#{desk.head_kind}.button") %>
+<div class="contents" data-controller="dialog">
+  <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#open" data-judge-ask><%= ask %></button>
+  <dialog id="<%= dom_id(call, :ask) %>" data-dialog-target="dialog" data-action="click->dialog#backdrop" class="card m-auto w-[min(26rem,92vw)] p-0 text-ink backdrop:bg-black/60" data-judge-ask-dialog>
+    <%= form_with url: url_for([:ask_head, :organizer, event, call]), method: :patch, class: "grid gap-3.5 p-[18px] text-[14px]" do %>
+      <h3 class="font-display text-[16px] font-semibold"><%= [ask, (judge_table_name(call.pod).downcase_first if call.pod)].compact.join(", ") %></h3>
+      <p class="[overflow-wrap:anywhere]"><%= t("organizer.judge_calls.ask.#{desk.head_phone? ? "told_phone" : "told_bell"}", name: desk.head.display_name) %></p>
+      <label class="grid gap-1.5"><%= t("organizer.judge_calls.ask.ruling") %>
+        <%= text_area_tag :ruling, nil, rows: 3, required: true, maxlength: JudgeCall::RULING_MAX_LENGTH, id: nil, class: "field-input" %>
+      </label>
+      <%= switch_row(check_box_tag(:appeal, "1", false, id: nil, class: "switch", role: "switch", autocomplete: "off"), t("organizer.judge_calls.ask.appeal_switch")) %>
+      <div class="flex gap-2">
+        <button type="submit" class="<%= button_classes(:primary, size: :sm) %>"><%= t("organizer.judge_calls.ask.send") %></button>
+        <button type="button" class="<%= button_classes(:secondary, size: :sm) %>" data-action="dialog#close"><%= t("organizer.judge_calls.resolve_back") %></button>
+      </div>
+    <% end %>
+  </dialog>
+</div>

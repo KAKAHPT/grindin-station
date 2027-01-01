@@ -1,5 +1,5 @@
-<%# Who is where: the event's judges, each free or at the table of the call they took, and for how long; under them
-    the viewer's own bell switch. Locals: judges (users), busy (calls by judge id), event, bell_off. %>
+<%# Who is where: the event's judges, each free, at the table of the call they took or watching a table, and for how
+    long; under them the viewer's own bell switch. Locals: judges (users), busy (calls by judge id), event, desk, bell_off. %>
 <%# The bell switch sits over the list at its right, as Message the team and Message players do over the calls
     (2026-12-13); what it means is the button's title. %>
 <div class="mb-3 flex justify-end lg:mb-4" data-judge-bell="<%= bell_off ? "off" : "on" %>">
@@ -15,7 +15,8 @@
 <ul class="card divide-y divide-line/60" data-judges>
   <% judges.each do |judge| %>
     <% call = busy[judge.id]&.first %>
-    <li class="flex items-center gap-2.5 px-3 py-2" data-judge="<%= call ? "busy" : "free" %>">
+    <% watch = desk.watch_of(judge) unless call %>
+    <li class="flex items-center gap-2.5 px-3 py-2" data-judge="<%= call ? "busy" : (watch ? "watching" : "free") %>">
       <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-[12px] font-semibold text-muted" aria-hidden="true"><%= profile_initials(judge) %></span>
       <div class="min-w-0 flex-1">
         <p class="truncate text-[13px] font-semibold text-ink">
@@ -26,6 +27,10 @@
           <p class="text-[12px] text-warn" data-controller="call-clock" data-call-clock-since-value="<%= call.acknowledged_at.iso8601 %>">
             <%= call.pod ? judge_table_name(call.pod) : t("organizer.judge_calls.on_a_call") %>
             · <span class="tabular" data-call-clock-target="elapsed"></span>
+          </p>
+        <% elsif watch %>
+          <p class="text-[12px] text-white" data-controller="call-clock" data-call-clock-since-value="<%= watch.created_at.iso8601 %>">
+            <%= judge_watching_words(watch.pod) %> · <span class="tabular" data-call-clock-target="elapsed"><%= clock_since(watch.created_at) %></span>
           </p>
         <% else %>
           <p class="text-[12px] text-ok"><%= t("organizer.judge_calls.free") %></p>

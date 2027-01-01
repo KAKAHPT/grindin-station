@@ -11,6 +11,10 @@ class DeckCheck < ApplicationRecord
   belongs_to :event_participant
   belongs_to :pod, optional: true
 
+  # Why a check that was to give its table extra time (time_given, in minutes) gave none: :over or :had_time
+  # (DeckChecks::Record).
+  attr_accessor :no_time
+
   normalizes :body, with: ->(body) { body.to_s.strip.presence }
 
   validates :outcome, inclusion: { in: OUTCOMES }
