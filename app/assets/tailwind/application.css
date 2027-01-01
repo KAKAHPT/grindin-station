@@ -1517,7 +1517,7 @@
     color: var(--color-muted);
   }
 
-  /* TV screen (play/timers/screen): a result animates in when it is new to the page; pager dots. */
+  /* TV screen (play/timers/screen): a result animates in when it is new to the page. */
   .screen-stage {
     position: absolute;
     top: 50%;
@@ -1534,17 +1534,6 @@
 
   .screen-in {
     animation: screen-in 500ms ease-out both;
-  }
-
-  .screen-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 9999px;
-    background: var(--color-line-strong);
-  }
-
-  .screen-dot[data-on] {
-    background: var(--color-accent);
   }
 
   @keyframes screen-pop {
@@ -13535,3 +13524,25 @@ div:has(> [data-modal-card] .jl) { width: min(760px, 100%); min-width: 0; }
 .fmt-kinds .seg input:checked + span { background: rgb(255 255 255 / 0.14); color: #fff; box-shadow: none; }
 @media (min-width: 640px) { .fmt-kinds .seg { width: calc(50% - 6px); } }
 @media (scripting: none) { .fmt-kinds[data-format-kinds] { display: none; } }
+
+/* Rounds in Organizer mode: the title with Hide finished at its right. A table with nothing left to do leaves as its
+   result comes in (its state is redrawn live); a search looks through all of them. */
+.ob-tables-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.ob-hide { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ob-hide p { font-size: 14px; line-height: 1.3; color: #fff; text-align: right; }
+.ob-hide p span { display: block; font-size: 12px; color: var(--color-muted); }
+.ob-all-done { display: none; grid-column: 1 / -1; font-size: 14px; color: #fff; }
+body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding] > .px-card:not(:has([data-pod-open])) { display: none; }
+body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:has([data-pod-open])) > .ob-all-done { display: block; }
+
+/* The TV screen's tables, and its earlier results when they are many: what does not fit climbs (screen_roll_controller),
+   fading at both edges of its window. */
+.screen-tables { min-height: 0; display: grid; }
+.sc-window { min-height: 0; overflow: clip; } /* never moved by a name in focus */
+.screen-tables > .sc-window { container-type: size; }
+.sc-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc((100cqh - 32px) / 3); gap: 16px; }
+.sc-earlier > ol { position: relative; }
+.sc-tables { position: relative; }
+[data-rolling] > .sc-window, .sc-window[data-rolling] { mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+[data-rolling] [data-screen-roll-target="track"] { will-change: transform; }
+.sc-all-done { align-self: center; justify-self: center; font: 600 32px/1.3 var(--font-display); color: #fff; }

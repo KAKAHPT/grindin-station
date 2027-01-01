@@ -17,7 +17,8 @@ class JudgesRecordTest < ActiveSupport::TestCase
   end
 
   test "events of two time zones in one month are both in that month" do
-    @started.update!(time_zone: "Europe/Madrid")
+    middle = Time.zone.local(Time.zone.today.year - 1, 6, 15, 12)
+    @started.update!(time_zone: "Europe/Madrid", start_time: middle, end_time: middle + 5.hours)
     @finished.update!(time_zone: "America/Sao_Paulo", start_time: @started.start_time, end_time: @started.end_time)
 
     assert_equal 2, Judges::Record.call(@judge).months.last.last.size

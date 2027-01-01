@@ -3,7 +3,7 @@
 <%# held: a computer runs the event without internet, and nothing is changed from here (NoInternet::Hold). %>
 <% held = pod.event.no_internet_held? %>
 <% show_results = pod.round.started? && !pod.round.past? && !held && pod.report_status != :completed %>
-<%= tag.div id: "pod_#{pod.id}_state", class: "grow flex flex-col scroll-mt-24" do %>
+<%= tag.div id: "pod_#{pod.id}_state", class: "grow flex flex-col scroll-mt-24", data: { pod_open: (true unless pod.settled?) } do %>
   <div class="px-head">
     <div class="flex flex-col gap-1.5 min-w-0 pt-0.5">
       <h5>

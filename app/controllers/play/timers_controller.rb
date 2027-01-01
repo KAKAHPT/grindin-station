@@ -17,7 +17,7 @@ module Play
     end
 
     # The big screen for a TV or a second monitor (/t/:slug/screen): the clock, a summary of the results as
-    # they come in, and the round's tables in blocks that take turns.
+    # they come in, and the round's tables, climbing slowly when they are more than fit.
     def screen
       @event = find_public_event!
       @round = @event.rounds.where(published: true).order(number: :desc).first

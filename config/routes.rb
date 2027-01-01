@@ -476,6 +476,7 @@ Rails.application.routes.draw do
         member do
           get :print
           get :slips
+          patch :finished_tables
         end
         resources :seatings, only: [] do
           patch :swap, on: :collection

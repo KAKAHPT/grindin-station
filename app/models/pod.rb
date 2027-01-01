@@ -100,6 +100,9 @@ class Pod < ApplicationRecord # rubocop:disable Metrics/ClassLength
     end
   end
 
+  # Nothing left to do at this table: its result stands and no judge is wanted there.
+  def settled? = report_status == :completed && !open_judge_call?
+
   # Used when staff reports the pod: drops any player report, its confirmations and dispute.
   def clear_report_state!
     update!(pending_result: nil, confirmations: {}, disputed: false, review_requested_at: nil)

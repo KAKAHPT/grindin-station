@@ -2820,7 +2820,6 @@ es:
     time_played: "Tiempo de juego"
     latest: "Último resultado"
     tables_finished_html: "%{done} / %{total} mesas terminadas"
-    tables_range: "Mesas %{from}–%{to}"
   timer:
     waiting: "Esperando la próxima ronda"
     closed: "Ronda cerrada"
@@ -2910,6 +2909,9 @@ es:
     on_time_hint: "tiempo"
     finished_in: "Terminó en %{time}"
     search_players: "Buscar jugadores"
+    hide_finished: "Ocultar terminadas"
+    hide_finished_where: "Aquí y en la pantalla de TV"
+    all_finished: "Todas las mesas han terminado."
     cancel: "Cancelar"
     confirm_pick: "Confirmar resultado"
     confirm_winner: "Confirmar: gana %{name}"

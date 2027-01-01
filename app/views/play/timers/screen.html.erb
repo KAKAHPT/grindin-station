@@ -1,4 +1,4 @@
-<%# The TV screen: clock and results summary on the left, the round's tables in blocks on the right.
+<%# The TV screen: clock and results summary on the left, the round's tables on the right.
     Live: any change to the event's pods morph-refreshes it (same stream as the public pairings). %>
 <% content_for :head do %><% turbo_refreshes_with method: :morph, scroll: :preserve %><%= yield :head %><% end %>
 <%= turbo_stream_from LiveBroadcasts.pairings_stream(@event.id) %>
@@ -18,14 +18,16 @@
      won = pod.current_results.find { |result| result.class.in?([Win, Advance]) }
      won && pod.seatings.find { |seating| seating.event_participant_id == won.event_participant_id }&.event_participant
    end %>
-<%# Up to nine tables per block, big enough to read from across the room; blocks as even as they can be. %>
-<% pages = total.zero? ? [] : @pods.each_slice((total.to_f / (total / 9.0).ceil).ceil).to_a %>
+<%# Hide finished (the switch over the organizer's tables): while the round runs, only the tables still to finish. %>
+<% hiding = running && @event.hide_finished_tables %>
+<% tables = hiding ? @pods.reject { |pod| pod.report_status == :completed } : @pods %>
 
 <%# A fixed stage scaled to the window (screen_fit_controller): 1920x1080, or 1080x1920 upright, where the
     clock card goes on top and the tables under it in two columns. %>
 <div class="fixed inset-0 overflow-hidden" data-controller="screen-fit">
 <div class="screen-stage group/stage grid grid-cols-[minmax(0,5fr)_minmax(0,8fr)] data-[upright=true]:grid-cols-1 data-[upright=true]:grid-rows-[auto_minmax(0,1fr)] gap-6 p-8" data-screen data-screen-fit-target="stage">
-  <aside class="card flex flex-col gap-6 p-10 min-h-0 group-data-[upright=true]/stage:h-[600px]">
+  <%# Upright, the card grows with the first result: the clock leaves no room for the results otherwise. %>
+  <%= tag.aside class: ["card flex flex-col gap-6 p-10 min-h-0", finished.any? ? "group-data-[upright=true]/stage:h-[900px]" : "group-data-[upright=true]/stage:h-[600px]"] do %>
     <div class="flex items-center gap-4 min-w-0">
       <%= render "shared/mark", size: 40 %>
       <div class="min-w-0">
@@ -76,9 +78,11 @@
             <% end %>
           </div>
         </div>
-        <% earlier = finished.drop(1).first(5) %>
+        <%# The tables that left are only here: then every one of them, climbing when they do not fit. %>
+        <% earlier = hiding ? finished.drop(1) : finished.drop(1).first(5) %>
         <% if earlier.any? %>
-          <ol class="px-card sc-earlier">
+          <div class="px-card sc-earlier sc-window" data-controller="screen-roll" data-screen-roll-target="window">
+          <ol data-screen-roll-target="track">
             <% earlier.each do |pod| %>
               <% winner = outcome.call(pod) %>
               <li id="screen_result_<%= pod.id %>" class="screen-in px-row">
@@ -92,6 +96,7 @@
               </li>
             <% end %>
           </ol>
+          </div>
         <% end %>
       <% end %>
     </div>
@@ -100,22 +105,20 @@
       <div class="h-2 rounded-full bg-surface-raised overflow-hidden"><div class="h-full rounded-full bg-accent transition-[width] duration-700" style="width: <%= total.zero? ? 0 : (finished.size * 100 / total) %>%"></div></div>
       <p class="mt-2 text-sm font-semibold uppercase tracking-[0.08em] text-muted"><%= t("screen.tables_finished_html", done: tag.b(finished.size, class: "text-ink font-display text-lg"), total: total) %></p>
     </div>
-  </aside>
+  <% end %>
 
-  <section class="screen-tables flex flex-col gap-4 min-h-0" data-controller="screen-pages" data-screen-pages-seconds-value="<%= params[:seconds].to_i.clamp(1, 120).then { |s| params[:seconds].present? ? s : 12 } %>">
-    <% pages.each_with_index do |page, index| %>
-      <%= tag.div class: "grow min-h-0 grid grid-cols-3 grid-rows-3 gap-4", hidden: !index.zero?,
-                  data: { screen_pages_target: "page", label: t("screen.tables_range", from: page.first.number, to: page.last.number) } do %>
-        <% page.each do |pod| %><%= render "play/pairings/table", pod: pod, event: @event, states: true %><% end %>
-      <% end %>
-    <% end %>
-    <% if pages.size > 1 %>
-      <div class="mt-auto flex items-center justify-end gap-3 text-sm font-semibold uppercase tracking-[0.08em] text-muted" data-screen-pager>
-        <span data-screen-pages-target="label"><%= t("screen.tables_range", from: pages.first.first.number, to: pages.first.last.number) %></span>
-        <span class="flex gap-1.5"><% pages.each_index do |index| %><%= tag.span class: "screen-dot", data: { screen_pages_target: "dot", on: (true if index.zero?) } %><% end %></span>
+  <%# Nine tables fit, big enough to read from across the room; with more, they climb slowly (screen_roll_controller). %>
+  <%= tag.section class: "screen-tables", data: { controller: "screen-roll", screen_roll_seconds_value: (params[:seconds].to_i.clamp(1, 120) if params[:seconds].present?) } do %>
+    <% if tables.any? %>
+      <div class="sc-window" data-screen-roll-target="window">
+        <div class="sc-tables" data-screen-roll-target="track">
+          <% tables.each do |pod| %><%= render "play/pairings/table", pod: pod, event: @event, states: true %><% end %>
+        </div>
       </div>
+    <% elsif total.positive? %>
+      <p class="sc-all-done" data-screen-all-finished><%= t("rounds.all_finished") %></p>
     <% end %>
-  </section>
+  <% end %>
 </div>
 </div>
 <% end %>
