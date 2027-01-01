@@ -28,7 +28,7 @@
   <% end %>
   <div class="pp-in">
     <%= render "profiles/view_switch", user: @user, view: @view if @judge_view_visible %>
-    <%= render "profiles/head", user: @user, view: @view, badge: !@judge_view_visible, team_window: @team %>
+    <%= render "profiles/head", user: @user, view: @view, badge: !@judge_view_visible, team: @team %>
 
     <div class="pp-facts">
       <% if @view == :judge %>

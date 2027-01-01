@@ -1,0 +1,15 @@
+<%# A titled list of whole-line links: the first five, the rest behind Show all. Nothing without rows.
+    Locals: title, name (of its data-team-* hook), row (the partial of a line), rows. %>
+<% if rows.any? %>
+  <% first, rest = rows.first(TeamsHelper::ROWS_SHOWN), rows.drop(TeamsHelper::ROWS_SHOWN) %>
+  <%= tag.section data: { "team_#{name}": true } do %>
+    <h2><%= title %></h2>
+    <ul class="te-rows"><%= render partial: row, collection: first, as: :row %></ul>
+    <% if rest.any? %>
+      <details class="te-more" data-team-more>
+        <summary class="pp-btn"><%= t("profiles.show_all", count: rows.size) %></summary>
+        <ul class="te-rows"><%= render partial: row, collection: rest, as: :row %></ul>
+      </details>
+    <% end %>
+  <% end %>
+<% end %>

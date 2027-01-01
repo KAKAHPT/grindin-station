@@ -1,0 +1,11 @@
+<%# How one player ended a tournament. The event's link, to its standings, covers the line.
+    Local: row (Teams::Page::Placing). %>
+<% event = row.event %>
+<li>
+  <%= team_face(row.member.user) %>
+  <div class="te-what">
+    <b><%= row.member.user.display_name %></b>
+    <small><%= link_to event.name, play_standings_path(event.slug, locale: params[:locale]) %> · <span><%= t("rankings.count_players", count: row.players) %> · <%= team_result_day(event) %></span></small>
+  </div>
+  <b class="<%= class_names("te-place", "te-won" => row.place == 1) %>"><%= my_ordinal(row.place) %></b>
+</li>

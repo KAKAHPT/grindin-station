@@ -4423,7 +4423,7 @@ en:
     title: "Privacy"
     description: "What personal data Grindin Station keeps, why, for how long, who receives it and how to use your rights."
     eyebrow: "Grindin Station · privacy"
-    updated: "Last updated: 30 December 2026"
+    updated: "Last updated: 1 January 2027"
     lead: "Grindin Station runs tournaments, leagues and rankings for card game events. This page explains what personal data the site keeps, why, for how long and what you can do about it, under the EU General Data Protection Regulation (GDPR)."
     controller_title: "Who is responsible"
     controller: "Grindin Station is operated from Portugal. Its operator decides how the data below is used and is the controller under the GDPR."
@@ -4575,6 +4575,8 @@ en:
     page:
       label: "Team"
       edit: "Edit team"
+      view: "View team page"
+      edit_page: "Edit team page"
       links: "Links"
       save: "Save team page"
       saved: "Team page saved."
@@ -4585,7 +4587,10 @@ en:
       no_tournaments: "No tournaments yet."
       results_private: "The players keep their results private."
       average_elo: "Average Elo"
-      rank: "%{place} in Teams Rank %{season} · %{points} points"
+      rank_html:
+        one: "<b>%{place}</b> in Teams Rank %{season} · <b>%{points}</b> point"
+        other: "<b>%{place}</b> in Teams Rank %{season} · <b>%{points}</b> points"
+      privacy: "If you are in a team, anybody can open its page. It shows your name, picture, Elo and next events to your team and to whoever may see your profile, and your results and commanders only while your account shows your results. The team's totals count the finished tournaments of all its players."
     flash:
       created: "%{name} created."
       requested: "Request sent to %{name}."

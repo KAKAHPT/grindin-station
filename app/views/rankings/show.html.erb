@@ -40,7 +40,7 @@
   <% if @tab == "elo" %>
     <%= render "elo", rows: shown %>
   <% elsif @tab == "teams" %>
-    <%= render "teams", rows: shown %>
+    <%= render "teams", rows: shown, pages: ranking_team_pages(shown) %>
   <% else %>
     <%= render "points", rows: shown %>
   <% end %>

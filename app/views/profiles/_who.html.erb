@@ -1,12 +1,12 @@
 <%# The line under the name: the handle, then what there is of pronouns, country, team, Judge (only where the Player |
-    Judge switch does not already say it) and the way to the organizer page, as words. The team's name opens who
-    is in it (team_window, on the profile itself). Locals: user, badge, team_window. %>
+    Judge switch does not already say it) and the way to the organizer page, as words. The team's name opens
+    its page (team, on the profile itself). Locals: user, badge, team. %>
 <p class="pp-who" data-profile-who><%= safe_join([
   tag.span("@#{user.handle}", data: { profile_handle: true }),
   (tag.span(user.pronoun_label, data: { profile_pronouns: true }) if user.pronoun_label),
   (tag.span(country_name(user.country), data: { profile_country: true }) if user.country.present?),
   (if Features.on?(:teams) && user.team.present?
-     local_assigns[:team_window] ? tag.button(user.team, type: "button", class: "tm-link", data: { team: true, action: "dialog#open" }) : tag.span(user.team, data: { team: true })
+     team ? link_to(user.team, team_path(team, locale: params[:locale]), data: { team: true }) : tag.span(user.team, data: { team: true })
    end),
   (tag.span(t("profiles.judge.badge"), data: { judge_badge: true }) if badge && user.judge? && Features.on?(:judges)),
   profile_organizer_link(user)

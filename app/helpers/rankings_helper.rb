@@ -110,6 +110,9 @@ module RankingsHelper
 
   def ranking_initials(name) = name.split.first(2).pluck(0).join.upcase
 
+  # { name => slug } of the listed teams that exist today, in one query.
+  def ranking_team_pages(rows) = Team.where(name: rows.map(&:team)).pluck(:name, :slug).to_h
+
   private
 
   # Users who played an event with the viewer.

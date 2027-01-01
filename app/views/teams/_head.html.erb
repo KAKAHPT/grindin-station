@@ -1,0 +1,40 @@
+<%# The head of a team's page, as an organizer's: the banner whole on top, the logo on its foot (the initials without
+    one), the name, "Team · Lisboa", the sentence, the links and, for who edits, Edit team. Local: team. %>
+<% banner = team.banner.attached? %>
+<%= tag.section class: class_names("og", "og-covered" => banner), data: { team_header: true } do %>
+  <% if banner %>
+    <div class="og-cover" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 639.98px)" srcset="<%= url_for(team.banner.variant(:wide)) %>">
+        <%= image_tag url_for(team.banner.variant(:cover)), alt: "", fetchpriority: "high" %>
+      </picture>
+    </div>
+  <% end %>
+  <div class="og-in">
+    <% if team.logo.attached? %>
+      <%= image_tag url_for(team.logo.variant(:profile)), alt: "", width: 112, height: 112, class: "og-pic", data: { team_logo: true } %>
+    <% else %>
+      <span class="og-pic" aria-hidden="true"><%= ranking_initials(team.name) %></span>
+    <% end %>
+    <div class="og-id">
+      <h1><%= team.name %></h1>
+      <p class="og-who" data-team-line><%= team_line(team) %></p>
+    </div>
+    <% if team.link_list.any? || team_editor? %>
+      <div class="og-act">
+        <% if team.link_list.any? %>
+          <div class="og-links">
+            <% team.link_list.each do |key, url| %>
+              <% label = Team::LINK_LABELS.fetch(key) %>
+              <%= link_to icon(Team::LINK_ICONS.fetch(key)), url, target: "_blank", rel: "noopener nofollow", title: label, "aria-label": label, data: { team_link: key } %>
+            <% end %>
+          </div>
+        <% end %>
+        <% if team_editor? %>
+          <%= link_to edit_team_path(team, locale: params[:locale]), class: "follow-btn", data: { team_edit: true } do %><%= icon("pencil") %><%= t("teams.page.edit") %><% end %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if team.description.present? %><div class="og-more"><p class="og-desc" data-team-description><%= team.description %></p></div><% end %>
+  </div>
+<% end %>

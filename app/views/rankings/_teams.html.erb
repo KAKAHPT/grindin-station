@@ -1,4 +1,5 @@
-<%# Teams: team points = the five best contributions. A phone has the place, the team and its points. Locals: rows:. %>
+<%# Teams: team points = the five best contributions. A phone has the place, the team and its points. The name opens the team's
+    page, from the whole line; a name that is no team now stays text. Locals: rows:, pages: ({ name => slug }). %>
 <table class="rk-table">
   <thead>
     <tr>
@@ -19,7 +20,7 @@
           <div class="rk-who">
             <span class="rk-pic" aria-hidden="true"><%= ranking_initials(row.team) %></span>
             <div>
-              <b><%= row.team %></b>
+              <b><%= link_to_if pages[row.team], row.team, (team_path(pages[row.team], locale: params[:locale]) if pages[row.team]) %></b>
               <small class="rk-wide"><%= t("rankings.count_events", count: row.events) %></small>
               <small class="rk-phone"><%= t("rankings.count_players", count: row.players) %>, <%= t("rankings.count_events", count: row.events) %></small>
             </div>

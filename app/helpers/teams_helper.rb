@@ -1,15 +1,41 @@
 # frozen_string_literal: true
 
-# A team's people on the account's Team page and in the window of a profile.
+# A team's people on the account's Team page, and the pieces of the team's public page (teams/show).
 module TeamsHelper
+  # The next events and the results in sight; the rest is behind Show all.
+  ROWS_SHOWN = 5
+
+  # "Team · Lisboa", under the name.
+  def team_line(team) = [t("teams.page.label"), team.location].compact.join(" · ")
+
+  # [[key, value, label]], only what there is. Without the rankings the conversion stands in the Elo's place.
+  def team_figures(figures)
+    last = figures.average_elo ? :average_elo : :conversion
+    [[:tournaments, figures.tournaments, t("profiles.nouns.tournament", count: figures.tournaments)],
+     [:win_rate, figures.win_rate && percent(figures.win_rate), t("profiles.games_won")],
+     [last, team_last_figure(figures), t(last == :conversion ? "profiles.conversion" : "teams.page.average_elo")]]
+      .select(&:second)
+  end
+
+  # A player's picture, the initial without one, nothing at all about a hidden profile (nil). name: for who hears the
+  # page, where the name is not written beside it.
+  def team_face(user, variant: :thumb, name: false)
+    said = name ? { role: "img", "aria-label": user.display_name } : { "aria-hidden": true }
+    return tag.span((user.display_name.first.upcase if user), class: "te-face", **said) unless user&.avatar&.attached?
+
+    image_tag url_for(user.avatar.variant(variant)), alt: (name ? user.display_name : ""), class: "te-face"
+  end
+
+  # "13 Dec"; with the year once it is almost one ago.
+  def team_result_day(event)
+    l(event.start_time, format: event.start_time > 11.months.ago ? "%-d %b" : "%-d %b %Y")
+  end
+
   # The line under a member's name: Captain, then the country.
   def team_member_line(team, user)
     country = country_name(user.country) if user.country.present?
     [(t("teams.captain") if team.owned_by?(user)), country].compact.join(" · ")
   end
-
-  # Only a public profile is named to who is not in the team.
-  def team_names_shown?(team, viewer) = viewer.present? && team.memberships.accepted.exists?(user_id: viewer.id)
 
   # "Rita, Tiago and 1 more": who is in a team one may ask to join, by first name.
   def team_first_names(places)
@@ -36,4 +62,8 @@ module TeamsHelper
 
     t(team.owned_by?(current_user) ? "teams.leave_last_confirm" : "teams.leave_confirm", name: team.name)
   end
+
+  private
+
+  def team_last_figure(figures) = figures.average_elo || (percent(figures.conversion) if figures.conversion)
 end

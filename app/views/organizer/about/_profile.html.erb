@@ -2,20 +2,7 @@
     (EventOrganizer#name, #picture, #cover), and so does this page. A new picture shows before it is saved
     (image_preview_controller). Locals: f, organizer. %>
 <% saved = organizer.errors.any? ? EventOrganizer.find(organizer.id) : organizer %>
-<div class="ac-pics">
-  <% [["logo", "ac-ava", "ac-change", saved.picture, User::AVATAR_MAX_SIZE], ["banner", "ac-ban", "ac-edit", saved.cover, User::BANNER_MAX_SIZE]].each do |kind, look, place, picture, limit| %>
-    <% shown = picture&.attached? && picture.blob.persisted? %>
-    <div class="contents" data-picture-preview="<%= kind %>" data-controller="image-preview" data-action="change->image-preview#show file-field:refused->image-preview#reset">
-      <%= tag.div (organizer.initials if kind == "logo"), class: look, hidden: shown, data: { image_preview_target: "placeholder" } %>
-      <%= tag.img src: (url_for(picture.variant(kind == "logo" ? :thumb : :card)) if shown), alt: "", hidden: !shown, class: look, data: { image_preview_target: "image" } %>
-      <span class="<%= place %>" data-controller="file-field" data-action="change->file-field#show" data-file-field-max-value="<%= limit %>">
-        <label class="<%= small_button_classes(:secondary) %>"><%= t("organizer.about.change_#{kind}") %><%= f.file_field kind, accept: User::AVATAR_TYPES.join(","), class: "sr-only" %></label>
-        <%= render "shared/file_too_big", max_bytes: limit %>
-      </span>
-    </div>
-  <% end %>
-  <p class="ac-note form-help"><%= t("organizer.about.blank_help") %></p>
-</div>
+<%= render "shared/page_pictures", f: f, initials: organizer.initials, logo: saved.picture, banner: saved.cover, note: t("organizer.about.blank_help") %>
 <div class="ac-two">
   <div class="field"><%= f.label :name %><%= f.text_field :name, value: organizer[:name], placeholder: current_user.name, maxlength: EventOrganizer::NAME_MAX, class: "field-input" %></div>
   <div class="field"><%= f.label :location, t("organizer.about.location") %><%= f.text_field :location, placeholder: t("organizer.about.location_placeholder"), maxlength: 80, class: "field-input" %></div>

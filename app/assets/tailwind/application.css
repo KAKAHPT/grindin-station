@@ -10921,14 +10921,17 @@ span.ac-edit { display: grid; }
 }
 @media (min-width: 1024px) { .ac { grid-template-columns: 210px minmax(0, 1fr); gap: 72px; } }
 
-/* A team: the account's Team page and the window of a profile. */
+/* A team on the account's Team page. */
 .tm { display: grid; gap: 32px; }
 .tm > section { min-width: 0; }
 .tm-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .tm-head > div { min-width: 0; }
-.tm-head > :is(form, button) { flex: none; }
+.tm-head > form { flex: none; }
 .tm-head h2 { font: 600 20px/28px var(--font-display); overflow-wrap: anywhere; }
 .tm-head p { color: #c9ced5; font-size: 14px; line-height: 20px; }
+.tm-ways { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
+.tm-ways a { color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; }
+:is(.tm-ways, .tm-head h2) a:hover { text-decoration: underline; text-decoration-color: currentColor; }
 .tm-pic { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 .tm-ini { display: grid; place-items: center; background: #3a4048; font: 600 16px var(--font-display); }
 .ac-row > form { position: relative; z-index: 2; }
@@ -10939,12 +10942,6 @@ span.ac-edit { display: grid; }
 .tm-line { display: flex; gap: 10px; }
 .tm-line .field-input { flex: 1; min-width: 0; height: 44px; }
 .tm-line .btn { flex: none; }
-.tm-link { cursor: pointer; color: inherit; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.4); text-underline-offset: 3px; }
-.tm-link:hover { text-decoration-color: #fff; }
-.tm-win { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow-y: auto; border: 0; border-radius: 14px; background: #1f2328; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); outline: none; }
-.tm-win::backdrop { background: rgb(0 0 0 / 0.6); }
-.tm-in { padding: 22px 24px 8px; }
-.tm-win .ac-row:last-child { border-bottom: 0; }
 @media (max-width: 639.98px) {
   .tm .ac-row:has(> form + form) { flex-wrap: wrap; }
   .tm .ac-row:has(> form + form) > div { flex: 1 0 100%; }
@@ -13836,3 +13833,63 @@ body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:
 [data-rolling] > .sc-window, .sc-window[data-rolling] { mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); }
 [data-rolling] [data-screen-roll-target="track"] { will-change: transform; }
 .sc-all-done { align-self: center; justify-self: center; font: 600 32px/1.3 var(--font-display); color: #fff; }
+
+/* A team's public page (teams/show): the head of an organizer's page (.og-*) and the figures of a profile (.pp-*); here
+   the faces, the lines and the columns. No boxes; a line opens from anywhere. */
+.te { color: #fff; font: 400 14px/20px var(--font-body); }
+.te h2 { margin-bottom: 12px; font: 600 16px/24px var(--font-display); }
+.te small { color: #aab2bb; font-size: 13px; line-height: 18px; }
+.te-facts { display: grid; gap: 14px; margin-bottom: 36px; }
+.te-rank { justify-self: center; color: #aab2bb; font-size: 14px; line-height: 22px; text-align: center; }
+.te-rank b { color: #fff; font: 600 14px/22px var(--font-display); font-variant-numeric: tabular-nums; }
+.te-rank:hover { text-decoration: underline; text-underline-offset: 3px; }
+.te-cols { display: flex; flex-direction: column; gap: 36px; }
+.te > p + .te-cols { margin-top: 32px; }
+.te :is(.te-side, .te-main) { display: contents; }
+.te-last { order: 1; }
+.te-face { display: grid; flex: none; place-items: center; width: var(--face, 40px); height: var(--face, 40px); border-radius: 50%; object-fit: cover; background: #2b3036; color: #dfe3e7; font: 600 16px var(--font-display); }
+/* Five places across, whoever is in it; the lines under the faces stay level, a name of two lines too. */
+.te-players { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.te-players li { position: relative; display: grid; grid-template: subgrid / minmax(0, 1fr); grid-row: span 4; justify-items: center; align-content: start; text-align: center; }
+.te-players .te-face { width: 58px; max-width: calc(100% - 4px); height: auto; aspect-ratio: 1; margin-bottom: 8px; font-size: 20px; }
+.te-players b { max-width: 100%; font: 600 14px/20px var(--font-body); hyphens: auto; overflow-wrap: anywhere; }
+.te-players .te-long { font-size: 12px; }
+.te-players a::after, .te-rows a::after { content: ""; position: absolute; inset: 0; }
+:is(.te-players, .te-rows) a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.te-captain { grid-row: 3; }
+.te-hidden { grid-row: 2 / span 3; }
+.te-elo { grid-row: 4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.te-rows > li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / 0.09); }
+.te-rows:not(:has(+ [open])) > li:last-child { border-bottom: 0; }
+.te-what b { display: block; font: 600 16px/22px var(--font-body); overflow-wrap: anywhere; }
+.te-what small { display: block; overflow-wrap: anywhere; }
+.te-what small span { white-space: nowrap; }
+.te-what .te-now { color: #94c9a8; }
+.te-day { width: 34px; text-align: center; }
+.te-day b { display: block; font: 600 16px/22px var(--font-display); font-variant-numeric: tabular-nums; }
+.te-who { --face: 28px; display: flex; }
+.te-who .te-face { box-shadow: 0 0 0 2px #1b1e22; font-size: 12px; }
+.te-who .te-face + .te-face { margin-left: -9px; }
+.te-place { font: 600 16px/22px var(--font-display); font-variant-numeric: tabular-nums; }
+.te-won { color: #f3cf5b; }
+.te-more > summary { margin-top: 12px; list-style: none; }
+.te-more > summary::-webkit-details-marker, .te-more[open] > summary { display: none; }
+.te-cmds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.te-cmds .pp-art { height: auto; margin-bottom: 8px; aspect-ratio: 3 / 2; }
+.te-cmds b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.te-edit .ac-ava { border-color: #181b1f; }
+.te-edit .ac-sub { margin: 10px 0 -6px; }
+@media (min-width: 640px) {
+  .te-rank { justify-self: start; }
+  .te-rank, .te-rank b { font-size: 16px; line-height: 24px; }
+  /* The first face stands right under the title. */
+  .te-players { grid-template-columns: repeat(5, minmax(0, 76px)); margin-left: -9px; }
+  .te-cmds { max-width: 480px; }
+}
+@media (min-width: 1024px) {
+  .te-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 52px; margin-bottom: 44px; }
+  .te-cols { display: grid; grid-template-columns: minmax(0, 1fr) min(38%, 480px); gap: 36px 72px; align-items: start; }
+  .te :is(.te-side, .te-main) { display: grid; gap: 40px; min-width: 0; }
+  .te-main { grid-area: 1 / 1; }
+  .te-side:not(:only-child) { grid-column: 2; }
+}

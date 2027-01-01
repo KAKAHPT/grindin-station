@@ -1,0 +1,17 @@
+<%# The logo on the banner, as the public page of an organizer or a team shows them, each with its Change button. A new
+    picture shows before it is saved (image_preview_controller). Locals: f, initials (in the logo's place while there is
+    none), logo and banner (the stored ones), note (optional, a line under them). %>
+<div class="ac-pics">
+  <% [["logo", "ac-ava", "ac-change", logo, User::AVATAR_MAX_SIZE], ["banner", "ac-ban", "ac-edit", banner, User::BANNER_MAX_SIZE]].each do |kind, look, place, picture, limit| %>
+    <% shown = picture&.attached? && picture.blob.persisted? %>
+    <div class="contents" data-picture-preview="<%= kind %>" data-controller="image-preview" data-action="change->image-preview#show file-field:refused->image-preview#reset">
+      <%= tag.div (initials if kind == "logo"), class: look, hidden: shown, data: { image_preview_target: "placeholder" } %>
+      <%= tag.img src: (url_for(picture.variant(kind == "logo" ? :thumb : :card)) if shown), alt: "", hidden: !shown, class: look, data: { image_preview_target: "image" } %>
+      <span class="<%= place %>" data-controller="file-field" data-action="change->file-field#show" data-file-field-max-value="<%= limit %>">
+        <label class="<%= small_button_classes(:secondary) %>"><%= t("organizer.about.change_#{kind}") %><%= f.file_field kind, accept: User::AVATAR_TYPES.join(","), class: "sr-only" %></label>
+        <%= render "shared/file_too_big", max_bytes: limit %>
+      </span>
+    </div>
+  <% end %>
+  <% if local_assigns[:note] %><p class="ac-note form-help"><%= note %></p><% end %>
+</div>

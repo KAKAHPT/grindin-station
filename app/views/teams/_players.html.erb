@@ -1,0 +1,21 @@
+<%# The players' faces in a row, each opening its profile: first name, Captain, Elo. A hidden profile is a face with
+    nothing about it. Local: members (Teams::Members::Member). %>
+<section data-team-players>
+  <h2><%= t("teams.page.players") %></h2>
+  <ul class="te-players">
+    <% members.each do |member| %>
+      <li>
+        <%= team_face(member.user, variant: :profile) %>
+        <% if member.named? %>
+          <% name = member.user.display_name %>
+          <% first = name.split.first %>
+          <b class="<%= "te-long" if first.length > 9 %>"><%= link_to_if member.handle, first, (profile_path(member.handle, locale: params[:locale]) if member.handle), title: name, "aria-label": name %></b>
+          <% if member.captain %><small class="te-captain"><%= t("teams.captain") %></small><% end %>
+          <% if member.elo %><small class="te-elo">Elo <%= member.elo %></small><% end %>
+        <% else %>
+          <small class="te-hidden"><%= t("teams.private_profile") %></small>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

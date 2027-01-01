@@ -26,8 +26,12 @@
     <section>
       <div class="tm-head">
         <div>
-          <h2 data-team-name><%= team.name %></h2>
+          <h2 data-team-name><%= link_to team.name, team_path(team, locale: locale) %></h2>
           <p><%= t("teams.members", count: roster.size, max: Team::MAX_MEMBERS) %></p>
+          <p class="tm-ways">
+            <%= link_to t("teams.page.view"), team_path(team, locale: locale), data: { team_view: true } %>
+            <% if captain %><%= link_to t("teams.page.edit_page"), edit_team_path(team, locale: locale), data: { team_edit: true } %><% end %>
+          </p>
         </div>
         <%= team_place_button user.team_membership, t("teams.leave"), :delete, data: { turbo_confirm: team_leave_question(team), team_leave: true } %>
       </div>
@@ -98,8 +102,8 @@
           <% teams.each do |option| %>
             <% places = option.memberships.select(&:accepted?).sort_by(&:created_at) %>
             <% mine = asked[option.id] %>
-            <li class="ac-row">
-              <div><b><%= option.name %></b><small><%= mine ? t("teams.requested") : team_first_names(places) %></small></div>
+            <li class="ac-row relative">
+              <div><b><%= link_to option.name, team_path(option, locale: locale) %></b><small><%= mine ? t("teams.requested") : team_first_names(places) %></small></div>
               <% if mine %>
                 <%= team_place_button mine, t("teams.cancel_request"), :delete, option.name %>
               <% elsif places.size >= Team::MAX_MEMBERS %>
@@ -107,6 +111,7 @@
               <% elsif asked.empty? %>
                 <%= button_to t("teams.request"), team_memberships_path(locale: locale), params: { team_id: option.id }, class: small_button_classes(:secondary), "aria-label": "#{t("teams.request")}: #{option.name}" %>
               <% end %>
+              <%= link_to "", team_path(option, locale: locale), class: "row-hit", tabindex: -1, "aria-hidden": true, data: { row_hit: true } %>
             </li>
           <% end %>
         </ul>

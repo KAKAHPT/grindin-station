@@ -1,94 +1,44 @@
-<%# A team's public page: who they are, the figures, the players, what they play next, the latest results and the most
-    played commanders (Teams::Page). A section with nothing to show is left out. %>
-<% locale = params[:locale] %>
+<%# A team's public page: the head of an organizer's page (.og-*), the figures and marks of a profile (.pp-*), then the
+    players, what they play next, the latest results and the most played commanders (Teams::Page). A section with
+    nothing to show is left out. What only this page has: CSS .te-*. %>
 <% content_for :title, @team.name %>
 <% content_for :description, @team.description if @team.description.present? %>
 <% content_for :head, no_index_tag if @page.empty? %>
-<div class="col-span-full" data-team-page>
-  <h1><%= @team.name %></h1>
-  <p data-team-line><%= [t("teams.page.label"), @team.location].compact.join(" · ") %></p>
-  <% if @team.description.present? %><p data-team-description><%= @team.description %></p><% end %>
-  <% @team.link_list.each do |key, url| %>
-    <%= link_to icon(Team::LINK_ICONS.fetch(key)), url, target: "_blank", rel: "noopener nofollow", "aria-label": Team::LINK_LABELS.fetch(key), data: { team_link: key } %>
-  <% end %>
-  <% if team_editor? %><%= link_to t("teams.page.edit"), edit_team_path(@team, locale: locale), class: button_classes(:secondary), data: { team_edit: true } %><% end %>
-
+<% social_card(picture: @team.banner.attached? ? @team.banner : @team.logo, line: @team.description.presence || team_line(@team), fit: :inside) %>
+<%# In the layout's header: outside the page's own column, which would cut the banner on a wide screen. %>
+<% content_for :event_header do %><%= render "teams/head", team: @team %><% end %>
+<div class="col-span-full te" data-team-page>
   <% if @page.results_private? %>
     <p data-team-results-private><%= t("teams.page.results_private") %></p>
   <% elsif @page.empty? %>
     <p data-empty-note><%= t("teams.page.no_tournaments") %></p>
   <% end %>
+  <%= render "teams/figures", figures: @page.figures, rank: @page.rank if @page.figures %>
 
-  <% if (figures = @page.figures) %>
-    <% third = figures.average_elo ? [:average_elo, figures.average_elo, t("teams.page.average_elo")] : [:conversion, profile_percent(figures.conversion), t("profiles.conversion").upcase_first] %>
-    <dl data-team-figures>
-      <% [[:tournaments, figures.tournaments, t("profiles.nouns.tournament", count: figures.tournaments).upcase_first],
-          ([:win_rate, profile_percent(figures.win_rate), t("profiles.games_won").upcase_first] if figures.win_rate), third].compact.each do |key, value, label| %>
-        <%= tag.div data: { figure: key } do %><dt><%= label %></dt><dd><%= value %></dd><% end %>
+  <%# A phone reads players, next events, results, commanders; a computer has the first and the last at the right. %>
+  <div class="te-cols">
+    <div class="te-side">
+      <%= render "teams/players", members: @page.members %>
+      <% if @page.commanders.any? %>
+        <section class="te-last" data-team-commanders>
+          <h2><%= t("teams.page.commanders") %></h2>
+          <ul class="te-cmds">
+            <% @page.commanders.each do |commander| %>
+              <li>
+                <%= profile_commander_art(commander.name, commander.art) %>
+                <b><%= commander.name %></b>
+                <small><%= commander.tournaments %> <%= t("profiles.nouns.tournament", count: commander.tournaments) %></small>
+              </li>
+            <% end %>
+          </ul>
+        </section>
       <% end %>
-    </dl>
-    <ul data-team-marks>
-      <% { wins: figures.wins, finals: figures.finals, cuts: figures.top_cuts }.each do |key, count| %>
-        <% if count.positive? %><%= tag.li data: { mark: key } do %><%= count %> <%= t("profiles.figures.#{key}", count: count) %><% end %><% end %>
-      <% end %>
-    </ul>
-  <% end %>
-  <% if (rank = @page.rank) %>
-    <p><%= link_to t("teams.page.rank", place: my_ordinal(rank.place), season: rank.season, points: ranking_points(rank.points)), rankings_path(tab: "teams", season: rank.season, locale: locale), data: { team_rank: true } %></p>
-  <% end %>
-
-  <section data-team-players>
-    <h2><%= t("teams.page.players") %></h2>
-    <ul>
-      <% @page.members.each do |member| %>
-        <li>
-          <% if member.named? %>
-            <%= link_to_if member.handle, member.user.display_name, (profile_path(member.handle, locale: locale) if member.handle) %>
-            <% if member.captain %><small><%= t("teams.captain") %></small><% end %>
-            <% if member.elo %><small>Elo <%= member.elo %></small><% end %>
-          <% else %>
-            <%= t("teams.private_profile") %>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  </section>
-
-  <% if @page.next_events.any? %>
-    <section data-team-next>
-      <h2><%= t("teams.page.next_events") %></h2>
-      <ul>
-        <% @page.next_events.each do |coming| %>
-          <% event = coming.event %>
-          <li>
-            <%= link_to event.name, event.is_a?(League) ? league_path(event.slug, locale: locale) : play_event_path(event.slug, locale: locale) %>
-            <%= event.date_tba ? t("play.events.date_tba_short") : l(event.start_time, format: "%-d %b") %>
-            <%= coming.who.map { |member| member.user.display_name }.join(", ") %>
-          </li>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
-
-  <% if @page.results.any? %>
-    <section data-team-results>
-      <h2><%= t("teams.page.latest_results") %></h2>
-      <ul>
-        <% @page.results.each do |result| %>
-          <li><%= result.member.user.display_name %> <%= link_to result.event.name, play_standings_path(result.event.slug, locale: locale) %> <%= t("rankings.count_players", count: result.players) %> <%= my_ordinal(result.place) %></li>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
-
-  <% if @page.commanders.any? %>
-    <section data-team-commanders>
-      <h2><%= t("teams.page.commanders") %></h2>
-      <ul>
-        <% @page.commanders.each do |commander| %>
-          <li><%= profile_commander_art(commander.name, commander.art) %> <%= commander.name %> <%= commander.tournaments %> <%= t("profiles.nouns.tournament", count: commander.tournaments) %></li>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
+    </div>
+    <% if @page.next_events.any? || @page.results.any? %>
+      <div class="te-main">
+        <%= render "teams/rows", title: t("teams.page.next_events"), name: "next", row: "teams/next_event", rows: @page.next_events %>
+        <%= render "teams/rows", title: t("teams.page.latest_results"), name: "results", row: "teams/result", rows: @page.results %>
+      </div>
+    <% end %>
+  </div>
 </div>

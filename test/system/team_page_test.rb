@@ -47,16 +47,11 @@ class TeamPageSystemTest < ApplicationSystemTestCase
     assert_not @captain.reload.show_team?
   end
 
-  test "the team's name on a profile opens the window, and a member's row leads to their profile" do
+  test "the team's name on a profile opens its page, and a face there the player's profile" do
     visit profile_path(@captain.handle)
-    find("button[data-team]").click
-    within("dialog[data-team-window]") do
-      assert_text "2 of 5 players"
-      find(".close-x").click
-    end
-    assert_no_selector "dialog[data-team-window]"
-    find("button[data-team]").click
-    find("dialog[data-team-window] li:last-child .row-hit").click
+    find("a[data-team]").click
+    assert_current_path team_path(@team), ignore_query: true
+    find("[data-team-players] li:last-child").click
     assert_current_path profile_path(@member.handle), ignore_query: true
   end
 

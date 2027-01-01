@@ -45,7 +45,19 @@ class PrivacyPageTest < ActionDispatch::IntegrationTest
     Features.settings = Features.settings.merge(community: false)
     get privacy_path(locale: "en")
     assert_select "[data-privacy-community], [data-privacy-community-emails]", 0
-    assert_select "[data-privacy-updated]", text: "Last updated: 30 December 2026"
+    assert_select "[data-privacy-updated]", text: "Last updated: 1 January 2027"
+  ensure
+    Features.settings = nil
+  end
+
+  test "says what a team's page shows of its players, only while teams are on" do
+    %w[en pt es].each do |locale|
+      get privacy_path(locale: locale)
+      assert_select "p[data-privacy-teams]", text: I18n.t("teams.page.privacy", locale: locale)
+    end
+    Features.settings = Features.settings.merge(teams: false)
+    get privacy_path(locale: "en")
+    assert_select "[data-privacy-teams]", 0
   ensure
     Features.settings = nil
   end

@@ -106,10 +106,6 @@ class TeamPageTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     @member.update!(visibility: "private")
     page_of(@other)
     assert_select "[data-team-join] li small", text: "#{@captain.display_name.split.first} and 1 more"
-    get profile_path(@captain.handle)
-    assert_select "[data-team-window] li", 2
-    assert_select "[data-team-window]", text: /#{@member.display_name}/, count: 0
-    assert_select "[data-team-window] li", text: "Private profile"
     page_of(@captain)
     assert_select "[data-team-members]", text: /#{@member.display_name}/
   end
@@ -126,14 +122,23 @@ class TeamPageTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     assert_select "[data-empty-note]"
   end
 
-  test "the team's name on a profile opens the window with its members" do
+  test "the ways to the team's page: a profile, the account and the teams to join" do
     get profile_path(@captain.handle)
-    assert_select "[data-profile-who] button[data-team]", text: "Lisbon Lords"
-    assert_select "dialog[data-team-window] li", 2
-    assert_select "dialog[data-team-window] a[href=?]", profile_path(@member.handle)
-    sign_in(@captain)
-    get account_path
-    assert_select "dialog[data-team-window], [data-profile-who] button", 0
+    assert_select "[data-profile-who] a[data-team][href=?]", team_path(@team), text: "Lisbon Lords"
+    page_of(@member)
+    assert_select "[data-team-name] a[href=?]", team_path(@team)
+    assert_select "a[data-team-view][href=?]", team_path(@team), text: "View team page"
+    assert_select "a[data-team-edit]", 0
+    page_of(@captain)
+    assert_select "a[data-team-edit][href=?]", edit_team_path(@team), text: "Edit team page"
+    page_of(@other)
+    assert_select "[data-team-join] b a[href=?]", team_path(@team), text: "Lisbon Lords"
+  end
+
+  test "a team only written on the account has no page to open" do
+    @other.update!(team: "Old Friends")
+    get profile_path(@other.handle)
+    assert_select "[data-profile-who] span[data-team]", text: "Old Friends"
   end
 
   test "the switch shows the team beside the name in the event's lists, only of a public profile" do
@@ -254,18 +259,6 @@ class TeamPageTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     assert_select "main", text: /#{@member.display_name}/
     assert_select ".rk-table", text: /Lisbon Lords/, count: 0
     assert event.finished?
-  end
-
-  test "who may open a profile sees its name in the window" do
-    @member.update!(visibility: "participants")
-    event = event_with(@member)
-    event.event_participants.second.player.update!(user: @other)
-    sign_in(@other)
-    get profile_path(@member.handle)
-    assert_select "[data-team-window] li", text: /#{@member.display_name}/
-    reset!
-    get profile_path(@captain.handle)
-    assert_select "[data-team-window] li", text: "Private profile"
   end
 
   private

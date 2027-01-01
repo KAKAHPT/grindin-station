@@ -203,6 +203,14 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-filter-count]", text: "2 teams"
   end
 
+  test "a team's name opens its page; the name of no team today stays text" do
+    team = Team.create!(name: "Porto Grinders", owner: @ana)
+    get rankings_path(tab: "teams", season: "all")
+    assert_select "tr[data-team-row] a", 1
+    assert_select "tr[data-team-row]:first-child a[href=?]", team_path(team), text: "Porto Grinders"
+    assert_select "tr[data-team-row]:last-child", text: /Madrid Mana/
+  end
+
   test "a hidden profile shows the name without a link or handle" do
     @diogo.update!(visibility: "private")
 

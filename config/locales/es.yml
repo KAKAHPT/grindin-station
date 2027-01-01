@@ -4423,7 +4423,7 @@ es:
     title: "Privacidad"
     description: "Qué datos personales guarda Grindin Station, por qué, durante cuánto tiempo, quién los recibe y cómo ejercer tus derechos."
     eyebrow: "Grindin Station · privacidad"
-    updated: "Última actualización: 30 de diciembre de 2026"
+    updated: "Última actualización: 1 de enero de 2027"
     lead: "Grindin Station gestiona torneos, ligas y rankings de eventos de juegos de cartas. Esta página explica qué datos personales guarda el sitio, por qué, durante cuánto tiempo y qué puedes hacer, según el Reglamento General de Protección de Datos (RGPD)."
     controller_title: "Quién es responsable"
     controller: "Grindin Station se opera desde Portugal. Su operador decide cómo se usan los datos de abajo y es el responsable del tratamiento según el RGPD."
@@ -4575,6 +4575,8 @@ es:
     page:
       label: "Equipo"
       edit: "Editar equipo"
+      view: "Ver página del equipo"
+      edit_page: "Editar página del equipo"
       links: "Enlaces"
       save: "Guardar página del equipo"
       saved: "Página del equipo guardada."
@@ -4585,7 +4587,10 @@ es:
       no_tournaments: "Aún sin torneos."
       results_private: "Los jugadores mantienen sus resultados en privado."
       average_elo: "Elo medio"
-      rank: "%{place} en Teams Rank %{season} · %{points} puntos"
+      rank_html:
+        one: "<b>%{place}</b> en Teams Rank %{season} · <b>%{points}</b> punto"
+        other: "<b>%{place}</b> en Teams Rank %{season} · <b>%{points}</b> puntos"
+      privacy: "Si estás en un equipo, cualquiera puede abrir su página. Muestra tu nombre, imagen, Elo y próximos eventos a tu equipo y a quien puede ver tu perfil, y tus resultados y comandantes solo mientras tu cuenta muestra tus resultados. Los totales del equipo cuentan los torneos terminados de todos sus jugadores."
     flash:
       created: "%{name} creado."
       requested: "Solicitud enviada a %{name}."

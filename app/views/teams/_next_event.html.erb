@@ -1,0 +1,20 @@
+<%# An event somebody of the team goes to: the day, the name, the town and the faces of who goes. The name's link covers
+    the line. Local: row (Teams::Page::Coming). %>
+<% event = row.event %>
+<li>
+  <span class="te-day">
+    <% if event.date_tba %>
+      <small><%= t("play.events.date_tba_short") %></small>
+    <% else %>
+      <b><%= event.start_time.day %></b><small><%= l(event.start_time, format: "%b") %></small>
+    <% end %>
+  </span>
+  <div class="te-what">
+    <b><%= link_to event.name, ticket_href(event) %></b>
+    <% playing, town = (t("my_events.playing_now") if event.being_played?), ticket_city(event) %>
+    <% if playing || town %>
+      <small><%= safe_join([(tag.span(playing, class: "te-now") if playing), town].compact, " · ") %></small>
+    <% end %>
+  </div>
+  <span class="te-who"><% row.who.each do |member| %><%= team_face(member.user, name: true) %><% end %></span>
+</li>

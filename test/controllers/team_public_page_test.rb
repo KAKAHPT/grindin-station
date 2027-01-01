@@ -30,13 +30,15 @@ class TeamPublicPageTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_select "[data-team-line]", text: "Team · Lisboa"
     assert_select "[data-team-description]", text: "Every Thursday."
     assert_select "a[data-team-link=discord][href='https://discord.gg/mesa']"
-    assert_select "[data-figure=tournaments] dd", text: "1"
+    assert_select "[data-figure=tournaments] b", text: "1"
     assert_select "[data-figure=conversion]"
     assert_select "[data-mark]", 1
     assert_select "[data-team-players] li", 2
-    assert_select "[data-team-players] a[href=?]", profile_path(@ines.user.handle)
+    assert_select "[data-team-players] a[href=?][aria-label='Inês Duarte']", profile_path(@ines.user.handle),
+                  text: "Inês"
     assert_select "[data-team-next] li", text: /Lisboa Open/
     assert_select "[data-team-results] li", text: /Rui Tavares.*3 players.*1st/m
+    assert_select "[data-team-results] a[href=?]", play_standings_path(event.slug), 2
     assert_select "[data-team-commanders] li", text: /Kinnan/
     assert_select "meta[name=robots]", 0
     assert_select "[data-team-edit]", 0
@@ -60,7 +62,60 @@ class TeamPublicPageTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     assert_not_includes response.body, @rui.user.handle
     sign_in(@ines.user)
     get team_path(@team)
-    assert_select "[data-team-players] li", text: /Rui Tavares/
+    assert_select "[data-team-players] li a", 1 # named to the team, with no profile that would open
+    assert_select "[data-team-players] li b", text: "Rui"
+  end
+
+  test "five lines in sight, the others behind Show all" do
+    6.times { |day| played([@rui], on: "2026-12-0#{day + 1}") }
+    get team_path(@team)
+    assert_select "[data-team-results] > ul > li", 5
+    assert_select "[data-team-results] details[data-team-more] li", 1
+    assert_select "[data-team-results] summary", text: "Show all 6"
+  end
+
+  test "the day of a result has its year once it is almost one ago" do
+    travel_to Time.zone.local(2027, 1, 2) do
+      played([@rui], on: "2026-12-13")
+      played([@rui], on: "2026-01-20")
+      get team_path(@team)
+      assert_select "[data-team-results] li:first-child small", text: /· 13 Dec\z/
+      assert_select "[data-team-results] li:last-child small", text: /· 20 Jan 2026\z/
+    end
+  end
+
+  test "an event being played says so; one without a date says TBA" do
+    event = open_event("Lisboa Open")
+    event.event_participants.create!(player: @ines, accepted_terms: true)
+    event.update_columns(state: "swiss", address: "Rua Augusta 1, Lisboa") # rubocop:disable Rails/SkipsModelValidations
+    get team_path(@team)
+    assert_select "[data-team-next] li small", text: "Playing now · Lisboa"
+    assert_select "[data-team-next] li [aria-label='Inês Duarte']"
+    event.update_columns(state: "registration_open", date_tba: true) # rubocop:disable Rails/SkipsModelValidations
+    get team_path(@team)
+    assert_select "[data-team-next] li", text: /TBA/
+  end
+
+  test "its place leads to that season of the Teams Rank" do
+    RankingContribution.create!(player: @rui, event: played([@rui]), season: 2026, format: "multiplayer", field: 4,
+                                team: @team.name, points: 1)
+    get team_path(@team)
+    assert_select "a[data-team-rank][href=?]", rankings_path(tab: "teams", season: 2026),
+                  text: "1st in Teams Rank 2026 · 1 point"
+  end
+
+  test "a shared link shows the banner, or else the logo, and the sentence" do
+    get team_path(@team)
+    assert_select "meta[property='og:description'][content='Every Thursday.']"
+    assert_select "meta[property='og:image'][content*='og.jpg']"
+    @team.logo.attach(io: file_fixture("cover1.jpg").open, filename: "logo.jpg", content_type: "image/jpeg")
+    @team.update!(description: nil)
+    get team_path(@team)
+    assert_select "meta[property='og:description'][content='Team · Lisboa']"
+    assert_select "meta[property='og:image'][content*='logo']"
+    @team.banner.attach(io: file_fixture("cover2.jpg").open, filename: "banner.jpg", content_type: "image/jpeg")
+    get team_path(@team)
+    assert_select "meta[property='og:image'][content*='banner']"
   end
 
   test "a team with nothing to tell says so and asks not to be listed" do
