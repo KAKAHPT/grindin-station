@@ -53,8 +53,7 @@ class SitemapsController < ApplicationController
   # Likewise a team, whose page shows tournaments only.
   def public_teams
     players = showing_results(Event.shown.where(type: "Tournament"))
-    Team.where(id: TeamMembership.accepted.where(user_id: players.select(:id)).select(:team_id))
-      .select(:slug, :updated_at).to_a
+    Team.where(id: TeamMembership.accepted.where(user_id: players.select(:id)).select(:team_id)).pluck(:slug)
   end
 
   # Public accounts that show their results and played one of these events to its end.

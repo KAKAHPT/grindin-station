@@ -23,10 +23,5 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
       xml.lastmod user.updated_at.to_date.iso8601
     end
   end
-  @teams.each do |team|
-    xml.url do
-      xml.loc team_url(team)
-      xml.lastmod team.updated_at.to_date.iso8601
-    end
-  end
+  @teams.each { |slug| xml.url { xml.loc team_url(slug) } }
 end
