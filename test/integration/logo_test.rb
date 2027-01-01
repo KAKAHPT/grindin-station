@@ -54,6 +54,18 @@ class LogoTest < ActionDispatch::IntegrationTest
     assert_empty(left.map { |file| file.relative_path_from(Rails.root).to_s })
   end
 
+  # grind · in · station: the two letters in the middle are heavier, wherever the name stands under the mark.
+  test "the name under the mark has its middle heavier, and still reads as one word" do
+    get root_path
+    names = css_select(".gsl-name")
+    assert_operator names.size, :>=, 2
+    names.each do |name|
+      assert_equal "grindinstation.gg", name.text
+      assert_equal ["in"], name.css("b").map(&:text)
+    end
+    assert_includes Rails.root.join("app/javascript/stream/screens.js").read, "grind<b>in</b>station.gg"
+  end
+
   # A mail app may paint a dark mail light: the picture brings its own dark ground, or the white logo would vanish.
   test "the e-mails' logo is opaque, on the mail's own dark ground" do
     picture = Vips::Image.new_from_file(Rails.public_path.join("logo-mail.png").to_s)

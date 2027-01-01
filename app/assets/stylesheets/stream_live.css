@@ -38,7 +38,7 @@ p { font-weight: 600 }
 .top p { font-size: 22px; color: #c3cad2; margin-top: 2px; white-space: nowrap }
 .clk { font-size: 58px; margin-left: 40px } .clk.over { color: #ff9d9d } .clk.more { color: #ffbd7a } .clk { white-space: nowrap } :is(.clk, .mid) .word { font-size: .5em; letter-spacing: 0; vertical-align: .08em; margin-right: .1em }
 .foot { position: absolute; left: 48px; right: 48px; bottom: 28px; height: 74px; padding: 0 26px; display: flex; align-items: center; gap: 22px }
-.foot .gs { display: flex; align-items: center; gap: 12px; font-size: 20px; color: #d5dae0; font-weight: 600; padding-right: 26px; border-right: 1px solid var(--line); flex: none } .foot .gs.alone { border: 0 } .foot .gsm { height: 26px }
+.foot .gs { display: flex; align-items: center; gap: 12px; font-size: 20px; color: #d5dae0; font-weight: 600; padding-right: 26px; border-right: 1px solid var(--line); flex: none } .foot .gs.alone { border: 0 } .gs-name { font-weight: 500 } .gs-name b { font-weight: 800 } .foot .gsm { height: 26px }
 .foot .t { font-size: 23px; font-weight: 600; color: #dfe3e8; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .foot em { font-style: normal; color: var(--mut); margin-right: 12px }
 .foot .s { display: flex; align-items: center; gap: 30px; font-size: 20px; color: #c3cad2; font-weight: 600; flex: none; max-width: 1050px; overflow: hidden }

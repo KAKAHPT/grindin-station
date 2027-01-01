@@ -316,6 +316,8 @@
     white-space: nowrap;
   }
 
+  .gsl-name b { font-weight: 600; }
+
   /* Top bar */
   .topbar {
     position: sticky;

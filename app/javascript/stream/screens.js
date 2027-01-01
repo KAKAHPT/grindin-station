@@ -78,7 +78,7 @@ const sponsors = (s) => s.brand.sponsors.map((one) =>
 
 const foot = (s, k, said = ticker(s, k)) => html`
   <footer class="foot g">
-    <span class="gs ${said ? "" : "alone"}">${mark(k)}<span>grindinstation.gg</span></span>
+    <span class="gs ${said ? "" : "alone"}">${mark(k)}<span class="gs-name">grind<b>in</b>station.gg</span></span>
     <span class="t" data-fit="18">${said}</span>
     <span class="s">${s.brand.link ? html`<span>${s.brand.link}</span>` : ""}${sponsors(s)}</span>
   </footer>`
