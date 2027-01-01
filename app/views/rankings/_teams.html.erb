@@ -14,7 +14,7 @@
   </thead>
   <tbody>
     <% rows.each_with_index do |row, index| %>
-      <%= tag.tr class: ("rk-first" if index.zero?), data: { team_row: true } do %>
+      <%= tag.tr data: { team_row: true } do %>
         <td class="rk-pos"><%= index + 1 %></td>
         <td>
           <div class="rk-who">

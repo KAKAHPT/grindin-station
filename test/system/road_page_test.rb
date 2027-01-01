@@ -23,21 +23,21 @@ class RoadPageTest < ApplicationSystemTestCase
 
   teardown { page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: []) }
 
-  test "on a computer the logo stands 290 px beside the title" do
+  test "on a computer the logo stands 140 px wide beside the title" do
     page.driver.browser.manage.window.resize_to(1440, 900)
     visit road_path
     head = boxes
-    assert_in_delta 290, head["logo"]["width"], 1
+    assert_in_delta 140, head["logo"]["width"], 1
     assert_operator head["logo"]["right"], :<=, head["title"]["left"]
     assert_no_sideways
   end
 
   [390, 360].each do |width|
-    test "at #{width} px the logo is 190 px over the title and nothing scrolls sideways" do
+    test "at #{width} px the logo is 104 px wide over the title and nothing scrolls sideways" do
       use_phone_viewport(width: width)
       visit road_path(show: "played")
       head = boxes
-      assert_in_delta 190, head["logo"]["width"], 1
+      assert_in_delta 104, head["logo"]["width"], 1
       assert_operator head["logo"]["bottom"], :<=, head["title"]["top"]
       assert_no_sideways
       visit road_path(tab: "qualified")

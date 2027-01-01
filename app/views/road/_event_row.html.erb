@@ -7,7 +7,7 @@
   <%= road_day(event) %>
   <%= link_to event.name, play_event_path(event.slug), class: "rd-ev-link" %>
   <span class="rd-facts"><%= tag.span(safe_join([road_flag(event.country), ticket_city(event)].compact)) %><%= tag.span(road_players(event, board.players(event), played: played)) %></span>
-  <b class="rd-n" data-road-tickets><%= icon("ticket") %><span aria-hidden="true"><%= event.road_ticket_count %></span><span class="sr-only"><%= t("road.page.tickets", count: event.road_ticket_count) %></span></b>
+  <b class="rd-n" data-road-tickets><%= road_logo(22) %><span aria-hidden="true">×<%= event.road_ticket_count %></span><span class="sr-only"><%= t("road.page.tickets", count: event.road_ticket_count) %></span></b>
   <% if winner || metagame || current_user&.admin? %>
     <div class="rd-under">
       <% if winner %>

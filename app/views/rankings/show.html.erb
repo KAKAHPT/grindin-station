@@ -1,5 +1,5 @@
-<%# /rankings (CSS .rk-*): on a computer the open table's name and format, who is listed, a few notes and the "How is it
-    calculated?" dialog at the left, the signed-in player's own figures at the right; then the tabs beside the search
+<%# /rankings (CSS .rk-*): on a computer the open table's name and format, who is listed and the "How is it calculated?"
+    dialog at the left, the signed-in player's own figures at the right; then the tabs beside the search
     and Filters, and the table as plain lines the whole way across. On a phone their figures stand over the list. No
     banner, no boxes. %>
 <% format = play_label(@board.filters[:play]) %>
@@ -13,7 +13,6 @@
       <h1><%= t("rankings.boards.#{@tab}") %> <span data-rankings-format><%= format %></span></h1>
       <p class="rk-sub"><span data-rankings-line><%= rankings_line(count, @summary, elo: @tab == "elo", average: !@me) %></span>.
         <% if @me && @tab == "elo" && @summary[:avg_elo] %><span class="rk-wide" data-me-say><%= ranking_say(@me.row, @summary[:avg_elo]) %></span><% end %></p>
-      <p class="rk-notes rk-wide" data-rankings-notes><%= t("rankings.notes.#{@tab}") %></p>
       <p class="rk-how"><button type="button" data-action="dialog#open" data-how-open="<%= @tab %>"><%= t("rankings.how.open") %></button></p>
       <% if @board.hidden? %><p class="rk-notes" data-rankings-hidden><%= t("rankings.hidden") %></p><% end %>
     </div>

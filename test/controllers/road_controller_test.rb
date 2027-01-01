@@ -13,10 +13,12 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
 
     assert_response :success
     assert_select "[data-road-head] h1", text: "Road to the cEDH European Championship"
-    assert_select "[data-road-head] [data-road-logo] img[width='290']", 1
+    assert_select "[data-road-head] [data-road-logo] img[width='140']", 1
     assert_select "[data-road-figure]", 4
     assert_select "[data-road-events=upcoming] li[data-road-event='#{soon.id}']", 1 do
       assert_select "a[href=?]", play_event_path(soon.slug), text: soon.name
+      assert_select "[data-road-tickets] img[width='22']", 1
+      assert_select "[data-road-tickets] [aria-hidden]", text: "×2"
       assert_select "[data-road-tickets]", text: /2 tickets/
       assert_select "time[datetime='2026-12-19']", text: "19 Dec"
     end
@@ -37,7 +39,7 @@ class RoadControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Met
       assert_select "[data-road-events] h2.sr-only", 1
     end
     assert_select "[data-road-figure=tickets] i", 0
-    assert_select "[data-road-figure] i", 3
+    assert_select "[data-road-figure] i", 2
 
     get road_path(tab: "qualified")
     assert_select "[data-road-qualified] h2.sr-only", text: "Qualified"

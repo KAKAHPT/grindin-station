@@ -87,10 +87,8 @@ module RankingsHelper
   # "+12", "-8", "0".
   def ranking_change(change) = change.positive? ? "+#{change}" : change.to_s
 
-  # The first place in gold, the viewer's own line on a lighter ground.
-  def ranking_row_class(row, index)
-    class_names("rk-first": index.zero?, "rk-own": authenticated? && row.user&.id == current_user.id)
-  end
+  # The viewer's own line stands on a lighter ground.
+  def ranking_row_class(row) = ("rk-own" if authenticated? && row.user&.id == current_user.id)
 
   # "18 players in 8 events"; for the Elo, made of tournaments only, "in 6 tournaments", with the average when asked
   # for and there is one.

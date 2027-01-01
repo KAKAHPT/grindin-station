@@ -13,7 +13,7 @@
   </thead>
   <tbody>
     <% rows.each_with_index do |row, index| %>
-      <%= tag.tr class: ranking_row_class(row, index), data: { player: true } do %>
+      <%= tag.tr class: ranking_row_class(row), data: { player: true } do %>
         <td class="rk-pos"><%= index + 1 %></td>
         <td><%= render "rankings/player", row: row, words: ranking_elo_words(row), provisional: row.provisional %></td>
         <td class="rk-wide"><%= row.games %></td>

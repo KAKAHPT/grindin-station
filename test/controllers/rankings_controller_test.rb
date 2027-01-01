@@ -22,7 +22,6 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-filter-chips]", 0
     assert_select "[data-rankings-line]", text: "4 players in 2 events"
     assert_select "tr[data-player]", 4
-    assert_select "tr[data-player].rk-first", 1
     assert_select "tr[data-player]:first-child" do
       assert_select "a[href=?]", profile_path("ana"), text: "Ana Carvalho"
       assert_select "[data-player-from]", text: "Portugal · Porto Grinders"
@@ -110,12 +109,11 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-how=elo]"
   end
 
-  test "the Elo page speaks of tournaments only, in the notes and in the explanation" do
+  test "the Elo page speaks of tournaments only, in the line under the title and in the explanation" do
     %w[en pt es].each do |locale|
       get rankings_path(tab: "elo", locale: locale)
       word = I18n.t("rankings.count_tournaments", count: 2, locale: locale)
       assert_select "[data-rankings-line]", text: /#{word}/
-      assert_match(/liga|league/i, css_select("[data-rankings-notes]").text)
       assert_match(/liga|league/i, css_select("[data-how=elo]").text)
     end
   end
@@ -327,13 +325,6 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-me-won]", text: "67%"
     figures = css_select(".rk-me-figures:last-child .rk-wide").map { |one| one.css("*").map(&:text).join(" ") }
     assert_equal ["2 wins", "1 loss", "0 draws"], figures
-  end
-
-  test "the notes beside the title are the table's own" do
-    %w[elo points teams].each do |tab|
-      get rankings_path(tab: tab)
-      assert_select "[data-rankings-notes]", text: I18n.t("rankings.notes.#{tab}")
-    end
   end
 
   test "the viewer's Elo, with the average in words" do

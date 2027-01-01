@@ -3,7 +3,7 @@
     always read the whole Road. %>
 <% figures = board.figures %>
 <section class="rd-head" data-road-head>
-  <div class="rd-stage" data-road-logo><%= road_logo(290, class: "rd-logo", fetchpriority: "high") %></div>
+  <div class="rd-stage" data-road-logo><%= road_logo(140, class: "rd-logo", fetchpriority: "high") %></div>
   <div class="rd-headtext">
     <h1><%= t("road.page.title") %></h1>
     <p class="rd-sub"><%= t("road.page.pill") %></p>
@@ -11,7 +11,7 @@
       <% [["events", figures[:events], t("road.page.figures.to_play", count: figures[:to_play])],
           ["tickets", figures[:tickets]],
           ["given", figures[:given], t("road.page.figures.to_give", count: figures[:to_give])],
-          ["qualified", figures[:qualified], t("road.page.figures.different")]].each do |name, value, note| %>
+          ["qualified", figures[:qualified]]].each do |name, value, note| %>
         <div class="eu-fig" data-road-figure="<%= name %>"><b><%= value %></b><small><%= t("road.page.figures.#{name}") %></small><% if note %><i><%= note %></i><% end %></div>
       <% end %>
     </div>

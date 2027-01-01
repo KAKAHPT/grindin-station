@@ -71,7 +71,6 @@ en:
           one: "%{count} still to give"
           other: "%{count} still to give"
         qualified: "Players qualified"
-        different: "different players"
       tabs:
         events: "Events"
         qualified: "Qualified"
@@ -4295,10 +4294,6 @@ en:
     count_tournaments:
       one: "1 tournament"
       other: "%{count} tournaments"
-    notes:
-      elo: "Everyone starts at 1500. Only tournaments count, not leagues nor the top cut. Under 10 games a player is still provisional."
-      points: "3 points for a win, 1 for a draw or a bye, and more for reaching the top cut. Bigger events are worth more."
-      teams: "Each team counts its five best players."
     hidden: "Only admins see this leaderboard."
     columns:
       rank: "#"

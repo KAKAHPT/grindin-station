@@ -71,7 +71,6 @@ pt:
           one: "%{count} por entregar"
           other: "%{count} por entregar"
         qualified: "Jogadores qualificados"
-        different: "jogadores diferentes"
       tabs:
         events: "Eventos"
         qualified: "Qualificados"
@@ -4295,10 +4294,6 @@ pt:
     count_tournaments:
       one: "1 torneio"
       other: "%{count} torneios"
-    notes:
-      elo: "Todos começam com 1500. Só contam os torneios, sem as ligas nem o top cut. Com menos de 10 jogos, um jogador ainda é provisório."
-      points: "3 pontos por vitória, 1 por empate ou bye, e mais por chegar ao top cut. Os eventos maiores valem mais."
-      teams: "Cada equipa conta os seus cinco melhores jogadores."
     hidden: "Só os administradores veem esta leaderboard."
     columns:
       rank: "#"
