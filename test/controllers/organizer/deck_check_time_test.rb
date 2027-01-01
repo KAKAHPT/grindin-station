@@ -66,6 +66,14 @@ module Organizer
       assert_select "[data-doc-check] td", text: "+13 min"
     end
 
+    test "opened as a page, the corner says it, once" do
+      save(minutes: 13)
+      follow_redirect!
+
+      assert_select "#notices [data-flash]", count: 1, text: "Table 1: 13 min of extra time."
+      assert_select "[data-table-time-said]", count: 0
+    end
+
     test "a check with the switch off gives nothing and says nothing of it" do
       save(give_time: nil)
 
@@ -83,6 +91,20 @@ module Organizer
       get response.location, headers: { "Turbo-Frame" => "modal" }
       assert_select "[data-table-time-said]", text: "Table 1: 7 min of extra time."
       assert_select "select[name='infraction[category]'] option[selected][value=deck_problem]"
+    end
+
+    test "a notice of something else is not said there, and still shows on the next page" do
+      infraction = Infraction.create!(event: @event, player: @participant.player, kind: "tournament_errors",
+                                      category: "deck_problem", penalty: "warning", description: "99 cards")
+      delete organizer_tournament_event_participant_infraction_path(@event, @participant, infraction)
+      frame = { headers: { "Turbo-Frame" => "modal" } }
+
+      get(organizer_tournament_judge_sheet_path(@event, @participant, tab: "checks"), **frame)
+      assert_select "[data-table-time-said]", count: 0
+      get(new_organizer_tournament_infraction_path(@event, player_id: @participant.player_id), **frame)
+      assert_select "[data-table-time-said]", count: 0
+      get organizer_tournament_judge_calls_path(@event)
+      assert_select "[data-flash=notice]", text: "Infraction removed."
     end
 
     test "the next check of the same table starts with the switch off and says what it got" do

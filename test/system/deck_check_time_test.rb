@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The deck check's minutes for the table in a browser: they follow the clock until the judge types a number, the switch
 # takes the field with it, and a refused save keeps the ticks.
-class DeckCheckTimeTest < ApplicationSystemTestCase
+class DeckCheckTimeTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   setup do
     @event = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     round = @event.rounds.create!(type: SwissRound, number: 1)
@@ -41,6 +41,26 @@ class DeckCheckTimeTest < ApplicationSystemTestCase
 
     click_button "Save deck check"
     assert_selector "[data-table-time-said]", text: "Table 1: 7 min of extra time."
+  end
+
+  test "closed by mistake and opened again, the clock goes on with the ticks; once saved it starts again" do
+    open_check
+    find("[data-deck-check-list] li", text: "Dark Ritual").click
+    pass(8, 12)
+    assert_field "deck_check[minutes]", with: "13"
+    find("[data-modal-card] .close-x").click
+    assert_no_selector ".deck-check"
+    # The time the window was closed is not part of the check.
+    pass(20, 0)
+    open_check(visit: false)
+    assert_selector ".deck-ticks-bar p", text: /\A1 of/
+    assert_field "deck_check[minutes]", with: "13"
+    assert_text "9 minutes of deck check, plus 4 in Commander."
+
+    click_button "Save deck check"
+    assert_selector "[data-deck-check=ok]", text: "13 min given to the table"
+    open_check
+    assert_selector "[data-deck-check-clock]", text: "0:0"
   end
 
   test "with the switch off the field rests and the table gets nothing; the next check starts so" do
@@ -92,9 +112,9 @@ class DeckCheckTimeTest < ApplicationSystemTestCase
 
   private
 
-  def open_check(seat: 0, **)
+  def open_check(seat: 0, visit: true, **)
     participant = @pod.seatings[seat].event_participant
-    visit organizer_tournament_judge_calls_path(@event, **)
+    page.visit(organizer_tournament_judge_calls_path(@event, **)) if visit
     find("[data-judge-table='1'] [data-seat-sheet][href*='#{participant.id}']").ancestor("[data-judge-seat]")
       .find("[data-seat-menu] summary").click
     find("[data-seat-menu][open] a[href*='deck_checks/new']").click

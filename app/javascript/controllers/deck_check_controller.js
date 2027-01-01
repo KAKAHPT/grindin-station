@@ -4,7 +4,8 @@ import { Controller } from "@hotwired/stimulus";
 // started_at, so a form drawn again with an error keeps the same start); the search hides the cards whose name does
 // not match (accents and capitals ignored). Each card has a box to tick and "Only the missing ones" hides the ticked,
 // but a search always looks through the whole list. The ticks stay on this device until the check is saved, so closing
-// the window by mistake loses nothing (KEPT_FOR is how long a check left halfway is remembered). Problem found makes
+// the window by mistake loses nothing (KEPT_FOR is how long a check left halfway is remembered): the clock goes on
+// with them from where it was, without the time the window was closed. Problem found makes
 // "What was wrong" required and the button say that the penalty comes next. The minutes the table gets back follow the
 // clock, with the few extra ones, until the judge types a number; the switch beside them says whether it gets any.
 const PREFIX = "grindin:deck-check:";
@@ -18,16 +19,17 @@ export default class extends Controller {
   static values = { optional: String, required: String };
 
   connect() {
-    if (!this.startedAtTarget.value) this.startedAtTarget.value = new Date().toISOString();
+    const kept = this.hasListTarget ? this.recall() : 0;
+    if (!this.startedAtTarget.value) this.startedAtTarget.value = new Date(Date.now() - kept).toISOString();
     this.start = Date.parse(this.startedAtTarget.value) || Date.now();
     this.tick();
     this.timer = setInterval(() => this.tick(), 1000);
     this.outcome();
-    if (this.hasListTarget) this.recall();
   }
 
   disconnect() {
     clearInterval(this.timer);
+    if (this.hasListTarget && !this.done) this.keep();
   }
 
   tick() {
@@ -100,23 +102,29 @@ export default class extends Controller {
   saved(event) {
     const page = event.detail.fetchResponse?.response.url ?? "";
     if (!event.detail.success || !SAVED.test(page) || !this.hasListTarget) return;
+    this.done = true;
     this.store((storage) => storage.removeItem(this.key));
   }
 
   keep() {
     const ticks = this.cardTargets.flatMap((card, index) => (card.checked ? [index] : []));
-    this.store((storage) => storage.setItem(this.key, JSON.stringify({ at: Date.now(), ticks })));
+    const kept = JSON.stringify({ at: Date.now(), ticks, took: Date.now() - this.start });
+    this.store((storage) => (ticks.length ? storage.setItem(this.key, kept) : storage.removeItem(this.key)));
   }
 
+  // Ticks the cards again and says how long the check had taken (0 for a new one).
   recall() {
+    let took = 0;
     this.store((storage) => {
       Object.keys(storage).filter((key) => key.startsWith(PREFIX)).forEach((key) => {
         if (!(Date.now() - JSON.parse(storage.getItem(key)).at < KEPT_FOR)) storage.removeItem(key);
       });
       const kept = JSON.parse(storage.getItem(this.key) || "null");
       kept?.ticks.forEach((index) => { if (this.cardTargets[index]) this.cardTargets[index].checked = true; });
+      if (kept?.ticks.length) took = kept.took || 0;
     });
     this.show();
+    return took;
   }
 
   // A browser that keeps nothing (private window, full storage) still ticks.

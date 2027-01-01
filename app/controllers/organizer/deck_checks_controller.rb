@@ -22,7 +22,7 @@ module Organizer
       @participant = @event.event_participants.find(check_params[:event_participant_id])
       @pod = table(check_params[:pod_id])
       check = record
-      redirect_to after(check), status: :see_other, **said_of_time(check)
+      redirect_to after(check), status: :see_other, flash: said_of_time(check)
     rescue ActiveRecord::RecordInvalid => e
       @check = e.record
       render :new, status: :unprocessable_content
@@ -53,12 +53,14 @@ module Organizer
       { minutes: check_params[:minutes], known: check_params[:known_time].to_i }
     end
 
+    # table_time: tells it from any other notice still to be shown (deck_checks/_said).
     def said_of_time(check)
       case check.no_time
-      when :over then { alert: t("organizer.judge_tools.check.time_over") }
+      when :over then { alert: t("organizer.judge_tools.check.time_over"), table_time: true }
       when :had_time
-        { alert: t("organizer.judge_tools.check.time_had", count: DeckChecks::TableTime.new(check.pod).given) }
-      else check.time_given ? { notice: extra_time_words(check.pod) } : {}
+        { alert: t("organizer.judge_tools.check.time_had", count: DeckChecks::TableTime.new(check.pod).given),
+          table_time: true }
+      else check.time_given ? { notice: extra_time_words(check.pod), table_time: true } : {}
       end
     end
 
