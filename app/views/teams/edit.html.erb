@@ -1,0 +1,26 @@
+<%# The team's page as its captain edits it. A refused form keeps what was typed, the reason over its button
+    (accounts/_save). %>
+<% content_for :title, t("teams.page.edit") %>
+<div class="col-span-full ac-page" data-team-editor>
+  <h1><%= t("teams.page.edit") %></h1>
+  <%= form_with model: @team, url: team_path(@team, locale: params[:locale]), multipart: true, class: "ac-form" do |f| %>
+    <% { logo: User::AVATAR_MAX_SIZE, banner: User::BANNER_MAX_SIZE }.each do |kind, limit| %>
+      <div class="field"><%= f.label kind %><%= render "shared/file_field", max_bytes: limit, input: f.file_field(kind, accept: User::AVATAR_TYPES.join(","), class: "file-field-input") %></div>
+    <% end %>
+    <div class="ac-two">
+      <div class="field"><%= f.label :name %><%= f.text_field :name, required: true, maxlength: 30, class: "field-input" %></div>
+      <div class="field"><%= f.label :location %><%= f.text_field :location, maxlength: Team::LOCATION_MAX, class: "field-input" %></div>
+    </div>
+    <div class="field"><%= f.label :description %><%= f.text_area :description, rows: 3, maxlength: Team::DESCRIPTION_MAX, class: "field-input" %></div>
+    <h2 class="ac-sub"><%= t("teams.page.links") %></h2>
+    <div class="ac-two">
+      <% Team::LINKS.each do |key| %>
+        <div class="field">
+          <%= label_tag "team_links_#{key}", t("organizer.about.link_labels.#{key}") %>
+          <%= text_field_tag "team[links][#{key}]", @team.links[key], id: "team_links_#{key}", inputmode: "url", autocapitalize: "none", class: "field-input" %>
+        </div>
+      <% end %>
+    </div>
+    <%= render "accounts/save", record: @team, text: t("teams.page.save") %>
+  <% end %>
+</div>

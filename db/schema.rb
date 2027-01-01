@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_223500) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1265,8 +1265,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_223500) do
     t.uuid "owner_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug", null: false
+    t.string "location"
+    t.text "description"
+    t.jsonb "links", default: {}, null: false
     t.index "lower((name)::text)", name: "index_teams_on_lower_name", unique: true
     t.index ["owner_id"], name: "index_teams_on_owner_id"
+    t.index ["slug"], name: "index_teams_on_slug", unique: true
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

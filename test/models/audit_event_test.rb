@@ -51,7 +51,8 @@ class AuditEventTest < ActiveSupport::TestCase
                   stream_kit_asked stream_kit_declined
                   api_key_created api_key_changed api_key_taken api_asked api_given api_declined
                   api_asking_switched format_counts_changed
-                  community_invited community_message_sent]
+                  community_invited community_message_sent
+                  team_page_changed]
     assert_equal expected.sort, AuditEvent::ACTIONS.sort
   end
 

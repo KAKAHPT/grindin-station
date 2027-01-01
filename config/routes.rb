@@ -79,7 +79,7 @@ Rails.application.routes.draw do
                                  as: :event_judge_application
   end
   constraints(Features.constraint(:teams)) do
-    resources :teams, only: :create
+    resources :teams, only: %i[create show edit update], param: :slug
     resources :team_memberships, only: %i[create update destroy]
   end
   delete "/account/identities/:id" => "accounts#unlink_identity", as: :unlink_identity

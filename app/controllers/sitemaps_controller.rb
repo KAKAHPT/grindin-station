@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # /sitemap.xml for search engines: the public pages of the modules that are on, every visible tournament and league,
-# the circuits, the organizers' pages and the public player profiles that have played a finished event. Drafts,
-# canceled events, a suspended organizer's unfinished events, hidden profiles and removed accounts are left out.
+# the circuits, the organizers' pages, the public player profiles that have played a finished event and the teams with
+# one of them. Drafts, canceled events, a suspended organizer's unfinished events, hidden profiles and removed accounts
+# are left out.
 # Staging never serves it (Staging::Gate blocks crawlers before this).
 class SitemapsController < ApplicationController
   allow_unauthenticated_access
@@ -18,6 +19,7 @@ class SitemapsController < ApplicationController
     @circuits = Features.on?(:circuits) ? Circuit.shown.select(:id, :updated_at).to_a : []
     @organizers = Features.on?(:organizers) ? organizer_handles : []
     @profiles = public_profiles
+    @teams = Features.on?(:teams) ? public_teams : []
     expires_in 1.hour, public: true
   end
 
@@ -46,11 +48,20 @@ class SitemapsController < ApplicationController
 
   # Only profiles with something to show (2026-12-21): public, results shown and at least one finished event
   # played. An empty profile is a thin page with a person's name; its page asks search engines not to list it.
-  def public_profiles
+  def public_profiles = showing_results(Event.shown).where.not(handle: nil).select(:handle, :updated_at).to_a
+
+  # Likewise a team, whose page shows tournaments only.
+  def public_teams
+    players = showing_results(Event.shown.where(type: "Tournament"))
+    Team.where(id: TeamMembership.accepted.where(user_id: players.select(:id)).select(:team_id))
+      .select(:slug, :updated_at).to_a
+  end
+
+  # Public accounts that show their results and played one of these events to its end.
+  def showing_results(events)
     finished = EventParticipant.joins(:event).where(waitlisted: false, events: { state: Tournament.states[:finished] })
-      .merge(Event.shown)
+      .merge(events)
     played = Player.where(id: finished.select(:player_id)).select(:user_id)
-    User.where(visibility: "public", anonymized_at: nil, show_results: true, id: played).where.not(handle: nil)
-      .select(:handle, :updated_at).to_a
+    User.where(visibility: "public", anonymized_at: nil, show_results: true, id: played)
   end
 end

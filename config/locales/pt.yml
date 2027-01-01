@@ -1041,6 +1041,16 @@ pt:
               too_big: "tem de ter 4 MB ou menos"
             links:
               invalid_url: "%{label} tem de ser um endereço completo a começar por http:// ou https://"
+        team:
+          attributes:
+            logo:
+              content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
+              too_big: "tem de ter 2 MB ou menos"
+            banner:
+              content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
+              too_big: "tem de ter 4 MB ou menos"
+            links:
+              invalid_url: "%{label} tem de ser um endereço completo a começar por http:// ou https://"
         circuit:
           attributes:
             final_event:
@@ -1198,6 +1208,12 @@ pt:
         ends_on: "Termina"
       event_organizer:
         name: "Nome do organizador"
+        logo: "Logótipo"
+        banner: "Banner"
+      team:
+        name: "Nome"
+        location: "Localidade"
+        description: "Frase"
         logo: "Logótipo"
         banner: "Banner"
       user:
@@ -4556,6 +4572,20 @@ pt:
     creator: "Ficas como capitão."
     accept: "Aceitar"
     decline: "Recusar"
+    page:
+      label: "Equipa"
+      edit: "Editar equipa"
+      links: "Ligações"
+      save: "Guardar página da equipa"
+      saved: "Página da equipa guardada."
+      players: "Jogadores"
+      next_events: "Próximos eventos"
+      latest_results: "Últimos resultados"
+      commanders: "Comandantes mais jogados"
+      no_tournaments: "Ainda sem torneios."
+      results_private: "Os jogadores mantêm os seus resultados privados."
+      average_elo: "Elo médio"
+      rank: "%{place} no Teams Rank %{season} · %{points} pontos"
     flash:
       created: "%{name} criada."
       requested: "Pedido enviado a %{name}."

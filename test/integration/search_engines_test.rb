@@ -3,7 +3,7 @@
 require "test_helper"
 
 # What search engines read: robots.txt points at the sitemap, and the sitemap lists the public pages only.
-class SearchEnginesTest < ActionDispatch::IntegrationTest
+class SearchEnginesTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength -- one test per page
   teardown { Features.settings = nil }
 
   test "robots.txt lets crawlers in, keeps them off private areas and points at the sitemap" do
@@ -37,6 +37,26 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
     assert_not_includes locs, "http://www.example.com/t/small-tournament" # draft
     assert_includes locs, "http://www.example.com/p/player-two"
     assert_not_includes locs, "http://www.example.com/p/player-one" # private
+  end
+
+  test "the sitemap lists a team once a public player who shows results finished a tournament, with teams on" do
+    team = Team.create!(name: "Mesa Quatro", owner: users(:player_two))
+    place = team.memberships.create!(user: users(:player_two), status: "accepted")
+    address = "http://www.example.com/teams/mesa-quatro"
+    assert_not_includes sitemap, address
+
+    EventParticipant.new(event: events(:finished_tournament), player: players(:player_two)).save!(validate: false)
+    assert_includes sitemap, address
+    place.update_columns(status: "requested") # rubocop:disable Rails/SkipsModelValidations
+    assert_not_includes sitemap, address
+    place.update_columns(status: "accepted") # rubocop:disable Rails/SkipsModelValidations
+    [{ show_results: false }, { visibility: "private" }].each do |hidden|
+      users(:player_two).update!(show_results: true, visibility: "public", **hidden)
+      assert_not_includes sitemap, address
+    end
+    users(:player_two).update!(visibility: "public")
+    Features.settings = Features.settings.merge(teams: false)
+    assert_not_includes sitemap, address
   end
 
   test "paused modules stay out of the sitemap" do
@@ -108,5 +128,12 @@ class SearchEnginesTest < ActionDispatch::IntegrationTest
     get "/"
     assert_select "title", text: "Grindin Station · #{I18n.t('seo.home_title')}"
     assert_select "script[type='application/ld+json']", text: /WebSite/
+  end
+
+  private
+
+  def sitemap
+    get "/sitemap.xml"
+    Nokogiri::XML(response.body).remove_namespaces!.xpath("//loc").map(&:text)
   end
 end

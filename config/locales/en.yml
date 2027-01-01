@@ -1041,6 +1041,16 @@ en:
               too_big: "must be 4 MB or smaller"
             links:
               invalid_url: "%{label} must be a full address starting with http:// or https://"
+        team:
+          attributes:
+            logo:
+              content_type: "must be a JPEG, PNG or WebP image"
+              too_big: "must be 2 MB or smaller"
+            banner:
+              content_type: "must be a JPEG, PNG or WebP image"
+              too_big: "must be 4 MB or smaller"
+            links:
+              invalid_url: "%{label} must be a full address starting with http:// or https://"
         circuit:
           attributes:
             final_event:
@@ -1198,6 +1208,12 @@ en:
         ends_on: "Ends"
       event_organizer:
         name: "Organizer name"
+        logo: "Logo"
+        banner: "Banner"
+      team:
+        name: "Name"
+        location: "Town"
+        description: "Sentence"
         logo: "Logo"
         banner: "Banner"
       user:
@@ -4556,6 +4572,20 @@ en:
     creator: "You become its captain."
     accept: "Accept"
     decline: "Decline"
+    page:
+      label: "Team"
+      edit: "Edit team"
+      links: "Links"
+      save: "Save team page"
+      saved: "Team page saved."
+      players: "Players"
+      next_events: "Next events"
+      latest_results: "Latest results"
+      commanders: "Most played commanders"
+      no_tournaments: "No tournaments yet."
+      results_private: "The players keep their results private."
+      average_elo: "Average Elo"
+      rank: "%{place} in Teams Rank %{season} · %{points} points"
     flash:
       created: "%{name} created."
       requested: "Request sent to %{name}."
