@@ -133,6 +133,50 @@ module JudgeCalls
       assert_equal "kept", @call.reload.ruling_outcome
     end
 
+    test "the judge who asked takes the request back, settles the call or asks again, and it is audited" do
+      ask(appeal: true)
+      since = @call.acknowledged_at
+      TakeBack.call(call: @call, by: @miguel)
+      assert_equal ["acknowledged", @miguel, nil, nil, nil, false, nil],
+                   [@call.reload.status, @call.acknowledged_by, @call.asked_by, @call.asked_at, @call.ruling,
+                    @call.appeal, @call.asked_of]
+      assert_equal since.to_i, @call.acknowledged_at.to_i
+      assert_equal @miguel, AuditEvent.find_by!(action: "judge_call_taken_back").actor_user
+
+      @event.event_staff.find_by!(user: @teresa).destroy!
+      assert_equal @owner, ask
+      assert_equal "organizer", @call.reload.asked_of
+      TakeBack.call(call: @call, by: @miguel)
+      @call.close!(by: @miguel)
+      assert_equal ["closed", nil], [@call.reload.status, @call.ruling_outcome]
+    end
+
+    test "only the judge who asked takes it back, once, and only while it is not decided" do
+      ask
+      assert_equal([:passed, "Teresa Gil"], refusal { TakeBack.call(call: @call, by: @rui) })
+      2.times { TakeBack.call(call: @call, by: @miguel) }
+      assert_equal 1, AuditEvent.where(action: "judge_call_taken_back").count
+
+      ask
+      @call.close!(by: @teresa, outcome: "kept")
+      assert_equal(:over, refusal { TakeBack.call(call: @call, by: @miguel) }.first)
+      assert_equal ["kept", @miguel], [@call.reload.ruling_outcome, @call.asked_by]
+    end
+
+    test "a head judge whose account is gone or blocked is not asked; with nobody left there is no button" do
+      @teresa.update_columns(blocked_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      assert_equal @owner, Desk.new(@event).head
+      @teresa.update_columns(blocked_at: nil) # rubocop:disable Rails/SkipsModelValidations
+      Accounts::Anonymize.call(user: @teresa)
+      assert_equal ["organizer", @owner], [Desk.new(@event).head_kind, Desk.new(@event).head]
+      assert_equal @owner, ask
+
+      TakeBack.call(call: @call, by: @miguel)
+      Accounts::Anonymize.call(user: @owner)
+      assert_not Desk.new(@event.reload).ask_head?(@call, @miguel)
+      assert_equal(:yourself, refusal { ask }.first)
+    end
+
     test "what ends the call by itself needs no outcome" do
       ask
       @call.settle!(by: @miguel)

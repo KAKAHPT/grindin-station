@@ -3,8 +3,9 @@
 # What the judges say about the tables being played (JudgeMark). Every step holds the table and reads it again, so two
 # people at once come one after the other, and the other Judge Centers of the event follow.
 module JudgeMarks
-  # Not taken, with the reason: over (the table is not being played any more), gone (its round was undone), ended (the
-  # mark had been taken away), not_yours, or taken (somebody else said it, by name).
+  # Not taken, with the reason: over (the table is not being played any more), not_started (its round has not begun),
+  # gone (its round was undone), ended (the mark had been taken away), not_yours, or taken (somebody else said it, by
+  # name).
   class Refused < StandardError
     attr_reader :reason, :name
 
@@ -20,7 +21,7 @@ module JudgeMarks
   # The event comes before its table, as for whoever contests a result: a mark needs both rows.
   def at_table(event, pod_id)
     JudgeMark.transaction do
-      Event.lock("FOR KEY SHARE").find(event.id)
+      event = Event.lock("FOR KEY SHARE").find(event.id)
       table = Pod.lock.find_by(id: pod_id) || raise(Refused, :gone)
       raise Refused, :over unless played?(event, table)
 
@@ -43,7 +44,7 @@ module JudgeMarks
   private
 
   def played?(event, table)
-    table.round.published? && !table.round.past? && !table.finished? &&
+    !event.canceled? && table.round.published? && !table.round.past? && !table.finished? &&
       !JudgeCalls::Desk.new(event).left_behind?(table)
   end
 

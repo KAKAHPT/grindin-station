@@ -45,12 +45,13 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
   STATUSES.each { |status| define_method(:"#{status}?") { self.status == status } }
 
   # These tables are going, with their round: nobody goes to one that is not there (it stayed in the Judge Center with
-  # no table). The tables are held first, as in_turn does.
+  # no table). The tables are held first, all of them and also without a call, as in_turn and JudgeMarks do: a judge
+  # changing from one of them to another would otherwise wait for this step while it waits for them.
   def self.table_gone(pod_ids, event)
+    Pod.where(id: pod_ids).order(:id).lock.ids
     calls = open_or_acknowledged.where(pod_id: pod_ids)
     return if calls.none?
 
-    Pod.where(id: pod_ids).order(:id).lock.ids
     calls.update_all(status: "closed", closed_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     ActiveRecord.after_all_transactions_commit { LiveBroadcasts.refresh_judge_center(event.id) }
   end
@@ -85,6 +86,21 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
       refuse_asking(to, by)
       update!(asked_by: by, asked_at: Time.current, ruling: ruling, appeal: appeal, acknowledged_by: to,
               details: details + [{ "kind" => "asked", "of" => of }])
+      judge_comes
+      true
+    end
+  end
+
+  # The judge who passed the call on has it again, as before they asked: whoever they asked may not come. false when
+  # they had taken it back already (pressed twice).
+  def take_back!(by:)
+    in_turn do
+      next false if back_with?(by)
+      raise JudgeCalls::Refused, :over unless live?
+
+      refuse_passed unless asked_by_user_id == by.id
+      update!(asked_by: nil, asked_at: nil, ruling: nil, appeal: false, acknowledged_by: by,
+              details: details.reject { |detail| detail["kind"] == "asked" })
       judge_comes
       true
     end
@@ -218,6 +234,8 @@ class JudgeCall < ApplicationRecord # rubocop:disable Metrics/ClassLength -- one
     raise JudgeCalls::Refused, :yourself if to == by
     raise JudgeCalls::Refused.new(:taken, name: to.display_name) if to.id == acknowledged_by_user_id
   end
+
+  def back_with?(judge) = acknowledged? && !asked? && acknowledged_by_user_id == judge.id
 
   def refuse_passed
     raise JudgeCalls::Refused.new(:passed, name: acknowledged_by&.display_name)

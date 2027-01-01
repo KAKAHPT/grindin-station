@@ -65,6 +65,12 @@ module Organizer
       redirect_to judge_center_path, notice: t("flash.notice.judge_call_asked", name: asked.display_name)
     end
 
+    # The judge who asked has the call again.
+    def take_back
+      JudgeCalls::TakeBack.call(call: load_call, by: current_user)
+      redirect_to judge_center_path, notice: t("flash.notice.judge_call_taken_back")
+    end
+
     # The judge's stopwatch at the table: Start, Stop, and Resume after a stop.
     def timer
       load_call.timer!(params[:to])

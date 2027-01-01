@@ -10,6 +10,8 @@ module JudgeMarks
 
     def self.call(event:, pod:, judge:)
       JudgeMarks.at_table(event, pod.id) do |table|
+        raise Refused, :not_started unless table.round.started?
+
         mark = event.judge_marks.open.find_by(pod: table, kind: "nobody")
         next said_before(mark, judge) if mark
 

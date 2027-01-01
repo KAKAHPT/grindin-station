@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 # The lists over the Judge Center's tables in a browser: they filter in place together with the search, the choice stays
 # through a refresh and a reload, and a table marked with nobody at it leaves when its result comes.
-class TablesWithoutResultSystemTest < ApplicationSystemTestCase
+class TablesWithoutResultSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include ActiveJob::TestHelper
 
   setup do
@@ -87,6 +87,33 @@ class TablesWithoutResultSystemTest < ApplicationSystemTestCase
     JS
 
     assert_in_delta(*tops, 0.5)
+  end
+
+  test "on the narrowest phone every table is named whole and every count is in sight" do
+    use_phone_viewport(width: 360)
+    @pods.each { |pod| pod.update!(number: pod.number + 124, extra_time: 13) }
+    { "pt" => "Sem resultado 3", "en" => "No result 3", "es" => "Sin resultado 3" }.each do |locale, words|
+      visit organizer_tournament_judge_calls_path(@event, locale: locale)
+      assert_selector "[data-judge-views] button", text: words
+      # As with three figures in each count.
+      page.execute_script("document.querySelectorAll('[data-judge-views] span').forEach((el) => el.append('28'))")
+      assert_empty page.evaluate_script(<<~JS), locale
+        [...document.querySelectorAll("[data-judge-views] span, [data-judge-table-head] h3")]
+          .filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent)
+      JS
+      assert_equal 360, page.evaluate_script(<<~JS), locale
+        Math.max(360, ...[...document.querySelectorAll("[data-judge-tables] *")]
+          .filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect().right))
+      JS
+    end
+  end
+
+  test "before the round starts the tables without a result keep their usual foot" do
+    @round.update!(started_at: nil)
+    refresh
+    pick "No result 3"
+
+    assert_selector "[data-judge-table] [data-judge-open-call]", count: 3
   end
 
   private

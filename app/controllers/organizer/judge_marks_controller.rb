@@ -6,8 +6,8 @@ module Organizer
   class JudgeMarksController < OrganizerController
     allow_roles :organizer, :judge
 
-    ALERTS = { over: "judge_mark_over", gone: "table_gone", ended: "judge_mark_ended",
-               not_yours: "not_allowed", taken: "judge_mark_taken" }.freeze
+    ALERTS = { over: "judge_mark_over", not_started: "judge_mark_not_started", gone: "table_gone",
+               ended: "judge_mark_ended", not_yours: "not_allowed", taken: "judge_mark_taken" }.freeze
 
     rescue_from JudgeMarks::Refused do |refused|
       name = refused.name || t("organizer.judge_tools.removed_user")

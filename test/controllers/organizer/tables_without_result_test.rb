@@ -39,10 +39,33 @@ module Organizer
       center(locale: "pt")
       assert_equal [nil, "Faltam 12 min", "Acabou há 6 min", "Acabou há 6 min"], ends
 
-      @round.update!(started_at: nil)
+      # The final, the event's only round here, has no time limit.
+      @event.update_columns(swiss_rounds_count: 0, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
+      @round.update_columns(type: "SingleEliminationRound") # rubocop:disable Rails/SkipsModelValidations
       center
       assert_equal [nil, nil, nil, nil], ends
       assert_select "[data-judge-nobody]", count: 3
+    end
+
+    test "no button before the round starts, and an old page is answered with a sentence" do
+      @round.update!(started_at: nil)
+      center
+      assert_select "[data-judge-watch-menu]", count: 3
+      assert_select "[data-judge-nobody], .jt-missing", count: 0
+
+      nobody(@pods[2])
+      assert_equal "That round has not started yet.", flash[:alert]
+    end
+
+    test "a canceled event offers neither button" do
+      JudgeMarks::Watch.call(event: @event, pod: @pods[2], judge: @ana)
+      @event.update_columns(state: "canceled") # rubocop:disable Rails/SkipsModelValidations
+      center
+      assert_select "[data-judge-table]", count: 4
+      assert_select "[data-judge-watch-menu], [data-judge-nobody], [data-judge-watching]", count: 0
+
+      nobody(@pods[2])
+      assert_equal "That table is not being played any more.", flash[:alert]
     end
 
     test "Nobody at the table: the line stands in the place of the button, with when the players were told" do

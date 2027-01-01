@@ -14,7 +14,7 @@ module JudgeCallsHelper
   # Who is on the call; the head judge it was passed to with their title.
   def judge_on_call(call, desk)
     name = judge_name(call.acknowledged_by)
-    return name unless call.asked? && call.acknowledged_by_user_id == desk.head.id
+    return name unless call.asked? && call.acknowledged_by_user_id == desk.head&.id
 
     t("organizer.judge_calls.ask.#{desk.head_kind}.on_call", name: name)
   end

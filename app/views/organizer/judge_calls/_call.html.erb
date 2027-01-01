@@ -1,6 +1,6 @@
 <%# One call in the Judge Center. Waiting (position given): red, with how long it has waited and when it leaves the
     queue; Take it / Assign. With a judge on it: amber, the judge and for how long; Resolved, or Ask the head judge. Passed
-    on to them: what was ruled, and Keep or Change for whoever has it now and the organizers. Under both, the table with its
+    on to them: what was ruled, and Keep or Change for whoever has it now and the organizers; whoever asked can cancel it. Under both, the table with its
     penalties and extra time. Locals: call, position (nil once a judge is on it), event, judges,
     infractions (count by player id), desk (JudgeCalls::Desk). %>
 <% waiting = call.open? %>
@@ -65,6 +65,10 @@
       <span class="ms-auto"><%= render "organizer/judge_calls/table_menu", pod: call.pod, event: event, round: call.pod.round.becomes(Round), menu_id: judge_menu_id(call.pod, dom_id(call)) %></span>
     <% end %>
   </div>
+  <%# Whoever asked is not left waiting: they can have the call again. %>
+  <% elsif call.asked_by_user_id == current_user.id %>
+    <div class="mt-3"><%= button_to t("organizer.judge_calls.ask.take_back"), [:take_back, :organizer, event, call], method: :patch,
+                                    class: button_classes(:secondary, size: :sm), data: { judge_take_back: true } %></div>
   <% end %>
 
   <%# The judge's stopwatch at the table: Start on arriving, Stop when settled; the time measured can then go to the

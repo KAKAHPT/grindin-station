@@ -9316,7 +9316,7 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .jt-attention { color: #f3cf5b; }
 .jt-foot.jt-nobody { flex-wrap: nowrap; }
 .jt-nobody + .jt-foot { margin-top: 0; }
-.jt-foot.jt-missing, [data-judge-tables][data-view="open"] .jt-foot[data-judge-foot] { display: none; }
+.jt-foot.jt-missing, [data-judge-tables][data-view="open"] .px-card:has(.jt-missing, .jt-nobody) .jt-foot[data-judge-foot] { display: none; }
 [data-judge-tables][data-view="open"] .jt-foot.jt-missing { display: flex; }
 /* The Judge Center's empty notes: plain words under their title, at the left (2026-12-24). */
 .jc-empty { padding: 6px 0; color: #fff; font-size: 13px; font-weight: 600; }
@@ -10797,6 +10797,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 @media (max-width: 639.98px) {
   .glass-seg { display: flex; flex-basis: 100%; margin-left: 0; }
   .glass-seg > :is(button, a) { flex: 1 1 0; justify-content: center; padding: 7px 6px; }
+  /* Each with the room its words and its count need. */
+  .glass-seg[data-judge-views] > button { flex-basis: auto; }
   .upn-row { grid-template: "day name name more" "day meta state state" / 40px minmax(0, 1fr) auto 32px; }
   .upn-row > .odt-state { padding-inline-end: 6px; }
 }

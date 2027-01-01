@@ -17,6 +17,8 @@ module JudgeCalls
 
     def self.pass_on(call, by, ruling, appeal)
       desk = Desk.new(call.event)
+      raise Refused, :yourself if desk.head.nil?
+
       JudgeCall.transaction do
         next unless call.ask!(to: desk.head, of: desk.head_kind, by: by, ruling: ruling, appeal: appeal)
 

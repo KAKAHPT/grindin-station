@@ -133,6 +133,36 @@ module Organizer
       assert_select "[data-judge-resolve]", count: 2
     end
 
+    test "the round waits for a request nobody answers: the judge who asked takes it back and resolves it" do
+      ask
+      [@pod, @other].each { |pod| Results::Apply.call(pod: pod, type: "Draw") }
+      assert_not @round.reload.closable?
+      { "en" => "Cancel request", "pt" => "Anular pedido", "es" => "Anular consulta" }.each do |locale, words|
+        center(locale: locale)
+        assert_select "[data-judge-take-back]", count: 1, text: words
+      end
+
+      patch take_back_organizer_tournament_judge_call_path(@event, @call)
+      assert_redirected_to center_path
+      assert_equal "La llamada vuelve a ser tuya.", flash[:notice]
+      center(locale: "en")
+      assert_select "[data-judge-ruling], [data-judge-take-back]", count: 0
+      patch close_organizer_tournament_judge_call_path(@event, @call)
+      assert_predicate Round.find(@round.id), :closable?
+    end
+
+    test "nobody else takes the request back" do
+      ask
+      [@teresa, staff("Rui Lima"), users(:organizer_user)].each do |user|
+        sign_in(user)
+        center
+        assert_select "[data-judge-take-back]", count: 0
+        patch take_back_organizer_tournament_judge_call_path(@event, @call)
+        assert_equal "This call was passed to Teresa Gil.", flash[:alert]
+      end
+      assert_equal @teresa, @call.reload.acknowledged_by
+    end
+
     test "without a head judge every word says organizer, and the owner has nobody to ask" do
       @event.event_staff.find_by!(user: @teresa).destroy!
       center(locale: "pt")
@@ -250,6 +280,11 @@ module Organizer
       assert_select "[data-judge-ask-dialog] h3", text: "Pedir ao organizador, jogo 1"
       patch ask_head_organizer_league_judge_call_path(league, call), params: { ruling: "Não resolve" }
       assert_redirected_to organizer_league_path(league, tab: "judge")
+      sign_in(users(:organizer_user))
+      sign_in(@miguel)
+      patch take_back_organizer_league_judge_call_path(league, call)
+      assert_equal @miguel, call.reload.acknowledged_by
+      patch ask_head_organizer_league_judge_call_path(league, call), params: { ruling: "Não resolve" }
       sign_in(users(:organizer_user))
       patch close_organizer_league_judge_call_path(league, call), params: { outcome: "kept" }
       assert_equal %w[closed kept], [call.reload.status, call.ruling_outcome]

@@ -12,9 +12,12 @@
 <% watching = desk.watching(pod) %>
 <% if heading %>
   <div class="px-head" data-judge-table-head>
-    <h3 class="min-w-0 flex-1 truncate font-display text-[14px] font-semibold text-ink"><%= judge_table_name(pod) %></h3>
-    <% if pod.extra_time.positive? %><span class="flex" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
-    <% unless pod.finished? || watching.any? { |mark| mark.user_id == current_user.id } %>
+    <%# With no room for both, the extra time goes under the table's name, which is never cut. %>
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
+      <h3 class="max-w-full flex-auto truncate font-display text-[14px] font-semibold text-ink"><%= judge_table_name(pod) %></h3>
+      <% if pod.extra_time.positive? %><span class="flex" data-judge-extra><%= desk_chip(:alert) { t("rounds.extra_time", minutes: pod.extra_time) } %></span><% end %>
+    </div>
+    <% if desk.playing?(pod) && watching.none? { |mark| mark.user_id == current_user.id } %>
       <%= render "organizer/judge_calls/watch_menu", pod: pod, event: event %>
     <% end %>
     <%= render "organizer/judge_calls/table_menu", pod: pod, event: event, round: round, menu_id: menu_id %>
@@ -79,7 +82,7 @@
 </div>
 <%# In the list of tables without a result this foot stands in the place of the one above: is anybody there, and when the
     table's time ends or ended. %>
-<% if heading && !nobody && desk.views.any? && !pod.finished? %>
+<% if heading && !nobody && desk.result_missing?(pod) %>
   <div class="ox-foot jt-foot jt-missing">
     <%= button_to t("organizer.judge_marks.nobody"), [:organizer, event, :judge_marks], params: { pod_id: pod.id, kind: "nobody" },
                   class: button_classes(:secondary, size: :xs), data: { judge_nobody: true } %>

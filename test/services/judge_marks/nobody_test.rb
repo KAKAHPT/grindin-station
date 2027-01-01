@@ -66,6 +66,23 @@ module JudgeMarks
       assert_equal(:over, assert_raises(Refused) { Undo.call(mark: again, by: @ana) }.reason)
     end
 
+    test "before the round starts nobody can have a result: refused, and nobody is told" do
+      @round.update!(started_at: nil)
+
+      assert_equal(:not_started, assert_raises(Refused) { nobody }.reason)
+      assert_empty notices
+      assert_empty JudgeMark.all
+    end
+
+    test "in a canceled event no table is being played: refused, and nobody is told" do
+      stale = Tournament.find(@event.id)
+      @event.update_columns(state: "canceled") # rubocop:disable Rails/SkipsModelValidations
+
+      assert_equal(:over, assert_raises(Refused) { Nobody.call(event: stale, pod: @pod, judge: @ana) }.reason)
+      assert_equal(:over, assert_raises(Refused) { Watch.call(event: stale, pod: @pod, judge: @ana) }.reason)
+      assert_empty notices
+    end
+
     test "a result waiting for the other players is no result yet" do
       @pod.update!(pending_result: { "type" => "Draw" })
 

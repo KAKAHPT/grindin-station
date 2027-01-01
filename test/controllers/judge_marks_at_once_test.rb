@@ -59,6 +59,25 @@ class JudgeMarksAtOnceTest < ActionDispatch::IntegrationTest
     assert_equal 0, JudgeMark.count
   end
 
+  test "a round undone as a judge changes table: both get their answer" do
+    event = TournamentBuilder.build(players: 12, organizer: event_organizers(:standard_organizer))
+    first, last = [1, 2].map { |number| event.rounds.create!(type: SwissRound, number: number) }
+    # Not closed as the page does it, which would go on to the next round.
+    first.update_columns(published: true, finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    last.update!(published: true, started_at: Time.current)
+    # In the order in which the round takes them away.
+    watched, held, free = last.pods.to_a
+    organizer, moving = Array.new(2) { judge }
+    moving.post organizer_tournament_judge_marks_path(event), params: { pod_id: watched.id }
+
+    behind_each_other(-> { organizer.delete organizer_tournament_round_path(event, last) },
+                      -> { moving.post organizer_tournament_judge_marks_path(event), params: { pod_id: free.id } },
+                      table: held)
+    assert_equal([302, 303], [organizer, moving].map { |device| device.response.status })
+    assert_equal [first.id], event.rounds.ids
+    assert_empty JudgeMark.all
+  end
+
   private
 
   def watch(person, pod) = person.post(organizer_tournament_judge_marks_path(@event), params: { pod_id: pod.id })

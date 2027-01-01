@@ -446,6 +446,7 @@ Rails.application.routes.draw do
           patch :acknowledge
           patch :assign
           patch :ask_head
+          patch :take_back
           patch :timer
           patch :give_time
           patch :close
@@ -536,7 +537,7 @@ Rails.application.routes.draw do
         resources :judge_calls, only: :create do
           patch :bell, on: :collection
           member do
-            %i[acknowledge assign ask_head timer give_time close].each { |action| patch action }
+            %i[acknowledge assign ask_head take_back timer give_time close].each { |action| patch action }
           end
         end
         # Judge Center tools (2026-12-12): notes, marks on a table, the player and table sheets, deck checks, messages
