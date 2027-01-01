@@ -10,6 +10,13 @@ module LeaguesHelper
             class: "hover:text-accent hover:underline"
   end
 
+  # Who won a finished game (an EventParticipant), nil when nobody did.
+  def league_game_winner(pod)
+    won = pod.current_results.find { |result| result.is_a?(Win) } or return
+
+    pod.seatings.map(&:event_participant).find { |player| player.id == won.event_participant_id }
+  end
+
   # "Ana won" or "Draw": the result reported at a table and still waiting for a confirmation (tournaments too; players:
   # the table's, when the page has them loaded another way).
   def league_pending_text(pod, players = pod.seatings.map(&:event_participant))

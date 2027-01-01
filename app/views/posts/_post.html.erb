@@ -1,25 +1,27 @@
-<%# One feed post: who, the event under the name, when, the text, the bolt and the three dots. A result with a winner is
-    a card (posts/_result). Locals: post, winner (the event's EventParticipant in first place, or nil), liked and reported
+<%# One line of the feed: who and, under the name, the event; the text; the bolt, when and the three dots. A result with a
+    winner is posts/_result. Locals: post, winner (the event's EventParticipant in first place, or nil), liked and reported
     (optional), url_locale, compact (optional: the circuit page's, without the bolt and the dots), mentioned (optional:
     users by handle). %>
+<% compact = local_assigns[:compact] %>
 <% if post.result? && winner %>
-  <%= render "posts/result", post: post, winner: winner, liked: local_assigns[:liked], url_locale: url_locale, compact: local_assigns[:compact] %>
+  <%= render "posts/result", post: post, winner: winner, liked: local_assigns[:liked], url_locale: url_locale, compact: compact %>
 <% else %>
-  <article class="fd-post" data-post="<%= post.id %>" data-post-kind="<%= post.kind %>">
+  <article class="fd-row" data-post="<%= post.id %>" data-post-kind="<%= post.kind %>">
     <%= render "posts/avatar", user: post.user %>
     <div class="fd-who">
       <b><%= profile_link(post.user, organizer_page: post.user.event_organizer.present?) %></b>
       <% if post.event %>
-        <span class="fd-event"><%= "#{t("feed.kinds.note")} · " if post.kind == "note" %><%= link_to post.event.name, event_page_path(post.event, url_locale) %></span>
+        <small class="fd-event"><%= link_to post.event.name, event_page_path(post.event, url_locale) %></small>
       <% end %>
     </div>
-    <%= post_time_tag(post) %>
-    <p class="fd-body" data-post-body><%= post_body_html(post, local_assigns[:mentioned]) %></p>
-    <% unless local_assigns[:compact] %>
-      <div class="fd-foot">
-        <%= render "posts/like", post: post, liked: liked %>
-        <%= render "posts/menu", post: post, reported: local_assigns[:reported] %>
-      </div>
-    <% end %>
+    <div class="fd-body">
+      <p class="fd-text" data-post-body><%= post_body_html(post, local_assigns[:mentioned]) %></p>
+      <% if local_assigns[:reported] %><small data-post-reported><%= t("feed.reported_label") %></small><% end %>
+    </div>
+    <div class="fd-end">
+      <%= render "posts/like", post: post, liked: liked unless compact %>
+      <%= post_time_tag(post.created_at) %>
+      <%= render "posts/menu", post: post, reported: local_assigns[:reported] unless compact %>
+    </div>
   </article>
 <% end %>

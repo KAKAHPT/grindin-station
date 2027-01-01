@@ -146,7 +146,7 @@ module Organizer
       Results::Report.call(pod: pod, participant: players[0], type: "Win", winner: players[0])
 
       get organizer_league_path(league, tab: "feed")
-      assert_select "[data-desk-feed] [data-feed-game='#{pod.id}']", text: /#{players[0].name} won/
+      assert_select "[data-desk-feed] [data-feed-game='#{pod.id}']", text: /#{players[0].name}\s+Game 1\s+Won against/
       assert_select "[data-feed-game] form[data-result-form] input[name=tab][value=feed]", visible: :all
       patch pod_result_organizer_league_path(league, pod_id: pod.id), params: { result: players[1].id, tab: "feed" }
 

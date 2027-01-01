@@ -225,9 +225,23 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
       assert_select "[data-my-games] [data-path-result=loss]", 1
       assert_select "[data-my-games] [data-path-lost-to] a[data-turbo-frame=player_path]", text: @players[0].name
       get league_path(@league, tab: "feed")
-      assert_select "[data-league-feed] [data-feed-game=win]", text: /#{@players[0].name} won Game 1/
+      assert_select "[data-league-feed] [data-feed-game=win] b", text: @players[0].name
+      assert_select "[data-league-feed] [data-feed-game=win] .fd-event", text: "Game 1"
+      assert_select "[data-league-feed] [data-feed-game=win] .fd-body", text: /\AWon against .*#{@players[1].name}/
       assert_select "[data-topbar] [data-user-menu] [data-user-menu-panel] a", text: "Logout"
     end
+  end
+
+  test "a draw on the feed names the four who played, and nobody as the winner" do
+    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    players = league.event_participants.order(:created_at).to_a
+    pod = LeagueBuilder.fill_table!(league, players)
+    Results::Report.call(pod: pod, participant: players[0], type: "Draw", winner: nil)
+
+    get league_path(league, tab: "feed")
+
+    assert_select "[data-feed-game=draw] b", text: "Draw"
+    players.each { |player| assert_select "[data-feed-game=draw] .fd-body", text: /#{player.name}/ }
   end
 
   test "the standings show 20 places a page and the feed the latest 15 results" do

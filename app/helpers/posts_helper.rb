@@ -19,8 +19,7 @@ module PostsHelper
   end
 
   # What narrows the feed, each with its text, the feed without it and, for a circuit or an event, its page.
-  # in_filters: the filters box shows it too, so only a phone, where that box is closed, needs the chip.
-  FeedChip = Data.define(:text, :without, :path, :in_filters)
+  FeedChip = Data.define(:text, :without, :path)
 
   def feed_chips(feed)
     pages = feed_chip_pages(feed)
@@ -28,8 +27,7 @@ module PostsHelper
       text = feed_chip_text(feed, name, value)
       next unless text
 
-      FeedChip.new(text: text, without: feed_url_with(feed, name => nil), path: pages[name],
-                   in_filters: feed_filter_shown?(name))
+      FeedChip.new(text: text, without: feed_url_with(feed, name => nil), path: pages[name])
     end
   end
 
@@ -44,15 +42,11 @@ module PostsHelper
     unit ? t("feed.ago.#{unit}", count: (ago / length).floor) : t("feed.ago.now")
   end
 
-  def post_time_tag(post)
-    time = post.created_at
-    tag.time(post_time(time), datetime: time.iso8601, title: l(time, format: :short), class: "fd-t")
+  def post_time_tag(time)
+    tag.time(post_time(time), datetime: time.iso8601, title: l(time, format: :short))
   end
 
   private
-
-  # A circuit and an event come by link only.
-  def feed_filter_shown?(name) = %i[circuit event].exclude?(name)
 
   def feed_chip_pages(feed)
     { circuit: (circuit_path(feed.circuit, locale: params[:locale]) if feed.circuit),

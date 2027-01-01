@@ -1,44 +1,43 @@
-<%# The social feed (2026-12-25): the posts in a list, results as cards with the event's picture. On a
-    computer writing and the filters stand at the right, in view; under 1024 px each is a button that opens the same
-    box as a dialog (writing from the top of the screen, clear of the keyboard; the filters from the bottom). %>
+<%# The social feed: one plain list, as the leaderboards (CSS .fd-*): the title and Write, Everyone · Following beside
+    Filters, then a line per post. Writing and the filters each open as a dialog, on every screen. %>
 <% content_for :title, t("feed.title") %>
 <% content_for :full_main, "1" %>
 <% content_for :mosaic, "1" %>
 <% url_locale = params[:locale] %>
 <div class="fd" data-feed>
-  <h1 class="sr-only"><%= t("feed.title") %></h1>
   <% if @paused %>
-    <div class="fd-main" data-feed-paused>
-      <p class="font-display text-lg font-semibold text-ink"><%= t("feed.paused_title") %></p>
-      <p class="mt-2 text-ink"><%= t("feed.paused_text") %></p>
+    <h1><%= t("feed.title") %></h1>
+    <div class="fd-paused" data-feed-paused>
+      <p><b><%= t("feed.paused_title") %></b></p>
+      <p><%= t("feed.paused_text") %></p>
     </div>
   <% else %>
     <% writes = @posting && authenticated? %>
-    <div class="fd-side">
+    <div class="fd-head">
+      <h1><%= t("feed.title") %></h1>
       <% if writes %>
         <%= render "posts/composer", post: @post, postable: @postable %>
       <% elsif @posting %>
-        <p data-feed-signin><%= t("feed.sign_in_html", link: link_to(t("topbar.sign_in"), sign_in_path, class: "text-ink underline")) %></p>
+        <p data-feed-signin><%= t("feed.sign_in_html", link: link_to(t("topbar.sign_in"), sign_in_path, class: "underline")) %></p>
       <% end %>
-      <%= render "posts/filters", feed: @feed, url_locale: url_locale %>
     </div>
+    <%= render "posts/filters", feed: @feed, url_locale: url_locale %>
 
-    <div class="fd-main">
-      <% mentioned = User.where(handle: @posts.flat_map(&:mentioned_handles).uniq).index_by(&:handle) %>
-      <%# Visitors' default page is cached for 30 seconds: during a tournament peak the feed costs one query a minute. %>
-      <%= cache_if @cacheable, ["feed-visitor-page", I18n.locale], expires_in: 30.seconds do %>
-        <% winners = Post.winners(@posts) %>
+    <% mentioned = User.where(handle: @posts.flat_map(&:mentioned_handles).uniq).index_by(&:handle) %>
+    <%# Visitors' default page is cached for 30 seconds: during a tournament peak the feed costs one query a minute. %>
+    <%= cache_if @cacheable, ["feed-visitor-page", I18n.locale], expires_in: 30.seconds do %>
+      <% winners = Post.winners(@posts) %>
+      <% if @posts.any? %>
         <div class="fd-list" data-feed-list data-feed-cached="<%= @cacheable %>">
           <% @posts.each do |post| %>
             <%= render "posts/post", post: post, winner: winners[post.event_id], liked: @liked_ids.include?(post.id), reported: @reported_ids.include?(post.id), url_locale: url_locale, mentioned: mentioned %>
           <% end %>
-          <% if @posts.empty? %>
-            <p data-feed-empty><%= t(@feed.view == :following ? "feed.empty_following" : "feed.empty") %></p>
-          <% end %>
         </div>
+      <% else %>
+        <p class="fd-empty" data-empty-note data-feed-empty><%= t(@feed.view == :following ? "feed.empty_following" : "feed.empty") %></p>
       <% end %>
-      <%= paginate @posts %>
-      <%= render "posts/policy" unless writes %>
-    </div>
+    <% end %>
+    <%= paginate @posts %>
+    <%= render "posts/policy" unless writes %>
   <% end %>
 </div>

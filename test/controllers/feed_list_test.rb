@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# The feed as a list (2026-12-25): results as cards with the winner, one way to write, the bolt
+# The feed as one plain list: a line per post, results with the winner, one way to write, the bolt
 # changed in place, short times, Report and Remove behind the three dots.
 class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
@@ -14,7 +14,7 @@ class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     @player.update!(password: "password123")
   end
 
-  test "a result is a card: who won, the event, the players and the winner's commander, open from anywhere" do
+  test "a result is a line: who won, the event, the winner's commander and the players, open from anywhere" do
     winner = @t.event_participants.second
     winner.update_columns(final_position: 1, commander: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations
     result = Post.create!(user: @organizer, event: @t, kind: "result", body: "Somebody won")
@@ -22,12 +22,21 @@ class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     get feed_path
 
     card = "[data-post='#{result.id}'][data-post-kind=result]"
-    assert_select "#{card} h2", text: "#{winner.real_name} won"
+    assert_select "#{card} b", text: winner.real_name
     # The event's Metagame tab: the commanders are what a result makes one want to see (2026-12-26).
     assert_select "#{card} a[data-row-hit][href=?]", play_metagame_path(@t.slug)
-    assert_select "#{card} p a[href=?]", play_metagame_path(@t.slug)
-    assert_select "#{card} [data-result-facts]", text: "4 players · Kinnan, Bonder Prodigy"
+    assert_select "#{card} small a[href=?]", play_metagame_path(@t.slug)
+    assert_select "#{card} [data-result-facts]", text: "Won with Kinnan, Bonder Prodigy, 4 players"
     assert_select "#{card} [data-post-body]", count: 0
+  end
+
+  test "a winner without a commander: the line still says what happened" do
+    @t.event_participants.first.update_columns(final_position: 1, commander: nil, decklist: nil) # rubocop:disable Rails/SkipsModelValidations
+    result = Post.create!(user: @organizer, event: @t, kind: "result", body: "Somebody won")
+
+    get feed_path
+
+    assert_select "[data-post='#{result.id}'] [data-result-facts]", text: "Won the tournament, 4 players"
   end
 
   test "a result whose tournament was reopened has no winner to show: its text stays" do
@@ -49,7 +58,7 @@ class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     counter = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('FROM "event_participants"') }
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get feed_path }
 
-    assert_select "[data-post-kind=result] h2", 4
+    assert_select "[data-post-kind=result] [data-result-facts]", 4
     assert_operator queries.size, :<=, 2
   end
 

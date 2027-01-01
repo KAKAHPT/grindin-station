@@ -3708,6 +3708,7 @@ en:
       note: "Organizer"
     result_body: "%{winner} won %{event} (%{count} players). Congratulations!"
     write: "Post"
+    compose: "Write"
     ask: "How did the tournament go?"
     ask_no_event: "A question, a deck, a thank you"
     event: "Event"
@@ -3725,7 +3726,8 @@ en:
     like:
       one: "%{count} like"
       other: "%{count} likes"
-    won: "%{name} won"
+    won: "Won the tournament"
+    won_with: "Won with %{commanders}"
     players:
       one: "%{count} player"
       other: "%{count} players"
@@ -4587,9 +4589,8 @@ en:
       win_rate: "Win rate"
     game: "Game %{n}"
     feed:
-      win_html: "%{name} won %{game}"
-      draw: "%{game} ended in a draw"
-      against: "against %{names}"
+      draw: "Draw"
+      won: "Won against %{names}"
     tabs:
       mine: "My round"
       played: "Games"

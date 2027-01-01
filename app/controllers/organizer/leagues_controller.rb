@@ -333,7 +333,7 @@ module Organizer
     def load_feed
       @feed = @league.league_tables.filled.joins(pod: :round).where.not(rounds: { finished_at: nil })
         .order("rounds.finished_at DESC")
-        .preload(pod: [{ round: :results }, { seatings: { event_participant: { player: :user } } }])
+        .preload(pod: [{ round: :results }, { seatings: { event_participant: WhoHelper::WHO } }])
         .page(params[:page]).per(15)
     end
 

@@ -2,13 +2,13 @@
 
 require "application_system_test_case"
 
-# The feed as a list (2026-12-25), used as a person does: on a computer writing and the filters stand
-# at the right; under 1024 px each opens from its button, and the first post is near the top.
+# The feed as one plain list, used as a person does: writing and the filters each open from their button on every
+# screen, and the first post is near the top.
 class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
-  WIDTHS = [360, 390, 430, 640, 768, 912, 1023, 1024, 1180, 1280, 1440].freeze
+  WIDTHS = [344, 360, 390, 430, 640, 768, 912, 1024, 1180, 1280, 1440].freeze
   # A long event name is cut with "…" by its line, so the link inside it is left out.
   PAST_THE_EDGE = <<~JS
-    [...document.querySelectorAll("[data-feed] *:not(.fd-event > a)")].filter((el) => el.checkVisibility()).filter((el) => {
+    [...document.querySelectorAll("[data-feed] *:not(.fd-event > a, .row-hit)")].filter((el) => el.checkVisibility()).filter((el) => {
       const box = el.getBoundingClientRect();
       return box.width && (box.right > innerWidth + 0.5 || box.left < -0.5);
     }).map((el) => el.outerHTML.slice(0, 120)).slice(0, 5)
@@ -41,18 +41,18 @@ class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     end
   end
 
-  test "computer: Everyone and Following are in reach, and a post is written at the right" do
+  test "computer: Everyone and Following are in reach, and Write opens the post's window" do
     visit feed_path
-    assert_selector "[data-feed-view] a[aria-current]", text: "Everyone"
-    assert_no_selector "[data-feed-write]"
     click_on "Following"
-    assert_selector "[data-feed-view] a[aria-current]", text: "Following"
+    assert_selector "[data-feed-scope] a[aria-current]", text: "Following"
     click_on "Everyone"
-    assert_selector "[data-feed-view] a[aria-current]", text: "Everyone"
+    assert_selector "[data-feed-scope] a[aria-current]", text: "Everyone"
 
+    click_on "Write"
     fill_in "How did the tournament go?", with: "Three rounds and the final."
     click_on "Post"
     assert_selector "[data-post-body]", text: "Three rounds and the final."
+    assert_no_selector "dialog[open]"
   end
 
   test "phone: the first post is near the top, and writing opens over the page" do
@@ -73,7 +73,7 @@ class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_no_selector "dialog[open]"
   end
 
-  test "phone: the filters open from below, and what is chosen there shows as a chip" do
+  test "phone: the filters open from the right, and what is chosen there shows as a chip" do
     use_phone_viewport
     visit feed_path
     find("[data-feed-filters]").click
@@ -84,25 +84,27 @@ class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert_no_selector "[data-chip]"
   end
 
-  test "a tablet turned on its side with the writing open: the page is free again and the text stays" do
+  test "a tablet turned on its side keeps the window open and what was written" do
     use_phone_viewport(width: 834, height: 1194)
     visit feed_path
-    find("[data-feed-write]").click
+    click_on "Write"
     fill_in "How did the tournament go?", with: "Half a story"
     use_phone_viewport(width: 1194, height: 834)
-    assert_no_selector "dialog:modal"
     assert_field "How did the tournament go?", with: "Half a story"
+    find("dialog[open] [aria-label='Close']").click
     click_on "Following"
-    assert_selector "[data-feed-view] a[aria-current]", text: "Following"
+    assert_selector "[data-feed-scope] a[aria-current]", text: "Following"
   end
 
-  test "computer: with the rules unfolded the last filter is still in reach" do
-    use_phone_viewport(width: 1280, height: 720)
+  test "a low screen: the last filter is in reach, and so is Post with the rules unfolded" do
+    use_phone_viewport(width: 844, height: 390)
     visit feed_path
+    find("[data-feed-filters]").click
+    assert_in_reach "[data-feed-organizer]"
+    find("dialog[open] [aria-label='Close']").click
+    click_on "Write"
     find("[data-feed-policy] summary").click
-    page.execute_script("document.querySelector('.fd-side').scrollTo(0, 9999)")
-    bottom = page.evaluate_script("document.querySelector('[data-feed-organizer]').getBoundingClientRect().bottom")
-    assert_operator bottom, :<=, 720
+    assert_in_reach "[data-feed-composer] button[type=submit]"
   end
 
   test "the bolt lights in place, without moving the page" do
@@ -118,7 +120,7 @@ class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     assert page.evaluate_script("window.samePage")
   end
 
-  test "a result card opens its event from anywhere but the bolt" do
+  test "a result opens its event from anywhere but the bolt" do
     visit feed_path
     find("#like_post_#{@result.id} button").click
     assert_selector "#like_post_#{@result.id} button[aria-pressed=true]"
@@ -131,5 +133,14 @@ class FeedListSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/C
     find("[data-post='#{@note.id}'] [data-post-menu] summary").click
     accept_confirm { click_on "Report" }
     assert_selector "[data-post='#{@note.id}'] [data-post-reported]"
+  end
+
+  private
+
+  # Scrolled to, it stands inside the screen.
+  def assert_in_reach(selector)
+    page.execute_script("document.querySelector(arguments[0]).scrollIntoView({ block: 'end' })", selector)
+    bottom = page.evaluate_script("document.querySelector(arguments[0]).getBoundingClientRect().bottom", selector)
+    assert_operator bottom, :<=, page.evaluate_script("innerHeight")
   end
 end

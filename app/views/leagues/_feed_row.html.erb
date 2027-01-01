@@ -1,0 +1,20 @@
+<%# What one finished game says on a league's feed, public and organizer's: the winner's picture, name and game (a draw has
+    its symbol and the word), against whom and how long ago. Locals: pod, winner (nil = a draw), name (the winner's, a
+    link or plain). %>
+<% others = pod.seatings.map(&:event_participant) - [winner] %>
+<% if winner %>
+  <% if (user = winner.player&.user)&.avatar&.attached? %>
+    <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 32, height: 32, class: "fd-av", loading: "lazy" %>
+  <% else %>
+    <span class="fd-av" aria-hidden="true"><%= winner.name.split.first(2).pluck(0).join.upcase %></span>
+  <% end %>
+<% else %>
+  <span class="fd-av"><%= icon("handshake") %></span>
+<% end %>
+<span class="fd-who">
+  <b><%= winner ? name : t("leagues.feed.draw") %></b>
+  <small class="fd-event"><%= pod.round.display_name %></small>
+</span>
+<% names = others.map(&:name).to_sentence %>
+<span class="fd-body"><%= winner ? t("leagues.feed.won", names: names) : names %></span>
+<span class="fd-end"><%= post_time_tag(pod.round.finished_at) %></span>

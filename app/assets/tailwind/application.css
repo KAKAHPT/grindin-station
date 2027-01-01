@@ -3704,7 +3704,7 @@ html.path-open { overflow-y: hidden; }
 }
 
 /* League page (open tables), in the look of the profile, circuits and pairing tables: lighter cards with depth whose
-   title band is the tables' band colour, pod cards with clearer rows and a green winner, a feed with coloured marks. */
+   title band is the tables' band colour, pod cards with clearer rows and a green winner. */
 body:has(.league-page) .evhead {
   border-color: transparent;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.3), 0 10px 24px -12px rgb(0 0 0 / 0.85);
@@ -3749,12 +3749,6 @@ body:has(.league-page) .evhead {
 }
 
 /* Feed: alternating rows, a green trophy for a win and a yellow handshake for a draw. */
-.league-page [data-league-feed] li:nth-child(odd) { background: rgb(255 255 255 / 0.03); }
-.league-page [data-league-feed] li:nth-child(even) { background: rgb(0 0 0 / 0.12); }
-.league-page [data-league-feed] ul { border-top: 0; }
-.league-page [data-league-feed] li { border-color: transparent; }
-.league-page [data-feed-game="win"] > span:first-child { color: rgb(134 239 172 / 0.8); }
-.league-page [data-feed-game="draw"] > span:first-child { color: rgb(250 204 21 / 0.7); }
 
 /* About: the wager figure lifted like the profile's numbers. */
 .league-page [data-league-wager] .text-2xl {
@@ -6848,6 +6842,175 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   }
 }
 
+/* League Tables on a computer (2026-12-07): the Waiting for players title and its "No table is waiting" note in
+   white bold. */
+@media (min-width: 640px) {
+  .league-page [data-waiting-title],
+  .league-page[data-tab-page="tables"] :is(h2.text-muted, [data-tables-in-play] h2) {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .league-page [data-none-waiting] {
+    color: #fff;
+  }
+
+  /* Tables tab: no boxes round the sign-in line and the "no table waiting" note, they sit on the background; the
+     table cards float on a deeper shadow. */
+  .league-page[data-tab-page="tables"] .card[data-league-registration],
+  .league-page[data-tab-page="tables"] .card[data-none-waiting] {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .league-page[data-tab-page="tables"] [data-none-waiting] {
+    text-align: start;
+    padding-block: 4px;
+  }
+
+  .league-page[data-tab-page="tables"] .game-card {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 34px -12px rgb(0 0 0 / 0.9);
+  }
+}
+
+/* League page on a computer (2026-12-07): the one-line notes with their button float on the background, no box:
+   My round's "You are not at a table right now" + Tables, and on Tables "You are at a table" + My round, "Open a
+   table" + Open, "Tables cannot be opened". Their text white. */
+@media (min-width: 640px) {
+  .league-page.tab-page .card:is([data-no-table], [data-go-to-mine], [data-open-table], [data-tables-closed], [data-none-played]) {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .league-page :is([data-go-to-mine], [data-open-table]) p {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .league-page [data-no-table] p {
+    font-weight: 700;
+  }
+}
+
+/* League table waiting for players, on a computer (2026-12-07): the look of a table being played. Its free seats
+   are rows of their own (data-free-seat), the striped rows in the same white tints, and the foot (closes by itself,
+   Join) on the band's dark with white text. */
+@media (min-width: 640px) {
+  /* Free seats in green so they stand out (2026-12-07). */
+  .league-page .game-card [data-free-seat] {
+    color: #7ee2a0;
+    box-shadow: inset 3px 0 0 rgb(110 220 150 / 0.75);
+  }
+
+  .league-page .game-card [data-free-seat] span.italic {
+    color: #7ee2a0;
+    font-weight: 600;
+  }
+
+  .league-page .game-card [data-waiting-foot] {
+    border-top-color: transparent;
+    background: #262b31;
+  }
+
+  .league-page .game-card [data-waiting-foot] .text-muted {
+    color: #fff;
+  }
+}
+
+/* Games and Feed with nothing yet (2026-12-07): "No game has finished yet" on the background, at the left. */
+@media (min-width: 640px) {
+  .league-page.tab-page [data-none-played] {
+    padding-block: 4px;
+    text-align: start;
+  }
+}
+
+/* League registration on a computer (2026-12-07): its notes in white bold. */
+@media (min-width: 640px) {
+  .league-page [data-league-registration] [data-registration="closed"].text-muted,
+  .league-page [data-league-registration] [data-registration="dropped"].text-muted {
+    color: #fff;
+    font-weight: 700;
+  }
+}
+
+/* League My round on a computer (2026-12-07): Open clock a clearer grey, and Cancel table easier to see
+   (a soft red outline instead of a bare ghost button). Phones unchanged. */
+@media (min-width: 640px) {
+  .league-page [data-open-clock] {
+    background: linear-gradient(180deg, #737b86 0%, #646c76 100%);
+    border-color: #8b939e;
+    color: #fff;
+  }
+
+  .league-page [data-open-clock]:hover {
+    background: linear-gradient(180deg, #7d8590 0%, #6c747e 100%);
+  }
+
+  .league-page [data-cancel-open] {
+    border: 1px solid rgb(240 128 128 / 0.6);
+    background-color: rgb(220 80 80 / 0.14);
+    color: #f6b8b8;
+    font-weight: 600;
+  }
+
+  .league-page [data-cancel-open]:hover {
+    background-color: rgb(220 80 80 / 0.24);
+    color: #fff;
+  }
+}
+
+/* League My round on a computer (2026-12-07): the viewer's table in the same format as the pods on the
+   Tables tab: thin rows, plain seat numbers, 13 px names, You next to the name, the pod card's width. */
+@media (min-width: 640px) {
+  .league-page .game-card[data-my-table] {
+    max-width: 22.75rem;
+  }
+
+  .league-page .game-card[data-my-table] ol > li {
+    gap: 10px;
+    padding-block: 6px;
+    min-height: 36px;
+  }
+
+  .league-page .game-card[data-my-table] ol > li > span:first-child {
+    width: 22px;
+    height: 22px;
+    background: none;
+    border-radius: 0;
+    font-size: 12px;
+  }
+
+  .league-page .game-card[data-my-table] ol > li > span:nth-child(2) {
+    flex: 0 1 auto;
+    font-size: 13px;
+  }
+}
+
+/* League Games on a computer (2026-12-07): "Ask for a correction" easier to see, a soft amber outline,
+   and the correction's state line in white. Phones unchanged. */
+@media (min-width: 640px) {
+  .league-page [data-correction-open] {
+    border: 1px solid rgb(240 190 110 / 0.6);
+    background-color: rgb(230 170 80 / 0.14);
+    color: #f5d6a3;
+    font-weight: 600;
+  }
+
+  .league-page [data-correction-open]:hover {
+    background-color: rgb(230 170 80 / 0.24);
+    color: #fff;
+  }
+
+  .league-page [data-correction] > span {
+    color: #fff;
+  }
+}
+
 /* League Feed on a computer (2026-12-07): every text white (against whom, the players of a draw, the time,
    the draw's handshake). Phones unchanged. */
 @media (min-width: 640px) {
@@ -7563,8 +7726,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 [data-league-standings] .ctable tbody tr:not([data-standing-detail]):nth-child(even of :not([data-standing-detail])):hover td { background: rgb(0 0 0 / 0.12); }
 /* League About tab (2026-12-08): About and Wager a little see-through like the event page's boxes. */
 .league-page .card.card:not(.game-card):is([data-about], [data-league-wager]) { background-color: rgb(70 75 81 / 0.5); }
-/* League Feed (2026-12-08): the list a little see-through, like About and Wager. */
-.league-page [data-league-feed] .card.card:not(.game-card, [data-none-played]) { background-color: rgb(70 75 81 / 0.5); }
 /* The Feed's "No game has finished yet" on a computer: centred on the background, no box behind it (2026-12-09). */
 @media (min-width: 640px) {
   .league-page.tab-page [data-league-feed] [data-none-played] { text-align: center; }
@@ -12415,134 +12576,125 @@ section.card.cx-box.cx-info .cx-org i { color: #16181b !important; }
 .sk-brand .field { margin-bottom: 14px; }
 .sk-brand .form-help { margin-top: 5px; }
 
-/* The social feed as a list (2026-12-25): posts part with a hairline, a result is a card with the
-   event's picture. From 1024 px writing and the filters stand at the right, in view; under it each is a <dialog>
-   opened by its own button. */
-.fd { width: 100%; max-width: 1168px; margin: 0 auto; padding: 32px 24px 48px; color: #fff; font: 400 16px/1.55 var(--font-body); }
-.fd [hidden] { display: none; }
-.fd-main { min-width: 0; }
-.fd-list > * + * { margin-top: 26px; }
-.fd-av { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / 0.08); object-fit: cover; font: 600 13px var(--font-display); color: #dfe3e7; }
-.fd-t { font-size: 13px; line-height: 20px; color: #aab2bb; }
-time.fd-t { white-space: nowrap; }
-.fd-post { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding-bottom: 20px; border-bottom: 1px solid rgb(255 255 255 / 0.09); }
-.fd-post:last-child { border-bottom: 0; }
-.fd-who { align-self: center; min-width: 0; font: 600 16px/20px var(--font-display); overflow-wrap: anywhere; }
-.fd-who > b { font-weight: 600; }
-.fd-event { display: block; overflow: hidden; font: 400 14px/20px var(--font-body); color: #aab2bb; text-overflow: ellipsis; white-space: nowrap; }
-.fd-event a:hover, .fd-result p a:hover { text-decoration: underline; }
-/* A post about no event is one line beside the picture: the time sits on it. */
-.fd-post:not(:has(.fd-event)) > time { align-self: center; }
-.fd-body { grid-column: 2 / -1; margin-top: 8px; white-space: pre-line; overflow-wrap: anywhere; }
-.fd-mention { color: #e9d58c; }
-.fd-mention:hover { text-decoration: underline; }
-.fd-foot { grid-column: 2 / -1; display: flex; align-items: center; gap: 12px; min-height: 36px; margin-top: 8px; }
-.fd-foot > :first-child { margin-right: auto; }
-.fd-like { display: inline-flex; align-items: center; gap: 7px; min-width: 44px; min-height: 36px; color: #c9ced4; font: 600 14px var(--font-body); }
-.fd-like svg { width: 17px; height: 17px; }
-button.fd-like { cursor: pointer; }
-button.fd-like:hover { color: #fff; }
-.fd-like[aria-pressed="true"] { color: #fff; }
-.fd-like[aria-pressed="true"] svg { color: #f3cf5b; }
-.fd-foot .seat-more { width: 36px; height: 36px; margin-right: -9px; color: #aab2bb; }
-.fd-foot .seat-more svg { width: 20px; height: 20px; }
-.fd :is(a, button, summary):focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
-
-.fd-result { position: relative; min-height: 156px; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000; }
-.fd-result-img { position: absolute; inset: 0 auto 0 0; width: 300px; height: 100%; border-radius: 12px 0 0 12px; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent); mask-image: linear-gradient(90deg, #000 45%, transparent); }
-.fd-result-in { position: relative; display: flex; flex-direction: column; min-height: 156px; margin-left: 292px; padding: 20px 20px 12px 0; }
-.fd-result h2 { font: 700 20px/26px var(--font-display); overflow-wrap: anywhere; }
-.fd-result p { line-height: 22px; overflow-wrap: anywhere; }
-.fd-result .fd-foot { margin-top: auto; }
-/* The card's own link covers it; the bolt and the dots stay above, an open menu above the next card. */
-.fd-result .fd-foot > :is(div, details) { position: relative; z-index: 2; }
-.fd-result:has(details[open]) { z-index: 3; }
-
-.fd-side { display: grid; gap: 28px; }
-.fd-form { display: grid; gap: 12px; }
-.fd-field { width: 100%; height: 40px; padding: 0 12px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 8px; background-color: rgb(255 255 255 / 0.06); color: #fff; font: 400 14px/1.5 var(--font-body); text-overflow: ellipsis; color-scheme: dark; }
-select.fd-field { padding-right: 36px; }
-textarea.fd-field { height: auto; min-height: 104px; padding: 10px 12px; font-size: 16px; resize: vertical; }
-.fd-field::placeholder { color: #b9c0c8; opacity: 1; }
-.fd-field:focus { border-color: rgb(255 255 255 / 0.5); outline: none; box-shadow: none; }
-.fd-field option { background: #1b1e22; color: #fff; }
-.fd-error { font-size: 14px; color: #ff8a82; }
-.fd-error:empty { display: none; }
-.fd-send { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.fd-policy { min-width: 0; font-size: 13px; line-height: 20px; color: #c9ced4; }
-.fd-policy summary { width: fit-content; padding: 8px 0; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.35); }
-.fd-policy summary::-webkit-details-marker { display: none; }
-.fd-policy ul { display: grid; gap: 6px; padding: 4px 0 6px; }
-.fd-main > .fd-policy { margin-top: 28px; }
-.fd-groups { display: grid; gap: 24px; outline: none; }
-.fd-group { display: grid; }
-.fd-group :is(h3, label) { margin-bottom: 6px; font: 600 14px/20px var(--font-display); color: #fff; }
-.fd-group .fd-field + label { margin-top: 18px; }
-.fd-group a { display: flex; align-items: center; justify-content: space-between; min-height: 34px; font-size: 14px; color: #b9c0c8; }
-.fd-group a:hover { color: #fff; }
-.fd-group a[aria-current] { color: #fff; font-weight: 600; }
-.fd-group a svg { width: 16px; height: 16px; color: #f3cf5b; }
-.fd-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: rgb(27 30 34); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
-.fd-seg a { display: grid; place-items: center; height: 36px; padding: 0 14px; border-radius: 6px; font: 600 13px var(--font-display); color: #b9c0c8; white-space: nowrap; }
-.fd-seg a[aria-current] { background: rgb(255 255 255 / 0.12); color: #fff; }
-.fd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The feed (/feed, a circuit's last posts, a league's and its organizer's): one plain list in the leaderboards' box, a
+   line per post: picture, who and the event, the text, the bolt, when and the three dots. Under 900 px the text goes
+   under the name. Writing and the filters are dialogs on every screen. */
+.fd { width: 100%; max-width: 1168px; margin: 0 auto; padding: 28px 24px 48px; color: #fff; font: 400 14px/20px var(--font-body); }
+.fd h1 { font: 700 24px/30px var(--font-display); }
+.fd-head, .fd-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fd-bar { margin-top: 16px; }
+.fd-filters { margin-left: auto; }
+.fd-seg { margin: 0; }
+.fd-seg > a[aria-current] { background: rgb(255 255 255 / 0.12); color: #fff; }
+.fd-seg > a { justify-content: center; min-width: 112px; padding: 8px 14px; font: 600 14px/20px var(--font-body); text-align: center; white-space: nowrap; }
+.fd-open { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 10px; background: rgb(255 255 255 / 0.06); font-weight: 600; cursor: pointer; }
+.fd-open svg { width: 16px; height: 16px; }
+.fd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .fd-chip { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; min-height: 32px; padding-left: 12px; border-radius: 8px; background: rgb(255 255 255 / 0.08); font-size: 13px; overflow-wrap: anywhere; }
 .fd-chip a[aria-label] { display: grid; place-items: center; flex: none; width: 34px; height: 32px; color: #c9ced4; }
 .fd-chip a[aria-label] svg { width: 14px; height: 14px; }
+.fd-paused { display: grid; gap: 4px; margin-top: 16px; }
+.fd-empty { margin-top: 24px; }
 
-/* The circuit page's last posts: results without a picture, no bolt. */
-.fd-list-small { color: #fff; font: 400 16px/1.55 var(--font-body); padding-top: 12px; }
-.fd-result-small, .fd-result-small .fd-result-in { min-height: 0; }
-.fd-result-small .fd-result-in { margin: 0; padding: 14px 16px 10px; }
-.fd-result-small h2 { font-size: 16px; line-height: 23px; }
-.fd-result-small h2 { padding-right: 88px; }
-.fd-result-small .fd-foot { position: absolute; top: 15px; right: 16px; min-height: 0; margin: 0; }
-
-@media (min-width: 1024px) {
-  .fd { display: grid; grid-template-columns: minmax(0, 1fr) 336px; column-gap: 56px; align-items: start; }
-  .fd-main { grid-column: 1; grid-row: 1; }
-  /* Taller than the screen (the rules unfolded, a low screen), it scrolls on its own; the room at its sides keeps the
-     write box's shadow whole. */
-  .fd-side { grid-column: 2; grid-row: 1; position: sticky; top: 56px; max-height: calc(100dvh - 56px); margin: -24px -24px 0; padding: 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.25) transparent; }
-  .fd :is(.fd-say, .fd-seg, .fd-open, .fd-box-head, .fd-chip-phone) { display: none; }
-  .fd-box { display: block; position: static; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
-  .fd-box-top { padding: 16px; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000; }
+.fd-list { border: 1px solid rgb(255 255 255 / 0.1); border-radius: 12px; background: rgb(28 32 37 / 0.6); color: #fff; font: 400 14px/20px var(--font-body); }
+.fd .fd-list { margin-top: 16px; }
+.fd-list > * + * { border-top: 1px solid rgb(255 255 255 / 0.06); }
+.fd-row { position: relative; display: grid; grid-template-columns: 32px minmax(0, 236px) minmax(0, 1fr) auto; column-gap: 14px; align-items: start; padding: 12px 20px; }
+.fd-row-act { grid-template-columns: 32px minmax(0, 236px) minmax(0, 1fr) auto auto; }
+.fd-av, .fd-pic { display: grid; place-items: center; width: 32px; height: 32px; margin-top: 3px; border-radius: 50%; background: rgb(255 255 255 / 0.08); object-fit: cover; color: #dfe3e7; font: 600 12px var(--font-body); }
+.fd-pic { border-radius: 7px; }
+.fd-av svg { width: 16px; height: 16px; }
+.fd-who { min-width: 0; }
+.fd-who b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.fd-row small { color: #aab2bb; font-size: 13px; line-height: 18px; }
+.fd-event { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-event a:hover { text-decoration: underline; }
+.fd-body { min-width: 0; max-width: 72ch; padding-top: 9px; overflow-wrap: anywhere; }
+.fd-body p > small { white-space: nowrap; }
+.fd-body > small { display: block; margin-top: 4px; }
+.fd-text { white-space: pre-line; }
+.fd-mention { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; }
+.fd-end { display: flex; align-items: center; gap: 12px; height: 38px; color: #aab2bb; font-size: 13px; }
+.fd-end time { min-width: 72px; text-align: right; white-space: nowrap; }
+/* Lines without the dots (a result) keep their room, so the bolts stand in one column. */
+.fd-list:has(.seat-menu) .fd-end:not(:has(.seat-menu)) { padding-right: 28px; }
+/* A finger's width each, without the line growing for it. */
+.fd-like { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 44px; min-height: 44px; color: #c9ced4; font-weight: 600; }
+.fd-like svg { width: 15px; height: 15px; }
+button.fd-like { cursor: pointer; }
+button.fd-like:hover, .fd-like[aria-pressed="true"] { color: #fff; }
+.fd-like[aria-pressed="true"] svg { color: #f3cf5b; }
+.fd-end .seat-more { width: 36px; height: 44px; margin: 0 -12px 0 -8px; color: #aab2bb; }
+.fd-end .seat-more svg { width: 18px; height: 18px; }
+/* A result's own link covers its line; the bolt and the dots stay above, an open menu above the next lines. */
+.fd-end > :is(div, details) { position: relative; z-index: 2; }
+.fd-row:has(details[open]) { z-index: 3; }
+summary.fd-row { align-items: center; cursor: pointer; list-style: none; }
+summary.fd-row::-webkit-details-marker { display: none; }
+summary.fd-row .fd-body { padding-top: 0; }
+@media (hover: hover) {
+  .fd-opens:hover { background: rgb(255 255 255 / 0.04); }
+  .fd-list > :first-child:is(.fd-opens), .fd-list > :first-child .fd-opens { border-radius: 11px 11px 0 0; }
+  .fd-list > :last-child:is(.fd-opens), .fd-list > :last-child details:not([open]) .fd-opens { border-radius: 0 0 11px 11px; }
 }
+:is(.fd, .fd-list) :is(a, button, summary):focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
 
-@media (max-width: 1023.98px) {
-  .fd { max-width: 768px; padding-top: 24px; }
-  .fd-side { gap: 12px; margin-bottom: 24px; }
-  .fd-say { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px 0 8px; border-radius: 12px; background: rgb(30 34 39 / 0.82); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); color: #b9c0c8; font: 400 16px var(--font-body); text-align: start; cursor: pointer; }
-  .fd-say .fd-av { width: 34px; height: 34px; font-size: 12px; }
-  .fd-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .fd-filters { margin-left: auto; }
-  .fd-open { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 8px; background: rgb(255 255 255 / 0.06); color: #fff; font: 600 13px var(--font-display); cursor: pointer; }
-  .fd-open svg { width: 16px; height: 16px; }
-  .fd-box { width: 100%; max-width: 560px; max-height: 88dvh; padding: 0; border: 0; background: rgb(24 27 31); color: #fff; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
-  .fd-box::backdrop { background: rgb(10 12 14 / 0.62); }
-  .fd-box > * { padding: 16px; }
-  .fd-box-top { margin: 0 auto auto; border-radius: 0 0 16px 16px; }
-  .fd-box-bottom { margin: auto auto 0; border-radius: 16px 16px 0 0; }
-  .fd-box-bottom > * { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-  .fd-box-head { display: flex; align-items: center; justify-content: space-between; }
-  .fd-box-head h2 { font: 600 16px/24px var(--font-display); }
-  .fd-box-head button { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; cursor: pointer; }
-  .fd-box-head svg { width: 20px; height: 20px; }
-  .fd-group a { min-height: 44px; font-size: 16px; }
-  /* 16 px: an iPhone zooms the page into a field with smaller letters. */
-  .fd-box .fd-field { height: 44px; font-size: 16px; }
-  .fd-box textarea.fd-field { height: auto; }
+.fd-box { padding: 0; border: 0; background: rgb(24 27 31); color: #fff; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+.fd-box::backdrop { background: rgb(10 12 14 / 0.62); }
+.fd-box > * { padding: 20px; }
+.fd-box-top { width: 100%; max-width: 560px; max-height: 88dvh; margin: auto; border-radius: 16px; }
+.fd-box-side { width: min(340px, 88vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; }
+.fd-box-head { display: flex; align-items: center; justify-content: space-between; }
+.fd-box-head h2 { font: 600 16px/24px var(--font-display); }
+.fd-box-head button { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; cursor: pointer; }
+.fd-box-head svg { width: 20px; height: 20px; }
+.fd-form { display: grid; gap: 12px; }
+/* 16 px: an iPhone zooms the page into a field with smaller letters. */
+.fd-field { width: 100%; height: 44px; padding: 0 12px; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 8px; background-color: rgb(255 255 255 / 0.06); color: #fff; font: 400 16px/1.5 var(--font-body); text-overflow: ellipsis; color-scheme: dark; }
+select.fd-field { padding-right: 36px; }
+textarea.fd-field { height: auto; min-height: 120px; padding: 10px 12px; resize: vertical; }
+.fd-field::placeholder { color: #b9c0c8; opacity: 1; }
+.fd-field:focus { border-color: rgb(255 255 255 / 0.5); outline: none; box-shadow: none; }
+.fd-field option { background: #1b1e22; color: #fff; }
+.fd-error { color: #ff8a82; }
+.fd-error:empty { display: none; }
+.fd-send { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.fd-policy { min-width: 0; font-size: 13px; color: #c9ced4; }
+.fd-policy summary { width: fit-content; padding: 8px 0; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.35); }
+.fd-policy summary::-webkit-details-marker { display: none; }
+.fd-policy ul { display: grid; gap: 6px; padding: 4px 0 6px; }
+.fd > .fd-policy { margin-top: 16px; }
+.fd-groups { display: grid; align-content: start; gap: 24px; min-height: 100%; padding-bottom: calc(24px + env(safe-area-inset-bottom)); outline: none; }
+.fd-group { display: grid; }
+.fd-group :is(h3, label) { margin-bottom: 6px; font: 600 14px/20px var(--font-display); }
+.fd-group .fd-field + label { margin-top: 18px; }
+.fd-group a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 16px; color: #b9c0c8; }
+.fd-group a:hover { color: #fff; }
+.fd-group a[aria-current] { color: #fff; font-weight: 600; }
+.fd-group a svg { width: 16px; height: 16px; }
+
+@media (max-width: 899.98px) {
+  .fd-row { grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 12px; padding-inline: 16px; }
+  .fd-row-act { grid-template-columns: 32px minmax(0, 1fr) auto auto; }
+  .fd-body, summary.fd-row .fd-body { grid-column: 2 / -1; grid-row: 2; padding-top: 4px; }
+  .fd-end { height: 20px; }
+  .fd-end time { min-width: 0; }
+  summary.fd-row { align-items: start; }
 }
-
 @media (max-width: 639.98px) {
-  .fd { padding: 16px 16px 40px; }
-  .fd-body, .fd-foot { grid-column: 1 / -1; }
-  .fd-body { margin-top: 10px; }
-  .fd-result-img { inset: 0 0 auto; width: 100%; height: 158px; border-radius: 12px 12px 0 0; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
-  .fd-result:not(.fd-result-small) .fd-result-in { margin: 0; padding: 150px 16px 6px; }
-  .fd-result:not(.fd-result-small) .fd-foot { margin-top: 6px; }
+  .fd { padding: 12px 16px 40px; }
+  .fd h1 { font-size: 20px; line-height: 26px; }
+  .fd-bar { margin-top: 12px; }
+  .fd-bar .fd-seg { display: grid; flex: 1; grid-auto-columns: 1fr; grid-auto-flow: column; }
+  .fd-seg > a { min-width: 0; padding-inline: 6px; }
+  .fd-row { padding-inline: 12px; }
+  .fd-end { gap: 8px; }
+  .fd-list:has(.seat-menu) .fd-end:not(:has(.seat-menu)) { padding-right: 24px; }
+  /* From the top, clear of the keyboard. */
+  .fd-box-top { max-width: none; margin: 0 0 auto; border-radius: 0 0 16px 16px; }
+  .fd-box-top > * { padding: 16px; }
   /* The dots' sheet covers the top bar too. */
-  .fd-result:has(details[open]) { z-index: 60; }
+  .fd-row:has(details[open]) { z-index: 60; }
 }
 
 /* The site's own question (app/javascript/ask.js), outside <body>: it brings its own letter and colours. */

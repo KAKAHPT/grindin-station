@@ -2,9 +2,6 @@
     in, once. Nothing for a visitor. Locals: post, reported. %>
 <% remove = post.removable_by?(current_user) %>
 <% report = authenticated? && post.user_id != current_user.id && !post.result? %>
-<% if report && reported %>
-  <span class="fd-t" data-post-reported><%= t("feed.reported_label") %></span>
-<% end %>
 <% if remove || (report && !reported) %>
   <details class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-post-menu>
     <summary class="seat-more" aria-label="<%= t("feed.more") %>"><%= icon("dots-three-vertical") %></summary>

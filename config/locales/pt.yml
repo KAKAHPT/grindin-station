@@ -3708,6 +3708,7 @@ pt:
       note: "Organizador"
     result_body: "%{winner} venceu o %{event} (%{count} jogadores). Parabéns!"
     write: "Publicar"
+    compose: "Escrever"
     ask: "Como correu o torneio?"
     ask_no_event: "Uma dúvida, um deck, um agradecimento"
     event: "Evento"
@@ -3725,7 +3726,8 @@ pt:
     like:
       one: "%{count} gosto"
       other: "%{count} gostos"
-    won: "%{name} venceu"
+    won: "Venceu o torneio"
+    won_with: "Venceu com %{commanders}"
     players:
       one: "%{count} jogador"
       other: "%{count} jogadores"
@@ -4587,9 +4589,8 @@ pt:
       win_rate: "Taxa de vitória"
     game: "Jogo %{n}"
     feed:
-      win_html: "%{name} ganhou o %{game}"
-      draw: "O %{game} terminou em empate"
-      against: "contra %{names}"
+      draw: "Empate"
+      won: "Ganhou contra %{names}"
     tabs:
       mine: "A minha ronda"
       played: "Jogos"
