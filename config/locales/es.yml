@@ -4577,6 +4577,7 @@ es:
     name: "Nombre del equipo"
     create: "Crear equipo"
     creator: "Serás su capitán."
+    visible: "Los equipos son visibles para todos, jueces incluidos."
     accept: "Aceptar"
     decline: "Rechazar"
     page:

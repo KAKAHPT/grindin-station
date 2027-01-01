@@ -25,6 +25,19 @@ class TeamPageTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     assert_select "[data-team-members] form[data-turbo-confirm='Remove #{@member.display_name}?']"
   end
 
+  test "whoever creates a team reads first that everyone sees it, judges included; once in one, no more" do
+    { en: "Teams are visible to everyone, judges included.",
+      pt: "As equipas são visíveis para todos, juízes incluídos.",
+      es: "Los equipos son visibles para todos, jueces incluidos." }.each do |locale, words|
+      sign_in(@other)
+      get account_path(section: "team", locale: locale)
+      assert_select "form[data-team-create] input[aria-describedby=team_visible]"
+      assert_select "#team_visible", text: words
+    end
+    page_of(@captain)
+    assert_select "#team_visible", 0
+  end
+
   test "a member sees the same people and no Remove, invitation field nor who is waiting" do
     @team.memberships.create!(user: @other, status: "requested")
     page_of(@member)

@@ -121,10 +121,11 @@
     <section>
       <h2 class="ac-sub"><%= t(teams.any? ? "teams.or_create" : "teams.new_name") %></h2>
       <%= form_with url: teams_path(locale: locale), scope: :team, class: "tm-line", data: { team_create: true } do |f| %>
-        <%= f.text_field :name, maxlength: 30, required: true, autocomplete: "off", placeholder: t("teams.name"), "aria-label": t("teams.name"), class: "field-input" %>
+        <%= f.text_field :name, maxlength: 30, required: true, autocomplete: "off", placeholder: t("teams.name"), "aria-label": t("teams.name"), "aria-describedby": "team_visible", class: "field-input" %>
         <%= f.button t("teams.create"), class: button_classes(:primary) %>
       <% end %>
-      <p class="form-help mt-2"><%= t("teams.creator") %></p>
+      <p class="text-sm mt-2" id="team_visible"><%= t("teams.visible") %></p>
+      <p class="form-help mt-1"><%= t("teams.creator") %></p>
     </section>
   <% end %>
 </div>

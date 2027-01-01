@@ -4577,6 +4577,7 @@ en:
     name: "Team name"
     create: "Create team"
     creator: "You become its captain."
+    visible: "Teams are visible to everyone, judges included."
     accept: "Accept"
     decline: "Decline"
     page:
