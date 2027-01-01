@@ -1,0 +1,7 @@
+<%# The viewer's own line, or their team's, over the list and in its columns: the place, the name, their share of the
+    list (the first half only) and the Elo or the points. Locals: me (Rankings::Board::Standing), moves, pages. %>
+<section class="rk-line" data-rankings-me>
+  <div class="rk-pos"><span data-me-place><%= me.position %></span><%= ranking_move(moves[ranking_key(me.row)]) %></div>
+  <%= render "rankings/name", row: me.row, pages: pages, note: (me.top <= 50 ? t("rankings.top", percent: me.top) : "") %>
+  <b class="rk-val" data-me-value><%= ranking_value(ranking_number(me.row)) %></b>
+</section>

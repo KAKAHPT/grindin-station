@@ -65,12 +65,7 @@ module StandingsSearchHelper
 
   private
 
-  # Without accents ("Rúben", "Ødegård"); a letter with no Latin twin (Cyrillic, Japanese) stays as it is, where
-  # transliterate alone makes every one of them the same "?".
-  def standings_search_key(text)
-    plain = text.to_s.unicode_normalize(:nfd).gsub(/\p{Mn}/, "")
-    plain.gsub(/[^[:ascii:]]/) { |letter| I18n.transliterate(letter, replacement: letter) }.downcase.squish
-  end
+  def standings_search_key(text) = SearchKey.of(text)
 
   def standings_sort_value(row, key)
     case key

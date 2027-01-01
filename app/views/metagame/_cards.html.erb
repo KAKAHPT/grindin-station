@@ -1,0 +1,19 @@
+<%# The cards the registered decklists run, most played first. Locals: rows:. %>
+<thead role="rowgroup">
+  <tr role="row">
+    <%= render "metagame/place_head" %>
+    <th role="columnheader"><%= t("site_metagame.columns.card") %></th>
+    <th role="columnheader" class="mm-n"><%= t("site_metagame.columns.decks") %></th>
+    <th role="columnheader" class="mm-n"><%= t("site_metagame.columns.of_lists") %></th>
+  </tr>
+</thead>
+<tbody role="rowgroup">
+  <% rows.each do |row| %>
+    <tr role="row" data-meta-card>
+      <td role="cell" class="rk-pos"><%= row.place %></td>
+      <td role="cell"><div class="mm-who"><%= metagame_picture(metagame_card_art(row.item)) %><b><%= row.item.name %></b></div></td>
+      <td role="cell" class="mm-n" data-decks><%= number_with_delimiter(row.item.decks) %></td>
+      <td role="cell" class="mm-n mm-strong" data-share><%= metagame_percent(row.item.share) %></td>
+    </tr>
+  <% end %>
+</tbody>

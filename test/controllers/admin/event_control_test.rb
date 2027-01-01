@@ -284,7 +284,7 @@ module Admin
       assert_equal [nil], event.event_participants.pluck(:final_position).uniq
     end
 
-    test "a cut finished before its final has no finalists on the Metagame" do
+    test "a cut finished before its final closes the round it was in" do
       event = TournamentBuilder.build(players: 16, organizer: @organizer)
       event.update_columns(state: Tournament.states.fetch("single_elimination"), # rubocop:disable Rails/SkipsModelValidations
                            swiss_rounds_count: 1, top_cut_size: 16)
@@ -297,7 +297,6 @@ module Admin
       assert event.reload.finished?
       assert cut.reload.past?
       assert_not cut.last_single_elimination_round?
-      assert_empty Metagame.new(event).finalists
     end
 
     test "a round left open on a page and closed again starts no other round" do

@@ -2,6 +2,7 @@
 
 class CircuitsController < ApplicationController
   include EventTickets
+  include MetagameList
 
   skip_before_action :require_authentication
 
@@ -59,12 +60,9 @@ class CircuitsController < ApplicationController
     # One tournament after the other is read the same way (each kept afterwards): alike enough to read as an N+1.
     Prosopite.pause
     @circuit = Circuit.find(params[:id])
-    @site = Metagame::Site.new({}, @circuit) # no filters: the circuit is its own period (2026-12-20)
-    @commanders = @site.commanders
-    @champions = @site.champions
-    @cards = @site.cards
+    @site = Metagame::Site.new({}, @circuit) # no search nor filters: the circuit is its own period (2026-12-20)
     @figures = @site.figures
-    @arts = @site.arts
+    load_metagame_list(@site, search: false)
   ensure
     Prosopite.resume
   end

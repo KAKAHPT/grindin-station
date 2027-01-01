@@ -2,74 +2,102 @@
 
 require "application_system_test_case"
 
-# Top cut · Commanders · Cards on the Metagame tab (2026-12-10): they were links to the sections and sent the
-# page to its bottom when the sections were short. They are tabs now: one panel at a time and the page stays put.
+# Commanders · Top cut · Cards on a finished tournament's Metagame: the page stays where it is, and the cards symbol
+# opens a public decklist under the cut.
 class MetagameTabsTest < ApplicationSystemTestCase
+  include MetagameWorld
+
+  PAIR = "Kraum, Ludevic's Opus / Tymna the Weaver"
+  PAGES = %w[en pt es].product(%w[commanders top cards]).freeze
+  CUT = "[...document.querySelectorAll('[data-meta-tabs] a span')].filter((word) => " \
+        "word.scrollWidth > word.clientWidth + 1 && word.clientWidth > 0).map((word) => word.textContent)"
+  INSIDE = <<~JS
+    [...document.querySelectorAll("[data-metagame] *")].filter((part) => part.checkVisibility() &&
+      !part.closest("#deck_cards") && (part.getBoundingClientRect().right > innerWidth + 0.5 ||
+      part.getBoundingClientRect().left < 0)).map((part) => part.outerHTML.slice(0, 80))
+  JS
+
   setup do
-    @event = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
-    @event.update_columns(swiss_rounds_count: 1, top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
-    round = @event.rounds.create!(type: SwissRound, number: 1)
-    round.update!(published: true, started_at: 1.hour.ago)
-    TournamentBuilder.play_round!(@event, winners: { 1 => 0, 2 => 0 })
-    entries = Feeds::Standings.ranked(@event, EventParticipant.standings_for(@event))
-    entries.each_with_index { |entry, i| entry.update_columns(final_position: i + 1) } # rubocop:disable Rails/SkipsModelValidations
-    @event.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
+    @event = finished_tournament(at: 1.week.ago, country: "PT", name: "Lisbon Cup",
+                                 commanders: [PAIR, PAIR, "Kinnan, Bonder Prodigy"] + ([nil] * 5))
+    @champion = @event.event_participants.find_by!(final_position: 1)
+    @champion.update_columns(deck_snapshot: decks(:four_c_p).data, # rubocop:disable Rails/SkipsModelValidations
+                             decklist: "https://moxfield.com/decks/jrEYWVwmNkmcu1ykoAIHBg")
   end
 
-  # The short window is this test's own: the browser is shared, and a later test's dialog would not fit in it.
   teardown do
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
     page.driver.browser.manage.window.resize_to(1280, 960)
   end
 
-  test "each tab shows its own panel and the page does not move" do
+  test "each tab shows its own list and the page does not move" do
     page.driver.browser.manage.window.resize_to(1024, 560)
     visit play_metagame_path(@event.slug)
-
-    assert_selector "[data-meta-panel=top]", visible: :visible
-    assert_no_selector "[data-meta-panel=commanders]", visible: :visible
-    assert_no_selector "[data-meta-panel=cards]", visible: :visible
-
     page.execute_script("window.scrollTo(0, 120)")
     before = page.evaluate_script("window.scrollY")
-    assert_operator before, :>, 0, "the page is scrolled a little"
 
-    %w[commanders cards top].each do |name|
-      find("[data-meta-tabs] a[data-panel=#{name}]").click
-      assert_selector "[data-meta-tabs] a.on[data-panel=#{name}][aria-current=true]"
-      assert_selector "[data-meta-panel=#{name}]", visible: :visible
-      assert_equal 1, all("[data-meta-panel]", visible: :visible).size
+    %w[top cards commanders].each do |name|
+      find("[data-meta-tab=#{name}]").click
+      assert_selector "[data-meta-tab=#{name}][aria-current=page]"
+      assert_selector "#metagame_#{name}"
       assert_equal before, page.evaluate_script("window.scrollY"), "the page stays where it was (#{name})"
-      assert_equal "", page.evaluate_script("location.hash"), "no jump to an anchor"
     end
   end
 
-  # On a phone the three tabs are one button naming the open one, opening the list
-  # under it, as the pairings' round button. Computers keep the row.
-  test "on a phone the tabs are one button that opens the list, and a pick shows that panel" do
-    use_phone_viewport(width: 390, height: 844)
-    visit play_metagame_path(@event.slug)
+  test "the cards symbol opens the decklist under the cut, closes it, and opens it again after another tab" do
+    visit play_metagame_path(@event.slug, tab: "top")
 
-    assert_no_selector "[data-meta-tabs]", visible: :visible
-    assert_selector "[data-meta-menu] summary", text: "Top cut"
-    find("[data-meta-menu] summary").click
-    within("[data-meta-menu] nav") do
-      assert_equal ["Top cut", "Commanders", "Cards"], all("a", visible: :visible).map(&:text)
-      assert_selector "a[aria-current=true]", text: "Top cut"
+    2.times do
+      find("a.mm-deck").click
+      assert_selector "#deck_cards [data-deck-cards]"
+      assert_selector "a.mm-deck[aria-expanded=true]"
+      find("[data-meta-tab=commanders]").click
+      assert_no_selector "[data-deck-cards]"
+      find("[data-meta-tab=top]").click
+      assert_selector "a.mm-deck[aria-expanded=false]"
     end
-
-    find("[data-meta-menu] a[data-panel=commanders]").click
-    assert_selector "[data-meta-menu] summary", text: "Commanders"
-    assert_no_selector "[data-meta-menu] nav a", visible: :visible
-    assert_selector "[data-meta-panel=commanders]", visible: :visible
-    assert_equal 1, all("[data-meta-panel]", visible: :visible).size
-    assert_equal "", page.evaluate_script("location.hash"), "no jump to an anchor"
+    find("a.mm-deck").click
+    assert_selector "#deck_cards [data-deck-cards]"
+    find("a.mm-deck").click
+    assert_no_selector "[data-deck-cards]"
   end
 
-  test "on a computer the row stays and there is no button" do
-    page.driver.browser.manage.window.resize_to(1024, 760)
-    visit play_metagame_path(@event.slug)
+  test "Top cut pressed again takes the open decklist away, and it opens in sight once more" do
+    use_phone_viewport(height: 560)
+    visit play_metagame_path(@event.slug, tab: "top")
+    find("a.mm-deck").click
+    assert_selector "[data-deck-cards]"
+    find("[data-meta-tab=top]").click
+    assert_no_selector "[data-deck-cards]"
+    page.execute_script("window.scrollTo(0, 0)")
 
-    assert_selector "[data-meta-tabs] a", count: 3
-    assert_no_selector "[data-meta-menu]", visible: :visible
+    find("a.mm-deck").click
+    assert_selector "[data-deck-cards]"
+    sleep 0.6
+    assert_operator find("[data-deck-cards]").evaluate_script("this.getBoundingClientRect().top"), :<, 200
+  end
+
+  [[360, 780], [390, 844], [768, 1024], [1440, 900]].each do |width, height|
+    test "at #{width} px nothing leaves the screen in any tab or language" do
+      use_phone_viewport(width: width, height: height)
+      PAGES.each do |locale, tab|
+        visit play_metagame_path(@event.slug, locale: locale, tab: tab)
+        assert_selector "[data-meta-list=#{tab}]"
+        assert_empty page.evaluate_script(INSIDE), "#{locale} #{tab}"
+        assert_empty page.evaluate_script(CUT), "#{locale} #{tab}: a tab's word is cut"
+      end
+    end
+  end
+
+  test "a phone: the tabs share the width, the short names, and a symbol big enough for a finger" do
+    use_phone_viewport
+    visit play_metagame_path(@event.slug, tab: "top")
+
+    widths = all("[data-meta-tabs] a").map { |tab| tab.evaluate_script("this.getBoundingClientRect().width").round }
+    assert_operator widths.max - widths.min, :<=, 1
+    assert_operator widths.sum, :>, 340
+    assert_selector "[data-meta-player]:first-child small", text: %r{Kraum / Tymna(?! the)}, visible: :visible
+    size = find("a.mm-deck").evaluate_script("[this.offsetWidth, this.offsetHeight]")
+    assert_operator size.min, :>=, 44
   end
 end

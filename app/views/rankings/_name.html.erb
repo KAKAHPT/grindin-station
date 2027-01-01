@@ -1,0 +1,13 @@
+<%# Who a line is about: the player's picture and name, their team quiet beside it on a computer, or the team. The name's
+    link covers the line. Locals: row:, pages: ({ team => slug }), note: (in place of the team, optional). %>
+<% user = row.respond_to?(:user) ? row.user : nil %>
+<% name = row.respond_to?(:player) ? row.player.name : row.team %>
+<% path = ranking_path_to(row, pages) %>
+<div class="rk-who">
+  <%= render "rankings/picture", name: name, user: user %>
+  <div>
+    <b><%= link_to_if path, name, path %></b>
+    <% if local_assigns[:note] %><small data-me-top><%= note %></small>
+    <% elsif who_team(user) %><small class="rk-wide" data-player-team><%= who_team(user) %></small><% end %>
+  </div>
+</div>

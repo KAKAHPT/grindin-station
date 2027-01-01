@@ -2632,24 +2632,12 @@ en:
       pairings: "Pairings"
       metagame: "Metagame"
     metagame:
-      top_cut: "Top cut"
-      commanders: "Commanders"
-      cards: "Cards"
-      champion: "Champion"
-      final: "Final"
-      top: "Top %{count}"
-      record: "W-L-D"
-      win: "Win %"
       decklist: "Decklist"
-      players: "players"
-      commanders_note: "%{count} different · by players"
-      all_commanders: "All commanders (%{count})"
-      cards_note: "from %{count} registered decklists"
-      no_lists: "No decklists were registered."
+      decklist_of: "%{player}'s decklist"
       no_commanders: "No commanders were registered."
       no_commander: "No commander"
-      lists_note: "Click a player to see their decklist, when it is public."
-      description: "%{event}: champion, top cut, commanders and most played cards."
+      no_lists: "No decklists were registered."
+      description: "%{event}: commanders, top cut and most played cards."
     formats:
       multiplayer: "cEDH"
       bracket_4: "Bracket 4"
@@ -4240,79 +4228,50 @@ en:
     count_teams:
       one: "1 team"
       other: "%{count} teams"
-    team_players:
-      one: "1 player"
-      other: "%{count} players"
     line: "%{players} in %{events}"
-    line_average: "%{line}, with an average Elo of %{elo}"
     count_events:
       one: "1 event"
       other: "%{count} events"
-    count_games:
-      one: "1 game"
-      other: "%{count} games"
-    me:
-      of: "of %{count}"
-      top: "Top %{percent}%"
-      of_players: "of the players"
-      behind:
-        one: "player behind you"
-        other: "players behind you"
-      place: "%{place} of %{count}"
-      rating: "Elo"
-      points: "points"
-      events_won:
-        one: "win"
-        other: "wins"
-      top_cuts:
-        one: "top cut"
-        other: "top cuts"
-      best: "best place"
-      wins:
-        one: "win"
-        other: "wins"
-      losses:
-        one: "loss"
-        other: "losses"
-      draws:
-        one: "draw"
-        other: "draws"
-      record: "W-L-D"
-      won: "won"
-      average:
-        above: "The average Elo is %{average}: you are %{gap} above it."
-        below: "The average Elo is %{average}: you are %{gap} below it."
-        level: "You are right on the average Elo, %{average}."
-      gap:
-        above: "%{gap} above the average"
-        below: "%{gap} below the average"
-        level: "right on the average"
-    won: "%{percent} won"
-    count_wins:
-      one: "1 win"
-      other: "%{count} wins"
     count_tournaments:
       one: "1 tournament"
       other: "%{count} tournaments"
     hidden: "Only admins see this leaderboard."
     columns:
-      rank: "#"
+      place: "Rank"
       player: "Player"
       points: "Points"
       wins: "Wins"
       top_cuts: "Top cuts"
-      best: "Best place"
       rating: "Elo"
-      change: "Last change"
-      games: "Games"
-      events: "Events"
-      players: "Players"
-      peak: "Highest"
-      win_pct: "Games won"
       team: "Team"
-      team_points: "Team points"
-      avg_rating: "Avg rating"
-    provisional: "provisional"
+    figures:
+      players:
+        one: "Player"
+        other: "Players"
+      teams:
+        one: "Team"
+        other: "Teams"
+      tournaments:
+        one: "Tournament"
+        other: "Tournaments"
+      events:
+        one: "Event"
+        other: "Events"
+      average_elo: "Average Elo"
+      average_points: "Average points"
+      you_above: "You, above average"
+      you_below: "You, below average"
+      team_above: "Your team, above average"
+      team_below: "Your team, below average"
+    top: "Top %{percent}%"
+    moved:
+      up:
+        one: "1 place up after the latest games"
+        other: "%{count} places up after the latest games"
+      down:
+        one: "1 place down after the latest games"
+        other: "%{count} places down after the latest games"
+    under_ten: "Under 10 games"
     show_all: "Show all %{count}"
     empty_players: "No players match."
     empty_teams: "No teams match."
@@ -4373,7 +4332,7 @@ en:
         versus: "Ana vs %{name} (%{rating})"
         after: "Ana after the pod"
         example_note: "Bruno, Carla and Diogo each lose their side of the duel with Ana and trade small amounts among themselves for the draws."
-        rules: "New players start at 1500 and are marked provisional until 10 rated games; only finished tournaments count: leagues and top cut rounds are not rated. Every format has its own rating, so a casual game never changes the cEDH one. A season rating counts that season's tournaments and \"All time\" every tournament; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
+        rules: "New players start at 1500 and are listed after the others until they have 10 rated games; only finished tournaments count: leagues and top cut rounds are not rated. Every format has its own rating, so a casual game never changes the cEDH one. A season rating counts that season's tournaments and \"All time\" every tournament; the other filters only choose who is listed, they never change a rating. Ratings are recomputed from scratch whenever a result is corrected, so a fix in a past event is always reflected."
       teams:
         title: "How team points are calculated"
         short:
@@ -4382,7 +4341,7 @@ en:
           - "Only the five best friends of each team put points in the jar, so a huge team cannot win just by having many members."
         d1: "For the events that match the filters, each player's contribution is"
         formula: "contribution = ranking points + %{cut} × top cuts + %{win} × wins"
-        d2_html: "The team score is the sum of the <b>five highest contributions</b> among its players (all of them when the team has five or fewer). The table also shows the plain totals (events, wins, top cuts) and the average Elo rating of the counted players, which does not enter the score."
+        d2_html: "The team score is the sum of the <b>five highest contributions</b> among its players (all of them when the team has five or fewer)."
         ranking_points: "Ranking points"
         contribution: "Contribution"
         total:
@@ -5917,9 +5876,74 @@ en:
       lead: "You can switch at any time at the top of the page."
   site_metagame:
     title: "Metagame"
-    lead: "What wins on Grindin Station, from every finished %{formats} tournament."
-    description: "The cEDH metagame on Grindin Station: most played commanders, latest champions, colours and most played cards."
-    empty: "No finished tournament matches these filters yet."
+    description: "The cEDH metagame on Grindin Station: most played commanders, latest winners and most played cards."
+    line: "%{decks} in %{events}."
+    empty: "No finished tournaments with these filters yet."
+    empty_circuit: "No finished tournaments in this circuit yet."
+    no_lists: "No decklists were registered in these tournaments."
+    no_commanders: "No commanders were registered in these tournaments."
+    no_winners: "No winner registered a commander in these tournaments."
+    nothing_found: "Nothing found."
+    tabs:
+      commanders:
+        long: "Commanders"
+        short: "Commanders"
+      winners:
+        long: "Latest winners"
+        short: "Winners"
+      top:
+        long: "Top cut"
+        short: "Top cut"
+      cards:
+        long: "Most played cards"
+        short: "Cards"
+    figures:
+      events:
+        one: "Tournament"
+        other: "Tournaments"
+      decks:
+        one: "Deck"
+        other: "Decks"
+      commanders:
+        one: "Commander"
+        other: "Commanders"
+      decklists:
+        one: "Decklist"
+        other: "Decklists"
+    counts:
+      events:
+        one: "1 tournament"
+        other: "%{number} tournaments"
+      decks:
+        one: "1 deck"
+        other: "%{number} decks"
+      commanders:
+        one: "1 commander"
+        other: "%{number} commanders"
+      winners:
+        one: "1 winner"
+        other: "%{number} winners"
+      cards:
+        one: "1 card"
+        other: "%{number} cards"
+    columns:
+      place: "Place"
+      commander: "Commander"
+      share: "% of decks"
+      decks: "Decks"
+      record: "W-L-D"
+      win: "Win %"
+      top_cut: "Top cut %"
+      date: "Date"
+      player: "Player"
+      tournament: "Tournament"
+      players: "Players"
+      card: "Card"
+      of_lists: "% of lists"
+    all:
+      commanders: "Show all (%{count})"
+      winners: "Show all (%{count})"
+      cards: "Show more cards"
     periods:
       recent: "Last 3 months"
       all: "All time"
@@ -5930,45 +5954,11 @@ en:
       size: "Players"
       any_size: "Any size"
       size_from: "%{count}+ players"
-    totals:
-      events:
-        one: "event"
-        other: "events"
-      decks:
-        one: "deck"
-        other: "decks"
-      commanders:
-        one: "commander"
-        other: "commanders"
-      games:
-        one: "game"
-        other: "games"
-    commanders:
-      title: "Most played commanders"
-      note: "share of the decks with a commander · %{period}"
-      decks:
-        one: "1 deck"
-        other: "%{count} decks"
-      win: "Win"
-      top_cut: "Top cut"
-      all: "All commanders (%{count})"
-      move_title: "Change in share since the period before, in points"
-    table:
-      commander: "Commander"
-      decks: "Decks"
-      share: "Share"
-      move: "Change"
-    champions:
-      title: "Latest champions"
-      line: "%{player} · %{event} · %{count} players"
-    colours:
-      title: "Colours"
-      note: "share of decks"
-    cards:
-      title: "Most played cards"
-      note: "from %{count} registered decklists"
-      all: "See more cards"
-      none: "No decklists were registered in these tournaments."
+      searched: "Search"
+      search:
+        commanders: "Search commander"
+        winners: "Search winner or tournament"
+        cards: "Search card"
   pronouns:
     he_him: "he/him"
     she_her: "she/her"

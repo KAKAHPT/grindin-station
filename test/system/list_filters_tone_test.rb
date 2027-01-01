@@ -45,7 +45,7 @@ class ListFiltersToneTest < ApplicationSystemTestCase
     assert_selector "[data-filter-bar]"
 
     assert_equal GLASS, background("[data-filter-bar] label"), "search field"
-    assert_equal GLASS, background(".fold-desk-panel select, [data-filter-bar] select"), "menus"
+    assert_equal GLASS, background("[data-filter-bar] select"), "menus"
   end
 
   test "a featured box shows its event's banner faintly behind it" do

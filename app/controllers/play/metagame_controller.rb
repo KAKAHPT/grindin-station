@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 module Play
-  # The Metagame tab of a finished tournament (/t/:slug/metagame): the champion and the cut, the
-  # commanders and the most played cards. A player's public decklist opens in the My decks card views (frame
+  # The Metagame tab of a finished tournament (/t/:slug/metagame): the commanders, the players of the cut and the most
+  # played cards (?tab=commanders|top|cards). A player's public decklist opens in the My decks card views (frame
   # "deck_cards"). Tournaments only; 404 before the end.
   class MetagameController < BaseController
+    include MetagameList
+
     # The frozen copy as the My decks card views read a deck (decks/_cards: id, name, data).
     DeckView = Data.define(:id, :name, :data)
 
@@ -13,8 +15,7 @@ module Play
 
     def show
       @meta = Metagame.new(current_event)
-      names = (@meta.top.map(&:commander_text) + @meta.commanders.map(&:name)).compact_blank
-      @arts = CommanderArt.for(names)
+      load_metagame_list(@meta, search: false)
     end
 
     def deck

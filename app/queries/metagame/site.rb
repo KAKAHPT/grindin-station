@@ -10,12 +10,12 @@ class Metagame
     SIZES = EventTickets::SIZES
     RECENT = "3m"
     ALL = "all"
+    TABS = %w[commanders winners cards].freeze
     CHAMPIONS = 6
     VERSION = 2
     SUMS = %i[decks wins losses draws cut].freeze
 
-    Commander = Data.define(:name, :names, :decks, :share, :wins, :losses, :draws, :cut, :move, :colors)
-    Colour = Data.define(:colors, :decks, :share)
+    Commander = Data.define(:name, :names, :decks, :share, :wins, :losses, :draws, :cut)
     Champion = Data.define(:event, :entry, :commander, :players)
 
     attr_reader :period, :country, :size
@@ -39,30 +39,20 @@ class Metagame
     # The selection's tournaments, newest first.
     def events = @events ||= selected(period_range)
 
-    # Most played first. share = of the decks with a commander; move = share now minus share in the period before
-    # (nil for all time, for an organizer and when no tournament was played then).
+    # Most played first. share = of the decks with a commander.
     def commanders
-      @commanders ||=
-        begin
-          before = previous_shares
-          tally(events).map { |names, row| commander(names, row, before) }.sort_by { |row| [-row.decks, row.name] }
-        end
+      @commanders ||= tally(events).map { |names, row| commander(names, row) }.sort_by { |row| [-row.decks, row.name] }
     end
 
     def figures
-      { events: events.size, decks: decks, commanders: commanders.size, games: games }
+      { events: events.size, decks: decks, commanders: commanders.size, decklists: decklists }
     end
 
-    # The newest tournaments' winners, with their commanders.
-    def champions
-      @champions ||=
-        begin
-          latest = champion_events
-          entries = EventParticipant.where(id: latest.map { |event| summary(event)[:champion] })
-            .includes(player: { user: { avatar_attachment: :blob } }).index_by(&:id)
-          latest.filter_map { |event| champion(event, entries[summary(event)[:champion]]) }
-        end
-    end
+    # Every tournament's winner with their commanders, the newest first (a winner who registered none says nothing of
+    # the metagame); champions = the first few.
+    def winners = @winners ||= won(won_events)
+
+    def champions = @champions ||= won(won_events.first(CHAMPIONS))
 
     # How many frozen decklists the selection holds, and the share of them that runs each card.
     def decklists = @decklists ||= events.sum { |event| summary(event)[:lists] }
@@ -73,15 +63,11 @@ class Metagame
           .map { |name, rows| card(name, rows) }.sort_by { |card| [-card.decks, card.name] }
     end
 
-    # Decks by their commanders' colours, of the decks whose colours are known.
-    def colours
-      @colours ||= colour_rows(colour_counts)
-    end
+    # { commander name => CommanderArt } of these names (unknown ones are queued for a lookup).
+    def arts(names = commanders.map(&:name)) = CommanderArt.for(names)
 
-    # { commander name => CommanderArt } for the pictures and the colours (unknown names are queued for a lookup).
-    def arts
-      @arts ||= CommanderArt.for(tally(events).keys.map { |names| names.join(" / ") } + champion_names)
-    end
+    # What the page opens on when nothing is asked for.
+    def opening_period? = period == opening_period
 
     private
 
@@ -89,17 +75,6 @@ class Metagame
     def opening_period = (years.first unless @circuit) || ALL
 
     def periods = years + [RECENT, ALL]
-
-    # { colours => decks } of the commanders whose colours are known.
-    def colour_counts
-      commanders.select { |row| row.colors.present? }.group_by(&:colors).transform_values { |rows| rows.sum(&:decks) }
-    end
-
-    def colour_rows(counts)
-      total = counts.values.sum
-      counts.map { |colors, count| Colour.new(colors: colors, decks: count, share: count.fdiv(total)) }
-        .sort_by { |row| [-row.decks, row.colors.join] }
-    end
 
     # rows = [name, scryfall_id, decks] of one card, one per tournament.
     def card(name, rows)
@@ -142,24 +117,6 @@ class Metagame
       end
     end
 
-    # The period of the same length right before this one.
-    def previous_range
-      case period
-      when ALL then nil
-      when RECENT then 6.months.ago.to_date...3.months.ago.to_date
-      else Date.new(period.to_i - 1).all_year
-      end
-    end
-
-    # { names => share } of the period before; nil when it has no tournament (or for all time). An organizer's page
-    # shows no change, so the tournaments of the period before are not read for it.
-    def previous_shares
-      range = (previous_range unless @organizer) or return
-      rows = tally(selected(range))
-      total = rows.values.sum { |row| row[:decks] }
-      rows.transform_values { |row| row[:decks].fdiv(total) } if total.positive?
-    end
-
     # { names => { decks:, wins:, losses:, draws:, cut: } } over these tournaments.
     def tally(list)
       list.flat_map { |event| summary(event)[:commanders] }.each_with_object({}) do |row, sums|
@@ -170,30 +127,24 @@ class Metagame
 
     def decks = @decks ||= tally(events).values.sum { |row| row[:decks] }
 
-    def commander(names, row, before)
-      name = names.join(" / ")
-      share = row[:decks].fdiv(decks)
-      Commander.new(name: name, names: names, share: share, move: (share - before.fetch(names, 0.0) if before),
-                    colors: arts[name]&.colors.presence, **row.slice(:decks, :wins, :losses, :draws, :cut))
+    def commander(names, row)
+      Commander.new(name: names.join(" / "), names: names, share: row[:decks].fdiv(decks),
+                    **row.slice(:decks, :wins, :losses, :draws, :cut))
     end
+
+    def won(list)
+      entries = EventParticipant.where(id: list.map { |event| summary(event)[:champion] })
+        .includes(player: :user).index_by(&:id)
+      list.filter_map { |event| champion(event, entries[summary(event)[:champion]]) }
+    end
+
+    def won_events = @won_events ||= events.select { |event| summary(event)[:champion_commander] }
 
     def champion(event, entry)
       return unless entry
 
       Champion.new(event: event, entry: entry, commander: summary(event)[:champion_commander],
                    players: summary(event)[:players])
-    end
-
-    # The newest tournaments whose winner registered a commander (a winner without one says nothing of the metagame).
-    def champion_events = events.select { |event| summary(event)[:champion_commander] }.first(CHAMPIONS)
-
-    def champion_names = champion_events.map { |event| summary(event)[:champion_commander] }
-
-    # Tables played, cut tables included.
-    def games
-      return 0 if events.empty?
-
-      Pod.joins(:round).where(rounds: { event_id: events.map(&:id) }).count
     end
 
     # One tournament's part of the page, kept until the tournament or one of its entries changes.

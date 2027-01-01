@@ -1,6 +1,6 @@
-<%# A listed player's picture (visible profiles) or initials. Locals: name:, user:, size: (the widest it shows at). %>
+<%# A listed player's picture (visible profiles) or initials. Locals: name:, user:. %>
 <% if ranking_visible?(user) && user.avatar.attached? %>
-  <%= image_tag url_for(user.avatar.variant(size > 80 ? :profile : :thumb)), alt: "", width: size, height: size, class: "rk-pic", loading: "lazy" %>
+  <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 32, height: 32, class: "rk-pic", loading: "lazy" %>
 <% else %>
   <span class="rk-pic" aria-hidden="true"><%= ranking_initials(name) %></span>
 <% end %>

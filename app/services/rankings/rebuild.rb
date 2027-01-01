@@ -6,13 +6,13 @@ module Rankings
   # elo_ratings of each play pool (Event#play, M15 D6) per season (start year) and for all time (season nil) are
   # replayed from the duels of that pool's tournaments (leagues give points, never Elo) in start order (ties by id)
   # and upserted; rating rows no longer produced are deleted.
-  # previous_rating is the rating stored before the rebuild when it changed, otherwise the stored
-  # previous_rating (a rebuild with no new games keeps the last change; 1500 for new rows).
+  # previous_rating and previous_games are the player's as they stood before the pool's latest tournament, worked out in
+  # the same replay, so they are right whatever was corrected or finished since (1500 and 0 with no earlier game).
   # A transaction-level advisory lock keeps two rebuilds (job, rake task) from overlapping.
   class Rebuild
     BATCH = 500
     START = 1500
-    RATING_COLUMNS = %i[rating peak games wins previous_rating updated_at].freeze
+    RATING_COLUMNS = %i[rating peak games wins previous_rating previous_games updated_at].freeze
 
     def self.call = new.call
 
@@ -62,45 +62,47 @@ module Rankings
 
     # One row per player, season (nil = all time) and play pool where the player played a rated pod.
     def rating_rows
-      stored = stored_ratings
-      pool_pods.flat_map do |(season, play), pods|
-        replay(pods).to_h.map do |player_id, entry|
-          rating_row(player_id, season, play, entry, stored[[player_id, season, play]])
-        end
+      pools.flat_map do |(season, play), tournaments|
+        before, now = replay(tournaments)
+        now.map { |player_id, entry| rating_row(player_id, season, play, entry, before[player_id]) }
       end
     end
 
-    # { [season, play] => the duels of every pod of that pool's tournaments, in order }; one replay per pool, so a
-    # Legacy result never moves a pod rating (D6). All time (season nil) after the seasons.
-    def pool_pods
-      tournaments = @events.grep(Tournament)
+    # { [season, play] => the duels of each of that pool's tournaments, in order }; one replay per pool, so a Legacy
+    # result never moves a pod rating (D6). All time (season nil) after the seasons.
+    def pools
       duels = tournaments.index_with { |event| Duels.for_event(event) }
       tournaments.group_by(&:play).flat_map do |play, events|
         seasons = events.group_by { |event| event.start_time.year }.merge(nil => events)
-        seasons.map { |season, pool| [[season, play], pool.flat_map { |event| duels.fetch(event) }] }
+        seasons.map { |season, pool| [[season, play], pool.map { |event| duels.fetch(event) }] }
       end
     end
 
-    # { [player_id, season, play] => [rating, previous_rating] } as stored before this rebuild.
-    def stored_ratings
-      EloRating.pluck(:player_id, :season, :play, :rating, :previous_rating)
-        .to_h { |player_id, season, play, rating, previous| [[player_id, season, play], [rating, previous]] }
+    # A tournament without players is no one's latest (Board#latest_event reads the contributions too).
+    def tournaments
+      @tournaments ||=
+        begin
+          played = RankingContribution.distinct.pluck(:event_id).to_set
+          @events.grep(Tournament).select { |event| played.include?(event.id) }
+        end
     end
 
-    def replay(pods) = Elo.new(start: START).tap { |elo| pods.each { |pod| elo.play_pod(pod) } }
-
-    def rating_row(player_id, season, play, entry, stored)
-      rating = decimal(entry[:rating])
-      { player_id: player_id, season: season, play: play, rating: rating, peak: decimal(entry[:peak]),
-        games: entry[:games], wins: entry[:wins], previous_rating: previous_rating(rating, stored), created_at: @now,
-        updated_at: @now }
+    # The players before the pool's latest tournament, and now.
+    def replay(tournaments)
+      elo = Elo.new(start: START)
+      *earlier, latest = tournaments
+      earlier.each { |pods| play(elo, pods) }
+      before = elo.to_h
+      play(elo, latest)
+      [before, elo.to_h]
     end
 
-    def previous_rating(rating, stored)
-      old_rating, old_previous = stored
-      return START if old_rating.nil?
+    def play(elo, pods) = pods.each { |pod| elo.play_pod(pod) }
 
-      old_rating == rating ? old_previous : old_rating
+    def rating_row(player_id, season, play, entry, before)
+      { player_id: player_id, season: season, play: play, rating: decimal(entry[:rating]), peak: decimal(entry[:peak]),
+        games: entry[:games], wins: entry[:wins], previous_rating: before ? decimal(before[:rating]) : START,
+        previous_games: before ? before[:games] : 0, created_at: @now, updated_at: @now }
     end
 
     def decimal(value) = BigDecimal(value.to_s).round(2)

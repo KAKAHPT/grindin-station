@@ -1,12 +1,18 @@
 # frozen_string_literal: true
 
-# The Metagame tab of a finished tournament (2026-12-10): the champion and the rest of the cut, the commanders
-# played and the cards the frozen decklists run. Computed on request; the card count is cached per event.
+# The Metagame tab of a finished tournament: the commanders played, the players of the cut and the cards the frozen
+# decklists run. Computed on request; the card count is cached per event.
 class Metagame
   TOP_WITHOUT_CUT = 8
   CUT_ROUNDS = %w[SingleEliminationRound LeagueCutRound].freeze
 
-  Commander = Data.define(:name, :names, :players, :share, :wins, :losses, :draws, :cut)
+  TABS = %w[commanders top cards].freeze
+
+  # decks: how many played it, as the site's page counts it.
+  Commander =
+    Data.define(:name, :names, :players, :share, :wins, :losses, :draws, :cut) do
+      def decks = players
+    end
   Card = Data.define(:name, :scryfall_id, :decks, :share)
 
   attr_reader :event
@@ -26,11 +32,6 @@ class Metagame
 
   def champion = top.first
 
-  # The final's other players, in final standings order; none without a cut, or when it ended before its final.
-  def finalists = @finalists ||= top.drop(1).select { |entry| final_ids.include?(entry.id) }
-
-  def rest = top.drop(1) - finalists
-
   def made_cut?(entry) = cut_ids.include?(entry.id)
 
   # [won, lost, drawn], the cut's games included (its results are Advance, Eliminated and Penalty, which the standings'
@@ -42,7 +43,7 @@ class Metagame
 
   def commanders
     @commanders ||=
-      players.select { |entry| entry.commander_text.present? }
+      with_commander
         .group_by { |entry| commander_names(entry) }
         .map { |names, entries| commander_row(names, entries) }
         .sort_by { |row| [-row.players, row.name] }
@@ -76,21 +77,15 @@ class Metagame
       .pluck(:event_participant_id, "rounds.id").to_set
   end
 
-  def final_ids
-    @final_ids ||=
-      begin
-        final = event.rounds.where(type: CUT_ROUNDS).order(:number).last
-        played = final&.last_single_elimination_round?
-        played ? Seating.joins(:pod).where(pods: { round_id: final.id }).pluck(:event_participant_id).to_set : Set.new
-      end
-  end
+  def with_commander = @with_commander ||= players.select { |entry| entry.commander_text.present? }
 
   def commander_names(entry) = entry.commander_text.split(%r{\s+/\s+}).map(&:squish).sort
 
   def commander_row(names, entries)
     wins, losses, draws = entries.map { |entry| record(entry) }.transpose.map(&:sum)
-    Commander.new(name: names.join(" / "), names: names, players: entries.size, share: entries.size.fdiv(players.size),
-                  wins: wins, losses: losses, draws: draws, cut: entries.count { |entry| made_cut?(entry) })
+    Commander.new(name: names.join(" / "), names: names, players: entries.size,
+                  share: entries.size.fdiv(with_commander.size), wins: wins, losses: losses, draws: draws,
+                  cut: entries.count { |entry| made_cut?(entry) })
   end
 
   # Every list counts, private ones too: only the share is shown, never whose list it is (2026-12-10).

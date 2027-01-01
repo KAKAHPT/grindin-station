@@ -1,0 +1,32 @@
+<%# The tournaments' winners, the newest first; a row opens its tournament's own Metagame. Locals: rows:. %>
+<thead role="rowgroup">
+  <tr role="row">
+    <th role="columnheader" class="mm-w"><%= t("site_metagame.columns.date") %></th>
+    <th role="columnheader"><%= t("site_metagame.columns.commander") %></th>
+    <th role="columnheader" class="mm-w"><%= t("site_metagame.columns.player") %></th>
+    <th role="columnheader" class="mm-w"><%= t("site_metagame.columns.tournament") %></th>
+    <th role="columnheader" class="mm-n"><%= t("site_metagame.columns.players") %></th>
+  </tr>
+</thead>
+<tbody role="rowgroup">
+  <% rows.each do |row| %>
+    <% item = row.item %>
+    <% player = item.entry.real_name %>
+    <tr role="row" data-meta-winner>
+      <td role="cell" class="mm-w"><%= event_date(item.event, "%-d %b %Y") %></td>
+      <td role="cell">
+        <div class="mm-who">
+          <%= metagame_picture(metagame_art_urls(item.commander, @arts)) %>
+          <%= link_to play_metagame_path(item.event.slug), class: "mm-open",
+                      aria: { label: [item.commander, player, item.event.name].join(", ") } do %>
+            <b><%= metagame_commander(item.commander) %></b>
+            <small><%= player %> · <%= item.event.name %></small>
+          <% end %>
+        </div>
+      </td>
+      <td role="cell" class="mm-w"><%= player %></td>
+      <td role="cell" class="mm-w"><%= item.event.name %></td>
+      <td role="cell" class="mm-n" data-players><%= item.players %></td>
+    </tr>
+  <% end %>
+</tbody>

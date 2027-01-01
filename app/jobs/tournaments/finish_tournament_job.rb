@@ -38,8 +38,10 @@ module Tournaments
       ranked = final_order(tournament)
       ranked.each.with_index(1) { |participant, position| positions.when(participant.id).then(position) }
 
+      # The new time tells the site's Metagame page to read this tournament again (Metagame::Site#summary).
       tournament.transaction do
-        tournament.event_participants.update_all(final_position: ranked.empty? ? nil : positions) # rubocop:disable Rails/SkipsModelValidations
+        tournament.event_participants.update_all(final_position: ranked.empty? ? nil : positions, # rubocop:disable Rails/SkipsModelValidations
+                                                 updated_at: Time.current)
       end
     end
 

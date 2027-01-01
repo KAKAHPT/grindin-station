@@ -21,8 +21,7 @@ module Rankings
       assert_equal("Ana", rows.first.player.name.split.first)
       assert_equal [26, 0, 0, 0], rows.map(&:points)
       ana = rows.first
-      assert_equal [2, 2, 0, 0], [ana.events, ana.wins, ana.top_cuts, ana.conversion]
-      assert_equal 1, ana.best
+      assert_equal [2, 0], [ana.wins, ana.top_cuts]
       assert_equal @ana, ana.user
       assert_equal 4, rows.size
     end
@@ -135,7 +134,7 @@ module Rankings
       assert_equal all.values.map(&:rating).sort.reverse, all.values.map(&:rating)
     end
 
-    test "a player with contributions but no rated pod shows 1500, no change, provisional" do
+    test "a player with contributions but no rated pod shows 1500, provisional" do
       lonely = new_user("Eva Sola", country: "PT")
       event = TournamentBuilder.build(players: 3, organizer: @standard, state: :finished)
       event.event_participants.first.update_columns(player_id: lonely.player.id) # rubocop:disable Rails/SkipsModelValidations
@@ -143,7 +142,7 @@ module Rankings
 
       row = Board.new({}).elo.find { |r| r.player == lonely.player }
 
-      assert_equal [1500, 0, 0, nil, true], [row.rating, row.change, row.games, row.win_pct, row.provisional]
+      assert_equal [1500, true], [row.rating, row.provisional]
     end
 
     test "points: a play narrows the contributions to that pool" do
@@ -161,15 +160,14 @@ module Rankings
       carla = Board.new({}).elo.find { |row| row.user == @carla }
 
       assert_operator carla.rating, :<, 1500 # two pods lost to Ana
-      assert_equal 2, carla.games
     end
 
     test "each play pool has its own ratings" do
       legacy = Board.new({ play: "legacy" }).elo
       modern = Board.new({ play: "modern", season: "all" }).elo
 
-      assert_equal([[@carla, 1516, 1], [@diogo, 1484, 1]], legacy.map { |row| [row.user, row.rating, row.games] })
-      assert_equal([[@diogo, 1516, 1], [@carla, 1484, 1]], modern.map { |row| [row.user, row.rating, row.games] })
+      assert_equal([[@carla, 1516], [@diogo, 1484]], legacy.map { |row| [row.user, row.rating] })
+      assert_equal([[@diogo, 1516], [@carla, 1484]], modern.map { |row| [row.user, row.rating] })
       assert_empty Board.new({ play: "modern" }).elo
     end
 
@@ -194,7 +192,6 @@ module Rankings
       casual = Board.new({ play: "casual" })
       assert_equal @diogo, casual.elo.first.user
       assert_equal @diogo, casual.points.first.user
-      assert_equal 3, casual.elo.first.games
     end
 
     test "a format without leaderboards cannot be asked for, except by an admin" do
@@ -218,7 +215,6 @@ module Rankings
 
       # Ana 26 + 2 wins × 30 = 86; Bruno 13 + 30 = 43.
       assert_equal BigDecimal("129"), porto.points
-      assert_equal [2, 6, 3, 0], [porto.players, porto.events, porto.wins, porto.top_cuts]
     end
 
     test "teams with six players drop the sixth" do
@@ -233,13 +229,23 @@ module Rankings
 
       # 60 + 15 (cut), 50 + 30 (won), 40, 30, 20; the 10 is dropped.
       assert_equal BigDecimal("245"), row.points
-      assert_equal [6, 1, 1], [row.players, row.wins, row.top_cuts]
-      assert_equal 1500, row.avg_rating
     end
 
     test "summary counts the matching players and events" do
       assert_equal({ players: 4, events: 2 }, Board.new({}).summary.slice(:players, :events))
       assert_equal({ players: 2, events: 1 }, Board.new({ play: "legacy" }).summary.slice(:players, :events))
+    end
+
+    test "the teams' summary counts what the teams' rows are made of" do
+      User.where(id: [@ana, @bruno, @carla, @diogo]).update_all(visibility: "private") # rubocop:disable Rails/SkipsModelValidations
+      team = Board.new({ season: "all" }).teams_board.first.team
+      one = Board.new({ season: "all", team: team })
+
+      assert_equal 1, one.teams_board.size
+      assert_operator one.summary("teams")[:events], :>, 0
+
+      RankingContribution.update_all(team: nil) # rubocop:disable Rails/SkipsModelValidations
+      assert_equal 0, Board.new({ season: "all" }).summary("teams")[:events]
     end
 
     test "summary averages the listed players' ratings" do
@@ -251,11 +257,11 @@ module Rankings
 
     test "standing: the viewer's place, out of how many, and the top share" do
       board = Board.new({})
-      mine = board.standing(@ana.player, board.points)
+      mine = board.standing(board.points, 0)
 
-      assert_equal [1, 4, 25], [mine.position, mine.total, mine.top]
+      assert_equal [1, 25], [mine.position, mine.top]
       assert_equal @ana.player, mine.row.player
-      assert_nil board.standing(new_user("Nobody").player, board.points)
+      assert_nil board.standing(board.points, nil)
     end
 
     test "leagues count for the points and never for the Elo, its players or its averages" do
@@ -267,55 +273,11 @@ module Rankings
 
       assert_equal [5, 4], [board.points.size, board.elo.size]
       assert_equal [5, 3], board.summary.values_at(:players, :events)
-      assert_equal [4, 2], board.summary(rated: true).values_at(:players, :events)
-      assert_equal 1500, board.summary(rated: true)[:avg_elo]
-      assert_equal [2, 0, 0], elo_record(board, @ana)
+      assert_equal [4, 2], board.summary("elo").values_at(:players, :events)
+      assert_equal 1500, board.summary("elo")[:avg_elo]
       only_leagues = Board.new({ organizer: "lisboa-cedh" })
       assert_empty only_leagues.elo
-      assert_equal({ players: 0, events: 0, avg_elo: nil }, only_leagues.summary(rated: true))
-    end
-
-    # The games behind the figure: never a cut's nor a bye; a penalty is a loss.
-    test "a player's record in the shown season and format" do
-      event = RankingContribution.find_by!(player: @ana.player, season: @this_year).event
-      mine = event.event_participants.find_by!(player: @ana.player)
-      other = event.event_participants.find_by!(player: @bruno.player)
-      play_extra_round(event, { mine => Draw, other => Draw })
-      play_extra_round(event, { mine => Penalty, other => Win })
-      play_extra_round(event, { mine => Advance })
-      play_extra_round(event, { mine => Loss, other => Win }, type: SingleEliminationRound)
-      Rebuild.call
-      board = Board.new({})
-
-      assert_equal [2, 1, 1], board.record(board.elo.first).to_a
-      assert_equal [0, 1, 0], elo_record(Board.new({ season: @last_year }), @ana)
-      assert_equal [1, 0, 0], elo_record(Board.new({ play: "legacy" }), @carla)
-    end
-
-    # A draw against a penalised opponent counts as a game won in the rating, and so in the record.
-    test "the record never says otherwise than the games won beside it" do
-      event = RankingContribution.find_by!(player: @carla.player, season: @this_year, format: "legacy").event
-      mine, other = [@carla, @diogo].map { |user| event.event_participants.find_by!(player: user.player) }
-      play_extra_round(event, { mine => Draw, other => Penalty })
-      Rebuild.call
-      board = Board.new({ play: "legacy" })
-      row = board.elo.find { |listed| listed.user == @carla }
-
-      assert_equal [2, 100], [row.games, row.win_pct]
-      assert_equal [2, 0, 0], board.record(row).to_a
-      assert_equal [0, 2, 0], elo_record(board, @diogo)
-    end
-
-    private
-
-    def elo_record(board, user) = board.record(board.elo.find { |row| row.user == user }).to_a
-
-    # A closed round (its tables come with it) and the results of the entries given.
-    def play_extra_round(event, results, type: SwissRound)
-      number = event.rounds.maximum(:number) + 1
-      round = event.rounds.create!(type: SwissRound, number: number, published: true)
-      results.each { |entry, result| result.create!(round: round, event_participant: entry) }
-      round.update_columns(type: type.name, finished_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      assert_equal({ players: 0, events: 0, avg_elo: nil }, only_leagues.summary("elo"))
     end
   end
 end

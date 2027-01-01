@@ -1,0 +1,6 @@
+<%# The figures at the right of the title, on a computer (ranking_figures). Locals: figures: [[key, number, label]]. %>
+<dl class="rk-figures rk-wide" data-rankings-figures>
+  <% figures.each do |key, number, label| %>
+    <div><dt><%= label %></dt><%= tag.dd number, data: { figure: key } %></div>
+  <% end %>
+</dl>

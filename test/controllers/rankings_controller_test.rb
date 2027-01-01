@@ -24,11 +24,9 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "tr[data-player]", 4
     assert_select "tr[data-player]:first-child" do
       assert_select "a[href=?]", profile_path("ana"), text: "Ana Carvalho"
-      assert_select "[data-player-from]", text: "Portugal · Porto Grinders"
-      assert_select "[data-player-words]", text: "2 events, 2 wins"
+      assert_select "[data-player-team]", text: "Porto Grinders"
       assert_select "td.rk-pos", text: "1"
-      assert_select "[data-points]", text: "26"
-      assert_select "[data-best]", text: "1st"
+      assert_select "[data-value]", text: "26"
     end
   end
 
@@ -96,17 +94,13 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     end
   end
 
-  test "the leaderboard tab shows the rating columns and the provisional mark" do
-    get rankings_path(tab: "elo")
+  test "every tab has the same three columns" do
+    { "elo" => %w[Player Elo], "points" => %w[Player Points], "teams" => %w[Team Points] }.each do |tab, heads|
+      get rankings_path(tab: tab)
 
-    assert_response :success
-    assert_equal ["#", "Player", "Games", "Games won", "Highest", "Last change", "Elo"],
-                 css_select(".rk-table th").map(&:text)
-    assert_select "[data-rankings-line]", text: "4 players in 2 tournaments, with an average Elo of 1500"
-    assert_select "tr[data-player] [data-player-words]", text: /\d games?, provisional\z/, count: 4
-    assert_select "tr[data-player] [data-player-from]", text: /· provisional\z/, count: 4
-    assert_select "tr[data-player]:first-child [data-change]", text: /\A\+\d+\z/
-    assert_select "[data-how=elo]"
+      assert_equal ["Rank", *heads], css_select(".rk-list th").map(&:text)
+      assert_select "[data-how=#{tab}]"
+    end
   end
 
   test "the Elo page speaks of tournaments only, in the line under the title and in the explanation" do
@@ -174,7 +168,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "tr[data-player]", 2
     assert_select "tr[data-player]:first-child", text: /Carla Costa/ do
-      assert_select "[data-rating]", text: "1516"
+      assert_select "[data-value]", text: "1516"
     end
     assert_select "[data-chip]", text: /Format\s+Legacy/
     assert_select "[data-chip] a[href=?]", rankings_path(tab: "elo")
@@ -196,7 +190,7 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
     assert_select "tr[data-team-row]", 2
     assert_select "tr[data-team-row]:first-child", text: /Porto Grinders/ do
-      assert_select "[data-points]", text: "129"
+      assert_select "[data-value]", text: "129"
     end
     assert_select "[data-filter-count]", text: "2 teams"
   end
@@ -249,111 +243,112 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_response :success
   end
 
-  test "each tab runs in at most 10 queries" do
+  test "each tab runs in at most 11 queries" do
     %w[points elo teams].each do |tab|
       count = count_queries { get rankings_path(tab: tab) }
       assert_response :success
-      assert_operator count, :<=, 10, "#{tab} ran #{count} queries"
+      assert_operator count, :<=, 11, "#{tab} ran #{count} queries"
     end
   end
 
-  test "a signed-in viewer on the leaderboard runs in at most 16 queries" do
+  test "a signed-in viewer on the leaderboard runs in at most 18 queries" do
     sign_in(@bruno)
 
     count = count_queries { get rankings_path(tab: "elo") }
 
     assert_response :success
     assert_select "[data-rankings-me]", 1
-    # Two of them look for the viewer's own picture, shown beside their name in the top bar; one counts their games.
-    assert_operator count, :<=, 16, "signed-in elo ran #{count} queries"
+    # Two of them look for the viewer's own picture, shown beside their name in the top bar.
+    assert_operator count, :<=, 18, "signed-in elo ran #{count} queries"
   end
 
-  private
-
-  def sign_in(user)
-    post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
-  end
-
-  # Cached hits count too: the query cache outlives a request in integration tests.
-  def count_queries(&block)
-    count = 0
-    counter =
-      lambda do |_name, _start, _finish, _id, payload|
-        count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION])
-      end
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
-    count
-  end
-
-  # A signed-in listed player sees their place, their share of the players and their figure;
-  # nobody else's, and nothing when they are not ranked or not signed in.
-  test "the viewer's own place, share and points" do
+  # A signed-in listed player has their own line over the list, in its columns; nobody else's, and none when they are
+  # not listed or not signed in.
+  test "the viewer's own line, and how far they are from the average" do
     get rankings_path(tab: "points")
-    assert_select "[data-rankings-me]", 0
+    assert_select "[data-rankings-me], .rk-own", 0
 
     sign_in(@ana)
     get rankings_path(tab: "points")
-
-    assert_select "[data-rankings-me]" do
-      assert_select "[data-me-place]", text: "1st"
+    assert_select "[data-rankings-me]", text: /Ana Carvalho/ do
+      assert_select "[data-me-place]", text: "1"
       assert_select "[data-me-top]", text: "Top 25%"
-      assert_select "[data-me-points]", text: "26"
-      assert_select "[data-me-name]", text: "Ana Carvalho"
-      assert_select "[data-me-events-won]", text: "2"
-      assert_select "[data-me-cuts]", text: "0"
-      assert_select "[data-me-best]", text: "1st"
-      assert_select "[data-me-record], [data-me-won], [data-me-wins]", 0
+      assert_select "[data-me-value]", text: "26"
     end
-    assert_select "[data-me-say]", 0
-    assert_select "[data-me-gap]", text: "1st of 4"
     assert_select "tr.rk-own", count: 1, text: /Ana Carvalho/
+    assert_equal [["players", "4"], ["events", "2"], ["average_points", "7"], ["you_above", "19"]], figures
+
     get rankings_path(tab: "points", country: "ES")
     assert_select "[data-rankings-me], tr.rk-own", 0
+    assert_equal %w[players events average_points], figures.map(&:first)
   end
 
-  # A rating counts every tournament of the season, whoever organized it.
-  test "the viewer's record beside the rating, whatever the filters" do
-    rankings_event([@ana, @bruno, @carla, @diogo], winner: @bruno, organizer: @lisboa, year: @this_year)
-    Rankings::Rebuild.call
-    sign_in(@ana)
+  test "the viewer's Elo beside the average, and the average alone for a visitor" do
+    get rankings_path
+    assert_equal [["players", "4"], ["tournaments", "2"], ["average_elo", "1500"]], figures
 
-    get rankings_path(organizer: "organizer-user")
-    assert_select "[data-me-record]", text: "2-1-0"
-    assert_select "[data-me-wins]", text: "2"
-    assert_select "[data-me-losses]", text: "1"
-    assert_select "[data-me-draws]", text: "0"
-    assert_select "[data-me-won]", text: "67%"
-    figures = css_select(".rk-me-figures:last-child .rk-wide").map { |one| one.css("*").map(&:text).join(" ") }
-    assert_equal ["2 wins", "1 loss", "0 draws"], figures
-  end
-
-  test "the viewer's Elo, with the average in words" do
     sign_in(@ana)
     get rankings_path
-
     rating = EloRating.find_by!(player: @ana.player, season: @this_year, play: "multiplayer").rating.round
-    assert_select "[data-me-rating]", text: rating.to_s
-    assert_select "[data-me-say]", text: "The average Elo is 1500: you are #{rating - 1500} above it."
-    assert_select "[data-me-gap]", text: "1st of 4, #{rating - 1500} above the average"
+    assert_select "[data-me-value]", text: rating.to_s
+    assert_equal ["you_above", (rating - 1500).to_s], figures.last
     assert_select "[data-rankings-line]", text: "4 players in 2 tournaments"
   end
 
-  test "from the middle down the share gives way to how many are behind; the last one hears neither" do
-    last, third = Rankings::Board.new({}).elo.last(2).reverse.map(&:user)
-
-    sign_in(third)
+  test "on the average there is nothing to say about the distance" do
+    EloRating.update_all(rating: 1500) # rubocop:disable Rails/SkipsModelValidations
+    sign_in(@ana)
     get rankings_path
-    assert_select "[data-me-behind]", text: "1"
-    assert_select "[data-rankings-me]", text: /player behind you/
-    assert_select "[data-me-top]", 0
-    assert_select "[data-me-say]", text: /below it/
-    assert_select "[data-me-gap]", text: /below the average/
+    assert_equal %w[players tournaments average_elo], figures.map(&:first)
+  end
+
+  test "in the second half the line has no share" do
+    last = Rankings::Board.new({}).elo.last
+    sign_in(last.user)
+    get rankings_path
+    assert_select "[data-me-place]", text: "4"
+    assert_select "[data-me-top]", text: ""
+    assert_equal ["you_below", (1500 - last.rating).to_s], figures.last
+  end
+
+  test "among the teams the viewer's line is their team's" do
+    sign_in(@bruno)
+    get rankings_path(tab: "teams", season: "all")
+    assert_select "[data-rankings-me]", text: /Porto Grinders/
+    assert_select "tr.rk-own[data-team-row]", count: 1, text: /Porto Grinders/
+    assert_equal %w[teams events average_points team_above], figures.map(&:first)
 
     delete session_path
-    sign_in(last)
+    sign_in(@diogo)
+    get rankings_path(tab: "teams", season: "all")
+    assert_select "[data-rankings-me], tr.rk-own", 0
+  end
+
+  test "the places moved with the latest event, said in words too" do
+    3.times do |index|
+      event = rankings_event([@ana, @bruno, @carla, @diogo], winner: @bruno, organizer: @standard, year: @this_year)
+      event.update_columns(start_time: Time.zone.local(@this_year, 7, index + 1)) # rubocop:disable Rails/SkipsModelValidations
+    end
+    Rankings::Rebuild.call
+    get rankings_path(tab: "points")
+
+    assert_select "tr[data-player]:first-child", text: /Bruno Silva/ do
+      assert_select ".rk-up[data-move='1'] .sr-only", text: "1 place up after the latest games"
+    end
+    assert_select "tr[data-player]:nth-child(2) .rk-down[data-move='-1'] .sr-only",
+                  text: "1 place down after the latest games"
+    assert_select "[data-move]", 2
+  end
+
+  test "under ten games one comes last, under a line that says so" do
     get rankings_path
-    assert_select "[data-me-behind], [data-me-top]", 0
-    assert_select "[data-me-place]", text: "4th"
+    assert_select "[data-under-ten]", 0 # everybody is: the line would say nothing
+
+    EloRating.find_by!(player: @carla.player, season: @this_year, play: "multiplayer").update_columns(games: 10) # rubocop:disable Rails/SkipsModelValidations
+    get rankings_path
+    assert_select "tr[data-player]:first-child", text: /Carla Costa/
+    assert_select "tr[data-player]:first-child + tr[data-under-ten]", text: "Under 10 games"
+    assert_select "[data-under-ten]", 1
   end
 
   test "the Elo leaderboard is the first tab and the default" do
@@ -371,5 +366,24 @@ class RankingsControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
 
     assert_select "tr[data-player] img.rk-pic", 1
     assert_select "tr[data-player] span.rk-pic", text: "DP"
+  end
+
+  private
+
+  def figures = css_select("[data-rankings-figures] dd").map { |one| [one["data-figure"], one.text] }
+
+  def sign_in(user)
+    post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
+  end
+
+  # Cached hits count too: the query cache outlives a request in integration tests.
+  def count_queries(&block)
+    count = 0
+    counter =
+      lambda do |_name, _start, _finish, _id, payload|
+        count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION])
+      end
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
+    count
   end
 end

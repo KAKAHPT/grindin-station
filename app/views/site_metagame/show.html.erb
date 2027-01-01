@@ -1,10 +1,24 @@
-<%# /metagame (2026-12-11): the short list banner, the filters with the selection's totals,
-    the most played commanders (a podium of three, six boxes, the whole table behind a fold), the latest champions
-    and the colours beside them, then the most played cards. Numbers count up on entry; the podium leans to the mouse. %>
+<%# /metagame, built as the leaderboards (rankings/show, CSS .rk-* and .mm-*): the name and the format, the figures at the
+    right on a computer (a phone has one short sentence), the tabs beside the search and Filters, and the open tab's list. %>
+<% formats = FormatCounts.plays(:metagame).map { |play| play_label(play) }.to_sentence %>
 <% content_for :title, t("site_metagame.title") %>
 <% content_for :description, t("site_metagame.description") %>
-<div class="col-span-full w-full max-w-6xl mx-auto pt-2 pb-10 sm" data-site-metagame>
-  <%= render "shared/list_header", title: t("site_metagame.title"), lead: t("site_metagame.lead", formats: FormatCounts.plays(:metagame).map { |play| play_label(play) }.to_sentence), bare_on_computers: true %>
-
-  <%= render "site_metagame/body", url: metagame_path %>
+<div class="col-span-full w-full rk" data-site-metagame>
+  <div class="rk-head">
+    <div class="rk-id">
+      <h1><%= t("site_metagame.title") %> <span><%= formats %></span></h1>
+      <% if @figures[:events].positive? %><p class="rk-sub rk-phone" data-meta-line><%= site_metagame_line(@figures) %></p><% end %>
+    </div>
+    <%= render "rankings/figures", figures: site_metagame_figures(@figures) %>
+  </div>
+  <div class="rk-bar desk-bar" data-controller="stuck">
+    <%= render "metagame/tabs", label: t("site_metagame.title") %>
+    <div class="phone-bar phone-bar-in" data-controller="stuck results-start"
+         data-action="input->results-start#show:capture change->results-start#show:capture click->results-start#show:capture">
+      <%= render "shared/filter_bar", url: metagame_path, fields: site_metagame_fields(@site, @list), fold: true,
+                                      count: metagame_count(@list.tab, @list.size), hidden: { tab: params[:tab].presence && @list.tab } %>
+    </div>
+  </div>
+  <%= render "shared/filter_chips", chips: site_metagame_chips(@site, @list), clear_url: metagame_path(tab: @list.tab) %>
+  <%= render "metagame/list", empty: metagame_empty(@list.tab, @figures[:events], "empty") %>
 </div>

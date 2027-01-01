@@ -72,7 +72,7 @@ class LeaguePageLookTest < ApplicationSystemTestCase
     assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
   end
 
-  # As in a tournament's standings, a phone shows place, player, score and win rate; the rest
+  # As in a tournament's standings, a phone shows place, player and score; the rest
   # (games, opponents' win rate, W-L-D) opens under the row's "+", so the name has the room.
   test "on a phone the rest of a row opens under its plus" do
     use_phone_viewport

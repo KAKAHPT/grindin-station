@@ -1,0 +1,36 @@
+<%# The players of a tournament's cut in final order, with what they played; the cards symbol opens a public decklist
+    under the list. Locals: rows:. Reads @meta. %>
+<thead role="rowgroup">
+  <tr role="row">
+    <%= render "metagame/place_head" %>
+    <th role="columnheader"><%= t("site_metagame.columns.player") %></th>
+    <th role="columnheader" class="mm-w"><%= t("site_metagame.columns.commander") %></th>
+    <th role="columnheader" class="mm-n"><%= t("site_metagame.columns.record") %></th>
+    <th role="columnheader"><span class="sr-only"><%= t("play.metagame.decklist") %></span></th>
+  </tr>
+</thead>
+<tbody role="rowgroup">
+  <% rows.each do |row| %>
+    <% entry = row.item %>
+    <% commander = entry.commander_text.presence %>
+    <tr role="row" data-meta-player>
+      <td role="cell" class="rk-pos"><%= entry.final_position || row.place %></td>
+      <td role="cell">
+        <div class="mm-who">
+          <%= metagame_picture(metagame_art_urls(commander, @arts)) %>
+          <div><b><%= entry.name %></b><small><%= commander ? metagame_short(commander) : t("play.metagame.no_commander") %></small></div>
+        </div>
+      </td>
+      <td role="cell" class="mm-w"><%= commander || t("play.metagame.no_commander") %></td>
+      <td role="cell" class="mm-n" data-record><%= @meta.record(entry).join("-") %></td>
+      <td role="cell">
+        <% if metagame_deck?(entry) %>
+          <% label = t("play.metagame.decklist_of", player: entry.name) %>
+          <%= link_to icon("cards"), play_metagame_deck_path(current_event.slug, entry), class: "mm-deck", title: label,
+                      aria: { label: label, expanded: "false", controls: "deck_cards" },
+                      data: { turbo_frame: "deck_cards", deck_cards_open: entry.id, action: "deck-cards#toggle" } %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+</tbody>

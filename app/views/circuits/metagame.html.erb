@@ -1,11 +1,13 @@
-<%# A circuit's Metagame tab (2026-12-11): the circuit's banner (short on a computer), then the site Metagame page's
-    body over
-    the circuit's own finished tournaments, without the filters (a circuit is its own period). %>
+<%# A circuit's Metagame tab: the circuit's banner, then the site Metagame page's tabs and list over the circuit's own
+    finished tournaments, without search or filters (a circuit is its own period). %>
 <% content_for :head, no_index_tag if @circuit.event_organizer&.hidden_by_admin? %>
 <% content_for :title, "#{@circuit.name} · #{t("site_metagame.title")}" %>
 <% content_for :description, t("seo.circuit_metagame_description", circuit: @circuit.name) %>
 <%= render "circuits/hero", circuit: @circuit, view: :metagame %>
-<div class="col-span-full w-full pb-10 sm" data-site-metagame>
-  <%= render "site_metagame/body", url: metagame_circuit_path(@circuit), filters: false,
-                                     period_label: @circuit.name %>
+<div class="col-span-full w-full rk mm-page" data-site-metagame data-meta-no-filters>
+  <div class="mm-bar">
+    <%= render "metagame/tabs", label: t("site_metagame.title") %>
+    <% if @figures[:events].positive? %><p class="mm-line" data-meta-line><%= site_metagame_line(@figures) %></p><% end %>
+  </div>
+  <%= render "metagame/list", empty: metagame_empty(@list.tab, @figures[:events], "empty_circuit") %>
 </div>

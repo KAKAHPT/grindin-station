@@ -56,9 +56,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     assert_empty uncaught, "JavaScript errors in the browser console"
   end
 
-  # Phone emulation stays on the browser between tests, so every session that used it is put back.
+  # A screen size set over CDP stays on the browser between tests, so it is put back in this session, whoever set it,
+  # and in every other one that was a phone.
   teardown do
-    (@phone_sessions || []).uniq.each do |name|
+    [Capybara.session_name, *@phone_sessions].uniq.each do |name|
       Capybara.using_session(name) { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
     end
   end

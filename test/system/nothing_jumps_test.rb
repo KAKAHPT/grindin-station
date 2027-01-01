@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # Things that jumped. The player's window opened as a strip and grew, the search moved between
-# Pairings and Standings, and the profile and the Metagame tab came whole and then shrank.
+# Pairings and Standings, and the profile came whole and then shrank.
 class NothingJumpsTest < ApplicationSystemTestCase
   BOX = "(({ left, top, width }) => [left, top, width].map(Math.round))" \
         "(document.querySelector('%s').getBoundingClientRect())"
@@ -34,23 +34,5 @@ class NothingJumpsTest < ApplicationSystemTestCase
     JS
 
     assert_equal heights.last, heights.first
-  end
-
-  test "only Top cut shows on the Metagame tab until its script takes over" do
-    @event.event_participants.order(:id).each_with_index { |entry, i| entry.update_columns(final_position: i + 1) } # rubocop:disable Rails/SkipsModelValidations
-    @event.update_columns(state: Tournament.states[:finished]) # rubocop:disable Rails/SkipsModelValidations
-    visit play_metagame_path(@event.slug)
-    assert_selector ".mg[data-ready]"
-
-    shown = page.evaluate_script(<<~JS)
-      (() => {
-        document.querySelector(".mg").removeAttribute("data-ready");
-        const panels = [...document.querySelectorAll("[data-meta-panel]")];
-        panels.forEach((panel) => { panel.hidden = false; });
-        return panels.filter((panel) => panel.offsetHeight > 0).map((panel) => panel.dataset.metaPanel);
-      })()
-    JS
-
-    assert_equal ["top"], shown
   end
 end

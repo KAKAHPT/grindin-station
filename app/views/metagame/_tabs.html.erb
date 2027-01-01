@@ -1,0 +1,10 @@
+<%# The tabs of a Metagame page (the site's, a circuit's, a tournament's); each refreshes the page in place. Locals:
+    label:. Reads @list. %>
+<nav class="glass-seg rk-tabs" aria-label="<%= label %>" data-meta-tabs>
+  <% @list.tabs.each do |tab| %>
+    <%= link_to metagame_page_path(tab: tab, q: nil, all: nil), class: ("on" if tab == @list.tab),
+                "aria-current": ("page" if tab == @list.tab), data: { in_place: true, meta_tab: tab } do %>
+      <span class="mm-long"><%= t("site_metagame.tabs.#{tab}.long") %></span><span class="mm-short"><%= t("site_metagame.tabs.#{tab}.short") %></span>
+    <% end %>
+  <% end %>
+</nav>

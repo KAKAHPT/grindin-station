@@ -1,0 +1,26 @@
+<%# A leaderboard: the place with the places moved with the latest event, the player or the team, and the Elo or the
+    points, on every screen. In the Elo, who has under 10 rated games comes last, under a line that says so. The roles keep it a table for a screen reader (the rows are grids).
+    Locals: rows:, tab:, moves: ({ player id or team => places }), pages: ({ team => slug }). %>
+<% first_few = rows.index { |row| row.respond_to?(:provisional) && row.provisional } %>
+<table class="rk-list" role="table">
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader"><%= t("rankings.columns.place") %></th>
+      <th role="columnheader"><%= t("rankings.columns.#{tab == "teams" ? "team" : "player"}") %></th>
+      <th role="columnheader"><%= t("rankings.columns.#{tab == "elo" ? "rating" : "points"}") %></th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <% rows.each_with_index do |row, index| %>
+      <% if index == first_few && index.positive? %>
+        <tr class="rk-few" role="row" data-under-ten><td role="cell" colspan="3"><%= t("rankings.under_ten") %></td></tr>
+      <% end %>
+      <%= tag.tr class: ranking_row_class(row), role: "row", data: { (tab == "teams" ? :team_row : :player) => true } do %>
+        <td class="rk-pos" role="cell"><%= index + 1 %><%= ranking_move(moves[ranking_key(row)]) %></td>
+        <td role="cell"><%= render "rankings/name", row: row, pages: pages %></td>
+        <td class="rk-val" role="cell" data-value><%= ranking_value(ranking_number(row)) %></td>
+      <% end %>
+    <% end %>
+  </tbody>
+</table>
+<% if rows.empty? %><p class="py-7" data-empty-note><%= t("rankings.empty_#{tab == "teams" ? "teams" : "players"}") %></p><% end %>

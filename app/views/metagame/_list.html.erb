@@ -1,0 +1,14 @@
+<%# The open tab of a Metagame page as one plain list (CSS .rk-list and .mm-*): a phone keeps the columns that matter and
+    the short names. The roles keep it a table for a screen reader (the rows are grids). Locals: empty: (what an empty
+    tab says). Reads @list, @arts. %>
+<% if @list.rows.any? %>
+  <table class="rk-list mm mm-<%= @list.tab %>" role="table" data-meta-list="<%= @list.tab %>">
+    <%= render "metagame/#{@list.tab}", rows: @list.rows %>
+  </table>
+  <% if @list.more? %>
+    <%= link_to t("site_metagame.all.#{@list.tab}", count: @list.size), metagame_page_path(all: 1),
+                class: button_classes(:secondary, "mm-all", size: :sm), data: { in_place: true, meta_all: true } %>
+  <% end %>
+<% else %>
+  <p class="py-7" data-empty-note data-meta-empty><%= @list.query ? t("site_metagame.nothing_found") : empty %></p>
+<% end %>

@@ -4474,7 +4474,7 @@ form[data-filter-bar] .seg,
 }
 
 form[data-filter-bar] > label,
-form[data-filter-bar] :is(.field-input, .seg, .filter-fold-btn, .fold-desk-btn),
+form[data-filter-bar] :is(.field-input, .seg, .filter-fold-btn),
 [data-view-switch].seg {
   border-radius: 8px;
 }
@@ -7922,92 +7922,21 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 .save-btn[aria-pressed="true"] svg path { fill: currentColor; }
 .save-at-row { display: flex; align-items: center; }
 
-/* Metagame tab of a finished tournament (play/metagame/show): the champion over
-   their commanders' art, the final's other players, the rest of the cut, commander boxes with bars, the most played
-   cards. Monochrome, the event pages' greys (#464b51 boxes, #262b31 band). */
-.mg { display: grid; gap: 18px; padding: 18px 0 40px; color: #fff; }
-.mg-jump { display: inline-flex; justify-self: start; gap: 4px; padding: 3px; border-radius: 10px; background: #262b31; border: 1px solid rgb(255 255 255 / 0.12); }
-.mg-jump a { font: 600 13px var(--font-display); padding: 7px 14px; border-radius: 7px; color: #c4cad2; }
-.mg-jump a:hover { background: #fff; color: #111; }
-.mg-jump a.on { background: #fff; color: #111; }
-.mg-panels, .mg-panel[data-panel="top"] { display: grid; gap: 18px; align-content: start; }
-.mg-panel[hidden] { display: none; }
-/* Only Top cut shows until metagame_tabs_controller takes over (the three came one under the other
-   and two then went); without scripts all show. */
-@media (scripting: enabled) { .mg:not([data-ready]) .mg-panel:not([data-panel="top"]) { display: none; } }
-.mg section { scroll-margin-top: 80px; }
+/* Commander boxes of the Euro page's Metagame (euro/pages/_metagame, and .mg-th on its overview). */
 .mg-art { position: absolute; inset: 0; display: flex; background: #1c1f23; }
 .mg-art img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: center 30%; }
-.mg-art-none { background: linear-gradient(135deg, #3a4047, #23272c); }
-.mg-hero, .mg-card, .mg-mini, .mg-cmc { color: #fff; text-decoration: none; }
-.mg-open { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
-.mg-open:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgb(0 0 0 / 0.45); }
-.mg-hero { position: relative; display: block; height: 300px; border-radius: 20px; overflow: hidden; background: #000; }
-.mg-hero .mg-art { filter: grayscale(.15); }
-.mg-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(10 12 14 / 0.95) 0%, rgb(10 12 14 / 0.7) 45%, rgb(10 12 14 / 0.1) 100%); }
-.mg-hero .mg-in { position: absolute; z-index: 2; left: 34px; right: 24px; bottom: 28px; }
-.mg-crown { display: flex; align-items: center; gap: 8px; font: 700 12px var(--font-display); color: #e9d58c; }
-.mg-hero h2 { font: 800 40px/1.1 var(--font-display); letter-spacing: -.02em; margin: 8px 0 4px; }
-.mg-cm { font-size: 16px; color: #d9dde2; }
-.mg-rec { margin-top: 14px; display: flex; gap: 22px; color: #c4cad2; font-size: 13px; }
-.mg-rec b { display: block; color: #fff; font: 700 20px var(--font-display); }
-.mg-deck-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 7px 14px; border-radius: 999px; background: #fff; color: #111; font: 700 13px var(--font-display); }
-.mg-fin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.mg-card { position: relative; display: block; height: 150px; border-radius: 14px; overflow: hidden; background: #000; }
-.mg-card .mg-art { opacity: .75; }
-.mg-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(10 12 14 / 0.95), rgb(10 12 14 / 0.1) 70%); }
-.mg-card .mg-in { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 14px; }
-.mg-pl { font: 700 16px var(--font-display); }
-.mg-c { font-size: 13px; color: #d9dde2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mg-pos { position: absolute; z-index: 2; top: 12px; left: 14px; font: 700 12px var(--font-display); background: rgb(255 255 255 / 0.92); color: #111; border-radius: 999px; padding: 3px 9px; }
-.mg-lbl { margin-top: 4px; font: 600 12px var(--font-display); color: #c4cad2; }
-.mg-top { display: grid; gap: 12px; }
-.mg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.mg-mini { display: flex; gap: 10px; align-items: center; min-width: 0; background: #464b51; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 12px; padding: 8px; }
 .mg-th { position: relative; width: 48px; height: 48px; border-radius: 9px; overflow: hidden; flex: none; }
-.mg-mini b { display: block; font: 600 13px var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mg-mini span span { display: block; font-size: 12px; color: #d9dde2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mg-note, .mg-none { font-size: 13px; color: #c4cad2; }
-.mg-sec { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 22px 0 14px; }
-.mg-sec h3 { font: 700 20px var(--font-display); }
-.mg-sec span { font-size: 13px; color: #c4cad2; }
-.mg-cm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.mg-cmc { background: #464b51; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 14px; overflow: hidden; }
+.mg-cm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; color: #d9dde2; font-size: 16px; }
+.mg-cmc { background: #464b51; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 14px; overflow: hidden; color: #fff; text-decoration: none; }
 .mg-cmc-top { position: relative; height: 92px; }
 .mg-cmc-top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #464b51, transparent 80%); }
 .mg-cmc-bd { padding: 4px 14px 14px; }
-.mg-cmc h4 { margin: 0; font: 700 14px var(--font-display); }
 .mg-bar { height: 6px; background: #2c3136; border-radius: 9px; overflow: hidden; margin: 10px 0 8px; }
 .mg-bar i { display: block; height: 100%; background: #fff; border-radius: 9px; }
 .mg-stats { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: #d9dde2; }
 .mg-stats b { color: #fff; font: 700 13px var(--font-display); }
-.mg-more { margin-top: 12px; }
-.mg-more summary { cursor: pointer; display: inline-block; margin-bottom: 12px; padding: 7px 14px; border-radius: 999px; background: #fff; color: #111; font: 700 13px var(--font-display); }
-.mg-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 12px; }
-.mg-k { position: relative; margin: 0; }
-.mg-k img { display: block; width: 100%; aspect-ratio: 488 / 680; border-radius: 4.5%; background: #2c3136; box-shadow: 0 6px 18px rgb(0 0 0 / 0.5); }
-.mg-k figcaption { margin-top: 6px; color: #fff; font: 700 14px/20px var(--font-display); text-align: center; }
-@media (max-width: 899.98px) {
-  .mg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mg-cm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mg-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (max-width: 639.98px) {
-  .mg-hero { height: 250px; }
-  .mg-hero .mg-in { left: 18px; bottom: 20px; }
-  .mg-hero h2 { font-size: 24px; }
-  .mg-fin, .mg-grid, .mg-cm { grid-template-columns: minmax(0, 1fr); }
-  .mg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (prefers-reduced-motion: reduce) { .mg-open, .mg-open:hover { transition: none; transform: none; } }
-/* A player's list on a phone: My decks hides its card panel there, the Metagame shows it in one column, without the
-   large preview (no mouse to hover with). */
-@media (max-width: 639.98px) {
-  .mg #deck_cards { display: block; }
-  .mg .dk-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
-  .mg .dk-preview { display: none; }
-  .mg .dk-head { flex-wrap: wrap; }
-}
+@media (max-width: 899.98px) { .mg-cm { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639.98px) { .mg-cm { grid-template-columns: minmax(0, 1fr); } }
 
 /* The deck box of a registration (decks/_picker: the event's You and registration boxes, /my-events, leagues)
    : its letters were large beside the rest of the box, so they come down a step; and Refresh and Open on
@@ -8692,144 +8621,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
 }
 .me-lives .me-live .me-acts > * { flex: 1 1 0; min-width: max-content; }
 
-/* The site's Metagame page (/metagame): podium of three art cards with a
-   smoked-glass box, boxes for the next six, champions and colours beside them, card tiles under. */
-.sm { color: #fff; }
-.sm-tools { margin-top: 16px; }
-.sm-totals { display: inline-flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: #dde1e6; }
-.sm-totals b { font: 800 16px var(--font-display); color: #fff; margin-right: 4px; }
-.sm-empty { margin-top: 26px; padding: 22px; border-radius: 14px; background: rgb(70 75 81 / 0.82); text-align: center; font-size: 14px; }
-.sm-sec { font: 700 20px var(--font-display); margin: 30px 0 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
-.sm-sec small { font: 600 13px var(--font-body); color: #c3c9d0; margin-left: auto; }
-.sm-sec-ic { width: 26px; height: 26px; border-radius: 7px; background: rgb(233 213 140 / 0.16); color: #e9d58c; display: grid; place-items: center; flex: none; }
-.sm-main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 22px; align-items: start; }
-.sm-col { min-width: 0; }
-.sm-side { margin-top: 30px; display: grid; gap: 18px; min-width: 0; }
-.sm-mv { font: 800 12px var(--font-body); white-space: nowrap; }
-.sm-up { color: #86efac; }
-.sm-dn { color: #fca5a5; }
-.sm-eq { color: #c3c9d0; }
-.sm-pips { display: inline-flex; gap: 3px; vertical-align: middle; flex: none; }
-.sm-pips .dk-ms { width: 15px; height: 15px; border-radius: 99px; }
-.sm-bar { height: 5px; border-radius: 9px; background: #2f343a; overflow: hidden; }
-.sm-bar i { display: block; height: 100%; border-radius: 9px; background: #eef0f2; }
-
-.sm-pod { display: grid; grid-template-columns: 1fr 1.22fr 1fr; gap: 16px; align-items: end; perspective: 1400px; }
-.sm-pod-1 { grid-template-columns: minmax(0, 420px); justify-content: center; }
-.sm-pod-2 { grid-template-columns: 1.22fr 1fr; }
-.sm-pc {
-  position: relative; border-radius: 18px; overflow: hidden; height: 330px; background: #1c1f23;
-  box-shadow: 0 26px 44px -22px #000, inset 0 0 0 1px rgb(255 255 255 / 0.14);
-  transition: transform .25s ease;
-}
-.sm-pc-1 { height: 392px; box-shadow: 0 0 0 1px #e9d58c, 0 30px 50px -22px #000; }
-.sm-pod-3 .sm-pc-1 { order: 2; }
-.sm-pod-3 .sm-pc-2 { order: 1; transform: rotateY(5deg); }
-.sm-pod-3 .sm-pc-3 { order: 3; transform: rotateY(-5deg); }
-.sm-pc .mg-art img + img { box-shadow: -2px 0 0 rgb(27 30 34 / 0.9); }
-.sm-pc::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(27 30 34 / 0.05) 35%, rgb(27 30 34 / 0.75) 78%); }
-.sm-pc-mv {
-  position: absolute; z-index: 2; top: 18px; right: 14px; padding: 5px 9px; border-radius: 9px;
-  background: rgb(27 30 34 / 0.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-}
-.sm-glass {
-  position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; border-radius: 14px; padding: 14px 16px;
-  background: rgb(28 31 35 / 0.5); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 10px 24px -10px #000;
-}
-.sm-glass > b { display: block; font: 700 14px/1.3 var(--font-display); }
-.sm-big { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
-.sm-big strong { font: 800 32px var(--font-display); }
-.sm-pc-1 .sm-big strong { font-size: 40px; }
-.sm-big > span { font-size: 12px; color: #dde1e6; }
-.sm-ln { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: #e3e6ea; align-items: center; }
-.sm-ln > span { white-space: nowrap; }
-.sm-ln b { font: 800 13px var(--font-body); }
-.sm-ln .sm-pips { margin-left: auto; }
-
-.sm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-.sm-box {
-  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: stretch; overflow: hidden;
-  border-radius: 14px; background: rgb(70 75 81 / 0.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  box-shadow: 0 14px 28px -18px #000, inset 0 1px 0 rgb(255 255 255 / 0.07);
-}
-.sm-box-art { position: relative; min-height: 78px; }
-.sm-box-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 55%, #464b51); }
-.sm-box-tx { padding: 11px 4px 11px 10px; min-width: 0; }
-.sm-box-tx > b { display: block; font: 700 13px/1.3 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sm-box-tx .sm-bar { margin: 8px 0 7px; }
-.sm-box-tx > span { font-size: 12px; color: #dde1e6; margin-right: 6px; }
-.sm-box-nm { padding: 11px 14px; text-align: right; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-.sm-box-nm strong { font: 800 20px var(--font-display); }
-
-.sm-fold { margin-top: 14px; }
-.sm-fold > summary {
-  list-style: none; cursor: pointer; padding: 13px; text-align: center; font-size: 14px; font-weight: 700;
-  border-radius: 12px; background: linear-gradient(180deg, #5f6670, #525962); box-shadow: inset 0 0 0 1px #717984;
-}
-.sm-fold > summary::-webkit-details-marker { display: none; }
-.sm-table { margin-top: 12px; border-radius: 14px; overflow: hidden; background: #464b51; box-shadow: 0 14px 28px -18px #000; }
-.sm-table th { background: #262b31; color: #fff; }
-.sm-table td { color: #fff; }
-.sm-table tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.06); }
-.sm-td-name { max-width: 0; width: 100%; }
-.sm-td-name > span:first-child { display: inline-block; max-width: calc(100% - 96px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; font-weight: 600; }
-
-.sm-card { border-radius: 16px; overflow: hidden; background: rgb(70 75 81 / 0.86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 18px 34px -20px #000; }
-.sm-card > h3 { background: #262b31; font: 700 14px var(--font-display); padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.sm-card > h3 small { font: 600 12px var(--font-body); color: #c3c9d0; }
-.sm-win { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; padding: 11px 16px; align-items: center; }
-.sm-win:nth-of-type(odd) { background: rgb(255 255 255 / 0.05); }
-.sm-win-art { position: relative; height: 46px; border-radius: 9px; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18); }
-.sm-win a { min-width: 0; color: #fff; text-decoration: none; }
-.sm-win a:hover b { text-decoration: underline; }
-.sm-win b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sm-win b svg { display: inline-block; vertical-align: -2px; margin-right: 5px; color: #e9d58c; }
-.sm-win span { display: block; margin-top: 2px; font-size: 12px; color: #dde1e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sm-cis { padding: 6px 0; }
-.sm-ci { display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; gap: 12px; align-items: center; padding: 8px 16px; font-size: 13px; }
-.sm-ci .sm-bar { height: 8px; }
-.sm-ci .sm-bar i { background: linear-gradient(90deg, #eef0f2, #aeb5bd); }
-.sm-ci > b { text-align: right; }
-
-.sm-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.sm-cd { position: relative; height: 104px; border-radius: 13px; overflow: hidden; background: #1c1f23; box-shadow: 0 14px 26px -16px #000, inset 0 0 0 1px rgb(255 255 255 / 0.12); }
-.sm-cd img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
-.sm-cd::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(27 30 34 / 0.1), rgb(27 30 34 / 0.86) 80%); }
-.sm-cd p { position: absolute; z-index: 2; left: 11px; right: 11px; bottom: 9px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; }
-.sm-cd p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sm-cd p strong { font: 800 16px var(--font-display); flex: none; }
-.sm-more-cards { margin-top: 12px; padding: 6px 16px 6px 44px; border-radius: 14px; background: #464b51; columns: 3; column-gap: 34px; list-style: decimal; font-size: 13px; }
-.sm-more-cards li { padding: 6px 0; break-inside: avoid; }
-.sm-more-cards li span { display: inline-block; max-width: calc(100% - 52px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
-.sm-more-cards li b { float: right; }
-
-@media (max-width: 1023.98px) {
-  .sm-main { grid-template-columns: minmax(0, 1fr); }
-  .sm-side { margin-top: 22px; }
-}
-@media (max-width: 767.98px) {
-  .sm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sm-more-cards { columns: 1; }
-}
-@media (max-width: 639.98px) {
-  .sm-sec small { margin-left: 0; flex-basis: 100%; }
-  .sm-pod, .sm-pod-2, .sm-pod-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; perspective: none; }
-  .sm-pod-3 .sm-pc-1, .sm-pod-2 .sm-pc-1 { order: 0; grid-column: 1 / -1; }
-  .sm-pod-3 .sm-pc-2, .sm-pod-3 .sm-pc-3 { order: 1; transform: none; }
-  .sm-pc { height: 250px; }
-  .sm-pc-1 { height: 300px; }
-  .sm-pc-2 .sm-glass, .sm-pc-3 .sm-glass { left: 8px; right: 8px; bottom: 8px; padding: 10px 11px; }
-  .sm-pc-2 .sm-glass > b, .sm-pc-3 .sm-glass > b { font-size: 12px; }
-  .sm-pc-2 .sm-big strong, .sm-pc-3 .sm-big strong { font-size: 24px; }
-  .sm-pc-2 .sm-ln, .sm-pc-3 .sm-ln { font-size: 12px; gap: 2px 8px; }
-  .sm-pc-2 .sm-ln .sm-pips, .sm-pc-3 .sm-ln .sm-pips { margin-left: 0; }
-  .sm-grid { grid-template-columns: minmax(0, 1fr); }
-  .sm-box { grid-template-columns: 84px minmax(0, 1fr) auto; }
-  .sm-td-name > span:first-child { max-width: 100%; }
-  .sm-td-name .sm-pips { display: none; }
-}
-
 /* Circuit page (2026-12-11): the organizer's logo in the "Organized by" pill, and the next event's line
    without the green dot, its halo or the green edge. */
 .cx-org img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
@@ -8910,8 +8701,8 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
     padding-right: 6px;
   }
 
-  .ctable.league-standings :is(td[data-league-score], td[data-league-win-rate]),
-  .ctable.league-standings thead th:is(:nth-child(3), :nth-child(4)) {
+  .ctable.league-standings td[data-league-score],
+  .ctable.league-standings thead th:nth-child(3) {
     padding-left: 3px;
     padding-right: 5px;
   }
@@ -9520,8 +9311,8 @@ input[data-pairings-search]::placeholder { color: #9aa3ad !important; }
    look (the clock and the live counter must not change), and so do the deck cards' Refresh and Open on Moxfield
    (2026-12-09). The Filters button wears the bar's glass. Those exceptions sit in :where so the rule keeps
    the weight it had in the mockup. */
-.btn-secondary:not(.lp-evr-stub *):where(:not([data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)) { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; box-shadow: none !important; color: #fff !important; }
-.btn-secondary:not(.lp-evr-stub *):where(:not([data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn, .fold-desk-btn)):hover { background: rgb(255 255 255 / 0.12) !important; }
+.btn-secondary:not(.lp-evr-stub *):where(:not([data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn)) { background: rgb(255 255 255 / 0.06) !important; border: 1px solid rgb(255 255 255 / 0.16) !important; box-shadow: none !important; color: #fff !important; }
+.btn-secondary:not(.lp-evr-stub *):where(:not([data-topbar-sign-in], [data-open-clock], .lcx *, .deck-acts *, .filter-fold-btn)):hover { background: rgb(255 255 255 / 0.12) !important; }
 
 /* Page background (option E, sharp mosaic; the TV screen keeps its own) */
 /* The page as under a dark glass, 19 %
@@ -9648,31 +9439,16 @@ dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
 :is(dialog[data-player-path-dialog], [data-my-games]) .path-step { padding: 12px 16px !important; min-height: 54px; }
 :is(dialog[data-player-path-dialog], [data-my-games]) .path-step + .path-step { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
 
-/* Tournament Metagame tab (option B: thin lines) */
-.mg-jump { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.mg-jump a { color: #dde1e6 !important; }
-.mg-jump a.on,
-.mg-jump a:hover { background: rgb(255 255 255 / 0.12) !important; color: #fff !important; }
-.mg-hero { border-radius: 16px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; }
-.mg-card { border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10) !important; }
-.mg-lbl,
-.mg-sec,
-.mg-note { color: #dde1e6 !important; }
-.mg-mini span span,
+/* The Euro page's commander boxes (thin lines) */
 .mg-stats span { color: #aab2bb !important; }
-.mg-mini b,
-.mg-stats b,
-.mg-cmc h4 { color: #fff !important; }
+.mg-stats b { color: #fff !important; }
 .mg-bar { background: rgb(255 255 255 / 0.10) !important; }
 .mg-bar i { background: #fff !important; }
-.mg-grid { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); gap: 0 !important; padding: 4px 14px; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 28px !important; }
-.mg-mini { background: none !important; border: 0 !important; border-radius: 0 !important; border-bottom: 1px solid rgb(255 255 255 / 0.08) !important; padding: 10px 0 !important; }
 .mg-cmc { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 22px 40px -26px #000 !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: grid !important; grid-template-columns: 132px minmax(0, 1fr); overflow: clip; }
 .mg-cmc-top { height: auto !important; min-height: 100%; }
 .mg-cmc-top .mg-art { height: 100% !important; }
 .mg-cm { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 @media (max-width: 640px) {
-  .mg-grid,
   .mg-cm { grid-template-columns: minmax(0, 1fr) !important; }
   .mg-cmc { grid-template-columns: 96px minmax(0, 1fr); }
 }
@@ -10211,15 +9987,6 @@ li:is(.px-row, .mt-row).px-pen.px-pen.px-pen { background: rgb(220 38 38 / 0.16)
   :where(body[data-look="event"]) .evhead .evhead-in { padding: 0 16px !important; }
 }
 
-/* Metagame tabs on a phone (2026-12-13): the row gives way to the pairings' round button (.round-menu), its
-   list marking the open tab as the round list marks the round on show. */
-.round-menu-item[aria-current=true] { background: rgb(255 255 255 / 0.08); font-weight: 600; }
-.round-menu-item[aria-current=true]::after { content: "✓"; color: #86e8a8; font-weight: 700; }
-.mg-menu { justify-self: start; }
-@media (max-width: 639.98px) {
-  .mg-jump { display: none !important; }
-}
-
 /* A page picked from the event's menus on a phone starts at the held Menu bar (application.js, `menu-jump`): a page
    too short to scroll that far is given the room under it (2026-12-13). */
 html.menu-jump body { min-height: var(--menu-jump-h); }
@@ -10437,11 +10204,6 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 .topbar-langmenu { display: none; }
 
 @media (width < 80rem) {
-  .fold-desk-panel { display: contents; }
-  .fold-desk-btn,
-  .fold-desk-shade,
-  .fold-desk-title,
-  .fold-desk-close { display: none !important; }
   .desk-only,
   .desk-extra,
   .desk-uppast,
@@ -10520,7 +10282,7 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
      edge to edge like the top bar. The page's column lets it out; the box around it, as wide as the window, clips it. */
   .desk-bar:is(.phone-bar, .me-head)::before { inset-inline: calc(50% - 50vw); }
   .overflow-y-auto:has(.desk-bar:is(.phone-bar, .me-head)) { overflow-x: visible; overflow-y: clip; }
-  .desk-bar:has(:is(.filter-fold-panel, .fold-desk-panel)[data-open]) { z-index: 45; }
+  .desk-bar:has(.filter-fold-panel[data-open]) { z-index: 45; }
   .desk-bar form[data-filter-bar] { margin-block: 0; }
   .desk-uppast { flex: none; margin-left: auto; }
   .desk-uppast + [data-view-switch] { margin-left: 8px; }
@@ -10575,42 +10337,11 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
   }
   :is(.desk-all, [data-events-circuits] a[data-circuits-all]):hover { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* Metagame: the selects in the same Filters drawer as /events (fold: :computers). */
-  form[data-filter-fold-desk] { flex-wrap: nowrap; }
-  form[data-filter-fold-desk] > label { flex: 0 1 420px; min-width: 0; }
-  .fold-desk-btn { display: inline-flex; flex: none; gap: 6px; height: 36px; padding: 0 12px; background-image: none; }
-  .fold-desk-panel {
-    position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: 340px; display: flex; flex-direction: column;
-    gap: 10px; padding: 64px 20px 20px; overflow-y: auto; overscroll-behavior: contain;
-    background: rgb(24 27 31 / 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    border-left: 1px solid rgb(255 255 255 / 0.10); box-shadow: -20px 0 50px -20px #000;
-    transform: translateX(105%); visibility: hidden;
-    transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s linear 0.3s;
-  }
-  .fold-desk-panel[data-open] { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }
-  .fold-desk-panel[data-instant] { transition: none; }
-  .fold-desk-panel select { width: 100%; }
-  .fold-desk-title { position: absolute; top: 20px; left: 20px; margin: 0; font: 700 16px var(--font-display); color: var(--color-ink); }
-  .fold-desk-close {
-    position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px;
-    border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); color: #fff;
-    font-size: 16px; cursor: pointer;
-  }
-  .fold-desk-close:hover { background: rgb(255 255 255 / 0.11); }
-  .fold-desk-shade {
-    position: fixed; inset: 0; z-index: 69; background: rgb(0 0 0 / 0.35); opacity: 0; pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-  .fold-desk-shade[data-open] { opacity: 1; pointer-events: auto; }
-  @media (prefers-reduced-motion: reduce) {
-    .fold-desk-panel, .fold-desk-panel[data-open], .fold-desk-shade { transition: none; }
-  }
-
   /* Glass on the filter bars (2026-12-15): the search, the selects, the Filters button and the chips. Fields use
      background-color, never background (it drops the select's arrow). */
   :not([data-standings-search]) > form[data-filter-bar] > label,
   form[data-filter-bar]:not([data-standings-search] > *) select.field-input,
-  form[data-filter-bar] :is(.filter-fold-btn, .fold-desk-btn),
+  form[data-filter-bar] .filter-fold-btn,
   [data-filter-chips] .filter-chip:not([data-clear-all]) {
     background-color: rgb(30 34 39 / 0.82) !important;
     border: 1px solid rgb(255 255 255 / 0.12) !important;
@@ -10620,8 +10351,8 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
     backdrop-filter: blur(12px);
   }
   form[data-filter-bar]:not([data-standings-search] > *) select.field-input:hover,
-  form[data-filter-bar] :is(.filter-fold-btn, .fold-desk-btn):hover,
-  form[data-filter-bar] :is(.filter-fold-btn, .fold-desk-btn)[aria-expanded="true"] {
+  form[data-filter-bar] .filter-fold-btn:hover,
+  form[data-filter-bar] .filter-fold-btn[aria-expanded="true"] {
     background-color: rgb(44 49 56 / 0.86) !important;
   }
   form[data-filter-bar] select.field-input option { background: #1b1e22; color: #fff; }
@@ -10730,12 +10461,10 @@ html.menu-jump body { min-height: var(--menu-jump-h); }
 }
 
 /* Section symbols without their square, on every screen (computers since 2026-12-15; phones the same day): the symbol
-   alone in its colour, with a soft shadow. Also the site Metagame's section symbols. */
+   alone in its colour, with a soft shadow. */
 .sec-ic.sec-ic { width: auto; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .sec-ic.sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
 .sec-ic.sec-ic-sm svg { width: 18px; height: 18px; }
-[data-site-metagame] .sm-sec-ic { width: auto; height: auto; background: none; border-radius: 0; }
-[data-site-metagame] .sm-sec-ic svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)); }
 
 /* My events, a running event in the Grid is the event ticket itself (the running card
    still had the old look beside the tickets): the state a green word at the organizer's right, then the league's
@@ -11276,82 +11005,126 @@ span.ac-edit { display: grid; }
   .list-head[data-phone-bare] [data-list-filter] { display: none; }
 }
 
-/* Leaderboards (rankings/show): no banner, no box. A computer has the name and a few notes at the left with the
-   viewer's own figures at the right, then the players across the whole width; a phone has the figures over the list. */
+/* Leaderboards (rankings/show): place, name and value on every screen. A computer has the figures at the right of the
+   title; a phone has one short sentence, and the three tabs across its whole width. The viewer's own line stands over
+   the list, in its columns. */
 .rk { width: 100%; max-width: 1120px; margin: 0 auto; padding-top: 28px; color: #fff; font: 400 14px/20px var(--font-body); font-variant-numeric: tabular-nums; }
 .rk .rk-phone { display: none; }
-.rk-head { display: grid; gap: 28px 40px; align-items: center; }
+.rk-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 40px; }
 .rk h1 { font: 700 24px/30px var(--font-display); }
 .rk h1 span { color: #aab2bb; white-space: nowrap; }
-.rk-sub { margin-top: 6px; color: #c9ced5; }
 .rk-notes { max-width: 460px; margin-top: 12px; color: #c9ced5; }
 .rk-how { margin-top: 6px; }
 .rk-how button { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
-.rk-me { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px 16px; }
-.rk-me > .rk-pic { grid-row: 1 / span 2; align-self: center; width: 56px; height: 56px; font-size: 16px; }
-.rk-me-id b { display: block; font: 600 14px/20px var(--font-body); overflow-wrap: anywhere; }
-.rk-me-id small { color: #aab2bb; font-size: 13px; line-height: 18px; }
-.rk-me-data { display: grid; gap: 4px; }
-.rk-me-figures { display: grid; grid-template-columns: 88px 168px minmax(0, 1fr); gap: 0 12px; }
-.rk-me-figures > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
-.rk-me-figures b { font: 600 14px/20px var(--font-body); white-space: nowrap; }
-.rk-me-figures span { color: #aab2bb; font-size: 13px; line-height: 20px; }
+.rk-figures { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-top: 2px; }
+.rk-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.rk-figures dd { font: 600 20px/26px var(--font-body); }
+.rk-figures dt { margin-top: 4px; color: #aab2bb; font-size: 13px; line-height: 20px; }
 .rk-bar { display: flex; align-items: center; gap: 24px; margin-top: 20px; }
 .rk-bar form { flex: 0 1 420px; margin: 0; }
 .rk-tabs { margin: 0 auto 0 0; }
 .rk-tabs > a { padding: 5px 14px; color: #c9ced5; font: 600 14px/20px var(--font-body); }
 
-.rk-table { display: block; width: 100%; margin-top: 8px; }
-.rk-table :is(thead, tbody) { display: block; }
-.rk-table tr { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) 78px 134px 110px 124px 128px; align-items: center; }
-.rk-table th { padding: 8px 0; background: none !important; box-shadow: none !important; color: #aab2bb; font-size: 13px; font-weight: 400; text-align: right; }
-.rk-table th a[aria-sort] { color: #fff; }
-.rk-table td { padding: 6px 0; color: #dfe3e7; font-size: 14px; line-height: 20px; text-align: right; }
-.rk-table thead tr { border-bottom: 1px solid rgb(255 255 255 / 0.12); }
-.rk-table tbody tr { border-bottom: 1px solid rgb(255 255 255 / 0.06); }
-.rk-table :is(th, td):is(:first-child, :nth-child(2)) { text-align: left; }
-.rk-table .rk-pos { color: #aab2bb; }
-.rk-table .rk-val { color: #fff; font-weight: 600; }
+.rk-list, .rk-line { border: 1px solid rgb(255 255 255 / 0.1); border-radius: 12px; }
+.rk-list { display: block; margin-top: 12px; background: rgb(28 32 37 / 0.6); }
+.rk-list :is(thead, tbody) { display: block; }
+.rk-list tr, .rk-line { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding-inline: 20px; }
+.rk-line { margin-top: 20px; padding-block: 12px; background: rgb(255 255 255 / 0.08); }
+.rk-list th { padding: 12px 0; background: none !important; box-shadow: none !important; color: #aab2bb; font-size: 13px; font-weight: 400; text-align: left; }
+.rk-list td { padding: 10px 0; text-align: left; }
+.rk-list thead tr { border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.rk-list tbody tr { border-bottom: 1px solid rgb(255 255 255 / 0.06); }
+.rk-list tbody tr:last-child { border-bottom: 0; border-radius: 0 0 11px 11px; }
+.rk-list .rk-few { display: block; }
+.rk-list .rk-few td { display: block; padding: 20px 0 8px; color: #aab2bb; font-size: 13px; }
+.rk-own { background: rgb(255 255 255 / 0.08); }
+.rk-pos { display: flex; align-items: center; color: #dfe3e7; font-size: 14px; line-height: 20px; }
+.rk-val { color: #fff; font: 600 14px/20px var(--font-body); text-align: right; }
+.rk-up, .rk-down { display: inline-flex; align-items: center; gap: 2px; margin-left: 8px; font-size: 13px; line-height: 20px; }
+.rk-up { color: #94c9a8; }
+.rk-down { color: #d99a94; }
+.rk-up svg, .rk-down svg { width: 12px; height: 12px; }
 .rk-who { display: flex; align-items: center; gap: 10px; }
-.rk-pic { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: rgb(255 255 255 / 0.08); color: #c9ced5; font: 600 12px var(--font-body); }
-.rk-who div { min-width: 0; }
-.rk-who b { display: block; color: #fff; font: 600 14px/20px var(--font-body); overflow-wrap: anywhere; }
+.rk-pic { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: rgb(255 255 255 / 0.08); color: #c9ced5; font: 600 12px var(--font-body); }
+.rk-who div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.rk-who b { color: #fff; font: 600 14px/20px var(--font-body); overflow-wrap: anywhere; }
 .rk-who a::after { content: ""; position: absolute; inset: 0; }
-.rk-who small { display: block; color: #aab2bb; font-size: 13px; line-height: 18px; }
-.rk-own { border-radius: 8px; background: rgb(255 255 255 / 0.08); }
-.rk-table .rk-own { margin-inline: -12px; padding-inline: 12px; border-bottom-color: transparent; }
-@media (hover: hover) { .rk-table tbody tr:hover { background: rgb(255 255 255 / 0.05); } }
-@media (min-width: 960px) { .rk-head:has(.rk-me) { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); }
-  .rk-who div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
-}
-@media (max-width: 959.98px) {
-  .rk-table tr { grid-template-columns: 34px minmax(0, 1fr) 66px repeat(3, 78px) 78px; }
-  .rk-table th:nth-child(n + 3) { padding-left: 8px; }
-}
+.rk-who small { color: #aab2bb; font-size: 13px; line-height: 18px; }
+@media (hover: hover) { .rk-list tbody tr:not(.rk-few):hover { background: rgb(255 255 255 / 0.05); } }
 @media (max-width: 639.98px) {
   .rk { display: flex; flex-direction: column; padding-top: 12px; }
   .rk .rk-wide { display: none; }
-  .rk .rk-phone { display: block; }
   .rk-head, .rk-bar { display: contents; }
   .rk-id { order: -4; }
-  .rk-tabs { flex: none; order: -3; margin-top: 14px; }
+  .rk-tabs { display: grid; flex: none; grid-auto-columns: minmax(min-content, 1fr); grid-auto-flow: column; order: -3; width: 100%; margin: 14px 0 0; }
+  .rk-tabs > a { justify-content: center; padding-inline: 4px; text-align: center; }
   .rk-bar .phone-bar { order: -2; margin-top: 8px; }
   .rk > [data-filter-chips] { order: -1; }
   .rk h1 { font-size: 20px; line-height: 26px; }
-  .rk-sub, .rk-how { display: inline; color: #c9ced5; font-size: 14px; line-height: 20px; }
+  .rk .rk-sub, .rk-how { display: inline; color: #c9ced5; font-size: 14px; line-height: 20px; }
   .rk-how button { color: #fff; }
   .rk-notes { margin-top: 4px; }
-  .rk-me { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; margin: 12px 0; }
-  .rk-me > .rk-pic { grid-row: 1; width: 40px; height: 40px; font-size: 13px; }
-  .rk-me-data { grid-column: 1 / -1; grid-template-columns: repeat(3, auto); justify-content: space-between; }
-  .rk-me-figures { display: contents; }
-  .rk .rk-me-figures > .rk-phone { display: flex; }
-  .rk-me-value { font: 600 20px/26px var(--font-body); }
-  .rk-table { margin-top: 0; }
-  .rk-table thead { display: none; }
-  .rk-table tr { grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 8px; }
-  .rk-table .rk-own { margin-inline: -8px; padding-inline: 8px; }
-  .rk-who .rk-pic { width: 32px; height: 32px; }
+  .rk-list tr, .rk-line { grid-template-columns: 60px minmax(0, 1fr) auto; column-gap: 8px; padding-inline: 12px; }
+  .rk-line { margin-top: 12px; padding-block: 10px; }
+  .rk-up, .rk-down { margin-left: 4px; }
+}
+
+/* The Metagame's lists (metagame/_*) on the leaderboards' page and list: the site's, a circuit's and a tournament's. A
+   phone keeps the columns that matter and the partners' short names. */
+.mm-page { max-width: none; padding-top: 0; }
+.mm-page > .rk-tabs { width: fit-content; }
+.mm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.mm-bar .rk-tabs { margin: 0; }
+.mm-line { color: #c9ced5; }
+.mm tr { grid-template-columns: 72px minmax(0, 1fr) 112px 72px 112px 96px 96px; column-gap: 16px; }
+.mm-winners tr { grid-template-columns: 96px minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.1fr) 88px; }
+.mm-cards tr { grid-template-columns: 72px minmax(0, 1fr) 96px 128px; }
+.mm-top tr { grid-template-columns: 72px minmax(0, 0.8fr) minmax(0, 1.3fr) 88px 44px; }
+.mm td { padding: 7px 0; color: #dfe3e7; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.mm .mm-n { text-align: right; }
+.mm .mm-strong { color: #fff; font-weight: 600; }
+.mm-who { display: flex; align-items: center; gap: 12px; }
+.mm-who > :last-child { min-width: 0; }
+.mm-who b { color: #fff; font-weight: 600; }
+.mm-who small { display: none; color: #aab2bb; font-size: 13px; line-height: 18px; }
+.mm-open::after { content: ""; position: absolute; inset: 0; }
+.mm-pic { display: flex; flex: none; gap: 1px; width: 32px; height: 32px; border-radius: 6px; overflow: hidden; background: rgb(255 255 255 / 0.08); }
+.mm-pic img { flex: 1; min-width: 0; height: 32px; object-fit: cover; }
+.mm-deck { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px 0; border-radius: 8px; color: #fff; }
+.mm-deck svg { width: 20px; height: 20px; }
+.mm-deck:is(:hover, [aria-expanded="true"]) { background: rgb(255 255 255 / 0.1); }
+.mm-short { display: none; }
+.mm-all { margin-top: 16px; }
+@media (max-width: 1023.98px) {
+  .mm tr { grid-template-columns: 52px minmax(0, 1fr) 92px 56px 92px 76px 76px; column-gap: 12px; }
+  .mm-winners tr { grid-template-columns: 92px minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.1fr) 78px; }
+  .mm-cards tr { grid-template-columns: 52px minmax(0, 1fr) 72px 104px; }
+  .mm-top tr { grid-template-columns: 52px minmax(0, 0.8fr) minmax(0, 1.2fr) 72px 44px; }
+  .mm-long { display: none; }
+  .mm-short { display: inline; }
+}
+/* A phone held sideways has no room for all seven columns. */
+@media (min-width: 640px) and (max-width: 767.98px) {
+  .mm-commanders .mm-w { display: none; }
+  .mm-commanders tr { grid-template-columns: 52px minmax(0, 1fr) 72px 92px; }
+}
+@media (max-width: 639.98px) {
+  .mm-page > .rk-tabs { width: 100%; margin-top: 0; }
+  .mm-bar { display: contents; }
+  .mm-line { order: -4; margin-bottom: 12px; }
+  .mm .mm-w { display: none; }
+  .mm tr { grid-template-columns: 26px minmax(0, 1fr) 46px 76px; column-gap: 8px; }
+  .mm-winners tr { grid-template-columns: minmax(0, 1fr) 76px; }
+  .mm-cards tr { grid-template-columns: 26px minmax(0, 1fr) 46px 80px; }
+  .mm-top tr { grid-template-columns: 26px minmax(0, 1fr) 50px 44px; }
+  .mm-who { gap: 10px; }
+  .mm-who small { display: block; }
+  .mm-all { width: 100%; }
+  /* My decks hides its card panel on a phone; a tournament's list shows it in one column, without the large preview. */
+  .mm-page #deck_cards { display: block; }
+  .mm-page .dk-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .mm-page .dk-preview { display: none; }
+  .mm-page .dk-head { flex-wrap: wrap; }
 }
 
 /* Organizer mode's dashboard (organizer/dashboard/show):
@@ -11579,106 +11352,6 @@ span.ac-edit { display: grid; }
   .odt-no-phone { display: none; }
 }
 
-/* Metagame in the site's glass on every screen: /metagame and a circuit's Metagame tab
-   (`site_metagame/_body`). Boxes, the table, the side cards and the cards list are the glass of the account and
-   admin pages; card titles white over a hairline, no band; the period switch the glass switch, the fields dark glass;
-   the folds a glass pill with a caret; on a phone the four totals in one row, figure over word. Replaces the
-   computer-only glass of 2026-12-15. `test/system/site_metagame_glass_test.rb` */
-[data-site-metagame] {
-  --mg-glass: rgb(30 34 39 / 0.82);
-  --mg-edge: rgb(255 255 255 / 0.09);
-  --mg-hair: rgb(255 255 255 / 0.07);
-}
-
-[data-site-metagame] form[data-filter-bar] .seg {
-  padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.08) !important;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.05) !important;
-  box-shadow: none !important;
-}
-[data-site-metagame] form[data-filter-bar] .seg a { border-radius: 7px; background: none !important; color: #b9c0c8 !important; }
-[data-site-metagame] form[data-filter-bar] .seg .seg-on { background: rgb(255 255 255 / 0.12) !important; color: #fff !important; }
-[data-site-metagame] form[data-filter-bar] .field-input {
-  border: 1px solid rgb(255 255 255 / 0.16) !important;
-  background-color: rgb(255 255 255 / 0.06) !important;
-  box-shadow: none !important;
-  color: #fff !important;
-}
-[data-site-metagame] form[data-filter-bar] .btn {
-  border: 1px solid rgb(255 255 255 / 0.14) !important;
-  background: rgb(255 255 255 / 0.06) !important;
-  box-shadow: none !important;
-  color: #fff !important;
-}
-
-[data-site-metagame] .sm-totals b { font-size: 20px; }
-
-[data-site-metagame] :is(.sm-box, .sm-card, .sm-table, .sm-more-cards) {
-  background: var(--mg-glass) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  backdrop-filter: blur(14px) saturate(1.15);
-  box-shadow: inset 0 0 0 1px var(--mg-edge), 0 18px 36px -24px #000 !important;
-}
-[data-site-metagame] .sm-box-art::after { background: linear-gradient(90deg, transparent 50%, rgb(30 34 39 / 0.95)) !important; }
-[data-site-metagame] .sm-bar { background: rgb(255 255 255 / 0.1); }
-
-[data-site-metagame] .sm-card > h3 {
-  padding: 15px 18px 12px;
-  border-bottom: 1px solid var(--mg-hair) !important;
-  background: none !important;
-}
-[data-site-metagame] .sm-table th { border-bottom: 1px solid var(--mg-hair); background: none !important; color: #c9ced4 !important; }
-[data-site-metagame] .sm-table tbody tr:nth-child(odd) { background: rgb(255 255 255 / 0.03) !important; }
-[data-site-metagame] .sm-table tbody tr:hover { background: rgb(255 255 255 / 0.07) !important; }
-
-/* Champions: rows apart by a hairline, no stripes. */
-[data-site-metagame] .sm-win { padding: 12px 18px; background: none !important; }
-[data-site-metagame] .sm-win + .sm-win { border-top: 1px solid var(--mg-hair); }
-[data-site-metagame] .sm-ci { padding: 9px 18px; }
-
-[data-site-metagame] .sm-fold > summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: rgb(255 255 255 / 0.05) !important;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14) !important;
-}
-[data-site-metagame] .sm-fold > summary:hover { background: rgb(255 255 255 / 0.1) !important; }
-[data-site-metagame] .sm-fold > summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid #fff;
-  border-bottom: 2px solid #fff;
-  opacity: 0.8;
-  transform: translateY(-2px) rotate(45deg);
-}
-[data-site-metagame] .sm-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
-
-[data-site-metagame] .sm-cd { box-shadow: 0 14px 26px -16px #000, inset 0 0 0 1px rgb(255 255 255 / 0.1); }
-
-@media (max-width: 639.98px) {
-  [data-site-metagame] .sm-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; width: 100%; }
-  [data-site-metagame] .sm-totals > span {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-size: 12px;
-    color: #c3c9d0;
-  }
-  [data-site-metagame] .sm-totals > span + span { border-left: 1px solid var(--mg-hair); }
-  [data-site-metagame] .sm-totals b { margin: 0 0 1px; font-size: 20px; }
-  [data-site-metagame] [data-filter-count] { width: 100%; margin: 6px 0 0 !important; }
-  /* "Qualquer tamanho" ends in "…" instead of under the arrow. */
-  [data-site-metagame] form[data-filter-bar] select.field-input {
-    padding-left: 12px !important;
-    padding-right: 30px !important;
-    background-position: right 8px center !important;
-    text-overflow: ellipsis;
-  }
-}
 /* Road to Euro (module road, 2026-12-16): the holders card under a qualifier's Settings. */
 .rd-holders { padding: 18px; }
 .rd-holders > .form-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -12210,7 +11883,7 @@ html body [data-tables-visitor] [data-league-registration][data-league-registrat
 
 /* Every window's and panel's close is the Player path's plain white × (2026-12-21): no circle, no
    box, no word, 36 px to tap, a faint ring only under the mouse. Doubled class and body to outweigh each close's own
-   older rules (.share-dialog-x, .cp-x, .fold-desk-close, .filter-fold-close, .dk-close, .cip-close, .path-close).
+   older rules (.share-dialog-x, .cp-x, .filter-fold-close, .dk-close, .cip-close, .path-close).
    Whether it shows stays with each close's own rules (the filters' one is hidden on phones), so display sits in a
    rule of no weight. */
 :where(.close-x) { display: inline-grid; }

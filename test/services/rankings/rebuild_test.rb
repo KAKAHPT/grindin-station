@@ -34,7 +34,7 @@ module Rankings
       pod = event.rounds.sole.pods.sole
       old_winner, new_winner = pod.seatings.order(:order).first(2).map { |s| s.event_participant.player_id }
       Rebuild.call
-      before = EloRating.find_by!(player_id: old_winner, season: nil).rating
+      assert_operator EloRating.find_by!(player_id: old_winner, season: nil).rating, :>, 1500
 
       Results::Apply.call(pod: pod, type: "Win", winner: pod.seatings.order(:order).second.event_participant,
                           by: @organizer.user)
@@ -43,10 +43,24 @@ module Rankings
       points = [old_winner, new_winner].map { |id| RankingContribution.find_by!(player_id: id).points }
       # The correction on a finished tournament redoes the final positions: the new winner also takes the win bonus.
       assert_equal [BigDecimal("0"), BigDecimal("13")], points
-      old = EloRating.find_by!(player_id: old_winner, season: nil)
-      assert_operator before, :>, 1500
-      assert_operator old.rating, :<, 1500
-      assert_equal before, old.previous_rating
+      assert_operator EloRating.find_by!(player_id: old_winner, season: nil).rating, :<, 1500
+    end
+
+    test "each rating keeps what it was before its pool's latest tournament" do
+      earlier = finished_event(4, winners: { 1 => 0 }, year: 2025)
+      players = earlier.event_participants.map(&:player)
+      Rebuild.call
+      then_rating, then_games = EloRating.find_by!(player: players.first, season: nil).values_at(:rating, :games)
+      finished_event(4, winners: { 1 => 1 }, year: 2026, players: players)
+
+      2.times do
+        Rebuild.call
+        rows = EloRating.where(player: players.first).index_by(&:season)
+        assert_equal [then_rating, then_games], rows[nil].values_at(:previous_rating, :previous_games)
+        rows.values_at(2025, 2026).each do |row|
+          assert_equal [1500, 0], row.values_at(:previous_rating, :previous_games)
+        end
+      end
     end
 
     test "a finished event without results gives zero-point rows and no ratings" do

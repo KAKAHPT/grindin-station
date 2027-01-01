@@ -3,7 +3,7 @@
 require "test_helper"
 
 # The site's Metagame page (2026-12-11): every finished cEDH tournament feeds one page of commanders,
-# champions, colours and cards.
+# winners and cards.
 class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/ClassLength
   include MetagameWorld
 
@@ -30,8 +30,7 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_equal [KINNAN, KRAUM, TIVIT], site.commanders.map(&:name)
     assert_equal [5, 3, 2], site.commanders.map(&:decks)
     assert_in_delta 0.5, site.commanders.first.share
-    assert_equal({ events: 3, decks: 10, commanders: 3, games: 6 }, site.figures)
-    assert(site.commanders.all? { |row| row.move.nil? }, "all time has nothing before it to compare with")
+    assert_equal({ events: 3, decks: 10, commanders: 3, decklists: 0 }, site.figures)
   end
 
   test "a bracket or casual tournament stays out until an admin says its format counts" do
@@ -60,22 +59,18 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_equal 0, kinnan.cut, "none of these tournaments had a cut"
   end
 
-  test "the page opens on the year of the latest tournament and compares it with the year before" do
+  test "the page opens on the year of the latest tournament" do
     site = Site.new({})
 
     assert_equal "2026", site.period
     assert_equal %w[2026 2025], site.years
     assert_equal [KRAUM, KINNAN, TIVIT], site.commanders.map(&:name)
-    kinnan = site.commanders.second
-    assert_in_delta (2 / 6.0) - (3 / 4.0), kinnan.move
-    assert_in_delta 0.5, site.commanders.first.move, 0.0001, "not played the year before: the whole share is new"
+    assert_predicate site, :opening_period?
+    assert_not_predicate Site.new(period: "2025"), :opening_period?
   end
 
-  test "the last three months and the three before them" do
-    site = Site.new(period: "3m")
-
-    assert_equal [@lisbon.id], site.events.map(&:id)
-    assert(site.commanders.all? { |row| row.move.nil? }, "no tournament in the three months before")
+  test "the last three months" do
+    assert_equal [@lisbon.id], Site.new(period: "3m").events.map(&:id)
   end
 
   test "country and size narrow the tournaments; unknown values are ignored" do
@@ -98,11 +93,20 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_not_includes ids, canceled.id
   end
 
-  test "latest champions: the newest tournaments first, each with its winner" do
-    champions = Site.new(period: "all").champions
+  test "winners: every tournament whose winner registered a commander, the newest first; champions the first six" do
+    finished_tournament(at: Time.zone.local(2026, 5, 1), country: "PT", name: "Nobody said", commanders: [nil] * 8)
+    site = Site.new(period: "all")
 
-    assert_equal(["Lisbon Cup", "Madrid Clash", "Porto 2025"], champions.map { |row| row.event.name })
-    assert_equal Metagame.new(@lisbon).champion.id, champions.first.entry.id
+    assert_equal(["Lisbon Cup", "Madrid Clash", "Porto 2025"], site.winners.map { |row| row.event.name })
+    assert_equal [KRAUM, KINNAN, KINNAN], site.winners.map(&:commander)
+    assert_equal Metagame.new(@lisbon).champion.id, site.winners.first.entry.id
+    assert_equal 8, site.winners.first.players
+    assert_equal site.winners.map(&:event), site.champions.map(&:event)
+
+    7.times do |i|
+      finished_tournament(at: Time.zone.local(2026, 6, i + 1), country: "PT", name: "Cup #{i}", commanders: [TIVIT] * 8)
+    end
+    assert_equal [10, 6], [Site.new(period: "all").winners.size, Site.new(period: "all").champions.size]
   end
 
   test "cards: the share of every frozen list of the selection" do
@@ -119,39 +123,17 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_equal "id-sol-ring", site.cards.first.scryfall_id
   end
 
-  test "colours: decks by their commanders' colour identity, unknown colours left out" do
-    colours(KRAUM, %w[W U B R])
-    colours(KINNAN, %w[U G])
-
-    rows = Site.new(period: "all").colours
-
-    assert_equal([[%w[U G], 5], [%w[W U B R], 3]], rows.map { |row| [row.colors, row.decks] })
-    assert_in_delta 5 / 8.0, rows.first.share
-    assert_equal %w[U G], Site.new(period: "all").commanders.first.colors
-    assert_nil Site.new(period: "all").commanders.last.colors
-  end
-
   test "no finished tournament: an empty page, nothing raised" do
     Event.where(id: [@lisbon, @madrid, @older].map(&:id)).update_all(state: Tournament.states[:swiss]) # rubocop:disable Rails/SkipsModelValidations
     site = Site.new({})
 
     assert_empty site.commanders
-    assert_empty site.champions
+    assert_empty site.winners
     assert_empty site.cards
-    assert_equal({ events: 0, decks: 0, commanders: 0, games: 0 }, site.figures)
+    assert_equal({ events: 0, decks: 0, commanders: 0, decklists: 0 }, site.figures)
     assert_equal "all", site.period
   end
 
-  private
-
-  def snapshot(*names)
-    { "name" => "Deck", "cards" => names.map { |name| { "name" => name, "scryfall_id" => "id-#{name.parameterize}" } } }
-  end
-
-  def colours(name, colors)
-    CommanderArt.create!(name_key: CommanderArt.key_for(name), card_names: name.split(" / "), artists: ["A"],
-                         art_urls: ["https://img/a.jpg"], looked_up_at: Time.current, colors: colors)
-  end
   test "a tournament an admin left out of the metagame counts nowhere, not on its circuit's tab either" do
     circuit = circuits(:standard_circuit)
     @lisbon.update_columns(metagame_excluded: true, circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
@@ -193,17 +175,17 @@ class MetagameSiteTest < ActiveSupport::TestCase # rubocop:disable Metrics/Class
     assert_equal [@lisbon, @madrid], Site.new({}, organizer: mine).events
   end
 
-  test "for an organizer the period before is not read, since their page shows no change" do
-    given = { period: "2026" }
-    assert_not_nil Site.new(given).commanders.first.move
-    assert_nil Site.new(given, organizer: event_organizers(:standard_organizer)).commanders.first.move
-  end
-
   test "for an organizer: what an admin left out and formats that do not count stay out" do
     mine = event_organizers(:standard_organizer)
     @lisbon.update_columns(metagame_excluded: true) # rubocop:disable Rails/SkipsModelValidations
     @madrid.update_columns(game_format: "casual") # rubocop:disable Rails/SkipsModelValidations
 
     assert_equal [@older], Site.new({ period: "all" }, organizer: mine).events
+  end
+
+  private
+
+  def snapshot(*names)
+    { "name" => "Deck", "cards" => names.map { |name| { "name" => name, "scryfall_id" => "id-#{name.parameterize}" } } }
   end
 end

@@ -26,8 +26,7 @@ class MetagameTest < ActiveSupport::TestCase
 
     assert_equal seated[1], meta.champion
     assert_equal 4, meta.top.size
-    assert_equal (seated - [seated[1]]).to_set, meta.finalists.to_set
-    assert_empty meta.rest
+    assert_equal seated.to_set, meta.top.to_set
     assert(meta.top.all? { |entry| meta.made_cut?(entry) })
     assert_equal 8, meta.players.size
   end
@@ -64,7 +63,7 @@ class MetagameTest < ActiveSupport::TestCase
 
     assert_equal [KRAUM, KINNAN], rows.map(&:name)
     assert_equal 2, kraum.players
-    assert_in_delta 0.25, kraum.share
+    assert_in_delta 2.fdiv(3), kraum.share, 0.001, "of the decks with a commander"
     assert_equal [entries[0], entries[4]].sum(&:number_of_wins), kraum.wins
     assert_equal [entries[0], entries[4]].sum(&:number_of_losses), kraum.losses
     assert_equal ["Kraum, Ludevic's Opus", "Tymna the Weaver"], kraum.names
@@ -83,14 +82,13 @@ class MetagameTest < ActiveSupport::TestCase
     assert_equal "id-sol-ring", meta.cards.first.scryfall_id
   end
 
-  test "no cut: the first eight of the final standings, no finalists" do
+  test "no cut: the first eight of the final standings" do
     @event.update_columns(top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
     finish!
 
     meta = Metagame.new(@event)
 
     assert_equal 8, meta.top.size
-    assert_empty meta.finalists
     assert_not meta.made_cut?(meta.champion)
   end
 

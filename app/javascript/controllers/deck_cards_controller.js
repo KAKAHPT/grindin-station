@@ -10,7 +10,7 @@ export default class extends Controller {
   static targets = ["frame"]
 
   connect() {
-    this.openId = null
+    this.openId = this.held()
     this.onLoad = this.loaded.bind(this)
     this.onKey = (event) => { if (event.key === "Escape" && this.openId) this.close() }
     // A deck card redrawn live (an import finishing) comes back plain: mark it again.
@@ -29,8 +29,14 @@ export default class extends Controller {
     document.removeEventListener("turbo:before-stream-render", this.onStream)
   }
 
+  // The deck the frame holds: a page refreshed in place takes its cards away, Back brings them again.
+  held() {
+    return (this.hasFrameTarget && this.frameTarget.querySelector("[data-deck-cards]")?.dataset.deckCards) || null
+  }
+
   // The open deck's own button closes instead of loading the same cards again.
   toggle(event) {
+    this.openId = this.held()
     if (this.openId && event.currentTarget.dataset.deckCardsOpen === this.openId) {
       event.preventDefault()
       this.close()

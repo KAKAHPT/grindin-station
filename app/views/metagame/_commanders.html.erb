@@ -1,0 +1,27 @@
+<%# The commanders, most played first. Locals: rows: (Metagame::List::Row). %>
+<thead role="rowgroup">
+  <tr role="row">
+    <%= render "metagame/place_head" %>
+    <th role="columnheader"><%= t("site_metagame.columns.commander") %></th>
+    <th role="columnheader" class="mm-n mm-w"><%= t("site_metagame.columns.share") %></th>
+    <th role="columnheader" class="mm-n"><%= t("site_metagame.columns.decks") %></th>
+    <th role="columnheader" class="mm-n mm-w"><%= t("site_metagame.columns.record") %></th>
+    <th role="columnheader" class="mm-n"><%= t("site_metagame.columns.win") %></th>
+    <th role="columnheader" class="mm-n mm-w"><%= t("site_metagame.columns.top_cut") %></th>
+  </tr>
+</thead>
+<% same = metagame_same_short(rows.map { |row| row.item.name }) %>
+<tbody role="rowgroup">
+  <% rows.each do |row| %>
+    <% item = row.item %>
+    <tr role="row" data-meta-commander>
+      <td role="cell" class="rk-pos"><%= row.place %></td>
+      <td role="cell"><div class="mm-who"><%= metagame_picture(metagame_art_urls(item.name, @arts)) %><b><%= metagame_commander(item.name, whole: same.include?(metagame_short(item.name))) %></b></div></td>
+      <td role="cell" class="mm-n mm-w" data-share><%= metagame_percent(item.share) %></td>
+      <td role="cell" class="mm-n" data-decks><%= number_with_delimiter(item.decks) %></td>
+      <td role="cell" class="mm-n mm-w" data-record><%= [item.wins, item.losses, item.draws].join("-") %></td>
+      <td role="cell" class="mm-n mm-strong" data-win><%= metagame_win_rate(item.wins, item.losses, item.draws) %></td>
+      <td role="cell" class="mm-n mm-w" data-cut><%= metagame_percent(item.cut.fdiv(item.decks)) %></td>
+    </tr>
+  <% end %>
+</tbody>

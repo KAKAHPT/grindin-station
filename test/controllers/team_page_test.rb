@@ -270,7 +270,7 @@ class TeamPageTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     @member.update!(visibility: "private")
     get rankings_path(tab: "points", season: "all", q: @member.display_name)
     assert_select "main", text: /#{@member.display_name}/
-    assert_select ".rk-table", text: /Lisbon Lords/, count: 0
+    assert_select ".rk-list", text: /Lisbon Lords/, count: 0
     assert event.finished?
   end
 

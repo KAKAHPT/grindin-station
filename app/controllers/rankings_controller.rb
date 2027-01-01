@@ -13,33 +13,30 @@ class RankingsController < ApplicationController
 
   def show
     @tab = helpers.ranking_boards.include?(params[:tab]) ? params[:tab] : "elo"
-    @board = board
-    @rows = @board.public_send(BOARDS.fetch(@tab))
+    load_rows
     @all = params[:all] == "1"
-    @summary = @board.summary(rated: @tab == "elo")
-    load_viewer
+    @summary = @board.summary(@tab)
+    @me = viewer_standing
   end
 
   private
 
-  def board = Rankings::Board.new(board_params, admin: current_user&.admin?)
-
-  def load_viewer
-    @me = viewer_standing
-    @record = @board.record(@me.row) if @me && @tab == "elo"
+  def load_rows
+    table = BOARDS.fetch(@tab)
+    @board = board
+    @rows = @board.public_send(table)
+    @moves = Rankings::Moves.call(@board, table, @rows)
   end
 
-  # The signed-in player's own line beside the filters (players' tabs only; nil when not listed). Found among the
-  # loaded rows by account, so it costs no query.
-  def viewer_standing
-    return if @tab == "teams" || !authenticated?
+  def board = Rankings::Board.new(board_params, admin: current_user&.admin?)
 
-    row = @rows.find { |listed| listed.user&.id == current_user.id }
-    @board.standing(row.player, @rows) if row
+  # The signed-in player's own line over the list, or their team's (nil when not listed). Found among the loaded rows.
+  def viewer_standing
+    @board.standing(@rows, @rows.index { |row| helpers.ranking_own?(row) }) if authenticated?
   end
 
   def board_params
-    filters = params.permit(:season, :country, :organizer, :play, :team, :q, :sort)
+    filters = params.permit(:season, :country, :organizer, :play, :team, :q)
     Features.on?(:teams) ? filters : filters.except(:team)
   end
 end

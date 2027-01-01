@@ -2,95 +2,107 @@
 
 require "application_system_test_case"
 
-# /metagame (2026-12-11): on a computer the podium (2nd, 1st, 3rd) with the champions beside it;
-# on a phone one column, the first place across, and nothing scrolls sideways.
+# /metagame and a circuit's Metagame tab: plain lists, as wide as the leaderboards, on every screen.
 class SiteMetagameTest < ApplicationSystemTestCase
   include MetagameWorld
 
-  NAMES = ["Kinnan, Bonder Prodigy", "Kinnan, Bonder Prodigy", "Kinnan, Bonder Prodigy",
-           "Kraum, Ludevic's Opus / Tymna the Weaver", "Kraum, Ludevic's Opus / Tymna the Weaver",
+  PAIR = "Kraum, Ludevic's Opus / Tymna the Weaver"
+  NAMES = ["Kinnan, Bonder Prodigy", "Kinnan, Bonder Prodigy", "Kinnan, Bonder Prodigy", PAIR, PAIR,
            "Tivit, Seller of Secrets", "Sisay, Weatherlight Captain", "Magda, Brazen Outlaw"].freeze
+  PAGES = %w[en pt es].product(%w[commanders winners cards]).freeze
+  CUT = "[...document.querySelectorAll('[data-meta-tabs] a span')].filter((word) => " \
+        "word.scrollWidth > word.clientWidth + 1 && word.clientWidth > 0).map((word) => word.textContent)"
+  INSIDE = <<~JS
+    [...document.querySelectorAll("[data-site-metagame] *")].filter((part) => part.checkVisibility() &&
+      !part.closest(".filter-fold-panel") && (part.getBoundingClientRect().right > innerWidth + 0.5 ||
+      part.getBoundingClientRect().left < 0)).map((part) => part.outerHTML.slice(0, 80))
+  JS
 
   setup do
     clear_finished_tournaments
-    finished_tournament(at: 1.month.ago, country: "PT", name: "Lisbon Cup", commanders: NAMES)
-    CommanderArt.create!(name_key: CommanderArt.key_for(NAMES.first), card_names: [NAMES.first], artists: ["A"],
-                         art_urls: [], looked_up_at: Time.current, colors: %w[U G])
+    @lisbon = finished_tournament(at: 1.month.ago, country: "PT", name: "Lisbon Cup", commanders: NAMES)
+    deck = { "name" => "Deck", "cards" => [{ "name" => "The One Ring" }, { "name" => "Sol Ring" }] }
+    @lisbon.event_participants.first.update_columns(deck_snapshot: deck) # rubocop:disable Rails/SkipsModelValidations
   end
 
-  def box(selector)
-    page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().toJSON()")
+  teardown do
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    page.driver.browser.manage.window.resize_to(1280, 960)
   end
 
-  def assert_no_sideways
-    assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth"),
-           "the page scrolls sideways"
+  [[320, 568], [360, 780], [390, 844], [768, 1024], [1024, 768], [1440, 900]].each do |width, height|
+    test "at #{width} px nothing leaves the screen in any tab or language" do
+      use_phone_viewport(width: width, height: height)
+      PAGES.each do |locale, tab|
+        visit metagame_path(locale: locale, tab: tab)
+        assert_selector "[data-meta-list=#{tab}]"
+        assert_empty page.evaluate_script(INSIDE), "#{locale} #{tab}"
+        assert_empty page.evaluate_script(CUT), "#{locale} #{tab}: a tab's word is cut"
+      end
+    end
   end
 
-  test "computer: second, first and third side by side, the first taller, champions on the right" do
-    page.driver.browser.manage.window.resize_to(1440, 1000)
+  test "a phone held sideways keeps room for the names" do
+    use_phone_viewport(width: 667, height: 375)
     visit metagame_path
 
-    first, second, third = %w[1 2 3].map { |place| box("[data-podium-place='#{place}']") }
-    assert_operator second["left"], :<, first["left"]
-    assert_operator first["left"], :<, third["left"]
-    assert_operator first["height"], :>, second["height"]
-    assert_operator box("[data-meta-champion]")["left"], :>, third["right"]
-    assert_selector "[data-podium-place='1'] [data-meta-name]", text: "Kinnan, Bonder Prodigy"
-    assert_selector "[data-meta-box]", count: 2
-    assert_no_sideways
+    assert_selector "[data-meta-commander] [data-win]", visible: :visible
+    assert_no_selector "[data-meta-commander] [data-share]", visible: :visible
+    assert_operator first("[data-meta-commander] .mm-who").evaluate_script("this.offsetWidth"), :>, 300
   end
 
-  test "the whole table of commanders opens under the boxes" do
-    page.driver.browser.manage.window.resize_to(1440, 1000)
-    visit metagame_path
-
-    assert_no_selector "[data-meta-all] table", visible: :visible
-    find("[data-meta-all] summary").click
-    assert_selector "[data-meta-all] tbody tr", count: 5
-  end
-
-  test "phone: the first place across, the others under it, champions under the commanders, no sideways scroll" do
+  test "a phone: short names, decks and win rate; the sentence in place of the figures" do
     use_phone_viewport
     visit metagame_path
 
-    first, second, third = %w[1 2 3].map { |place| box("[data-podium-place='#{place}']") }
-    assert_operator first["width"], :>, second["width"] * 1.8
-    assert_operator second["top"], :>=, first["bottom"]
-    assert_in_delta second["top"], third["top"], 1
-    assert_operator box("[data-meta-champion]")["top"], :>, box("[data-meta-all]")["bottom"]
-    assert_no_sideways
-
-    find("[data-meta-all] summary").click
-    assert_selector "[data-meta-all] tbody tr", count: 5
-    assert_no_sideways
+    assert_selector "[data-meta-line]", visible: :visible
+    assert_no_selector "[data-rankings-figures]", visible: :visible
+    assert_selector "[data-meta-commander]", text: %r{Kraum / Tymna(?! the)}
+    within first("[data-meta-commander]") do
+      assert_selector "[data-decks]", visible: :visible
+      assert_selector "[data-win]", visible: :visible
+      %w[share record cut].each { |column| assert_no_selector "[data-#{column}]", visible: :visible }
+    end
   end
-  test "a circuit's Metagame tab: the switch in the banner's corner, the same podium, no sideways scroll on a phone" do
+
+  test "a computer: every column, the figures level with the title" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    visit metagame_path
+
+    assert_selector "[data-rankings-figures]", visible: :visible
+    assert_no_selector "[data-meta-line]", visible: :visible
+    within first("[data-meta-commander]") do
+      %w[share decks record win cut].each { |column| assert_selector "[data-#{column}]", visible: :visible }
+    end
+  end
+
+  test "typing a commander narrows the list in place, and a winner's row opens its tournament" do
+    visit metagame_path
+    fill_in "q", with: "tivit"
+    assert_selector "[data-meta-commander]", count: 1
+
+    find("[data-meta-tab=winners]").click
+    assert_selector "[data-meta-winner]", count: 1
+    find("[data-meta-winner]").click
+    assert_current_path play_metagame_path(@lisbon.slug)
+  end
+
+  test "a circuit's tab: the same list under its banner, with no filters" do
     circuit = circuits(:standard_circuit)
-    Tournament.find_by!(name: "Lisbon Cup").update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
+    @lisbon.update_columns(circuit_id: circuit.id) # rubocop:disable Rails/SkipsModelValidations
     page.driver.browser.manage.window.resize_to(1440, 1000)
     visit circuit_path(circuit)
-
-    hero = box("[data-circuit-hero]")
-    switch = box("[data-circuit-views]")
-    assert_operator switch["right"], :>, hero["right"] - 60
-    assert_operator switch["top"], :<, hero["top"] + 60
     within("[data-circuit-views]") { click_on "Metagame" }
 
     assert_selector "[data-circuit-views] a[aria-current=page]", text: "Metagame"
-    assert_selector "[data-podium-place='1'] [data-meta-name]", text: "Kinnan, Bonder Prodigy"
-    assert_operator box("[data-circuit-hero]")["height"], :<, 200
+    assert_selector "[data-meta-commander]:first-child", text: "Kinnan, Bonder Prodigy"
     assert_no_selector "[data-site-metagame] form[data-filter-bar]"
-    assert_selector "[data-meta-no-filters] [data-total=events]", visible: :visible
 
-    use_phone_viewport
-    visit metagame_circuit_path(circuit)
-    assert_selector "[data-podium-place='1']"
-    assert_selector "[data-meta-no-filters] [data-total=games]", visible: :visible
-    assert_no_selector "[data-filter-fold-toggle]"
-    assert_no_sideways
-    visit circuit_path(circuit)
-    assert_selector "[data-circuit-views]"
-    assert_no_sideways
+    use_phone_viewport(width: 360, height: 780)
+    %w[commanders winners cards].each do |tab|
+      visit metagame_circuit_path(circuit, tab: tab, locale: "es")
+      assert_selector "[data-meta-list=#{tab}]"
+      assert_empty page.evaluate_script(INSIDE), tab
+    end
   end
 end

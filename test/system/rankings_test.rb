@@ -16,7 +16,7 @@ class RankingsTest < ApplicationSystemTestCase
     within("[data-rankings-tabs]") { click_link "Elo" }
     assert_selector "[data-rankings-tabs] a.on", text: "Elo"
     assert_current_path(/tab=elo/)
-    assert_selector "tr[data-player] [data-rating]", count: 4
+    assert_selector "tr[data-player] [data-value]", count: 4
     click_link "Teams"
     assert_selector "[data-rankings-tabs] a.on", text: "Teams"
     assert_selector "tr[data-team-row]", count: 2

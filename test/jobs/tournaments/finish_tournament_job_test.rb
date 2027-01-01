@@ -66,6 +66,21 @@ module Tournaments
       assert_operator dropped.reload.final_position, :<, 16
     end
 
+    test "positions written again move the entries' time, so the site's Metagame reads the tournament again" do
+      event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      event.update_columns(swiss_rounds_count: 1, top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
+      event.rounds.create!(type: SwissRound, number: 1)
+      TournamentBuilder.play_round!(event, winners: { 1 => 0 })
+      event.reload.update!(state: :finished)
+      before = event.event_participants.maximum(:updated_at)
+
+      travel 1.minute do
+        Tournaments::FinishTournamentJob.perform_now(event)
+      end
+
+      assert_operator event.event_participants.minimum(:updated_at), :>, before
+    end
+
     test "a player who dropped before finishing a round has no final position and is not in the standings" do
       tournament, = top_four_played_to_the_end
       no_show = tournament.event_participants.create!(player_name: "Faltou", accepted_terms: true, dropped: true,

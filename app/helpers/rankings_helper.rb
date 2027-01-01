@@ -4,7 +4,7 @@ module RankingsHelper
   # The tables there are, in order (the top bar's menu and the page's tabs).
   def ranking_boards = Features.on?(:teams) ? RankingsController::TABS : RankingsController::TABS - ["teams"]
 
-  QUERY_KEYS = %w[season country organizer play team q tab sort all].freeze
+  QUERY_KEYS = %w[season country organizer play team q tab all].freeze
 
   # The /rankings URL of the current query with changes merged in (nil values drop a key); filter changes reset all=1.
   def rankings_url(changes = {})
@@ -74,37 +74,24 @@ module RankingsHelper
     user.id == current_user.id || (!user.anonymized? && ranking_mates.include?(user.id))
   end
 
-  # A points header that sorts by its column (points is the default, so it drops sort=).
-  def ranking_sort_link(board, key, label)
-    on = board.sort == key
-    link_to label, rankings_url(sort: (key unless key == :points), all: nil),
-            class: ["hover:text-ink", ("text-ink" if on)], "aria-sort": ("descending" if on)
-  end
-
-  # "26" or "49.5".
-  def ranking_points(value) = number_with_precision(value, precision: 2, strip_insignificant_zeros: true)
-
-  # "+12", "-8", "0".
-  def ranking_change(change) = change.positive? ? "+#{change}" : change.to_s
-
   # The viewer's own line stands on a lighter ground.
-  def ranking_row_class(row) = ("rk-own" if authenticated? && row.user&.id == current_user.id)
+  def ranking_row_class(row) = ("rk-own" if ranking_own?(row))
 
-  # "18 players in 8 events"; for the Elo, made of tournaments only, "in 6 tournaments", with the average when asked
-  # for and there is one.
-  def rankings_line(count, summary, elo:, average:)
-    events = t(elo ? "rankings.count_tournaments" : "rankings.count_events", count: summary[:events])
-    line = t("rankings.line", players: count, events: events)
-    elo && average && summary[:avg_elo] ? t("rankings.line_average", line: line, elo: summary[:avg_elo]) : line
+  # The viewer's own line, or their team's.
+  def ranking_own?(row)
+    return false unless authenticated?
+
+    row.respond_to?(:user) ? row.user&.id == current_user.id : row.team == current_user.team.presence
   end
 
-  def ranking_best(position)
-    return "–" if position.nil?
+  # A player's profile when the viewer may open it, or the team's page while there is one.
+  def ranking_path_to(row, pages)
+    return (team_path(pages[row.team], locale: params[:locale]) if pages[row.team]) unless row.respond_to?(:user)
 
-    t("profiles.rank", ordinal: position.ordinalize, position: position)
+    profile_path(row.user.handle, locale: params[:locale]) if ranking_visible?(row.user)
   end
 
-  def ranking_percent(value) = value.nil? ? "–" : percent(value)
+  def ranking_key(row) = row.respond_to?(:player) ? row.player.id : row.team
 
   def ranking_initials(name) = name.split.first(2).pluck(0).join.upcase
 

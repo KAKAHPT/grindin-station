@@ -81,14 +81,6 @@ class NewLookTest < ApplicationSystemTestCase
                  [style_of(moxfield, "backgroundColor"), style_of(moxfield, "color")]
   end
 
-  test "the Metagame tab's commanders are lines on glass" do
-    tournament = finished_tournament
-    visit play_metagame_path(tournament.slug)
-    find("[data-meta-tabs] a[data-panel=commanders]").click
-    assert_selector "[data-meta-panel=commanders]", visible: :visible
-    assert_equal GLASS, style_of(".mg-jump", "backgroundColor")
-  end
-
   private
 
   # The side panels were too light beside the new boxes; the filters' drawer on a computer is the

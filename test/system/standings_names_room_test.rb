@@ -3,8 +3,8 @@
 require "application_system_test_case"
 
 # The points and win rate pushed further right so more of each name shows, in a
-# tournament's standings and a league's. On a 390 px phone the Pts, Win % and "+" columns are as narrow as their
-# contents need and the name takes the rest.
+# tournament's standings and a league's. On a 390 px phone the number columns are as narrow as their contents need and
+# the name takes the rest; a league's win rate is behind the "+".
 class StandingsNamesRoomTest < ApplicationSystemTestCase
   test "on a phone the name column has the room the number columns do not need" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
@@ -32,7 +32,10 @@ class StandingsNamesRoomTest < ApplicationSystemTestCase
     name = page.evaluate_script(<<~JS)
       document.querySelectorAll("[data-league-standings] thead th")[1].getBoundingClientRect().width
     JS
-    assert_operator name, :>=, 203, "the name column is at least 203 px wide"
+    assert_operator name, :>=, 250, "the name column is at least 250 px wide"
+    assert_no_selector "[data-league-win-rate]", visible: :visible
+    first("[data-league-standings] [data-standing-more]").click
+    assert_selector "tr[data-standing-detail]", text: I18n.t("leagues.standings.win_rate"), visible: :visible, count: 1
     assert_equal page.evaluate_script("document.documentElement.clientWidth"),
                  page.evaluate_script("document.documentElement.scrollWidth"), "nothing scrolls sideways"
   end
@@ -40,7 +43,7 @@ class StandingsNamesRoomTest < ApplicationSystemTestCase
   LETTERS = <<~JS
     ((rows) => { const tr = document.querySelector(rows);
       const cells = [...tr.cells].filter((c) => c.offsetWidth);
-      return [cells[0].querySelector("span") || cells[0], cells[1].querySelector("a"), cells[2], cells[3]].map((el) => {
+      return [cells[0].querySelector("span") || cells[0], cells[1].querySelector("a"), cells[2]].map((el) => {
         const s = getComputedStyle(el); return [s.fontFamily.split(",")[0], s.fontSize, s.fontWeight].join(" "); }) })
   JS
 

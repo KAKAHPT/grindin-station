@@ -4,9 +4,9 @@ require "application_system_test_case"
 require_relative "../support/rankings_fixture"
 
 # The rankings on computers, tablets and phones, in the three languages: nothing past the screen nor on top of another
-# text, everything on the site's left edge, the viewer's own figures on the page with no box (beside the title on a
-# computer, over the list on a phone), the tabs beside the search (over it on a phone), every line opening its profile,
-# and the search still held under the top bar.
+# text, everything on the site's left edge, the figures at the right of the title (none on a phone), the viewer's own
+# line over the list and in its columns, the tabs beside the search (on a phone over it and across the screen), every
+# line opening its profile, and the search still held under the top bar.
 class RankingsLookTest < ApplicationSystemTestCase
   include RankingsFixture
 
@@ -16,7 +16,8 @@ class RankingsLookTest < ApplicationSystemTestCase
     (() => {
       const box = (el) => el.getBoundingClientRect(), q = (s) => document.querySelector(s);
       const width = document.documentElement.clientWidth, row = box(q("tr[data-player]")), tabs = box(q(".rk-tabs"));
-      const search = box(q("[data-rankings-page] [type=search]")), head = box(q(".rk h1")), me = q(".rk-me");
+      const search = box(q("[data-rankings-page] [type=search]")), head = box(q(".rk h1")), me = q(".rk-line");
+      const figures = q(".rk-figures"), id = box(q(".rk-id")), columns = (line) => [".rk-pos", ".rk-who", ".rk-val"].map((cell) => box(line.querySelector(cell)));
       const seen = [...document.querySelectorAll(".rk > *:not(dialog), .rk > *:not(dialog) *")]
         .filter((el) => el.checkVisibility() && box(el).width > 1 && !el.closest(".filter-fold-panel, .filter-fold-shade"));
       const words = seen.filter((el) => [...el.childNodes].some((node) => node.nodeType === 3 && node.data.trim()))
@@ -24,16 +25,17 @@ class RankingsLookTest < ApplicationSystemTestCase
       const over = words.filter(([a, one], i) => words.slice(i + 1).some(([b, two]) => !a.contains(b) && !b.contains(a) &&
         one.left < two.right - 1 && two.left < one.right - 1 && one.top < two.bottom - 3 && two.top < one.bottom - 3));
       const under = document.elementFromPoint(row.right - 6, row.top + row.height / 2);
-      const clear = (el) => getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)" && getComputedStyle(el).boxShadow === "none" &&
-        getComputedStyle(el).borderTopWidth === "0px";
       return {
         out: seen.filter((el) => box(el).right > width - 3 || box(el).left < 3).map((el) => el.className || el.tagName),
         over: over.map(([el]) => el.textContent.trim()),
         edge: Math.round(head.left - (width >= 768 ? Math.max(24, (width - 1120) / 2) : 16)),
-        me: !me ? null : box(me).top >= search.bottom ? "list" : box(me).left >= head.right ? "beside" : "under",
-        tabs: width < 640 ? tabs.bottom <= search.top : Math.abs(tabs.top + tabs.height / 2 - search.top - search.height / 2) < 4,
+        me: !me ? null : columns(me).every((cell, i) => {
+          const other = columns(q("tr.rk-own"))[i];
+          return Math.abs(cell.left - other.left) < 2 || Math.abs(cell.right - other.right) < 2;
+        }) && box(me).bottom <= row.top,
+        figures: !figures.checkVisibility() ? "none" : box(figures).left >= id.right ? "beside" : "under",
+        tabs: width < 640 ? tabs.bottom <= search.top && Math.abs(tabs.width - (width - 32)) < 2 : Math.abs(tabs.top + tabs.height / 2 - search.top - search.height / 2) < 4,
         opens: under.matches("tr[data-player]:first-child a"),
-        plain: clear(q(".rk-table")) && (!me || [me, ...me.querySelectorAll(":not(img, .rk-pic)")].every(clear)),
         values: seen.filter((el) => el.matches("[data-player]:first-child > td")).length
       };
     })()
@@ -64,19 +66,14 @@ class RankingsLookTest < ApplicationSystemTestCase
   def assert_look(tab, size, locale)
     use_phone_viewport(width: size[0], height: size[1]) if size
     visit rankings_path(tab: tab, locale: locale)
-    assert_selector ".rk-table tbody tr"
+    assert_selector ".rk-list tbody tr"
     page.execute_script("document.querySelector('tr[data-team-row]')?.setAttribute('data-player', '')")
-    phone = size && size[0] < 640
-    place = tab == "teams" ? nil : own_place(size)
-    expected = { "out" => [], "over" => [], "edge" => 0, "me" => place, "tabs" => true, "opens" => tab != "teams",
-                 "plain" => true, "values" => (phone ? 3 : 7) }
+    expected = { "out" => [], "over" => [], "edge" => 0, "me" => true, "tabs" => true, "opens" => tab != "teams",
+                 "figures" => figures_place(size&.first), "values" => 3 }
 
     assert_equal expected, page.evaluate_script(LOOK), "#{tab}, #{size&.first || 'computer'} px, #{locale}"
   end
 
-  def own_place(size)
-    return "beside" if size.nil? || size[0] >= 960
-
-    size[0] < 640 ? "list" : "under"
-  end
+  # Between a phone and a small tablet there is no room beside the title.
+  def figures_place(width) = width.nil? || width >= 820 ? "beside" : { true => "none", false => "under" }[width < 640]
 end

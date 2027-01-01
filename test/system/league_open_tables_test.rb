@@ -46,7 +46,9 @@ class LeagueOpenTablesTest < ApplicationSystemTestCase
 
       find("[data-tabs-drawer-open]").click # on a phone the tabs are a menu from the left
       within(".tabs-drawer") { click_link I18n.t("leagues.tabs.standings") }
-      assert_selector "[data-league-row='#{@players[0].id}'] [data-league-win-rate]", text: /\A100%\z/
+      # A phone keeps the points on the line; the win rate is behind the "+".
+      within("[data-league-row='#{@players[0].id}']") { find("[data-standing-more]").click }
+      assert_selector "tr[data-standing-detail]", text: /100%/, visible: :visible, count: 1
       # On a phone the player's place and record are the Menu bar's chip (2026-12-12).
       assert_selector "[data-viewer-chip] [data-viewer-record]", exact_text: "1-0-0"
       assert_fits_the_phone

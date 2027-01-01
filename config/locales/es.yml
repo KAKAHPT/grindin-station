@@ -2632,24 +2632,12 @@ es:
       pairings: "Pairings"
       metagame: "Metagame"
     metagame:
-      top_cut: "Top cut"
-      commanders: "Commanders"
-      cards: "Cartas"
-      champion: "Campeón"
-      final: "Final"
-      top: "Top %{count}"
-      record: "V-D-E"
-      win: "% victorias"
       decklist: "Decklist"
-      players: "jugadores"
-      commanders_note: "%{count} distintos · por jugadores"
-      all_commanders: "Todos los commanders (%{count})"
-      cards_note: "de las %{count} listas registradas"
+      decklist_of: "Decklist de %{player}"
+      no_commanders: "No se registró ningún comandante."
+      no_commander: "Sin comandante"
       no_lists: "No se registró ninguna lista."
-      no_commanders: "No se registró ningún commander."
-      no_commander: "Sin commander"
-      lists_note: "Pulsa en un jugador para ver su decklist, cuando es pública."
-      description: "%{event}: campeón, top cut, commanders y cartas más jugadas."
+      description: "%{event}: comandantes, top cut y cartas más jugadas."
     formats:
       multiplayer: "cEDH"
       bracket_4: "Bracket 4"
@@ -4240,79 +4228,50 @@ es:
     count_teams:
       one: "1 equipo"
       other: "%{count} equipos"
-    team_players:
-      one: "1 jugador"
-      other: "%{count} jugadores"
     line: "%{players} en %{events}"
-    line_average: "%{line}, con un Elo medio de %{elo}"
     count_events:
       one: "1 evento"
       other: "%{count} eventos"
-    count_games:
-      one: "1 partida"
-      other: "%{count} partidas"
-    me:
-      of: "de %{count}"
-      top: "Top %{percent}%"
-      of_players: "de los jugadores"
-      behind:
-        one: "jugador detrás de ti"
-        other: "jugadores detrás de ti"
-      place: "%{place} de %{count}"
-      rating: "Elo"
-      points: "puntos"
-      events_won:
-        one: "victoria"
-        other: "victorias"
-      top_cuts:
-        one: "top cut"
-        other: "top cuts"
-      best: "mejor puesto"
-      wins:
-        one: "victoria"
-        other: "victorias"
-      losses:
-        one: "derrota"
-        other: "derrotas"
-      draws:
-        one: "empate"
-        other: "empates"
-      record: "V-D-E"
-      won: "ganadas"
-      average:
-        above: "El Elo medio es %{average}: estás %{gap} por encima."
-        below: "El Elo medio es %{average}: estás %{gap} por debajo."
-        level: "Estás justo en el Elo medio, %{average}."
-      gap:
-        above: "%{gap} por encima de la media"
-        below: "%{gap} por debajo de la media"
-        level: "justo en la media"
-    won: "%{percent} ganadas"
-    count_wins:
-      one: "1 victoria"
-      other: "%{count} victorias"
     count_tournaments:
       one: "1 torneo"
       other: "%{count} torneos"
     hidden: "Solo los administradores ven esta leaderboard."
     columns:
-      rank: "#"
+      place: "Puesto"
       player: "Jugador"
       points: "Puntos"
       wins: "Victorias"
       top_cuts: "Top cuts"
-      best: "Mejor puesto"
       rating: "Elo"
-      change: "Último cambio"
-      games: "Partidas"
-      events: "Eventos"
-      players: "Jugadores"
-      peak: "Máximo"
-      win_pct: "Partidas ganadas"
       team: "Equipo"
-      team_points: "Puntos del equipo"
-      avg_rating: "Rating medio"
-    provisional: "provisional"
+    figures:
+      players:
+        one: "Jugador"
+        other: "Jugadores"
+      teams:
+        one: "Equipo"
+        other: "Equipos"
+      tournaments:
+        one: "Torneo"
+        other: "Torneos"
+      events:
+        one: "Evento"
+        other: "Eventos"
+      average_elo: "Elo medio"
+      average_points: "Media de puntos"
+      you_above: "Tú, sobre la media"
+      you_below: "Tú, bajo la media"
+      team_above: "Tu equipo, sobre la media"
+      team_below: "Tu equipo, bajo la media"
+    top: "Top %{percent}%"
+    moved:
+      up:
+        one: "Subió 1 puesto con las últimas partidas"
+        other: "Subió %{count} puestos con las últimas partidas"
+      down:
+        one: "Bajó 1 puesto con las últimas partidas"
+        other: "Bajó %{count} puestos con las últimas partidas"
+    under_ten: "Menos de 10 partidas"
     show_all: "Mostrar todos (%{count})"
     empty_players: "Ningún jugador coincide."
     empty_teams: "Ningún equipo coincide."
@@ -4373,7 +4332,7 @@ es:
         versus: "Ana vs %{name} (%{rating})"
         after: "Ana después de la mesa"
         example_note: "Bruno, Carla y Diogo pierden cada uno su lado del duelo con Ana e intercambian pequeñas cantidades entre ellos por los empates."
-        rules: "Los jugadores nuevos empiezan con 1500 y se marcan como provisionales hasta 10 partidas con rating; solo cuentan los torneos terminados: las ligas y las rondas del top cut no cuentan para el rating. Cada formato tiene su rating, así que una partida casual nunca cambia el de cEDH. El rating de una temporada cuenta los torneos de esa temporada y \"Histórico\" cuenta todos; los demás filtros solo eligen quién aparece, nunca cambian un rating. Los ratings se recalculan desde cero siempre que se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
+        rules: "Los jugadores nuevos empiezan con 1500 y quedan después de los demás hasta tener 10 partidas con rating; solo cuentan los torneos terminados: las ligas y las rondas del top cut no cuentan para el rating. Cada formato tiene su rating, así que una partida casual nunca cambia el de cEDH. El rating de una temporada cuenta los torneos de esa temporada y \"Histórico\" cuenta todos; los demás filtros solo eligen quién aparece, nunca cambian un rating. Los ratings se recalculan desde cero siempre que se corrige un resultado, así que una corrección en un evento pasado siempre queda reflejada."
       teams:
         title: "Cómo se calculan los puntos de los equipos"
         short:
@@ -4382,7 +4341,7 @@ es:
           - "Solo los cinco mejores amigos de cada equipo ponen puntos en el bote, así que un equipo enorme no puede ganar solo por tener muchos miembros."
         d1: "En los eventos que coinciden con los filtros, la contribución de cada jugador es"
         formula: "contribución = puntos de ranking + %{cut} × top cuts + %{win} × victorias"
-        d2_html: "La puntuación del equipo es la suma de las <b>cinco mayores contribuciones</b> entre sus jugadores (todas, cuando el equipo tiene cinco o menos). La tabla también muestra los totales simples (eventos, victorias, top cuts) y el rating Elo medio de los jugadores contados, que no entra en la puntuación."
+        d2_html: "La puntuación del equipo es la suma de las <b>cinco mayores contribuciones</b> entre sus jugadores (todas, cuando el equipo tiene cinco o menos)."
         ranking_points: "Puntos de ranking"
         contribution: "Contribución"
         total:
@@ -5917,9 +5876,74 @@ es:
       lead: "Puedes cambiar en cualquier momento arriba en la página."
   site_metagame:
     title: "Metagame"
-    lead: "Lo que gana en Grindin Station, a partir de todos los torneos terminados de %{formats}."
-    description: "El metagame de cEDH en Grindin Station: comandantes más jugados, últimos campeones, colores y cartas más jugadas."
+    description: "El metagame de cEDH en Grindin Station: comandantes más jugados, últimos ganadores y cartas más jugadas."
+    line: "%{decks} en %{events}."
     empty: "Aún no hay torneos terminados con estos filtros."
+    empty_circuit: "Aún no hay torneos terminados en este circuito."
+    no_lists: "No se registraron listas en estos torneos."
+    no_commanders: "No se registraron comandantes en estos torneos."
+    no_winners: "Ningún ganador registró su comandante en estos torneos."
+    nothing_found: "No se encontró nada."
+    tabs:
+      commanders:
+        long: "Comandantes"
+        short: "Comandantes"
+      winners:
+        long: "Últimos ganadores"
+        short: "Ganadores"
+      top:
+        long: "Top cut"
+        short: "Top cut"
+      cards:
+        long: "Cartas más jugadas"
+        short: "Cartas"
+    figures:
+      events:
+        one: "Torneo"
+        other: "Torneos"
+      decks:
+        one: "Mazo"
+        other: "Mazos"
+      commanders:
+        one: "Comandante"
+        other: "Comandantes"
+      decklists:
+        one: "Lista"
+        other: "Listas"
+    counts:
+      events:
+        one: "1 torneo"
+        other: "%{number} torneos"
+      decks:
+        one: "1 mazo"
+        other: "%{number} mazos"
+      commanders:
+        one: "1 comandante"
+        other: "%{number} comandantes"
+      winners:
+        one: "1 ganador"
+        other: "%{number} ganadores"
+      cards:
+        one: "1 carta"
+        other: "%{number} cartas"
+    columns:
+      place: "Puesto"
+      commander: "Comandante"
+      share: "% de mazos"
+      decks: "Mazos"
+      record: "V-D-E"
+      win: "% victorias"
+      top_cut: "% top cut"
+      date: "Fecha"
+      player: "Jugador"
+      tournament: "Torneo"
+      players: "Jugadores"
+      card: "Carta"
+      of_lists: "% de listas"
+    all:
+      commanders: "Mostrar todos (%{count})"
+      winners: "Mostrar todos (%{count})"
+      cards: "Mostrar más cartas"
     periods:
       recent: "Últimos 3 meses"
       all: "Desde siempre"
@@ -5930,45 +5954,11 @@ es:
       size: "Jugadores"
       any_size: "Cualquier tamaño"
       size_from: "%{count}+ jugadores"
-    totals:
-      events:
-        one: "evento"
-        other: "eventos"
-      decks:
-        one: "mazo"
-        other: "mazos"
-      commanders:
-        one: "comandante"
-        other: "comandantes"
-      games:
-        one: "partida"
-        other: "partidas"
-    commanders:
-      title: "Comandantes más jugados"
-      note: "parte de los mazos con comandante · %{period}"
-      decks:
-        one: "1 mazo"
-        other: "%{count} mazos"
-      win: "Victorias"
-      top_cut: "Top cut"
-      all: "Todos los comandantes (%{count})"
-      move_title: "Variación de la parte desde el periodo anterior, en puntos"
-    table:
-      commander: "Comandante"
-      decks: "Mazos"
-      share: "Parte"
-      move: "Variación"
-    champions:
-      title: "Últimos campeones"
-      line: "%{player} · %{event} · %{count} jugadores"
-    colours:
-      title: "Colores"
-      note: "parte de los mazos"
-    cards:
-      title: "Cartas más jugadas"
-      note: "de %{count} listas registradas"
-      all: "Ver más cartas"
-      none: "No se registraron listas en estos torneos."
+      searched: "Búsqueda"
+      search:
+        commanders: "Buscar comandante"
+        winners: "Buscar ganador o torneo"
+        cards: "Buscar carta"
   pronouns:
     he_him: "él"
     she_her: "ella"

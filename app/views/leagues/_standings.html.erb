@@ -1,7 +1,7 @@
 <%# Standings of an open-tables league: score, win rate, opponents' win rate, games, wins, draws, losses (narrow, centred); who has too few games for the cut
     is marked. Locals: league, standings (League#ranked_participants, one page of 20; query: the search text, places: each row's place in the full order).
-    The picture or initial, plain seat-free rows and one-decimal rates follow the tournament standings (2026-12-06). Phones show rank, player, score and win rate, and a "+" per row that opens the rest (games, opponents' win rate,
-    W-L-D) under it, as in the tournament standings; every column shows from the sm breakpoint. A name opens
+    The picture or initial, plain seat-free rows and one-decimal rates follow the tournament standings (2026-12-06). Phones show rank, player and score, and a "+" per row that opens the rest (win rate, opponents' win rate, games,
+    W-L-D) under it; every column shows from the sm breakpoint. A name opens
     that player's path (their games) in a dialog (LeaguePlayersController, shared/player_path_dialog). %>
 <%# The player search sits above the standings card, at its right (2026-12-05); full width on a phone. %>
 <% query = local_assigns[:query].to_s %>
@@ -26,9 +26,9 @@
             <th class="r w-12"><%= t("lists.columns.rank") %></th>
             <%# The player column takes what is left and cuts a long name with an ellipsis, so every row stays one line. %>
             <th class="w-full"><%= t("lists.columns.player") %></th>
-            <%# Phones take the tournament standings' short headers (Pts, Win %), so the name has the room. %>
+            <%# Phones take the tournament standings' short header (Pts), so the name has the room. %>
             <th class="r"><span class="sm:hidden"><%= t("standings.columns.points") %></span><span class="hidden sm:inline"><%= t("lists.columns.score") %></span></th>
-            <th class="r sm:w-24"><span class="sm:hidden"><%= t("standings.columns.win_rate") %></span><span class="hidden sm:inline"><%= t("leagues.standings.win_rate") %></span></th>
+            <th class="r hidden w-24 sm:table-cell"><%= t("leagues.standings.win_rate") %></th>
             <th class="r hidden w-28 sm:table-cell"><%= t("leagues.standings.opponents_win_rate") %></th>
             <th class="r hidden w-14 sm:table-cell"><%= t("leagues.standings.games") %></th>
             <th class="r hidden w-14 sm:table-cell"><%= t("lists.columns.wins") %></th>
@@ -54,13 +54,13 @@
                 </div>
               </td>
               <td class="r font-mono font-bold whitespace-nowrap" data-league-score><%= number_with_precision(participant.league_score, precision: 0, delimiter: " ") %></td>
-              <td class="r" data-league-win-rate><%= win_rate_label(participant.win_rate, decimals: decimals) %></td>
+              <td class="r hidden sm:table-cell" data-league-win-rate><%= win_rate_label(participant.win_rate, decimals: decimals) %></td>
               <td class="r hidden sm:table-cell" data-league-opponents-win-rate><%= win_rate_label(opponents, decimals: decimals) %></td>
               <td class="r hidden sm:table-cell <%= "text-muted" if short %>" data-league-games><%= participant.league_games %><% if short %>*<% end %></td>
               <td class="r hidden sm:table-cell"><%= participant.number_of_wins %></td>
               <td class="r hidden sm:table-cell"><%= participant.number_of_draws %></td>
               <td class="r hidden sm:table-cell"><%= participant.number_of_losses %></td>
-              <%# Phones only: the "+" opens the row below with the games, the opponents' win rate and W-L-D. %>
+              <%# Phones only: the "+" opens the row below with the win rate, the opponents' win rate, the games and W-L-D. %>
               <% detail_id = dom_id(participant, :standing_detail) %>
               <td class="r sm:hidden">
                 <button type="button" data-standing-more data-action="row-expander#toggle" aria-controls="<%= detail_id %>" aria-expanded="false" title="<%= t("profiles.details") %>"
@@ -72,16 +72,20 @@
             <% k = "text-[12px] font-semibold text-muted" %>
             <% val = "mt-0.5 font-display text-base font-bold text-ink tabular" %>
             <tr data-standing-detail id="<%= detail_id %>" class="sm:hidden" hidden>
-              <%# Exactly the columns a phone shows (place, player, score, win rate, +). %>
-              <td colspan="5" class="p-0">
+              <%# Exactly the columns a phone shows (place, player, score, +). %>
+              <td colspan="4" class="p-0">
                 <div class="flex flex-wrap gap-x-8 gap-y-2 px-4 py-2.5">
                   <div>
-                    <div class="<%= k %>"><%= t("leagues.standings.games") %></div>
-                    <div class="<%= val %>"><%= participant.league_games %><% if short %>*<% end %></div>
+                    <div class="<%= k %>"><%= t("leagues.standings.win_rate") %></div>
+                    <div class="<%= val %>"><%= win_rate_label(participant.win_rate, decimals: decimals) %></div>
                   </div>
                   <div>
                     <div class="<%= k %>"><%= t("leagues.standings.opponents_win_rate") %></div>
                     <div class="<%= val %>"><%= win_rate_label(opponents, decimals: decimals) %></div>
+                  </div>
+                  <div>
+                    <div class="<%= k %>"><%= t("leagues.standings.games") %></div>
+                    <div class="<%= val %>"><%= participant.league_games %><% if short %>*<% end %></div>
                   </div>
                   <div>
                     <div class="<%= k %>"><%= t("standings.columns.wld") %></div>

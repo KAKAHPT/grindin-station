@@ -1,7 +1,6 @@
-<%# /rankings (CSS .rk-*): on a computer the open table's name and format, who is listed and the "How is it calculated?"
-    dialog at the left, the signed-in player's own figures at the right; then the tabs beside the search
-    and Filters, and the table as plain lines the whole way across. On a phone their figures stand over the list. No
-    banner, no boxes. %>
+<%# /rankings (CSS .rk-*), the same for the three tables: the open one's name and format with "How is it calculated?", its
+    figures at the right on a computer (a phone has one short sentence instead), the viewer's own line, the tabs beside the
+    search and Filters, and the list. %>
 <% format = play_label(@board.filters[:play]) %>
 <% content_for :title, "#{t("rankings.boards.#{@tab}")} · #{format}" %>
 <% content_for :canonical_play, @board.filters[:play] unless @board.default_play? || @board.hidden? %>
@@ -11,19 +10,20 @@
   <div class="rk-head">
     <div class="rk-id">
       <h1><%= t("rankings.boards.#{@tab}") %> <span data-rankings-format><%= format %></span></h1>
-      <p class="rk-sub"><span data-rankings-line><%= rankings_line(count, @summary, elo: @tab == "elo", average: !@me) %></span>.
-        <% if @me && @tab == "elo" && @summary[:avg_elo] %><span class="rk-wide" data-me-say><%= ranking_say(@me.row, @summary[:avg_elo]) %></span><% end %></p>
+      <p class="rk-sub rk-phone"><span data-rankings-line><%= rankings_line(count, @summary, elo: @tab == "elo") %></span>.</p>
       <p class="rk-how"><button type="button" data-action="dialog#open" data-how-open="<%= @tab %>"><%= t("rankings.how.open") %></button></p>
       <% if @board.hidden? %><p class="rk-notes" data-rankings-hidden><%= t("rankings.hidden") %></p><% end %>
     </div>
-    <%= render "rankings/me", me: @me, record: @record, average: @summary[:avg_elo] if @me %>
+    <%= render "rankings/figures", figures: ranking_figures(@tab, @summary, @rows, @me) %>
   </div>
+  <% pages = @tab == "teams" ? ranking_team_pages(shown) : {} %>
+  <%= render "rankings/own", me: @me, moves: @moves, pages: pages if @me %>
 
   <%# Computers hold the whole line under the top bar while the page scrolls; a phone only the search and Filters. %>
   <div class="rk-bar desk-bar" data-controller="stuck" data-rankings-search>
     <nav class="glass-seg rk-tabs" data-rankings-tabs aria-label="<%= t("rankings.title") %>">
       <% ranking_boards.each do |tab| %>
-        <%= link_to t("rankings.tabs.#{tab}"), rankings_url(tab: tab, all: nil, sort: nil), class: ("on" if tab == @tab),
+        <%= link_to t("rankings.tabs.#{tab}"), rankings_url(tab: tab, all: nil), class: ("on" if tab == @tab),
                     "aria-current": ("page" if tab == @tab) %>
       <% end %>
     </nav>
@@ -35,14 +35,7 @@
   </div>
   <%= render "shared/filter_chips", chips: rankings_chips(@board), clear_url: rankings_path(tab: @tab) %>
 
-  <%# Literal partial names (the tab is whitelisted in the controller; Brakeman wants no params in a render path). %>
-  <% if @tab == "elo" %>
-    <%= render "elo", rows: shown %>
-  <% elsif @tab == "teams" %>
-    <%= render "teams", rows: shown, pages: ranking_team_pages(shown) %>
-  <% else %>
-    <%= render "points", rows: shown %>
-  <% end %>
+  <%= render "rankings/list", rows: shown, tab: @tab, moves: @moves, pages: pages %>
   <% if shown.size < @rows.size %>
     <%= link_to t("rankings.show_all", count: @rows.size), rankings_url(all: 1), data: { show_all: true, keep_scroll: true },
                 class: button_classes(:secondary, "mt-4", size: :sm) %>

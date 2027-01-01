@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # On a computer (1280 px and up) My events, Circuits, Organizers,
-# Rankings and Metagame hold their filter bar under the top bar, in glass while held, with no title above it;
+# Rankings and Metagame hold their filter bar under the top bar, in glass while held; the first three with no title;
 # Organizers' country and Metagame's country and size go into the Filters drawer. Phones and tablets have the title.
 class ListPagesComputerBarTest < ApplicationSystemTestCase
   PAGES = {
@@ -12,7 +12,7 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
     "rankings" => -> { rankings_path },
     "metagame" => -> { metagame_path }
   }.freeze
-  WITH_HEAD = PAGES.except("rankings").freeze # /rankings has a head of its own (RankingsLookTest)
+  WITH_HEAD = PAGES.except("rankings", "metagame").freeze # with a head of their own
 
   SCROLL_PAST_BAR = "document.body.style.paddingBottom = '2000px'; var b = document.querySelector('.desk-bar'); " \
                     "window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - 56 + 30)"
@@ -90,18 +90,10 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
   test "computer: Metagame's country and size are in the drawer" do
     visit metagame_path
 
-    assert_no_selector ".sm-tools select[name=size]"
-    find(".fold-desk-btn").click
-    assert_selector ".fold-desk-panel[data-open] select[name=size]"
-    assert_selector ".fold-desk-panel[data-open] select[name=country]"
-  end
-
-  test "phone: Metagame's selects stay on the bar, with no Filters button" do
-    use_phone_viewport
-    visit metagame_path
-
-    assert_selector "form[data-filter-bar] select[name=country]"
-    assert_no_selector ".fold-desk-btn"
+    assert_no_selector "select[name=size]"
+    find("[data-filter-fold-toggle]").click
+    assert_selector ".filter-fold-panel[data-open] select[name=size]"
+    assert_selector ".filter-fold-panel[data-open] select[name=country]"
   end
 
   test "tablet: none of the computer's pieces" do
@@ -111,7 +103,6 @@ class ListPagesComputerBarTest < ApplicationSystemTestCase
 
       assert_includes 30..80, head_height
       assert_equal "static", bar.evaluate_script("getComputedStyle(this).position")
-      assert_no_selector ".fold-desk-btn", visible: :visible
     end
   ensure
     page.current_window.resize_to(1280, 960)
