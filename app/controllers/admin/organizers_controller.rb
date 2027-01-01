@@ -23,6 +23,7 @@ module Admin
       refused = @signup.with_lock { refusal(user) || (grant(user) && nil) }
       return back_with(alert: refused) if refused
 
+      Notify.create_for([user.id], kind: "organizer_approved", subject: user.event_organizer)
       I18n.with_locale(welcome_language) { OrganizersMailer.approved(user, text: welcome_text).deliver_later }
       back_with(notice: t("admin.organizers.approved_notice", email: @signup.email))
     end

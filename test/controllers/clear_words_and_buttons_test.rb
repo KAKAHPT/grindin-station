@@ -147,22 +147,6 @@ class ClearWordsAndButtonsTest < ActionDispatch::IntegrationTest # rubocop:disab
     assert_select "[data-overview-next]", text: /ronda pronta a publicar/
   end
 
-  test "a store asking to organize learns it needs an account, and signed in asks for its own" do
-    answers = { name: "Loja", email: "loja@example.com", kind: WaitlistSignup::KINDS.first,
-                events_per_month: WaitlistSignup::EVENTS_PER_MONTH.first,
-                players_per_event: WaitlistSignup::PLAYERS_PER_EVENT.first,
-                description: "We run cEDH every Friday night." }
-    post waitlist_signups_path, params: { waitlist_signup: answers }, as: :turbo_stream
-    assert_select "[data-waitlist-account]"
-
-    sign_in
-    answers[:email] = "other@example.com"
-    post waitlist_signups_path, params: { waitlist_signup: answers }, as: :turbo_stream
-    assert_select "[data-waitlist-account]", count: 0
-    assert WaitlistSignup.exists?(email: @user.email_address)
-    assert_not WaitlistSignup.exists?(email: "other@example.com")
-  end
-
   test "prices in reais, offered first to an organizer in Brazil" do
     @organizer.user.update_columns(country: "BR") # rubocop:disable Rails/SkipsModelValidations
     sign_in(@organizer.user)

@@ -10,7 +10,7 @@ module Accounts
       User.transaction do
         forget_links(user)
         user.sign_out_everywhere!
-        user.judge_requests.destroy_all
+        forget_requests(user)
         end_organizer_extras(user.event_organizer) if user.event_organizer
         purge_images(user)
         leave_teams(user)
@@ -21,6 +21,13 @@ module Accounts
       end
       user
     end
+
+    # What they asked the site's admins: the judge badge and to organize.
+    def self.forget_requests(user)
+      user.judge_requests.destroy_all
+      WaitlistSignup.where(email: user.email_address).delete_all
+    end
+    private_class_method :forget_requests
 
     # The Stream Kit and the API's key, with the requests for them.
     def self.end_organizer_extras(organizer)

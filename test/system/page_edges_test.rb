@@ -35,7 +35,7 @@ class PageEdgesTest < ApplicationSystemTestCase
   end
 
   def columns
-    { root_path => ".hc-org-in", road_path => ".rd-page > :last-child", fairness_path => ".fr-sum",
+    { root_path => ".hc-tour-box", road_path => ".rd-page > :last-child", fairness_path => ".fr-sum",
       play_event_path(@tournament.slug) => "main > *", league_path(@league.slug) => ".league-page" }
   end
 

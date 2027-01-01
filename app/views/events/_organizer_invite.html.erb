@@ -4,6 +4,6 @@
   <p class="col-span-full ev-invite" data-organizer-invite>
     <span class="ev-invite-ic" aria-hidden="true"><%= icon("trophy", class: "w-4 h-4") %></span>
     <%= t("lists.invite.question") %>
-    <%= link_to root_path(locale: params[:locale], anchor: "organizers") do %><%= t("lists.invite.link") %><%= icon("caret-right", class: "w-3.5 h-3.5") %><% end %>
+    <%= link_to organizer_request_path(locale: params[:locale]) do %><%= t("lists.invite.link") %><%= icon("caret-right", class: "w-3.5 h-3.5") %><% end %>
   </p>
 <% end %>

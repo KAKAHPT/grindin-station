@@ -77,6 +77,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     "message" => %w[event_message community_message followed_event followed_event_together],
     "staff" => %w[staff_message staff_added event_collab_invited event_collab_accepted event_collab_declined
                   event_collab_removed event_collab_left event_corrected],
+    "organizer" => %w[organizer_approved],
     "team" => %w[team_requested team_invited team_accepted],
     "circuit" => %w[circuit_request_received circuit_request_approved circuit_request_declined],
     "badge" => %w[judge_approved judge_declined judge_revoked judge_staff_revoked judge_application_received
@@ -109,6 +110,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
               "0 0 1 0 6.4M18 14.4c2 .6 3.5 2.6 3.5 5.6",
     "circuit" => "M3 10h4v4H3zM17 4h4v4h-4zM17 16h4v4h-4zM7 12h5M12 6v12M12 6h5M12 18h5",
     "badge" => "M14 4l6 6M10 8l6 6M12 6l-8 8 4 4 8-8M3 21h9",
+    "organizer" => "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8 12.3l2.8 2.8 5.2-5.6",
     "saved" => "M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z",
     "euro" => "M12 3.5l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4zM4.5 13.5l.6 1.3 1.4.2-1 1 .2 " \
               "1.4-1.2-.7M19.5 13.5l-.6 1.3-1.4.2 1 1-.2 1.4 1.2-.7M9 19.5h6",
@@ -278,6 +280,7 @@ module NotificationsHelper # rubocop:disable Metrics/ModuleLength
     locale = params[:locale]
     case notification.kind
     when "mentioned" then mention_path(locale)
+    when "organizer_approved" then organizer_root_path(locale: locale)
     when "announcement" then notification.subject&.link
     when "community_message" then organizer_page_path(notification.subject&.event_organizer, locale)
     when "decklist_public" then account_path(locale: locale, section: "visibility")

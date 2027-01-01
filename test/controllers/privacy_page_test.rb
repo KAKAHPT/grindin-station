@@ -85,11 +85,8 @@ class PrivacyPageTest < ActionDispatch::IntegrationTest
     assert_select "footer[data-site-footer]", 1
   end
 
-  test "the sign-up form and the waiting list point to it" do
+  test "the sign-up form points to it" do
     get new_registration_path
     assert_select "#signup-form [data-privacy-notice] a[href=?]", privacy_path, text: "Privacy"
-
-    get root_path
-    assert_select "#waitlist [data-privacy-notice] a[href=?]", privacy_path, text: "Privacy"
   end
 end

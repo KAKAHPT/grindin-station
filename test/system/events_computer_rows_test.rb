@@ -41,6 +41,7 @@ class EventsComputerRowsTest < ApplicationSystemTestCase
     header = find("[data-list-header]", visible: :all)
     assert_equal 0, header.evaluate_script("this.getBoundingClientRect().height > 1 ? 1 : 0")
     assert_selector "[data-organizer-invite]", text: "Become an organizer"
+    assert_selector "[data-organizer-invite] a[href^='/organize']"
     assert_selector "[data-desk-bar] .desk-uppast a", text: "Past"
     find("[data-desk-bar] .desk-uppast a", text: "Past").click
     assert_current_path(/filter=past/)

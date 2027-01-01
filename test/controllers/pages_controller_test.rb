@@ -8,8 +8,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   end
 
   # The landing: the logo with the name under it, one line to every event (no tickets), the
-  # tour film right under it, the organizers' form, and the pairings (four rules and the seat figures, no film) last.
-  test "the landing renders without signing in: logo, the way to the events, the tour, organizers, pairings" do
+  # tour film right under it, and the pairings (four rules and the seat figures, no film) last.
+  test "the landing renders without signing in: logo, the way to organize and to the events, the tour, pairings" do
     get root_path
 
     assert_response :success
@@ -20,9 +20,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-brand] .hc-tagline", text: "The tournament software with fair seats."
     assert_select "[data-home-brand] [data-home-focus]", text: "Built for multiplayer with a focus on cEDH"
     assert_select "[data-home-section]" do |sections|
-      assert_equal(%w[events tour stream_kit organizers pairings], sections.pluck("data-home-section"))
+      assert_equal(%w[events tour stream_kit pairings], sections.pluck("data-home-section"))
     end
-    assert_select "[data-home-section=events] h2", text: "Events"
+    assert_select "[data-home-section=events] h2", 0
+    assert_select "[data-home-section=events] > a[data-home-organize][href=?]:first-child", organizer_request_path,
+                  text: "I want to organize"
     assert_select "[data-home-section=events] a[data-see-all-events][href=?]", events_path, text: /See all events/
     assert_select "[data-home-section=events] a[data-home-discord][href=?][target=_blank][rel=noopener]",
                   SeoHelper::DISCORD, text: "Join our Discord"
@@ -30,8 +32,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     assert_select "[data-home-section=pairings] h1", text: "No one sitsin seat 4 all day."
     assert_select "[data-home-section=pairings] [data-rule]", 4
     assert_select "[data-home-section=pairings] [data-rule='1']", text: /Points first/
-    assert_select "[data-home-section=organizers] [data-waitlist] form[action=?]", waitlist_signups_path
-    assert_select "[data-home-section=organizers] details", count: 0
+    assert_select ".hc form", 0
     assert_select "[data-home-card], .hc-spot, .hc-proof, #about .hc-ti", count: 0
     assert_select "[data-attribution]", text: /Wizards of the Coast/
   end
@@ -66,10 +67,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
     Features.settings = nil
   end
 
-  test "the Stream Kit's part leads a visitor to the organizers' form and an organizer to the kit" do
+  test "the Stream Kit's part leads a visitor to ask to organize and an organizer to the kit" do
     %w[en pt es].each do |locale|
       get root_path(locale: locale)
-      assert_select "[data-home-section=stream_kit] a[data-kit-link][href='#organizers']"
+      assert_select "[data-home-section=stream_kit] a[data-kit-link][href=?]",
+                    organizer_request_path(locale: locale)
       assert_no_match(/translation[ _]missing/i, response.body)
     end
 
@@ -158,17 +160,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
 
     assert_select "h1", text: "Ninguém ficano lugar 4 o dia todo."
     assert_select "[data-home-section=tour] h2", text: "Visita guiada"
-    assert_select "[data-home-section=events] h2", text: "Eventos"
+    assert_select "a[data-home-organize]", text: "Quero organizar"
   end
 
-  # The organizers' text says the account is free and no longer says players never pay.
-  test "the organizers' text offers a free account and leaves out players never pay" do
-    get root_path
+  test "an organizer's button opens Organizer mode" do
+    sign_in users(:organizer_user)
+    get root_path(locale: "pt")
 
-    assert_select "[data-home-section=organizers] .hc-org-txt p", 1
-    assert_select "[data-home-section=organizers] .hc-org-txt p",
-                  text: "Free. Tell us about your events and we will get in touch."
-    assert_select "[data-home-section=organizers]", text: /never pay/, count: 0
+    assert_select "a[data-home-organize][href=?]", organizer_root_path(locale: "pt"),
+                  text: "Abrir a área de organizador"
   end
 
   # See our tests belongs in the top band, under the logo, as well as beside the figures.
@@ -373,6 +373,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable Me
   end
 
   private
+
+  def sign_in(user)
+    user.update!(password: "password123")
+    post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
+  end
 
   def l_day(event)
     I18n.l(event.start_time, format: "%d")

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The landing (/): the way to the events, the tour film, the organisers' waiting list and the pairings with
+# The landing (/): the way to the events, the tour film and the pairings with
 # their four rules and seat figures. Also /fairness, the public seat-fairness report, and
 # /privacy, the privacy notice, and /about.
 class PagesController < ApplicationController
@@ -8,7 +8,6 @@ class PagesController < ApplicationController
   layout "public"
 
   def home
-    @waitlist_signup = WaitlistSignup.new
     @proof = seat_proof
   end
 

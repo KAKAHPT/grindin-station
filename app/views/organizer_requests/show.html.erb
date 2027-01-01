@@ -1,0 +1,55 @@
+<%# Ask to organize, or where the request stands (@state: form | waiting | declined | removed). The name and the e-mail are
+    the account's own, so they are not asked. %>
+<% content_for :title, t(".title") %>
+<div class="col-span-full max-w-2xl mx-auto w-full py-4 space-y-5 text-ink" data-account>
+  <% if @state == "form" %>
+    <h1 class="font-display text-2xl font-semibold"><%= t(".title") %></h1>
+    <p class="text-sm"><%= t(".intro") %></p>
+
+    <%= form_with model: @signup, scope: :organizer_request, url: organizer_request_path(locale: params[:locale]), method: :post, class: "card card-soft", data: { organizer_request_form: true } do |f| %>
+      <h2 class="card-title"><%= t(".card_title") %></h2>
+      <div class="p-4 space-y-4">
+        <% if @signup.errors.any? %>
+          <p class="text-danger text-sm" role="alert"><%= t(".invalid", min: WaitlistSignup::DESCRIPTION_LENGTH.min, max: WaitlistSignup::DESCRIPTION_LENGTH.max) %></p>
+        <% end %>
+
+        <div class="field">
+          <%= f.label :kind, t("organizer_requests.answers.kind") %>
+          <%= f.select :kind, organizer_request_options(:kinds, WaitlistSignup::KINDS), { include_blank: "—" }, required: true, class: "field-input" %>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="field">
+            <%= f.label :events_per_month, t("organizer_requests.answers.events_per_month") %>
+            <%= f.select :events_per_month, organizer_request_options(:events_per_month_options, WaitlistSignup::EVENTS_PER_MONTH), { include_blank: "—" }, required: true, class: "field-input" %>
+          </div>
+          <div class="field">
+            <%= f.label :players_per_event, t("organizer_requests.answers.players_per_event") %>
+            <%= f.select :players_per_event, organizer_request_options(:players_per_event_options, WaitlistSignup::PLAYERS_PER_EVENT), { include_blank: "—" }, required: true, class: "field-input" %>
+          </div>
+        </div>
+        <div class="field">
+          <%= f.label :description, t(".description") %>
+          <%= f.text_area :description, rows: 5, required: true, minlength: WaitlistSignup::DESCRIPTION_LENGTH.min, maxlength: WaitlistSignup::DESCRIPTION_LENGTH.max, class: "field-input" %>
+          <p class="form-help"><%= t(".description_hint") %></p>
+        </div>
+
+        <div data-form-footer>
+          <%= f.button t(".send"), class: button_classes(:primary) %>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <h1 class="font-display text-2xl font-semibold"><%= t(".#{@state}.title") %></h1>
+    <div class="space-y-1 text-sm" data-organizer-request="<%= @state %>">
+      <% case @state %>
+      <% when "waiting" %>
+        <p><%= t(".waiting.text") %></p>
+        <p class="text-muted"><%= t(".waiting.sent", date: l(@signup.created_at.to_date, format: "%-d %b %Y")) %></p>
+      <% when "declined" %>
+        <p><%= t(".declined.text", date: l(@signup.ask_again_at.to_date, format: "%-d %b %Y")) %></p>
+      <% else %>
+        <p><%= t(".removed.text_html", email: mail_to(ApplicationMailer::CONTACT, class: "underline")) %></p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

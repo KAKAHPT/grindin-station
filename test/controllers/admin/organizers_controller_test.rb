@@ -65,6 +65,7 @@ module Admin
       assert_not_nil @with_account.approved_at
       assert_equal users(:admin_user), @with_account.approved_by
       assert_predicate user.reload.event_organizer, :present?
+      assert_equal ["organizer_approved"], user.notifications.pluck(:kind)
       audit = AuditEvent.recent.first
       assert_equal ["organizer_approved", users(:admin_user), user], [audit.action, audit.actor_user, audit.subject]
       mail = ActionMailer::Base.deliveries.last

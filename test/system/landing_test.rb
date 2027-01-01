@@ -3,25 +3,12 @@
 require "application_system_test_case"
 
 class LandingTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
-  test "the landing renders, joins the organizers' list in place and logs no console error" do
+  test "the landing renders and logs no console error" do
     page.driver.browser.logs.get(:browser) # drain what earlier tests in this browser logged
     visit root_path
 
     assert_selector "h1", text: "No one sits"
     within("[data-home-section=pairings]") { assert_text "Points first" }
-
-    within("[data-organizers-box]") do
-      fill_in "waitlist_signup_name", with: "Ana"
-      fill_in "waitlist_signup_email", with: "ana@example.com"
-      select "Store", from: "waitlist_signup_kind"
-      select "3–5 per month", from: "waitlist_signup_events_per_month"
-      select "16–32 players", from: "waitlist_signup_players_per_event"
-      fill_in "waitlist_signup_description", with: "Store in Lisbon, cEDH on Fridays, about 24 players each time."
-      click_on "Join the waiting list"
-      assert_text "You're on the list"
-    end
-    assert_current_path root_path
-    assert WaitlistSignup.exists?(email: "ana@example.com", kind: "store", events_per_month: "3_5")
 
     errors = page.driver.browser.logs.get(:browser).select { |entry| entry.level == "SEVERE" }.map(&:message)
     assert_empty errors, "console errors on the landing"
@@ -52,56 +39,26 @@ class LandingTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
     assert_operator page.evaluate_script("document.querySelector('video[data-home-film=tour]').currentTime"), :>=, 62
   end
 
-  # No box: the title white like the others, the fields glass, and only the button orange.
-  test "the organizers' part has no box, a white title and an orange button, also on a phone" do
-    [nil, :phone].each do |screen|
-      use_phone_viewport if screen
-      visit root_path
+  # The button's cut corners hide the browser's own focus ring, so its edge thickens instead.
+  test "the way to organize stands at the left on a computer, over the other two on a phone, and shows the focus" do
+    page.current_window.resize_to(1440, 960)
+    visit root_path
+    mine, events = buttons
+    assert_equal mine["top"].round, events["top"].round
+    assert_operator mine["right"], :<, events["left"]
+    edge = "getComputedStyle(document.querySelector('[data-home-organize]'), '::before').top"
+    assert_equal "2px", page.evaluate_script(edge)
+    page.driver.browser.action.send_keys(:tab).perform
+    page.execute_script("document.querySelector('[data-home-organize]').focus()")
+    assert_equal "4px", page.evaluate_script(edge)
 
-      look = page.evaluate_script(<<~JS)
-        (() => {
-          document.querySelectorAll("input").forEach((node) => { node.style.transition = "none" }) // it changes colour softly
-          const part = document.querySelector("[data-organizers-box] .hc-org-in"), of = (node) => getComputedStyle(node)
-          const boxes = [part, part.querySelector("#waitlist")].map((node) => [of(node).backgroundColor,
-            of(node).backgroundImage, of(node).boxShadow, of(node).borderTopWidth, of(node).paddingLeft])
-          const field = of(part.querySelector("input[type=email]"))
-          return { boxes, title: of(part.querySelector("h2")).color, field: field.backgroundColor, text: field.color,
-                   button: of(part.querySelector("input[type=submit]")).backgroundColor }
-        })()
-      JS
-      assert_equal [["rgba(0, 0, 0, 0)", "none", "none", "0px", "0px"]], look["boxes"].uniq, screen.inspect
-      assert_equal "rgb(255, 255, 255)", look["title"], screen.inspect
-      assert_equal "rgba(255, 255, 255, 0.06)", look["field"], screen.inspect
-      assert_equal "rgb(255, 255, 255)", look["text"], screen.inspect
-      assert_equal "rgb(251, 146, 60)", look["button"], screen.inspect
-    end
-  end
-
-  # A select cuts its question without a sign of it, so the words are measured. Every row ends on one edge.
-  test "the form's questions fit their fields and the rows end together, in every width and language" do
-    [[360, "pt"], [390, "es"], [768, "pt"], [1024, "pt"], [1024, "es"], [1440, "pt"]].each do |width, locale|
-      use_phone_viewport(width: width, height: 900)
+    [[390, "pt"], [360, "es"], [344, "en"]].each do |width, locale|
+      use_phone_viewport(width: width, height: 844)
       visit root_path(locale: locale)
-      at = "#{width} px, #{locale}"
-      cut, starts, ends = page.evaluate_script(<<~JS)
-        (() => {
-          const form = document.querySelector("#waitlist form"), pen = document.createElement("canvas").getContext("2d")
-          const cut = [...form.querySelectorAll("select")].flatMap((select) => {
-            const style = getComputedStyle(select), room = select.clientWidth - parseFloat(style.paddingLeft) - 36
-            pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-            return [...select.options].filter((option) => pen.measureText(option.text).width > room).map((option) => option.text)
-          })
-          const edge = form.getBoundingClientRect(), rows = {}
-          form.querySelectorAll(".field-input, input[type=submit]").forEach((node) => {
-            const box = node.getBoundingClientRect(), row = rows[Math.round(box.bottom)] ||= []; row.push(box) })
-          const all = Object.values(rows)
-          return [cut, all.slice(0, -1).map((row) => Math.round(Math.min(...row.map((box) => box.left)) - edge.left)),
-                  all.map((row) => Math.round(edge.right - Math.max(...row.map((box) => box.right))))]
-        })()
-      JS
-      assert_empty cut, at
-      assert_equal [0], starts.uniq, at
-      assert_equal [0], ends.uniq, at
+      mine, events, discord = buttons
+      assert_equal [mine["left"], mine["right"]], [events["left"], events["right"]]
+      assert_operator mine["bottom"], :<, events["top"]
+      assert_in_delta events["top"] - mine["bottom"], discord["top"] - events["bottom"], 1
     end
   end
 
@@ -172,6 +129,12 @@ class LandingTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLen
   end
 
   private
+
+  def buttons
+    page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("[data-home-section=events] a")].map((link) => link.getBoundingClientRect().toJSON())
+    JS
+  end
 
   def film(name)
     page.evaluate_script("(() => { const v = document.querySelector('video[data-home-film=#{name}]'); " \

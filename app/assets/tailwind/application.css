@@ -637,6 +637,7 @@
   .notif-ic-mention { --c: #f27fb2; }
   .notif-ic-message { --c: #e9d58c; }
   .notif-ic-team { --c: #4fd1c5; }
+  .notif-ic-organizer { --c: #94c9a8; }
   .notif-ic-circuit { --c: #f2c14e; }
   .notif-ic-badge { --c: #e9d58c; }
   .notif-ic-euro { --c: #7fa8ff; }
@@ -6902,16 +6903,22 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-focus b { font-weight: 700; color: #fff; }
 
 /* The order since 2026-12-23: the way to the events in one line, the tour film with its chapters right under
-   it, the organizers' form, and the pairings last (the four rules in a row, the two figures under them; its film left the same day). */
+   it, and the pairings last (the four rules in a row, the two figures under them; its film left the same day). */
 /* Home, the Road, a tournament, a league and Fair seats share one column, 1120 px of content inside the page's side
    margin, so the page does not jump from one to another (2026-12-24). */
 .hc-sec { max-width: 1168px; margin: 0 auto; padding: 64px 16px; }
 @media (min-width: 768px) { .hc-sec { padding-inline: 24px; } }
 .hc-sec h2 { margin: 8px 0 0; font-size: 32px; font-weight: 800; line-height: 1.1; }
 .hc-find { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; padding-block: 30px 6px; }
-.hc-find h2 { margin: 0; font-size: 32px; }
 .hc-find-go { display: flex; flex-wrap: wrap; gap: 12px; }
 .hc-btn-lg { gap: 10px; height: 52px; padding: 0 26px; border-radius: 12px; font-size: 16px; }
+/* The way to organize: two cut corners and the metal edge of the logo. The cut hides a focus ring, so the edge
+   thickens instead. */
+.hc-btn-cut { --cut: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); position: relative; padding: 0 44px; border-radius: 0; color: #fff; font-family: var(--font-display); background: linear-gradient(112deg, #fff, #8d959e 55%, #e6e8eb); clip-path: var(--cut); }
+.hc-btn-cut::before { content: ""; position: absolute; inset: 2px; background: #16181b; clip-path: var(--cut); transition: background-color 0.2s; }
+.hc-btn-cut:hover::before { background: #24282d; }
+.hc-btn-cut:focus-visible::before { inset: 4px; }
+.hc-btn-cut span { position: relative; }
 
 /* The pairings: what they say and the two figures, then the rules beside them, with no box. */
 .hc-pair { padding-block: 24px 88px; scroll-margin-top: 40px; }
@@ -6942,42 +6949,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
 .hc-kit-txt p { margin: 10px 0 20px; color: var(--hc-mut); font-size: 16px; line-height: 1.55; }
 .hc-kit-txt p.hc-soon { margin-bottom: 0; color: #fff; font-weight: 600; }
 .hc-film-kit video { aspect-ratio: 16 / 9; }
-
-/* The organizers' list: its words beside its form, with no box; only the button is orange. */
-.hc-org { padding-block: 12px 56px; scroll-margin-top: 64px; }
-.hc-org-in { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 36px; align-items: start; color: #fff; }
-.hc-org h2 { margin: 0 0 10px; font-size: 24px; line-height: 1.25; text-wrap: balance; }
-.hc-org-txt p:last-child { margin: 0; color: var(--hc-mut); font-size: 16px; line-height: 1.55; }
-/* The form's rows follow its own width, which is narrow beside the words and on a phone. */
-.lp-wl { display: grid; gap: 12px; container-type: inline-size; }
-.lp-wl-form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: center; }
-.lp-wl-f { min-width: 0; }
-.lp-wl-half, .lp-wl-m { grid-column: span 3; }
-.lp-wl-third { grid-column: span 2; }
-.lp-wl-full { grid-column: 1 / -1; }
-.lp-wl-m { margin: 0; color: var(--hc-mut); font-size: 13px; line-height: 1.5; }
-.lp-wl-m a { color: #fff; }
-.hc-org-in .lp-wl-form .field-input { height: 44px; padding: 0 14px; font-size: 14px; background-color: rgb(255 255 255 / 0.06); color: #fff; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 10px; }
-.hc-org-in .lp-wl-form textarea.field-input { display: block; height: auto; min-height: 68px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
-.hc-org-in .lp-wl-form .field-input::placeholder { color: #aab2bb; opacity: 1; }
-/* A question still to answer looks like a placeholder. */
-.hc-org-in .lp-wl-form select.field-input:has(option[value=""]:checked) { color: #aab2bb; }
-.hc-org-in .lp-wl-form select.field-input option { color: #fff; }
-.hc-org-in .lp-wl-form .field-input:focus { outline: 2px solid rgb(255 255 255 / 0.7); outline-offset: 1px; border-color: transparent; }
-.hc-org-in .lp-wl-form input[type="submit"] { grid-column: span 3; justify-self: end; height: 44px; padding: 0 24px; border: 0; border-radius: 10px; background: #fb923c; background-image: none; color: #16181b; box-shadow: none; font: 700 14px var(--font-display); cursor: pointer; }
-.hc-org-in .lp-wl-form input[type="submit"]:hover { background: #fdba74; }
-.lp-wl-done, .lp-wl-error { margin: 0; color: var(--hc-mut); font-size: 14px; }
-.lp-wl-done strong { color: #fff; }
-.lp-wl-error { color: #fca5a5; }
-@container (max-width: 640px) {
-  .lp-wl-third { grid-column: span 3; }
-  .lp-wl-third[data-waitlist-question="kind"] { grid-column: 1 / -1; }
-}
-@container (max-width: 480px) {
-  .hc-org-in .lp-wl-form > :is(div, p, input[type="submit"]) { grid-column: 1 / -1; }
-  .hc-org-in .lp-wl-form input[type="submit"] { justify-self: stretch; }
-  .hc-org-in .lp-wl-form textarea.field-input { min-height: 92px; }
-}
 
 /* The tour: its chapters beside the film, which is as big as the Stream Kit's. */
 .hc-tour { padding-block: 30px 56px; }
@@ -7014,8 +6985,8 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-tagline { margin-top: 13px; font-size: 16px; padding: 0 20px; }
   .hc-sec { padding-block: 44px; }
   .hc-sec h2 { font-size: 24px; }
-  .hc-find { padding-block: 26px 0; }
-  .hc-find h2, .hc-tour h2 { font-size: 24px; }
+  .hc-find { gap: 10px; padding-block: 26px 0; }
+  .hc-tour h2 { font-size: 24px; }
   .hc-find-go { width: 100%; gap: 10px; }
   .hc-find .hc-btn { width: 100%; }
   .hc-tour { padding-block: 32px 40px; }
@@ -7032,8 +7003,6 @@ a[data-topbar-sign-in]:hover, a[data-topbar-sign-in]:active { background: #e3e6e
   .hc-kit h2 { font-size: 24px; }
   .hc-kit-txt p { margin-bottom: 14px; font-size: 16px; }
   .hc-kit-txt p.hc-soon { margin-bottom: 0; }
-  .hc-org { padding-block: 4px 40px; }
-  .hc-org-in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hc-ch-text { font-size: 12px; }
 }
 @media (max-width: 639.98px) {

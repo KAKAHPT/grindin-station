@@ -4,7 +4,7 @@
   <div class="flex flex-wrap gap-x-6 gap-y-1.5">
     <% [[:kind, "kinds"], [:events_per_month, "events_per_month_options"], [:players_per_event, "players_per_event_options"]].each do |field, scope| %>
       <% value = signup.public_send(field) %>
-      <%= admin_detail(t("admin.organizers.#{field}")) { value.present? ? t("landing.waitlist.#{scope}.#{value}") : "–" } %>
+      <%= admin_detail(t("admin.organizers.#{field}")) { value.present? ? t("organizer_requests.answers.#{scope}.#{value}") : "–" } %>
     <% end %>
   </div>
   <div class="mt-2.5">

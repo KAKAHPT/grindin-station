@@ -92,10 +92,13 @@ module AdminHelper
 
   # "Store · Tournaments per month: 3–5 · Players per tournament: 16–32": what a request to organize answered.
   def organizer_request_facts(request)
-    facts = [(t("landing.waitlist.kinds.#{request.kind}") if request.kind.present?)]
+    facts = [(t("organizer_requests.answers.kinds.#{request.kind}") if request.kind.present?)]
     %w[events_per_month players_per_event].each do |field|
       value = request.public_send(field)
-      facts << "#{t("landing.waitlist.#{field}")}: #{t("landing.waitlist.#{field}_options.#{value}")}" if value.present?
+      next if value.blank?
+
+      texts = "organizer_requests.answers.#{field}"
+      facts << "#{t(texts)}: #{t("#{texts}_options.#{value}")}"
     end
     facts.compact.join(" · ")
   end

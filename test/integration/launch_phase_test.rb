@@ -136,13 +136,13 @@ class LaunchPhaseTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     assert_select ".topbar-links a[href^='/events']"
   end
 
-  test "the landing keeps the waiting list and the fair-seats story, without circuits or format filter" do
+  test "the landing keeps the way to organize and the fair-seats story, without circuits or format filter" do
     circuit = Circuit.create!(name: "Paused circuit", event_organizer: event_organizers(:standard_organizer))
     circuit.update_columns(featured: true) # rubocop:disable Rails/SkipsModelValidations
     get "/"
 
     assert_response :success
-    assert_select "form[action='#{waitlist_signups_path}']"
+    assert_select "a[data-home-organize][href='#{organizer_request_path}']"
     assert_select "[data-home-section=pairings] [data-rule]", 4
     assert_select "[data-featured-circuits], [data-upcoming-filter]", count: 0
   end
