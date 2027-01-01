@@ -71,7 +71,14 @@ class TeamPublicPageTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     get team_path(@team)
     assert_select "[data-team-results] > ul > li", 5
     assert_select "[data-team-results] details[data-team-more] li", 1
-    assert_select "[data-team-results] summary", text: "Show all 6"
+    assert_select "[data-team-results] summary", text: /Show all 6/
+  end
+
+  test "with older results left out the fold does not say all" do
+    21.times { |day| played([@rui], on: "2026-11-#{format('%02d', day + 1)}") }
+    get team_path(@team)
+    assert_select "[data-team-results] details[data-team-more] li", 15
+    assert_select "[data-team-results] summary", text: /Show 15 more/
   end
 
   test "the day of a result has its year once it is almost one ago" do
@@ -102,6 +109,26 @@ class TeamPublicPageTest < ActionDispatch::IntegrationTest # rubocop:disable Met
     get team_path(@team)
     assert_select "a[data-team-rank][href=?]", rankings_path(tab: "teams", season: 2026),
                   text: "1st in Teams Rank 2026 · 1 point"
+  end
+
+  test "points of a league alone: its place, and no word of an empty team" do
+    league = LeagueBuilder.build(players: 0, organizer: @organizer, state: :finished)
+    entry(league, @rui, final_position: 1)
+    RankingContribution.create!(player: @rui, event: league, season: 2026, format: "multiplayer", field: 4,
+                                team: @team.name, points: 30)
+    get team_path(@team)
+    assert_select "a[data-team-rank]", text: "1st in Teams Rank 2026 · 30 points"
+    assert_select "[data-team-figures], [data-team-marks], [data-empty-note], meta[name=robots]", 0
+  end
+
+  test "what the captain wrote stays text in the page's head" do
+    text = %("><meta http-equiv="refresh" content="0;url=https://example.com"> & "us")
+    [{ description: text }, { description: nil, location: text }].each do |written|
+      @team.update!(written)
+      get team_path(@team)
+      assert_select "meta[http-equiv=refresh]", 0
+      assert_includes css_select("meta[property='og:description']").sole["content"], text
+    end
   end
 
   test "a shared link shows the banner, or else the logo, and the sentence" do

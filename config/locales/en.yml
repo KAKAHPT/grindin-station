@@ -1039,7 +1039,7 @@ en:
             banner:
               content_type: "must be a JPEG, PNG or WebP image"
               too_big: "must be 4 MB or smaller"
-            links:
+            base:
               invalid_url: "%{label} must be a full address starting with http:// or https://"
         team:
           attributes:
@@ -1049,8 +1049,9 @@ en:
             banner:
               content_type: "must be a JPEG, PNG or WebP image"
               too_big: "must be 4 MB or smaller"
-            links:
+            base:
               invalid_url: "%{label} must be a full address starting with http:// or https://"
+              link_too_long: "%{label} is too long (maximum is %{count} characters)"
         circuit:
           attributes:
             final_event:
@@ -4577,7 +4578,6 @@ en:
       edit: "Edit team"
       view: "View team page"
       edit_page: "Edit team page"
-      links: "Links"
       save: "Save team page"
       saved: "Team page saved."
       players: "Players"
@@ -4585,7 +4585,9 @@ en:
       latest_results: "Latest results"
       commanders: "Most played commanders"
       no_tournaments: "No tournaments yet."
-      results_private: "The players keep their results private."
+      results_private: "Results are kept private."
+      show_more: "Show %{count} more"
+      description_placeholder: "Who you are, when and where you play"
       average_elo: "Average Elo"
       rank_html:
         one: "<b>%{place}</b> in Teams Rank %{season} · <b>%{points}</b> point"

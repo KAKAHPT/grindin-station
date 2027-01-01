@@ -39,9 +39,13 @@ class TeamTest < ActiveSupport::TestCase
     assert_equal(["Lisbon Lords", "Old"], [mine, other].map { |row| row.reload.team })
   end
 
+  test "a new name asks for the rankings again: a rebuild at work has read the old one" do
+    assert_enqueued_with(job: Rankings::RebuildJob) { @team.update!(name: "Lisbon Lords") }
+  end
+
   test "another change leaves the accounts alone" do
     @captain.update_column(:team, "Typed") # rubocop:disable Rails/SkipsModelValidations
-    @team.update!(location: "Lisboa")
+    assert_no_enqueued_jobs(only: Rankings::RebuildJob) { @team.update!(location: "Lisboa") }
     assert_equal "Typed", @captain.reload.team
   end
 
@@ -63,7 +67,13 @@ class TeamTest < ActiveSupport::TestCase
 
     @team.links = { "discord" => "mesa" }
     assert_not @team.valid?
-    assert_includes @team.errors.full_messages.sole, "Discord must be a full address"
+    assert_equal ["Discord must be a full address starting with http:// or https://"], @team.errors.full_messages
+  end
+
+  test "a link has a limit" do
+    @team.links = { "discord" => "https://discord.gg/#{'x' * 300}" }
+    assert_not @team.valid?
+    assert_equal ["Discord is too long (maximum is 300 characters)"], @team.errors.full_messages
   end
 
   test "logo and banner must be pictures" do

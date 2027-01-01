@@ -50,7 +50,7 @@ module PublicPage
 
   def links_are_urls
     links.each do |key, url|
-      errors.add(:links, :invalid_url, label: LINK_LABELS.fetch(key, key)) unless http_url?(url)
+      errors.add(:base, :invalid_url, label: LINK_LABELS.fetch(key, key)) unless http_url?(url)
     end
   end
 

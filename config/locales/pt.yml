@@ -1039,7 +1039,7 @@ pt:
             banner:
               content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
               too_big: "tem de ter 4 MB ou menos"
-            links:
+            base:
               invalid_url: "%{label} tem de ser um endereço completo a começar por http:// ou https://"
         team:
           attributes:
@@ -1049,8 +1049,9 @@ pt:
             banner:
               content_type: "tem de ser uma imagem JPEG, PNG ou WebP"
               too_big: "tem de ter 4 MB ou menos"
-            links:
+            base:
               invalid_url: "%{label} tem de ser um endereço completo a começar por http:// ou https://"
+              link_too_long: "%{label} é demasiado longo (máximo: %{count} caracteres)"
         circuit:
           attributes:
             final_event:
@@ -4577,7 +4578,6 @@ pt:
       edit: "Editar equipa"
       view: "Ver página da equipa"
       edit_page: "Editar página da equipa"
-      links: "Ligações"
       save: "Guardar página da equipa"
       saved: "Página da equipa guardada."
       players: "Jogadores"
@@ -4585,7 +4585,9 @@ pt:
       latest_results: "Últimos resultados"
       commanders: "Comandantes mais jogados"
       no_tournaments: "Ainda sem torneios."
-      results_private: "Os jogadores mantêm os seus resultados privados."
+      results_private: "Os resultados são privados."
+      show_more: "Ver mais %{count}"
+      description_placeholder: "Quem são, quando e onde jogam"
       average_elo: "Elo médio"
       rank_html:
         one: "<b>%{place}</b> no Teams Rank %{season} · <b>%{points}</b> ponto"

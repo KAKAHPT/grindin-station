@@ -3,8 +3,8 @@
 module Teams
   # What a team's public page (/teams/:slug) shows to one viewer (nil: a visitor). The figures count every player in the
   # team now and every finished tournament they played, before joining too, as the Teams Rank does; not the leagues.
-  # Names, next events, results and commanders are only of whom the viewer may see (Members). A fixed number of queries
-  # whatever the players and events.
+  # Names, Elo, next events, results and commanders are only of whom the viewer may see (Members). A fixed number of
+  # queries whatever the players and events.
   class Page
     # win_rate and conversion in whole percents, average_elo rounded; each nil without what it is made of.
     Figures = Data.define(:tournaments, :win_rate, :average_elo, :conversion, :wins, :finals, :top_cuts)
@@ -25,8 +25,14 @@ module Teams
 
     def members = @people.to_a
 
-    # Nobody in the team shows their results: no figures, rank, results nor commanders.
-    def results_private? = @people.results_off?
+    # Somebody hides their results or their profile and nobody else has a tournament: the totals would be theirs alone,
+    # so there are no figures, rank, results nor commanders.
+    def results_private?
+      return @results_private if defined?(@results_private)
+
+      showing = @people.showing_results
+      @results_private = (@people.player_ids - showing).any? && history.values_at(*showing).all?(&:empty?)
+    end
 
     def figures
       return if results_private? || rows.empty?
@@ -59,12 +65,13 @@ module Teams
     # One line per player and tournament, newest first, then the best place; who ended without a place has none.
     def results
       @results ||=
-        shown.select(&:last).sort_by { |_, row, place| [*newest_first(row), place] }.first(RESULTS)
-          .map do |player_id, row, place|
-            Placing.new(member: @people.by_player_id[player_id], event: row.event, players: row.participants,
-                        place: place)
-          end
+        placed.sort_by { |_, row, place| [*newest_first(row), place] }.first(RESULTS).map do |player_id, row, place|
+          Placing.new(member: @people.by_player_id[player_id], event: row.event, players: row.participants,
+                      place: place)
+        end
     end
+
+    def older_results? = placed.size > RESULTS
 
     # The most played, a commander counted once in each tournament.
     def commanders
@@ -92,6 +99,8 @@ module Teams
 
       history.slice(*@people.with_results).flat_map { |id, rows| rows.map { |row| [id, row, row.position] } }
     end
+
+    def placed = @placed ||= shown.select(&:last)
 
     # Two tournaments of the same hour are kept apart.
     def newest_first(row) = [-row.event.start_time.to_f, row.event.id]

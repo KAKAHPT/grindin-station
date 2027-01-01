@@ -16,13 +16,13 @@
         <div class="field"><%= f.label :name %><%= f.text_field :name, required: true, maxlength: 30, class: "field-input" %></div>
         <div class="field"><%= f.label :location %><%= f.text_field :location, maxlength: Team::LOCATION_MAX, class: "field-input" %></div>
       </div>
-      <div class="field"><%= f.label :description %><%= f.text_area :description, rows: 3, maxlength: Team::DESCRIPTION_MAX, class: "field-input" %></div>
-      <h2 class="ac-sub"><%= t("teams.page.links") %></h2>
+      <div class="field"><%= f.label :description %><%= f.text_area :description, rows: 3, placeholder: t("teams.page.description_placeholder"), maxlength: Team::DESCRIPTION_MAX, class: "field-input" %></div>
+      <h2 class="ac-sub"><%= t("organizer.about.sections.links") %></h2>
       <div class="ac-two">
         <% Team::LINKS.each do |key| %>
           <div class="field">
             <%= label_tag "team_links_#{key}", t("organizer.about.link_labels.#{key}") %>
-            <%= text_field_tag "team[links][#{key}]", @team.links[key], id: "team_links_#{key}", placeholder: t("organizer.about.link_placeholder"), inputmode: "url", autocapitalize: "none", class: "field-input" %>
+            <%= text_field_tag "team[links][#{key}]", @team.links[key], id: "team_links_#{key}", placeholder: t("organizer.about.link_placeholder"), maxlength: Team::LINK_MAX, inputmode: "url", autocapitalize: "none", class: "field-input" %>
           </div>
         <% end %>
       </div>

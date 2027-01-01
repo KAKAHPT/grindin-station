@@ -1,5 +1,6 @@
-<%# A titled list of whole-line links: the first five, the rest behind Show all. Nothing without rows.
-    Locals: title, name (of its data-team-* hook), row (the partial of a line), rows. %>
+<%# A titled list of whole-line links: the first five, the rest behind Show all (Show 15 more when there are older ones
+    left out), which ends the open list as Show less. Nothing without rows.
+    Locals: title, name (of its data-team-* hook), row (the partial of a line), rows, older (true when some are left out). %>
 <% if rows.any? %>
   <% first, rest = rows.first(TeamsHelper::ROWS_SHOWN), rows.drop(TeamsHelper::ROWS_SHOWN) %>
   <%= tag.section data: { "team_#{name}": true } do %>
@@ -7,7 +8,7 @@
     <ul class="te-rows"><%= render partial: row, collection: first, as: :row %></ul>
     <% if rest.any? %>
       <details class="te-more" data-team-more>
-        <summary class="pp-btn"><%= t("profiles.show_all", count: rows.size) %></summary>
+        <summary class="pp-btn"><span><%= older ? t("teams.page.show_more", count: rest.size) : t("profiles.show_all", count: rows.size) %></span><span class="te-less"><%= t("profiles.show_less") %></span></summary>
         <ul class="te-rows"><%= render partial: row, collection: rest, as: :row %></ul>
       </details>
     <% end %>

@@ -29,13 +29,17 @@ module Teams
     # Ids of the players whose results the viewer may read, one by one.
     def with_results = named & players.values_at(*users.select { |user| results_shown?(user) }.map(&:id))
 
-    # Nobody in the team shows their results.
-    def results_off? = users.none?(&:show_results?)
+    # Ids of those among them who show their results to others too.
+    def showing_results = named & players.values_at(*users.select(&:show_results?).map(&:id))
 
     # { player id => Member }
     def by_player_id = @by_player_id ||= players.to_h { |user_id, id| [id, by_user_id.fetch(user_id)] }
 
-    def average_elo = ratings.any? ? ratings.values.sum.fdiv(ratings.size).round : nil
+    # Of the Elos the viewer sees: with a hidden player's in it, the others' would give it away.
+    def average_elo
+      seen = to_a.filter_map(&:elo)
+      seen.sum.fdiv(seen.size).round if seen.any?
+    end
 
     private
 

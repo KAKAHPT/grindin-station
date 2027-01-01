@@ -9,8 +9,10 @@
         <% if member.named? %>
           <% name = member.user.display_name %>
           <% first = name.split.first %>
-          <b class="<%= "te-long" if first.length > 9 %>"><%= link_to_if member.handle, first, (profile_path(member.handle, locale: params[:locale]) if member.handle), title: name, "aria-label": name %></b>
-          <% if member.captain %><small class="te-captain"><%= t("teams.captain") %></small><% end %>
+          <div class="te-name">
+            <b class="<%= "te-long" if first.length > 8 %>"><%= link_to_if member.handle, first, (profile_path(member.handle, locale: params[:locale]) if member.handle), title: name, "aria-label": name %></b>
+            <% if member.captain %><small><%= t("teams.captain") %></small><% end %>
+          </div>
           <% if member.elo %><small class="te-elo">Elo <%= member.elo %></small><% end %>
         <% else %>
           <small class="te-hidden"><%= t("teams.private_profile") %></small>

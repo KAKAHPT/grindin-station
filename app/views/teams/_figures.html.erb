@@ -1,18 +1,21 @@
 <%# What the players won together: the figures and marks of a profile, then the place in the Teams Rank.
-    Locals: figures (Teams::Page::Figures), rank (Teams::Page::Rank or nil). %>
+    With points of leagues alone there is a place and no figures.
+    Locals: figures (Teams::Page::Figures or nil), rank (Teams::Page::Rank or nil). %>
 <div class="te-facts">
-  <div class="pp-figs" data-team-figures>
-    <% team_figures(figures).each do |key, value, label| %>
-      <%= tag.div data: { figure: key } do %><b><%= value %></b><span><%= label.upcase_first %></span><% end %>
-    <% end %>
-  </div>
-  <% marks = { wins: figures.wins, finals: figures.finals, cuts: figures.top_cuts }.select { |_, count| count.positive? } %>
-  <% if marks.any? %>
-    <ul class="pp-marks" data-team-marks>
-      <% marks.each do |key, count| %>
-        <%= tag.li data: { mark: key } do %><%= profile_mark_icon(key) %><span><%= t("profiles.figures.#{key}", count: count).upcase_first %></span><b><%= count %></b><% end %>
+  <% if figures %>
+    <div class="pp-figs" data-team-figures>
+      <% team_figures(figures).each do |key, value, label| %>
+        <%= tag.div data: { figure: key } do %><b><%= value %></b><span><%= label.upcase_first %></span><% end %>
       <% end %>
-    </ul>
+    </div>
+    <% marks = { wins: figures.wins, finals: figures.finals, cuts: figures.top_cuts }.select { |_, count| count.positive? } %>
+    <% if marks.any? %>
+      <ul class="pp-marks" data-team-marks>
+        <% marks.each do |key, count| %>
+          <%= tag.li data: { mark: key } do %><%= profile_mark_icon(key) %><span><%= t("profiles.figures.#{key}", count: count).upcase_first %></span><b><%= count %></b><% end %>
+        <% end %>
+      </ul>
+    <% end %>
   <% end %>
   <% if rank %>
     <%= link_to t("teams.page.rank_html", count: rank.points, place: my_ordinal(rank.place), season: rank.season, points: ranking_points(rank.points)),

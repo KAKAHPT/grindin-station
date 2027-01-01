@@ -88,13 +88,49 @@ class TeamPublicPageSystemTest < ApplicationSystemTestCase # rubocop:disable Met
     each_screen(edit_team_path(@team)) { assert_selector "[data-team-editor] [data-account-save] button" }
   end
 
+  test "a small phone keeps common first names on one line, under the title, and the captain's word under theirs" do
+    @team.memberships.where.not(user: @ines.user).destroy_all
+    %w[Guilherme Alexandre Margarida Constantino].each do |name|
+      @team.memberships.create!(user: community_player("#{name} Vaz", elo: 1600).user, status: "accepted")
+    end
+    EloRating.update_all(games: 12) # rubocop:disable Rails/SkipsModelValidations
+    visit team_path(@team)
+    [360, 375, 390].each do |width|
+      screen(width)
+      assert_equal 20, heights(".te-players b").max, "a name in two at #{width} px"
+      assert_in_delta boxes("[data-team-players] h2").first["left"], boxes(".te-face").first["left"], 3, "#{width} px"
+    end
+    screen(320)
+    name, captain = boxes(".te-name b", ".te-name small")
+    assert_in_delta name["bottom"], captain["top"], 1
+    assert_operator words_gap(".te-elo"), :>=, 8, "a space between two Elos"
+    page.execute_script("document.querySelector('.te-cmds small').textContent = '12 tournaments'")
+    assert_operator heights(".te-cmds small").first, :<, 30, "its tournaments on one line"
+  end
+
+  test "the lines that lead on are as tall as a finger needs on a phone" do
+    screen(390)
+    sign_in_as(@ines.user)
+    visit team_path(@team)
+    assert_operator heights(".te-rank").sole, :>=, 44
+    visit account_path(section: "team")
+    ways = heights(".tm-ways a")
+    assert_equal [2, true], [ways.size, ways.min >= 44]
+  end
+
   test "a whole line opens its event, a face its player, and Show all the others" do
     screen(390)
     visit team_path(@team)
     assert_selector "[data-team-results] li", count: 5
-    find("[data-team-results] summary").click
+    fold = find("[data-team-results] summary", text: "Show all 20")
+    fold.send_keys(:enter)
     assert_selector "[data-team-results] li", count: 20
-    assert_no_selector "[data-team-results] summary"
+    less, last = boxes("[data-team-results] summary", "[data-team-results] details li:last-child")
+    assert_operator less["top"], :>=, last["bottom"], "the button ends the open list"
+    assert page.evaluate_script("document.activeElement.matches('[data-team-results] summary')")
+    fold.assert_text("Show less")
+    fold.click
+    assert_selector "[data-team-results] li", count: 5
     find("[data-team-results] .te-rows > li", match: :first).click
     assert_current_path(%r{/t/[^/]+/standings})
     visit team_path(@team)
@@ -173,6 +209,19 @@ class TeamPublicPageSystemTest < ApplicationSystemTestCase # rubocop:disable Met
 
   def attach(slot, file)
     slot.attach(io: file_fixture(file).open, filename: file, content_type: "image/jpeg")
+  end
+
+  def heights(key)
+    page.evaluate_script("[...document.querySelectorAll(arguments[0])].map((el) => Math.round(el.offsetHeight))", key)
+  end
+
+  # The least space between the words of two neighbours.
+  def words_gap(key)
+    page.evaluate_script(<<~JS, key)
+      Math.min(...[...document.querySelectorAll(arguments[0])].map((el) => {
+        const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect();
+      }).flatMap((box, i, all) => i ? [box.left - all[i - 1].right] : []))
+    JS
   end
 
   def tops_of(*keys) = boxes(*keys).pluck("top")

@@ -13840,9 +13840,10 @@ body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:
 .te h2 { margin-bottom: 12px; font: 600 16px/24px var(--font-display); }
 .te small { color: #aab2bb; font-size: 13px; line-height: 18px; }
 .te-facts { display: grid; gap: 14px; margin-bottom: 36px; }
-.te-rank { justify-self: center; color: #aab2bb; font-size: 14px; line-height: 22px; text-align: center; }
+/* As tall as a finger needs, without moving what is around it. */
+.te-rank { justify-self: center; margin: -11px 0; padding: 11px 0; color: #aab2bb; font-size: 14px; line-height: 22px; text-align: center; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; }
 .te-rank b { color: #fff; font: 600 14px/22px var(--font-display); font-variant-numeric: tabular-nums; }
-.te-rank:hover { text-decoration: underline; text-underline-offset: 3px; }
+.te-rank:hover { text-decoration-color: currentColor; }
 .te-cols { display: flex; flex-direction: column; gap: 36px; }
 .te > p + .te-cols { margin-top: 32px; }
 .te :is(.te-side, .te-main) { display: contents; }
@@ -13850,15 +13851,16 @@ body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:
 .te-face { display: grid; flex: none; place-items: center; width: var(--face, 40px); height: var(--face, 40px); border-radius: 50%; object-fit: cover; background: #2b3036; color: #dfe3e7; font: 600 16px var(--font-display); }
 /* Five places across, whoever is in it; the lines under the faces stay level, a name of two lines too. */
 .te-players { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.te-players li { position: relative; display: grid; grid-template: subgrid / minmax(0, 1fr); grid-row: span 4; justify-items: center; align-content: start; text-align: center; }
+.te-players li { position: relative; display: grid; grid-template: subgrid / minmax(0, 1fr); grid-row: span 3; justify-items: center; align-content: start; text-align: center; }
 .te-players .te-face { width: 58px; max-width: calc(100% - 4px); height: auto; aspect-ratio: 1; margin-bottom: 8px; font-size: 20px; }
-.te-players b { max-width: 100%; font: 600 14px/20px var(--font-body); hyphens: auto; overflow-wrap: anywhere; }
+.te-name { max-width: 100%; }
+.te-players b { display: block; font: 600 14px/20px var(--font-body); hyphens: auto; overflow-wrap: anywhere; }
 .te-players .te-long { font-size: 12px; }
 .te-players a::after, .te-rows a::after { content: ""; position: absolute; inset: 0; }
 :is(.te-players, .te-rows) a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.te-captain { grid-row: 3; }
-.te-hidden { grid-row: 2 / span 3; }
-.te-elo { grid-row: 4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.te-name small { display: block; }
+.te-hidden { grid-row: 2 / span 2; }
+.te-elo { grid-row: 3; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .te-rows > li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / 0.09); }
 .te-rows:not(:has(+ [open])) > li:last-child { border-bottom: 0; }
 .te-what b { display: block; font: 600 16px/22px var(--font-body); overflow-wrap: anywhere; }
@@ -13873,12 +13875,23 @@ body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:
 .te-place { font: 600 16px/22px var(--font-display); font-variant-numeric: tabular-nums; }
 .te-won { color: #f3cf5b; }
 .te-more > summary { margin-top: 12px; list-style: none; }
-.te-more > summary::-webkit-details-marker, .te-more[open] > summary { display: none; }
+.te-more > summary::-webkit-details-marker, .te-more:not([open]) .te-less, .te-more[open] > summary > :not(.te-less) { display: none; }
+/* Open, the button goes under the lines it brought. */
+.te-more[open] { position: relative; padding-bottom: 48px; }
+.te-more[open] > summary { position: absolute; bottom: 0; left: 0; }
 .te-cmds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .te-cmds .pp-art { height: auto; margin-bottom: 8px; aspect-ratio: 3 / 2; }
 .te-cmds b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .te-edit .ac-ava { border-color: #181b1f; }
 .te-edit .ac-sub { margin: 10px 0 -6px; }
+@media (max-width: 639.98px) {
+  .tm-ways { gap: 0 20px; margin-top: 0; }
+  .tm-ways a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* The first face right under the title, as on a computer, and room for the names. */
+  .te-players { margin-inline: -8px; }
+}
+@media (max-width: 389.98px) { .te-players .te-long { letter-spacing: -0.03em; } }
+@media (max-width: 359.98px) { .te :is(.te-players b, .te-elo, .te-cmds small) { font-size: 12px; } }
 @media (min-width: 640px) {
   .te-rank { justify-self: start; }
   .te-rank, .te-rank b { font-size: 16px; line-height: 24px; }

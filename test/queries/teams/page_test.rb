@@ -102,6 +102,17 @@ module Teams
       assert_nil page.figures.average_elo
     end
 
+    test "the average Elo is of the Elos the viewer sees: it gives no hidden player's away" do
+      rated(@ines, @rui)
+      played([@ines, @rui])
+      @rui.user.update!(visibility: "private")
+      assert_equal 1612, page.figures.average_elo
+      assert_equal 1592, page(@marta.user).figures.average_elo
+      @ines.user.update!(visibility: "private")
+      played([@marta])
+      assert_nil page.figures.average_elo
+    end
+
     test "tournaments from before joining count; leagues, unfinished and off the site ones do not" do
       played([@ines], on: "2020-02-01")
       played([@ines], hidden_by_admin: true)
@@ -117,21 +128,25 @@ module Teams
       @marta.user.update!(show_results: false)
       played([@rui, "a"])
       played([@marta, "a"])
-      assert_equal [2, 2], [page.figures.tournaments, page.figures.wins]
-      assert_empty page.results
+      played(["a", @ines])
+      assert_equal [3, 2], [page.figures.tournaments, page.figures.wins]
+      assert_equal([@ines.user], page.results.map { |line| line.member.user })
+    end
+
+    test "no totals made only of who hides their profile or their results" do
+      name_in_rankings(@rui, 2026, played([@rui, "a"], on: "2026-12-20"))
+      @rui.user.update!(show_results: false)
+      [nil, @ines.user, @rui.user].each { |viewer| assert_kept_private page(viewer) }
+
+      @rui.user.update!(show_results: true, visibility: "private")
+      assert_kept_private page
+      assert_equal 1, page(@ines.user).figures.tournaments
     end
 
     test "when nobody shows their results there are no figures, rank, results nor commanders, for anybody" do
       name_in_rankings(@ines, 2026, played([@ines, "a"], on: "2026-12-20"))
       @team.members.each { |user| user.update!(show_results: false) }
-      [nil, @ines.user].each do |viewer|
-        shown = page(viewer)
-        assert shown.results_private?
-        assert_nil shown.figures
-        assert_nil shown.rank
-        assert_empty shown.results
-        assert_empty shown.commanders
-      end
+      [nil, @ines.user].each { |viewer| assert_kept_private page(viewer) }
     end
 
     # Rank
@@ -206,6 +221,7 @@ module Teams
       lines = page.results
       assert_equal([[@marta, new, 2, 4], [@ines, new, 4, 4], [@ines, old, 1, 2], [@rui, old, 2, 2]],
                    lines.map { |line| [line.member.user.player, line.event, line.place, line.players] })
+      assert_not page.older_results?
     end
 
     test "twenty lines at most, and none for who ended without a place" do
@@ -213,6 +229,7 @@ module Teams
       left = played([@rui], on: "2026-12-20")
       entry_of(left, @rui).update_columns(final_position: nil) # rubocop:disable Rails/SkipsModelValidations
       assert_equal 20, page.results.size
+      assert page.older_results?
       assert_equal [@ines.user], page.results.map { |line| line.member.user }.uniq
     end
 
@@ -280,6 +297,14 @@ module Teams
     private
 
     def page(viewer = nil) = Page.new(Team.find(@team.id), viewer && User.find(viewer.id))
+
+    def assert_kept_private(page)
+      assert page.results_private?
+      assert_nil page.figures
+      assert_nil page.rank
+      assert_empty page.results
+      assert_empty page.commanders
+    end
 
     def read(page)
       [page.members, page.figures, page.rank, page.next_events, page.results, page.commanders, page.empty?]

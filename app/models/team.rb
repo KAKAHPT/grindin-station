@@ -11,6 +11,7 @@ class Team < ApplicationRecord
   LISTED = 20
   LOCATION_MAX = 80
   DESCRIPTION_MAX = 300
+  LINK_MAX = 300
 
   belongs_to :owner, class_name: "User", optional: true
   has_many :memberships, class_name: "TeamMembership", dependent: :destroy
@@ -21,9 +22,12 @@ class Team < ApplicationRecord
   validates :name, presence: true, length: { maximum: 30 }, uniqueness: { case_sensitive: false }
   validates :location, length: { maximum: LOCATION_MAX }
   validates :description, length: { maximum: DESCRIPTION_MAX }
+  validate :links_fit
 
   before_validation :assign_slug, on: :create, if: -> { slug.blank? }
   after_update :rename_in_rankings, if: :saved_change_to_name?
+  # A rebuild at work has read the old name already: another one puts it right.
+  after_update_commit -> { Rankings::RebuildJob.schedule! }, if: :saved_change_to_name?
 
   scope :named_like, ->(text) { where("teams.name ILIKE ?", "%#{sanitize_sql_like(text)}%") if text.present? }
 
@@ -62,6 +66,12 @@ class Team < ApplicationRecord
   end
 
   private
+
+  def links_fit
+    links.each do |key, url|
+      errors.add(:base, :link_too_long, label: LINK_LABELS.fetch(key), count: LINK_MAX) if url.length > LINK_MAX
+    end
+  end
 
   # "Porto Grinders" gives porto-grinders, then porto-grinders-2, -3, … when taken.
   def assign_slug

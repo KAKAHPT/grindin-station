@@ -13,7 +13,7 @@
   <% elsif @page.empty? %>
     <p data-empty-note><%= t("teams.page.no_tournaments") %></p>
   <% end %>
-  <%= render "teams/figures", figures: @page.figures, rank: @page.rank if @page.figures %>
+  <%= render "teams/figures", figures: @page.figures, rank: @page.rank if @page.figures || @page.rank %>
 
   <%# A phone reads players, next events, results, commanders; a computer has the first and the last at the right. %>
   <div class="te-cols">
@@ -36,8 +36,8 @@
     </div>
     <% if @page.next_events.any? || @page.results.any? %>
       <div class="te-main">
-        <%= render "teams/rows", title: t("teams.page.next_events"), name: "next", row: "teams/next_event", rows: @page.next_events %>
-        <%= render "teams/rows", title: t("teams.page.latest_results"), name: "results", row: "teams/result", rows: @page.results %>
+        <%= render "teams/rows", title: t("teams.page.next_events"), name: "next", row: "teams/next_event", rows: @page.next_events, older: false %>
+        <%= render "teams/rows", title: t("teams.page.latest_results"), name: "results", row: "teams/result", rows: @page.results, older: @page.older_results? %>
       </div>
     <% end %>
   </div>

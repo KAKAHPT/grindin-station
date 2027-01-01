@@ -13,7 +13,7 @@ module SocialCardHelper
   def site_picture_url = "#{request.base_url}#{SITE_PICTURE}"
 
   # Called by a page (or its layout) before the head is drawn. fit: :fill cuts the picture to 1200 × 630, :inside keeps
-  # its shape (a circuit's 4:1 banner).
+  # its shape (a circuit's 4:1 banner). line is what somebody typed: a flush keeps it as given, so it is escaped here.
   def social_card(picture: nil, line: nil, fit: :fill)
     if picture&.attached? && picture.variable?
       resize = fit == :fill ? { resize_to_fill: CARD } : { resize_to_limit: CARD }
@@ -21,7 +21,7 @@ module SocialCardHelper
                   flush: true
       content_for :og_image_sized, "1", flush: true if fit == :fill
     end
-    content_for :og_description, line, flush: true if line.present?
+    content_for :og_description, ERB::Util.html_escape(line), flush: true if line.present?
   end
 
   # A tournament's or a league's card: its banner and "20 Mar 2027 · Lisboa · cEDH".
