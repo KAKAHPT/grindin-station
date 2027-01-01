@@ -7,6 +7,9 @@ require "application_system_test_case"
 class AskHeadJudgeSystemTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
   include ActiveJob::TestHelper
 
+  # The browser is the next test's too: it goes back to its own size.
+  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
+
   setup do
     @event = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     round = @event.rounds.create!(type: SwissRound, number: 1)
