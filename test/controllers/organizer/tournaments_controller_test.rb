@@ -463,7 +463,7 @@ module Organizer
       assert_response :success
       assert_select "[data-tournaments-filter] a.seg-on", text: "Active"
       assert_select "[data-tournaments-filter] a[href=?]", organizer_tournaments_path(past: 1), text: "Past"
-      assert_select "a[href=?]", new_organizer_tournament_path, text: "New tournament"
+      assert_select "a[data-create-kind=tournaments][href=?]", new_organizer_tournament_path, text: /New tournament/
       assert_select "##{ActionView::RecordIdentifier.dom_id(active, :card)}" do
         assert_select "[data-state-chip=registration_open]", text: /Registration open/
         assert_select "a[href=?]", organizer_tournament_event_participants_path(active, layout: "application"),
