@@ -609,6 +609,10 @@ Rails.application.routes.draw do
   end
 
   resource :organizer_request, only: %i[show create], path: "organize"
+  # Pages left open and links kept from before: the home page's old form, and the guide's earlier files.
+  post "waitlist", to: redirect("/organize", status: 303)
+  get "guides/organizer-guide-:guide-:number", constraints: { guide: /en|pt/, number: /[12]/ }, format: "pdf",
+                                               to: redirect("/guides/organizer-guide-%{guide}-3.pdf", status: 302)
   get "commanders", to: "commanders#index", defaults: { format: :json }
   get "people", to: "people#index", defaults: { format: :json }
 

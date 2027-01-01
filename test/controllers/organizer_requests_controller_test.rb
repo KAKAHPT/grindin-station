@@ -67,6 +67,14 @@ class OrganizerRequestsControllerTest < ActionDispatch::IntegrationTest # ruboco
     assert_select "[data-organizer-invite] a[data-turbo-prefetch=false]"
   end
 
+  test "the home page's old form, left open, leads to the request" do
+    post "/waitlist", params: { waitlist_signup: { name: "A", email: "a@example.com" } }
+
+    assert_redirected_to "/organize"
+    assert_response :see_other
+    assert_empty WaitlistSignup.all
+  end
+
   test "signed out, nothing is stored" do
     assert_no_difference(-> { WaitlistSignup.count }) { ask }
     assert_redirected_to new_session_path

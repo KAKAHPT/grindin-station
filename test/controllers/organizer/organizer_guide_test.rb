@@ -42,6 +42,13 @@ module Organizer
       end
     end
 
+    test "the address of an earlier guide leads to the one there is" do
+      %w[en pt].product([1, 2]).each do |locale, number|
+        get "/guides/organizer-guide-#{locale}-#{number}.pdf"
+        assert_redirected_to "/guides/organizer-guide-#{locale}-3.pdf"
+      end
+    end
+
     test "both files are there and are PDFs" do
       %w[en pt].each do |locale|
         file = Rails.public_path.join("guides/organizer-guide-#{locale}-3.pdf")
