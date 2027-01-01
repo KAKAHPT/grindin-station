@@ -232,6 +232,21 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     end
   end
 
+  test "the feed's initials are the person's, also with both names on the page" do
+    league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+    players = league.event_participants.order(:created_at).to_a
+    user = players[0].player.user
+    user.update!(name: "Rita")
+    Identity.create!(user: user, provider: "discord", uid: "77", name: "rita123")
+    league.update!(player_names: "both")
+    pod = LeagueBuilder.fill_table!(league, players)
+    Results::Report.call(pod: pod, participant: players[0], type: "Win", winner: players[0])
+
+    get league_path(league, tab: "feed")
+
+    assert_select "[data-feed-game=win] .fd-av", text: "R"
+  end
+
   test "a draw on the feed names the four who played, and nobody as the winner" do
     league = LeagueBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
     players = league.event_participants.order(:created_at).to_a

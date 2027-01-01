@@ -35,6 +35,13 @@ class WaitlistSignup < ApplicationRecord
 
   def self.of(user) = find_by(email: user.email_address)
 
+  # The account's e-mail changes: its request goes along, in place of one sent from the new address before.
+  def self.move(from:, to:)
+    request = find_by(email: from) or return
+    where(email: to).where.not(id: request.id).delete_all
+    request.update!(email: to)
+  end
+
   # The account's request, sent now or again after a no: one row, as new. False when an answer is missing.
   def ask(user, answers)
     assign_attributes(name: user.name.first(NAME_MAX), email: user.email_address, created_at: Time.current,
@@ -42,9 +49,9 @@ class WaitlistSignup < ApplicationRecord
     save(context: :request)
   end
 
-  # When a declined one can be sent again; nil once it can.
+  # The day a declined one can be sent again; nil once it can.
   def ask_again_at
-    at = declined_at && (declined_at + WAIT)
+    at = declined_at && (declined_at + WAIT).beginning_of_day
     at if at&.future?
   end
 

@@ -14,6 +14,21 @@ class FeedListTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     @player.update!(password: "password123")
   end
 
+  # Two of them: a picture read for each event would be stopped here.
+  test "a circuit's page lists its tournaments' winners with their pictures" do
+    circuit = circuits(:standard_circuit)
+    2.times do
+      tournament = finished
+      tournament.update!(circuit: circuit)
+      tournament.event_participants.first.update_columns(final_position: 1) # rubocop:disable Rails/SkipsModelValidations
+      Post.create!(user: @organizer, event: tournament, kind: "result", body: "Somebody won")
+    end
+
+    get circuit_path(circuit)
+
+    assert_select "[data-circuit-feed] [data-post-kind=result] .fd-pic", 2
+  end
+
   test "a result is a line: who won, the event, the winner's commander and the players, open from anywhere" do
     winner = @t.event_participants.second
     winner.update_columns(final_position: 1, commander: "Kinnan, Bonder Prodigy") # rubocop:disable Rails/SkipsModelValidations

@@ -224,7 +224,10 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # The confirmed new address replaces the old one (refused if another account took it meanwhile).
   def apply_email_change!
-    update!(email_address: unconfirmed_email, unconfirmed_email: nil)
+    transaction do
+      WaitlistSignup.move(from: email_address, to: unconfirmed_email)
+      update!(email_address: unconfirmed_email, unconfirmed_email: nil)
+    end
   end
 
   def display_name

@@ -6,7 +6,7 @@
   <% if (user = winner.player&.user)&.avatar&.attached? %>
     <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 32, height: 32, class: "fd-av", loading: "lazy" %>
   <% else %>
-    <span class="fd-av" aria-hidden="true"><%= winner.name.split.first(2).pluck(0).join.upcase %></span>
+    <span class="fd-av" aria-hidden="true"><%= winner.real_name.split.first(2).pluck(0).join.upcase %></span>
   <% end %>
 <% else %>
   <span class="fd-av"><%= icon("handshake") %></span>

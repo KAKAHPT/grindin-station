@@ -123,7 +123,9 @@ class CircuitsController < ApplicationController
   def load_posts
     return @posts = [] unless Features.on?(:feed)
 
-    @posts = circuit_posts.recent.preload(:event, user: [:event_organizer, { avatar_attachment: :blob }]).limit(3).to_a
+    @posts = circuit_posts.recent.limit(3)
+      .preload(event: { cover_attachment: :blob },
+               user: [:event_organizer, { avatar_attachment: :blob }]).to_a
     @posts_count = circuit_posts.count
     @winners = Post.winners(@posts)
   end

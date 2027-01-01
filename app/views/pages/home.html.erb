@@ -86,7 +86,7 @@
         <% elsif current_user&.organizer? %>
           <%= link_to t("landing.home.kit_open"), organizer_stream_kit_path(locale: url_locale), class: "hc-btn hc-btn-w", data: { kit_link: true } %>
         <% elsif current_user&.event_organizer.nil? %><%# a suspended organizer has an account already %>
-          <%= link_to t("landing.home.kit_account"), organizer_request_path(locale: url_locale), class: "hc-btn hc-btn-w", data: { kit_link: true } %>
+          <%= link_to t("landing.home.kit_account"), organizer_request_path(locale: url_locale), class: "hc-btn hc-btn-w", data: { kit_link: true, turbo_prefetch: false } %>
         <% end %>
       </div>
       <%= render "stream_kit/film" %>

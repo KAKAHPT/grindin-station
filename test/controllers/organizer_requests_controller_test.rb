@@ -25,6 +25,48 @@ class OrganizerRequestsControllerTest < ActionDispatch::IntegrationTest # ruboco
     assert_redirected_to organizer_request_url(locale: "en")
   end
 
+  test "the request goes along when the account's e-mail changes, and goes with the account" do
+    sign_in @user
+    ask
+    WaitlistSignup.create!(name: "Old one", email: "new@example.com")
+    @user.update!(unconfirmed_email: "new@example.com")
+    @user.apply_email_change!
+
+    assert_equal [[@user.name, "new@example.com"]], WaitlistSignup.pluck(:name, :email)
+    Accounts::Anonymize.call(user: @user)
+    assert_empty WaitlistSignup.all
+  end
+
+  test "an account with no request of its own takes the one sent from its new e-mail" do
+    WaitlistSignup.create!(name: "Old one", email: "new@example.com")
+    @user.update!(unconfirmed_email: "new@example.com")
+    @user.apply_email_change!
+
+    assert_equal "Old one", WaitlistSignup.of(@user).name
+  end
+
+  test "after a no, the form is back from the first hour of the day the page names" do
+    sign_in @user
+    WaitlistSignup.create!(name: "A", email: @user.email_address, declined_at: Time.zone.local(2027, 1, 1, 21))
+
+    travel_to(Time.zone.local(2027, 1, 30, 23, 50)) do
+      get organizer_request_path
+      assert_select "[data-organizer-request=declined]", text: /31 Jan 2027/
+    end
+    travel_to(Time.zone.local(2027, 1, 31, 0, 10)) do
+      get organizer_request_path
+      assert_select "[data-organizer-request-form]"
+    end
+  end
+
+  # Fetched ahead under the mouse, the page would keep itself as the one to come back to after signing in.
+  test "the links to it are not fetched ahead" do
+    get root_path
+    assert_select "a[data-home-organize][data-turbo-prefetch=false]"
+    get events_path
+    assert_select "[data-organizer-invite] a[data-turbo-prefetch=false]"
+  end
+
   test "signed out, nothing is stored" do
     assert_no_difference(-> { WaitlistSignup.count }) { ask }
     assert_redirected_to new_session_path
