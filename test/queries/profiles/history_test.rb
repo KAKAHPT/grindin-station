@@ -191,7 +191,53 @@ module Profiles
       assert_equal one, queries_of { History.call(user: @user) } # rubocop:disable Lint/AmbiguousBlockAssociation
     end
 
+    test "several players at once: each one's own rows, as asked one by one" do
+      friend = other_user("Tiago Grind")
+      nobody = other_user("Nuno Grind")
+      played_event(@user, position: 1, start_time: 2.days.ago)
+      shared = played_event(@user, position: 2, start_time: 1.day.ago, top_cut_size: nil)
+      join(shared, friend, position: 4)
+
+      rows = History.of_players([@user, friend, nobody].map { |user| user.player.id })
+
+      assert_equal [@user, friend, nobody].map { |user| user.player.id }, rows.keys
+      assert_equal [@user, friend, nobody].map { |user| History.call(user: user) }, rows.values
+      assert_equal [2, 1, 0], rows.values.map(&:size)
+    end
+
+    test "several players at once: only the events asked for" do
+      kept = played_event(@user, position: 1)
+      played_event(@user, position: 2)
+
+      rows = History.of_players([@user.player.id], events: Event.where(id: kept.id))
+
+      assert_equal [kept], rows.fetch(@user.player.id).map(&:event)
+      assert_empty History.of_players([])
+    end
+
+    test "the number of queries does not grow with the number of players" do
+      friends = Array.new(3) { |i| other_user("Friend #{i}") }
+      event = played_event(@user, position: 1, top_cut_size: nil)
+      one = queries_of { History.of_players([@user.player.id]) }
+      friends.each.with_index(2) { |friend, place| join(event, friend, position: place) }
+      played_event(friends.first, position: 1, top_cut_size: nil)
+
+      all = queries_of { History.of_players([@user, *friends].map { |user| user.player.id }) }
+
+      assert_equal one, all
+    end
+
     private
+
+    def other_user(name)
+      User.create!(name: name, email_address: "#{SecureRandom.hex(4)}@example.com", password: "password123")
+    end
+
+    # Into a finished event, without a game.
+    def join(event, user, position:)
+      event.event_participants.create!(player: user.player, accepted_terms: true)
+        .update_columns(final_position: position) # rubocop:disable Rails/SkipsModelValidations
+    end
 
     def participant(event, user) = event.event_participants.find_by(player: user.player)
 

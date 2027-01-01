@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 module Profiles
-  # A player's finished events, newest first, for the public profile. A fixed number of queries
-  # whatever the number of events: participations joined to their events, circuits and organizers, results,
-  # field sizes, swiss seats, cut participations and (for tournaments without a set cut) enrolled counts.
+  # A player's finished events, newest first, for the public profile; of_players answers for several players at once (a
+  # team's page). A fixed number of queries whatever the number of events or players: participations joined to their
+  # events, circuits and organizers, results, field sizes, swiss seats, cut participations and (for tournaments without
+  # a set cut) enrolled counts.
   # `swiss_games` is each swiss round's [seat, result] in round order (seat nil in 1v1, result :win, :loss, :draw or
   # :bye; nil for a league), for the profile's feats.
-  class History
+  class History # rubocop:disable Metrics/ClassLength -- one method per figure of a row
     Row =
       Data.define(:event, :position, :participants, :wins, :losses, :draws, :decklist_visible, :decklist,
                   :games, :made_cut, :cut_size, :commander, :organizer_name, :format_line, :season, :round_seats,
@@ -20,29 +21,38 @@ module Profiles
     SWISS_OUTCOMES = { "Win" => :win, "Draw" => :draw, "Advance" => :bye }.freeze
 
     # events: what counts for the others (Event.shown); the player's own My events passes every event.
-    def self.call(user:, events: Event.shown) = new(user, events).call
+    def self.call(user:, events: Event.shown)
+      user.player ? new(user.player.event_participations, events).call.values.flatten : []
+    end
 
-    def initialize(user, events)
-      @user = user
+    # { player id => [Row] }, newest first, with an empty list for who played none.
+    def self.of_players(player_ids, events: Event.shown)
+      entries = EventParticipant.where(player_id: player_ids).preload(player: :user)
+      player_ids.index_with { [] }.merge(new(entries, events).call)
+    end
+
+    def initialize(entries, events)
+      @entries = entries
       @events = events
     end
 
+    # { player id => [Row] } of whoever played any.
     def call
-      return [] unless @user.player
-
       participations = finished_participations
-      return [] if participations.empty?
+      return {} if participations.empty?
 
       context = { sizes: field_sizes(participations), seats: seats_by_round(participations),
                   cut_ids: cut_ids(participations), cut_sizes: cut_sizes(participations) }
-      participations.map { |participation| row(participation, context) }
+      participations.group_by(&:player_id).transform_values do |entries|
+        entries.map { |participation| row(participation, context) }
+      end
     end
 
     private
 
     # The events they played: never one they only waited for, nor one they did not show up to.
     def finished_participations
-      @user.player.event_participations.where(events: { state: Tournament.states[:finished] }).merge(@events)
+      @entries.where(events: { state: Tournament.states[:finished] }).merge(@events)
         .eager_load(event: [:circuit, { event_organizer: :user }]).preload(results: :round)
         .order("events.start_time DESC").select { |entry| entry.counted? || entry.ranked? }
     end

@@ -83,7 +83,7 @@ module Organizers
     # The entries that count as players of these tournaments.
     def entries = EventParticipant.counted.where(event_id: tournaments.map(&:id))
 
-    def visibility = @visibility ||= Visibility.new(organizer.user)
+    def visibility = @visibility ||= ::Profiles::Visibility.new(organizer.user)
 
     private
 
