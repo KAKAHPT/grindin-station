@@ -1,9 +1,27 @@
 <%= render layout: "organizer/frame" do %>
-<%# Organizer mode → My Subscription (2026-12-10): a short text until the plans exist. %>
+<%# Organizer mode → My Subscription: the plan (a short text until the plans exist), the extras that go with it, and the
+    organizer guide in a box of its own, since it is not part of any plan. %>
 <h1 class="col-span-full font-display text-2xl font-semibold text-ink"><%= t("organizer.subscription.title") %></h1>
 
-<section class="col-span-full card max-w-3xl p-[18px]" data-subscription-plans>
-  <p class="text-[14px] font-semibold text-white"><%= t("organizer.subscription.soon") %></p>
-  <p class="mt-1 text-[13px] text-[#dde1e6]"><%= t("organizer.subscription.soon_help") %></p>
+<section class="col-span-full card max-w-3xl" data-subscription-plans>
+  <h2 class="card-title"><%= t("organizer.subscription.plan") %></h2>
+  <div class="px-4">
+    <div class="sub-line"><p class="sub-words"><b><%= t("organizer.subscription.soon") %></b><span><%= t("organizer.subscription.soon_help") %></span></p></div>
+    <% if Features.on?(:stream_kit) %>
+      <h3 class="sub-title"><%= t("organizer.subscription.extras") %></h3>
+      <div class="sub-line" data-subscription-extra="stream_kit">
+        <p class="sub-words"><b><%= t("organizer.stream_kit") %></b><span><%= t(Features.on?(:stream_kit_open) ? "organizer.subscription.stream_kit" : "stream_kit.site.soon") %></span></p>
+        <%= link_to t("organizer.subscription.open"), organizer_stream_kit_path, class: button_classes(:secondary), "aria-label": "#{t("organizer.subscription.open")}: #{t("organizer.stream_kit")}" %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="col-span-full card max-w-3xl px-4" data-subscription-guide>
+  <div class="sub-line">
+    <p class="sub-words"><b><%= t("organizer.dashboard.guide") %></b><span><%= t("organizer.subscription.guide") %></span></p>
+    <%= organizer_guide_link text: t("organizer.subscription.download"), class: button_classes(:secondary), data: { turbo: false },
+                             "aria-label": "#{t("organizer.subscription.download")}: #{t("organizer.dashboard.guide")}" %>
+  </div>
 </section>
 <% end %>

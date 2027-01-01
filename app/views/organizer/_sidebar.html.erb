@@ -1,5 +1,6 @@
-<%# Option B: Dashboard; each kind with its count and a "+" (organizers only); the organizer profile; Settings; My Subscription. A paused module
-    has no line (OrganizerSidebarHelper#organizer_counts). On phones the menu is a drawer: a tab with an arrow on the
+<%# Dashboard, the organizer profile and Community; each kind with its count (each list has Create); then the rest, My
+    Subscription last, with the Stream Kit and the guide inside it. A paused module has no line
+    (OrganizerSidebarHelper#organizer_counts). On phones the menu is a drawer: a tab with an arrow on the
     left edge opens it from the left; ✕ or a tap outside closes it (a checkbox and labels, no JavaScript). From md up it
     sits beside the page and follows it down (sticky, application.css). %>
 <% line = "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap" %>
@@ -29,30 +30,10 @@
       <span><%= organizer.name %></span>
     <% end %>
   <% end %>
-  <% if current_user.organizer? && Features.on?(:community) %>
-    <%= link_to organizer_community_path, class: (controller_name == "community" ? on : idle), "aria-current": ("page" if controller_name == "community"), data: { sidebar_line: "community" } do %>
-      <%= icon("users-three", class: "text-[16px]") %><span><%= t("community.title") %></span>
-    <% end %>
-  <% end %>
   <%= link_to organizer_root_path, class: (controller_name == "dashboard" ? on : idle), "aria-current": ("page" if controller_name == "dashboard"), data: { sidebar_line: "dashboard" } do %>
     <%= icon("house", class: "text-[16px]") %><span><%= t("organizer.dashboard.title") %></span>
   <% end %>
-  <p class="px-2.5 pb-1 pt-3 text-[12px] font-semibold text-muted"><%= t("organizer.dashboard.my_events") %></p>
-  <% organizer_counts.each do |kind, count| %>
-    <% spec = organizer_kind(kind) %>
-    <div class="flex items-center gap-1">
-      <%= link_to public_send(spec[:list]), class: "#{kind_on == kind ? on : idle} flex-1", "aria-current": ("page" if kind_on == kind), data: { sidebar_line: kind } do %>
-        <%= icon(spec[:icon], class: "text-[16px]") %><span><%= t("organizer.dashboard.kinds.#{kind}") %></span><span class="ms-auto pe-1 text-[12px] font-normal text-muted" data-sidebar-count><%= count %></span>
-      <% end %>
-      <% if current_user.organizer? %>
-        <%= link_to public_send(spec[:new]), class: "inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-line text-ink hover:bg-ink hover:text-ground", title: t("organizer.dashboard.new.#{kind}"), data: { sidebar_new: kind } do %>
-          <%= icon("plus", class: "text-[13px]") %><span class="sr-only"><%= t("organizer.dashboard.new.#{kind}") %></span>
-        <% end %>
-      <% end %>
-    </div>
-  <% end %>
   <% if current_user.organizer? %>
-    <hr class="my-1 border-line">
     <%= link_to (Features.on?(:organizers) ? edit_organizer_about_path : account_path), class: (controller_name == "about" ? on : idle), "aria-current": ("page" if controller_name == "about"), data: { sidebar_line: "profile" } do %>
       <%= icon("user-circle", class: "text-[16px]") %><span><%= t("organizer.dashboard.profile") %></span>
     <% end %>
@@ -61,6 +42,21 @@
         <% organizer_about_tabs.each do |tab| %><%= link_to tab[:label], tab[:path], "aria-current": ("page" if tab[:active]) %><% end %>
       </div>
     <% end %>
+  <% end %>
+  <% if current_user.organizer? && Features.on?(:community) %>
+    <%= link_to organizer_community_path, class: (controller_name == "community" ? on : idle), "aria-current": ("page" if controller_name == "community"), data: { sidebar_line: "community" } do %>
+      <%= icon("users-three", class: "text-[16px]") %><span><%= t("community.title") %></span>
+    <% end %>
+  <% end %>
+  <p class="px-2.5 pb-1 pt-3 text-[12px] font-semibold text-muted"><%= t("organizer.dashboard.my_events") %></p>
+  <% organizer_counts.each do |kind, count| %>
+    <% spec = organizer_kind(kind) %>
+    <%= link_to public_send(spec[:list]), class: (kind_on == kind ? on : idle), "aria-current": ("page" if kind_on == kind), data: { sidebar_line: kind } do %>
+      <%= icon(spec[:icon], class: "text-[16px]") %><span><%= t("organizer.dashboard.kinds.#{kind}") %></span><span class="ms-auto pe-1 text-[12px] font-normal text-muted" data-sidebar-count><%= count %></span>
+    <% end %>
+  <% end %>
+  <% if current_user.organizer? %>
+    <hr class="my-1 border-line">
     <%# Organize together (2026-12-21): invitations to organize others' events, with how many wait. %>
     <% waiting = current_user.event_organizer.event_collaborations.pending.count %>
     <%= link_to organizer_collaborations_path, class: (controller_name == "collaborations" ? on : idle), "aria-current": ("page" if controller_name == "collaborations"), data: { sidebar_line: "collaborations" } do %>
@@ -68,26 +64,23 @@
       <% if waiting.positive? %><span class="ms-auto pe-1 text-[12px] font-semibold text-[#fbbf24]" data-sidebar-count><%= waiting %></span><% end %>
     <% end %>
   <% end %>
-  <%# Stream Kit: organizers, while the module is on. %>
-  <% if current_user.organizer? && Features.on?(:stream_kit) %>
-    <%= link_to organizer_stream_kit_path, class: (controller_name == "stream_kits" ? on : idle), "aria-current": ("page" if controller_name == "stream_kits"), data: { sidebar_line: "stream_kit" } do %>
-      <%= icon("broadcast", class: "text-[16px]") %><span><%= t("organizer.stream_kit") %></span>
-    <% end %>
-  <% end %>
   <% if current_user.organizer? && Features.on?(:api) %>
     <%= link_to organizer_api_path, class: (controller_name == "api_keys" ? on : idle), "aria-current": ("page" if controller_name == "api_keys"), data: { sidebar_line: "api" } do %>
       <%= icon("globe", class: "text-[16px]") %><span><%= t("api_keys.title") %></span>
     <% end %>
   <% end %>
-  <%# The organizer guide (2026-12-27): a PDF to download, for everyone in Organizer mode. %>
-  <%= organizer_guide_link class: idle, symbol: "text-[16px]", words: "whitespace-normal", data: { turbo: false, sidebar_line: "guide" } %>
+  <%# The organizer guide, for staff who organize nothing: an organizer has it on My Subscription. %>
+  <% unless current_user.organizer? %>
+    <%= organizer_guide_link class: idle, symbol: "text-[16px]", words: "whitespace-normal", data: { turbo: false, sidebar_line: "guide" } %>
+  <% end %>
   <%# Settings (2026-12-10): everyone in Organizer mode, judges too (their own alerts). %>
   <%= link_to organizer_settings_path, class: (controller_name == "settings" ? on : idle), "aria-current": ("page" if controller_name == "settings"), data: { sidebar_line: "settings" } do %>
     <%= icon("gear", class: "text-[16px]") %><span><%= t("organizer.mode_settings.title") %></span>
   <% end %>
-  <%# My Subscription (2026-12-10): organizers only; the plans come later. %>
+  <%# My Subscription (2026-12-10): organizers only; the plans come later. The Stream Kit is one of its extras. %>
   <% if current_user.organizer? %>
-    <%= link_to organizer_subscription_path, class: (controller_name == "subscriptions" ? on : idle), "aria-current": ("page" if controller_name == "subscriptions"), data: { sidebar_line: "subscription" } do %>
+    <% here = controller_name.in?(%w[subscriptions stream_kits]) %>
+    <%= link_to organizer_subscription_path, class: (here ? on : idle), "aria-current": ("page" if here), data: { sidebar_line: "subscription" } do %>
       <%= icon("crown", class: "text-[16px]") %><span><%= t("organizer.subscription.title") %></span>
     <% end %>
   <% end %>

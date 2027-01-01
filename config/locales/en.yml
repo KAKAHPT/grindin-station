@@ -1592,8 +1592,14 @@ en:
         other: "%{count} players"
     subscription:
       title: "My Subscription"
-      soon: "Plans are coming soon."
-      soon_help: "Everything stays free for now. Players never pay."
+      soon: "Plans are coming soon"
+      soon_help: "Everything is free for now."
+      plan: "Your plan"
+      extras: "Extras"
+      stream_kit: "To stream your event live"
+      guide: "PDF, 18 pages"
+      open: "Open"
+      download: "Download"
     mode_settings:
       title: "Settings"
       alerts:

@@ -55,12 +55,12 @@ module Organizer
       assert_select "[data-sidebar-line=community]", 0
     end
 
-    test "its line in the menu stands right under the organizer, above Dashboard" do
+    test "its line in the menu stands right under the organizer profile" do
       get organizer_community_path
 
       assert_response :success
-      assert_select "[data-sidebar-organizer] + [data-sidebar-line=community][aria-current=page] + " \
-                    "[data-sidebar-line=dashboard]:not([aria-current])", 1
+      assert_select "[data-sidebar-line=profile]:not([aria-current]) + " \
+                    "[data-sidebar-line=community][aria-current=page]", 1
     end
 
     test "before a tournament ends: the title and one note, no tabs" do

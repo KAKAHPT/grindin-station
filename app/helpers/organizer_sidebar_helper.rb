@@ -32,11 +32,12 @@ module OrganizerSidebarHelper
     pt: ["organizer-guide-pt-1.pdf", "Grindin-Station-Guia-do-Organizador.pdf"]
   }.freeze
 
-  # Downloads the guide in the reader's language, else in English. symbol, words: classes of the symbol and of the text.
-  def organizer_guide_link(symbol: nil, words: nil, **)
+  # Downloads the guide in the reader's language, else in English. text: the link's own, where the guide is named beside
+  # it; symbol, words: classes of the symbol and of the text.
+  def organizer_guide_link(text: t("organizer.dashboard.guide"), symbol: nil, words: nil, **)
     file, name = ORGANIZER_GUIDES.fetch(I18n.locale, ORGANIZER_GUIDES[:en])
     link_to("/guides/#{file}", download: name, **) do
-      safe_join([icon("download-simple", class: symbol), tag.span(t("organizer.dashboard.guide"), class: words)])
+      safe_join([icon("download-simple", class: symbol), tag.span(text, class: words)])
     end
   end
 

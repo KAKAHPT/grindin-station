@@ -22,7 +22,7 @@ module Organizer
 
         assert_select "[data-stream-kit-soon]", text: I18n.t("stream_kit.site.soon"), count: 1
         assert_select "[data-stream-kit-none] form", count: 0
-        assert_select "[data-sidebar-line=stream_kit]"
+        assert_select "[data-sidebar-line=subscription][aria-current=page]"
         post ask_organizer_stream_kit_path
         assert_response :not_found
       end

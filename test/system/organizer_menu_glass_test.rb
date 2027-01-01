@@ -3,19 +3,17 @@
 require "application_system_test_case"
 
 # Organizer mode's menu in the new look (without the white bar before the
-# open page): the side panels' dark glass, the open page a faint white, the + a glass circle, the counts at the right.
+# open page): the side panels' dark glass, the open page a faint white, the counts bare in one column at the right.
 class OrganizerMenuGlassTest < ApplicationSystemTestCase
   GLASS = "rgba(24, 27, 31, 0.92)"
   MENU_LOOK = <<~JS
     (() => {
       const nav = document.querySelector("[data-organizer-sidebar]");
       const on = nav.querySelector("a[aria-current='page']");
-      const plus = nav.querySelector("[data-sidebar-new]");
-      const count = nav.querySelector("[data-sidebar-count]");
+      const counts = [...nav.querySelectorAll("[data-sidebar-count]")];
       const s = (e) => getComputedStyle(e);
       return { nav: s(nav).backgroundColor, on_bg: s(on).backgroundColor, on_shadow: s(on).boxShadow,
-               plus: [s(plus).width, s(plus).borderTopLeftRadius, s(plus).backgroundColor],
-               count_gap: plus.getBoundingClientRect().left - count.getBoundingClientRect().right };
+               count_gaps: counts.map((e) => e.closest("a").getBoundingClientRect().right - e.getBoundingClientRect().right) };
     })()
   JS
 
@@ -31,8 +29,8 @@ class OrganizerMenuGlassTest < ApplicationSystemTestCase
     assert_equal GLASS, look[:nav], look.inspect
     assert_equal "rgba(255, 255, 255, 0.07)", look[:on_bg], look.inspect
     assert_equal "none", look[:on_shadow], look.inspect
-    assert_equal ["30px", "9999px", "rgba(255, 255, 255, 0.06)"], look[:plus], look.inspect
-    assert_operator look[:count_gap], :<, 50, "the count sits by the +, at the right: #{look.inspect}"
+    assert_operator look[:count_gaps].size, :>=, 3
+    assert_operator look[:count_gaps].max, :<, 16, "the counts are at the right end of their lines: #{look.inspect}"
   end
 
   test "the computer panel wears the same glass" do

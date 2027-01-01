@@ -3,8 +3,8 @@
 require "test_helper"
 
 module Organizer
-  # The organizer guide (PDF) is downloaded from Organizer mode: a button beside Create on the
-  # dashboard and a line in the menu, in the reader's language.
+  # The organizer guide (PDF) is downloaded from Organizer mode: a button beside Create on the dashboard and
+  # one on My Subscription, in the reader's language. Staff who organize nothing have it in the menu (SidebarTest).
   class OrganizerGuideTest < ActionDispatch::IntegrationTest
     def sign_in(user)
       post session_path, params: { session: { email_address: user.email_address, password: "password123" } }
@@ -22,17 +22,23 @@ module Organizer
           assert_match(/\AGrindin-Station-.+\.pdf\z/, link["download"])
           assert_equal "false", link["data-turbo"], "Turbo would open the file as a page"
         end
-        assert_select "[data-organizer-sidebar] a[data-sidebar-line=guide][download]", text: words, count: 1
       end
     end
 
-    test "the line is in the menu of every page of Organizer mode" do
+    test "My Subscription has the guide too, and the organizer's menu does not" do
       sign_in users(:organizer_user)
 
-      [organizer_tournaments_path, organizer_leagues_path, organizer_circuits_path, organizer_settings_path,
-       edit_organizer_about_path].each do |path|
-        get path
-        assert_select "[data-organizer-sidebar] a[data-sidebar-line=guide]", 1, path
+      { en: ["en", "Organizer guide", "Download"], pt: ["pt", "Guia do organizador", "Descarregar"],
+        es: ["en", "Guía del organizador (en inglés)", "Descargar"] }.each do |locale, (file, title, button)|
+        get organizer_subscription_path(locale: locale)
+
+        assert_select "[data-subscription-guide] b", text: title, count: 1
+        assert_select "[data-subscription-guide] a[download][data-turbo=false]", text: button, count: 1 do |(link)|
+          assert_equal "/guides/organizer-guide-#{file}-1.pdf", link["href"]
+          assert_equal "#{button}: #{title}", link["aria-label"]
+        end
+        assert_select "[data-organizer-sidebar] [data-sidebar-line=guide]", 0
+        assert_no_match(/translation[ _]missing/i, response.body)
       end
     end
 

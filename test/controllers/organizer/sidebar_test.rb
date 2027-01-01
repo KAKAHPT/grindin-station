@@ -38,12 +38,40 @@ module Organizer
       end
     end
 
-    test "the menu offers a + for each kind the organizer can create" do
+    test "the menu in order: the dashboard first, the profile and the community, the events, then the rest" do
       get organizer_root_path
 
-      assert_select "[data-sidebar-new=tournaments][href=?]", new_organizer_tournament_path
-      assert_select "[data-sidebar-new=leagues][href=?]", new_organizer_league_path
-      assert_select "[data-sidebar-new=circuits][href=?]", new_organizer_circuit_path
+      assert_equal %w[dashboard profile community tournaments leagues circuits], menu_lines.first(6)
+      assert_equal %w[collaborations api settings subscription], menu_lines.drop(6)
+    end
+
+    test "the Stream Kit page is under My Subscription in the menu" do
+      get organizer_stream_kit_path
+
+      assert_select "[data-organizer-sidebar] [aria-current=page]", 1
+      assert_select "[data-sidebar-line=subscription][aria-current=page]", 1
+    end
+
+    test "nothing is created from the menu: each list has Create" do
+      [organizer_tournaments_path, organizer_leagues_path, organizer_circuits_path].each do |path|
+        get path
+
+        assert_select "[data-organizer-sidebar] a[href$='/new']", 0, path
+        assert_select "details[data-create-menu] a[data-create-kind]", 3, path
+      end
+    end
+
+    test "staff who organize nothing keep the guide in the menu, with the dashboard, their events and Settings" do
+      judge = users(:player_one)
+      event = TournamentBuilder.build(players: 4, organizer: event_organizers(:standard_organizer))
+      EventStaff.create!(event: event, user: judge, role: "judge")
+      judge.update!(password: "password123")
+      post session_path, params: { session: { email_address: judge.email_address, password: "password123" } }
+
+      get organizer_root_path
+
+      assert_equal %w[dashboard tournaments leagues guide settings], menu_lines
+      assert_select "a[data-sidebar-line=guide][download]", text: "Organizer guide", count: 1
     end
 
     test "on phones the menu is a drawer: a tab on the left edge opens it, a close button and the backdrop close it" do
@@ -80,5 +108,9 @@ module Organizer
       assert_response :success
       assert_select "[data-organizer-sidebar]", count: 0
     end
+
+    private
+
+    def menu_lines = css_select("[data-organizer-sidebar] [data-sidebar-line]").pluck("data-sidebar-line")
   end
 end

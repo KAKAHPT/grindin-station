@@ -1592,8 +1592,14 @@ es:
         other: "%{count} jugadores"
     subscription:
       title: "Mi suscripción"
-      soon: "Los planes llegan pronto."
-      soon_help: "Por ahora todo sigue gratis. Los jugadores nunca pagan."
+      soon: "Los planes llegan pronto"
+      soon_help: "Por ahora todo es gratis."
+      plan: "Tu plan"
+      extras: "Extras"
+      stream_kit: "Para transmitir en directo"
+      guide: "PDF, 18 páginas"
+      open: "Abrir"
+      download: "Descargar"
     mode_settings:
       title: "Ajustes"
       alerts:
