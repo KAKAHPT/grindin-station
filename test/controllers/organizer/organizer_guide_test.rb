@@ -18,7 +18,7 @@ module Organizer
         get organizer_root_path(locale: locale)
 
         assert_select "[data-dashboard-head] a[data-organizer-guide]", text: words, count: 1 do |(link)|
-          assert_equal "/guides/organizer-guide-#{file}-2.pdf", link["href"]
+          assert_equal "/guides/organizer-guide-#{file}-3.pdf", link["href"]
           assert_match(/\AGrindin-Station-.+\.pdf\z/, link["download"])
           assert_equal "false", link["data-turbo"], "Turbo would open the file as a page"
         end
@@ -34,7 +34,7 @@ module Organizer
 
         assert_select "[data-subscription-guide] b", text: title, count: 1
         assert_select "[data-subscription-guide] a[download][data-turbo=false]", text: button, count: 1 do |(link)|
-          assert_equal "/guides/organizer-guide-#{file}-2.pdf", link["href"]
+          assert_equal "/guides/organizer-guide-#{file}-3.pdf", link["href"]
           assert_equal "#{button}: #{title}", link["aria-label"]
         end
         assert_select "[data-organizer-sidebar] [data-sidebar-line=guide]", 0
@@ -44,7 +44,7 @@ module Organizer
 
     test "both files are there and are PDFs" do
       %w[en pt].each do |locale|
-        file = Rails.public_path.join("guides/organizer-guide-#{locale}-2.pdf")
+        file = Rails.public_path.join("guides/organizer-guide-#{locale}-3.pdf")
         assert_path_exists file
         assert_equal "%PDF", file.binread(4)
       end
