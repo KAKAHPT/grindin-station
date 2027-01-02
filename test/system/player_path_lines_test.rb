@@ -101,5 +101,8 @@ class PlayerPathLinesTest < ApplicationSystemTestCase
         .map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.right]; })
     JS
     assert_operator name.last, :<=, close.first
+    sideways = page.evaluate_script("(() => { const d = document.querySelector('dialog[open]'); " \
+                                    "return d.scrollWidth - d.clientWidth })()")
+    assert_equal 0, sideways, "the window does not move sideways"
   end
 end

@@ -9315,7 +9315,7 @@ dialog[data-player-path-dialog] [data-player-path]:has(.path-sw-in:nth-of-type(2
 dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"] { background: #fff !important; color: #111 !important; border: 0 !important; box-shadow: none !important; }
 dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"]:hover { background: #e9ecef !important; }
 /* Only a white ×, no circle; the tap area reaches 10 px past it. */
-dialog[data-player-path-dialog] .path-close { position: absolute; top: 10px; right: 8px; width: 36px; height: 36px; justify-content: center; border-radius: 999px; color: #fff; }
+dialog[data-player-path-dialog] .path-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; justify-content: center; border-radius: 999px; color: #fff; }
 dialog[data-player-path-dialog] .path-close:hover { background: rgb(255 255 255 / 0.08); }
 dialog[data-player-path-dialog] .path-close svg { width: 20px; height: 20px; font-size: 20px; }
 
