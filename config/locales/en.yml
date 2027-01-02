@@ -2369,7 +2369,7 @@ en:
       minutes:
         one: "1 minute"
         other: "%{count} minutes"
-      other: "Other"
+      other: "Other time"
       give: "Add"
     judge_calls:
       ask:

@@ -17,7 +17,7 @@
         <%= number_field_tag :custom, nil, min: 1, max: Organizer::PodsController::CUSTOM_TIME_MAX, step: 1, required: true, id: nil,
                              inputmode: "numeric", placeholder: t("organizer.judge_calls.custom_time_placeholder"), class: "tm-own-input" %>
       </label>
-      <%= f.button t("organizer.time_menu.give"), class: button_classes(:secondary, size: :sm) %>
+      <div><%= f.button t("organizer.time_menu.give"), class: button_classes(:secondary, size: :sm) %></div>
     <% end %>
   </div>
 </details>
