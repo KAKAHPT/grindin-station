@@ -6,7 +6,7 @@ module AdminLook
   extend ActiveSupport::Concern
 
   included do
-    helper_method :admin_look?
+    helper_method :admin_look?, :public_page_opens?
   end
 
   private
@@ -17,6 +17,9 @@ module AdminLook
 
     @admin_look = current_user.admin? && role_event.present? && current_user.staff_role_for(role_event).nil?
   end
+
+  # A draft or canceled event has its public page only for who works at it.
+  def public_page_opens?(event) = !(admin_look? && event.hidden_from_public?)
 
   def refuse_admin_changes
     only_look if admin_look? && !(request.get? || request.head?)

@@ -2,7 +2,7 @@
 <% unless @league.play_mode_open_tables? %>
 <div class="col-span-full flex flex-wrap items-end justify-between gap-3">
   <div class="min-w-0">
-    <%= link_to t("organizer.leagues.title"), organizer_leagues_path, class: "text-[12px] font-semibold text-ink hover:underline" %>
+    <%= link_to t(admin_look? ? "admin.events.manage.back" : "organizer.leagues.title"), (admin_look? ? admin_events_path : organizer_leagues_path), class: "text-[12px] font-semibold text-ink hover:underline" %>
     <div class="mt-1 flex flex-wrap items-center gap-2">
       <h1 class="font-display text-2xl font-semibold text-ink"><%= @league.name %></h1>
       <% if @league.play_mode.present? && !@league.play_mode_open_tables? %>
@@ -20,7 +20,9 @@
         Create pick-up pod
       <% end %>
     <% end %>
-    <%= link_to t("organizer.shell.view_public"), league_path(@league.slug), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
+    <% if public_page_opens?(@league) %>
+      <%= link_to t("organizer.shell.view_public"), league_path(@league.slug), target: "_blank", rel: "noopener", class: button_classes(:secondary, size: :sm) %>
+    <% end %>
     <%# An open-tables league is edited in its own tab. %>
     <% if !@league.play_mode_open_tables? && league_desk_can?(:run) %>
       <%= link_to t("organizer.tournaments.edit"), edit_organizer_league_path(@league), class: button_classes(:ghost, size: :sm) %>

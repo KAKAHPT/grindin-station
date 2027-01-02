@@ -93,7 +93,7 @@
     <% end %>
     <% if @staff_role %>
       <%= link_to t("play.events.manage"), organizer_league_path(league, locale: params[:locale]), class: button_classes(:primary, "w-full", size: :sm), data: { manage_event: true } %>
-    <% elsif current_user&.admin? %>
+    <% elsif @admin_may_look %>
       <%= link_to t("organizer.admin_look.open"), organizer_league_path(league, locale: params[:locale]), class: button_classes(:secondary, "w-full", size: :sm), data: { admin_look: true } %>
     <% end %>
     <%# An open-tables league has one "round" per game: they live in the Completed rounds tab, not here. %>

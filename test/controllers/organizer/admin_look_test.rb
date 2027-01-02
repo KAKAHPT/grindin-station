@@ -111,6 +111,42 @@ module Organizer
       assert_select "a[data-admin-look][href^=?]", organizer_league_path(@league)
     end
 
+    test "an event a computer is running is not taken back from here" do
+      NoInternet::Hold.take(@event, by: users(:organizer_user))
+      get organizer_tournament_path(@event)
+      assert_select "[data-no-internet-held]"
+      assert_select "form[data-no-internet-take-back], a[data-no-internet-open]", 0
+    end
+
+    test "no link to a public page that does not open for them" do
+      @event.update_columns(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations
+      @league.update_columns(state: League.states[:draft]) # rubocop:disable Rails/SkipsModelValidations
+      get organizer_tournament_path(@event)
+      assert_select "a[href=?]", play_event_path(@event.slug), 0
+      assert_select "[data-hero-menu]", 0
+      get organizer_league_path(@league)
+      assert_select "a[href=?]", league_path(@league.slug), 0
+    end
+
+    test "an older league played another way leads back to the admin's list too" do
+      @league.update_columns(play_mode: League.play_modes[:pickup]) # rubocop:disable Rails/SkipsModelValidations
+      get organizer_league_path(@league)
+      assert_select "[data-admin-view]"
+      assert_select "a[href=?]", organizer_leagues_path, 0
+      assert_select "a[href=?]", admin_events_path
+    end
+
+    test "the preview of an admin's own event shows no way in" do
+      EventOrganizer.create!(user: @admin)
+      EventStaff.create!(event: @event, user: @admin, role: "organizer")
+      [preview_organizer_tournament_path(@event), preview_organizer_tournaments_path,
+       preview_organizer_leagues_path].each do |path|
+        get path
+        assert_response :success
+        assert_select "a[data-admin-look]", 0, path
+      end
+    end
+
     test "a draft opens too" do
       @event.update_columns(state: Tournament.states[:draft]) # rubocop:disable Rails/SkipsModelValidations
       get organizer_tournament_path(@event)

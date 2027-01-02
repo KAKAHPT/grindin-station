@@ -25,6 +25,12 @@ module PublicEvent
 
   private
 
+  # The viewer's role in the event, for the button into Organizer mode; a site admin without one may look.
+  def load_staff_role(event)
+    @staff_role = current_user&.staff_role_for(event)
+    @admin_may_look = @staff_role.nil? && current_user&.admin?
+  end
+
   # The cover is preloaded for the event header card (attachment + blob only, no variant/preview lookups). An older
   # address of the tournament (its organizer changed the link) leads a page to the same page at the new one; an
   # action sent to it (a report, a check-in) is done at once.

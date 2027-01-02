@@ -23,11 +23,13 @@
             end
           } %>
 <% items = capture do %>
-  <%= link_to play_event_path(tournament.slug), target: "_blank", rel: "noopener", class: "hero-menu-item", role: "menuitem" do %>
-    <%= icon("globe") %><span><b><%= t("organizer.shell.view_public") %></b><small><%= t("organizer.shell.view_public_hint") %></small></span>
+  <% if public_page_opens?(tournament) %>
+    <%= link_to play_event_path(tournament.slug), target: "_blank", rel: "noopener", class: "hero-menu-item", role: "menuitem" do %>
+      <%= icon("globe") %><span><b><%= t("organizer.shell.view_public") %></b><small><%= t("organizer.shell.view_public_hint") %></small></span>
+    <% end %>
   <% end %>
   <%# Open clock: the TV screen (clock, results, tables) in its own window, to drag to a second monitor. %>
-  <% unless tournament.state.in?(Event::HIDDEN_STATES) %>
+  <% if !tournament.state.in?(Event::HIDDEN_STATES) && public_page_opens?(tournament) %>
     <%= link_to play_screen_path(tournament.slug), target: "grindin_clock", rel: "noopener", class: "hero-menu-item", role: "menuitem",
                 data: { controller: "popup", action: "popup#open", open_clock: true } do %>
       <%= icon("clock") %><span><b><%= t("organizer.shell.open_clock") %></b><small><%= t("organizer.shell.open_clock_hint") %></small></span>

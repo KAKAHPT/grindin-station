@@ -10,7 +10,7 @@ module Play
       @enrolled_count = current_event.players_count
       @waitlist_count = current_event.event_participants.waitlist.count
       @decklist_locked = current_event.points_locked?
-      @staff_role = current_user&.staff_role_for(current_event)
+      load_staff_role(current_event)
     end
   end
 end
