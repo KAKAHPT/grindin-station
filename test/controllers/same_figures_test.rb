@@ -90,6 +90,19 @@ class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     assert_match(/\b8 players\b/, css_select("[data-event-header], .evhead, header").text.squish)
   end
 
+  test "who drops while round 1 is being played is on the roster, as the figures say" do
+    event = TournamentBuilder.build(players: 8, organizer: @organizer, state: :swiss)
+    event.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: 1.hour.ago)
+    Registrations::Drop.call(participant: event.event_participants.order(:created_at).first, by: @admin, reason: "drop")
+    sign_in(@admin)
+
+    { "enrolled" => 8, "dropped" => 1, nil => 8 }.each do |status, count|
+      get organizer_tournament_event_participants_path(event, layout: "application", status: status, locale: :en)
+      assert_select "tr[id^=event_participant_]:not([hidden])", count, status.to_s
+      assert_select "#roster_count_#{status}", count.to_s if status
+    end
+  end
+
   test "a league of the older pickup mode counts the same on its page and its ticket when somebody leaves" do
     league = LeagueBuilder.build(players: 4, organizer: @organizer)
     change(league, play_mode: :pickup)

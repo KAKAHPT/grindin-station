@@ -3,7 +3,7 @@
 module Profiles
   # Profile totals from Profiles::History rows: events, top cuts, wins (1st place), marks (each event once, for the
   # best thing done in it: History::Row#mark), top 4 (2nd to 4th, for cedhpt.com), win rate (wins over games), the
-  # record (games won, lost and drawn), conversion rate (cuts over events) in whole percents (nil without a denominator),
+  # record (games won, lost and drawn), conversion rate (cuts over events) in whole percents (nil without one),
   # the six most played commanders as [[name, count], ...] and their win rates as { name => whole percent or nil }
   # (games won over games played in the events with that commander, nil without a game). A pair written in either order
   # is one commander, named as in the newest event.

@@ -419,7 +419,15 @@ module Organizer
       participants = roster_participants(event)
       ranked = Feeds::Standings.ranked(event, participants)
       ranked.each.with_index(1) { |p, rank| p.rank = rank }
-      ranked + participants.select(&:waitlisted?).sort_by { |p| p.waitlist_position.to_i }
+      ranked + left_in_round_one(event, participants - ranked) +
+        participants.select(&:waitlisted?).sort_by { |p| p.waitlist_position.to_i }
+    end
+
+    # Registered players with no place yet: they dropped before their first round closed. Only the roster lists them.
+    def left_in_round_one(event, unranked)
+      return [] unless params[:layout] == "application"
+
+      unranked.select { |p| !p.waitlisted? && registered_ids(event).include?(p.id) }
     end
 
     def roster_counts(event)

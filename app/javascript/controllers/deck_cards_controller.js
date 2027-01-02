@@ -101,8 +101,8 @@ export default class extends Controller {
     this.frameTarget.removeAttribute("src")
     this.frameTarget.replaceChildren()
     this.mark()
-    if (!opener?.getClientRects().length) return
-    // Back to where it was opened from, when a long list took it off the screen.
+    // On a tournament's Metagame, back to the player it was opened from when a long decklist took it off the screen.
+    if (!this.element.closest(".mm-page") || !opener?.getClientRects().length) return
     const box = opener.getBoundingClientRect()
     if (box.top < this.covered() || box.bottom > window.innerHeight) opener.scrollIntoView({ block: "center", behavior: this.behavior() })
   }
