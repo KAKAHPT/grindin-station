@@ -8,7 +8,9 @@
     <%# The pod card, bigger. Round and time left at the top with the state, the table
         number large, then the players as the player block (picture with the seat badge, name, pronoun, You, the
         commander with the organizer's setting). %>
-    <section data-table-card class="px-card mt-a">
+    <% drawn = pod_drawn?(pod) %>
+    <% word = status == :playing && !round.started? ? t("rounds.status.waiting") : t("play.status.#{status}") %>
+    <%= tag.section data: { table_card: true }, class: ["px-card mt-a", ("px-draw" if drawn)] do %>
       <div data-table-head class="mt-head">
         <p class="mt-round">
           <%= t("play.tables.round", number: round.number) %>
@@ -23,7 +25,7 @@
             </span>
           <% end %>
         </p>
-        <%= status_chip(pod_status_tone(status), data: { report_status: true }) { status == :playing && !round.started? ? t("rounds.status.waiting") : t("play.status.#{status}") } %>
+        <%= status_chip(pod_status_tone(status), data: { report_status: true }) { drawn ? t("play.draw") : word } %>
       </div>
       <div class="mt-num">
         <span class="px-lbl"><%= t("play.tables.table") %></span>
@@ -58,7 +60,7 @@
           <% end %>
         <% end %>
       </ol>
-    </section>
+    <% end %>
 
     <section class="mt-4 flex flex-col gap-3">
       <%# "I won" is not offered to who has a match loss or a disqualification at this table (Results::Report). %>

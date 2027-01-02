@@ -80,7 +80,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
 
     Results::Apply.call(pod: pod, type: "Draw", winner: nil)
     get league_path(@league, tab: "played")
-    assert_select "[data-league-table] .px-head", text: "#{pod.round.display_name} Draw"
+    assert_select "[data-league-table].px-draw .px-head", text: "#{pod.round.display_name} Draw"
   end
 
   # The sentence by Open a table says how a table starts, also with three where the league allows it.

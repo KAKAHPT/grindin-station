@@ -122,6 +122,8 @@ module Play
         assert_select "[data-pod-status]", count: 0
         assert_select "li[data-winner]", count: 0
       end
+      assert_select "article.px-draw", count: 1
+      assert_select "article.px-draw[data-pod-number='2']"
     end
 
     test "a table that ended without a winner or a draw says Finished" do

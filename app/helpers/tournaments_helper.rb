@@ -43,6 +43,12 @@ module TournamentsHelper # rubocop:disable Metrics/ModuleLength
     pod.report_status.in?(%i[pending review disputed])
   end
 
+  # Over with no winner, by a draw: its card is lighter than the won ones (.px-draw).
+  def pod_drawn?(pod)
+    results = pod.current_results
+    pod.report_status == :completed && results.any?(Draw) && results.none? { |result| result.class.in?([Win, Advance]) }
+  end
+
   # Seat (seating order) of each participant at the pod, by participant id.
   def pod_seats(pod)
     pod.seatings.to_h { |seating| [seating.event_participant_id, seating.order] }

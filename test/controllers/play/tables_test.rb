@@ -27,6 +27,19 @@ module Play
       assert_select "nav[data-play-nav]"
     end
 
+    test "a drawn table says Draw, a won one Finished" do
+      won = @round.pods.order(:number).last
+      TournamentBuilder.play_round!(@tournament, winners: { @pod.number => :draw, won.number => 0 })
+      sign_in(@me)
+      get play_me_path(@tournament.slug)
+      assert_select "section.px-draw [data-report-status]", text: "Draw"
+
+      sign_in(won.event_participants.first)
+      get play_me_path(@tournament.slug)
+      assert_select "section.px-draw", count: 0
+      assert_select "[data-report-status]", text: "Finished"
+    end
+
     # Call a judge only once the round has started; before that (waiting for pairings, or the
     # round published but not started) the button is not there.
     test "no Call a judge button before the round starts" do
