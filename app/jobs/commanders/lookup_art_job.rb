@@ -6,6 +6,11 @@ module Commanders
   class LookupArtJob < ApplicationJob
     queue_as :default
     limits_concurrency key: ->(*) { "Commanders::LookupArtJob" }
+    ATTEMPTS = 3
+
+    # Scryfall now and then answers slowly: asked again 5 minutes later, three times in all. Only the last failure is
+    # raised and shown on Admin's errors.
+    retry_on(*ArtFile::NETWORK_ERRORS, Net::HTTPFatalError, wait: 5.minutes, attempts: ATTEMPTS)
 
     def perform(name)
       art = CommanderArt.find_or_initialize_by(name_key: CommanderArt.key_for(name))
