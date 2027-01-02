@@ -9,8 +9,8 @@ module Organizer
 
     allow_roles :organizer, :judge, :scorekeeper, only: :extra_time
 
-    # +5 minutes for one table (minutes: -5 takes them back, never below zero; custom: the minutes a judge typed, 1 to
-    # CUSTOM_TIME_MAX); shown on its card and to its players (the round timer stays per round; a league game's clock is
+    # Time for one table (custom: 2, 5 or the minutes a judge typed, 1 to CUSTOM_TIME_MAX; minutes: -5 takes five back,
+    # never below zero); shown on its card and to its players (the round timer stays per round; a league game's clock is
     # its own). back: "judge" returns to the Judge Center.
     def extra_time
       round = load_round

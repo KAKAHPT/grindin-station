@@ -9038,16 +9038,25 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .px-card [data-seat-notes], .px-card [data-seat-check], .px-card [data-judge-penalties] { flex: none; }
 .ox-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / 0.10); background: rgb(0 0 0 / 0.14); }
 .ox-foot > * { flex: 1 1 auto; }
-/* A Judge Center table's foot (2026-12-13): Call on the left, the typed minutes and +5 min at the right end. */
+/* A Judge Center table's foot: Call on the left, Add time at the right end. */
 .jt-foot { justify-content: space-between; }
 .jt-foot > * { flex: 0 0 auto; }
-.jt-time { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.jt-custom { display: flex; align-items: center; gap: 4px; }
-.jt-custom-input { width: 56px; height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid rgb(255 255 255 / 0.18);
+.jt-time { margin-left: auto; }
+/* Add time: the minutes typed by hand, under 2 and 5 minutes. */
+.ox-foot .seat-menu { flex: 0 0 auto; }
+.tm-own { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding: 8px 6px 4px 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.12); }
+.tm-own-label { display: flex; align-items: center; gap: 10px; color: #fff; font: 600 13px var(--font-body); white-space: nowrap; }
+.tm-own-input { width: 60px; height: 32px; padding: 0 8px; border-radius: 6px; border: 1px solid rgb(255 255 255 / 0.18);
   background: rgb(255 255 255 / 0.06); color: #fff; font-size: 13px; text-align: center; -moz-appearance: textfield; }
-.jt-custom-input::-webkit-outer-spin-button, .jt-custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.jt-custom-input::placeholder { color: rgb(255 255 255 / 0.5); }
-.jt-custom-input:focus { outline: none; border-color: rgb(255 255 255 / 0.45); box-shadow: none; }
+.tm-own-input::-webkit-outer-spin-button, .tm-own-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tm-own-input::placeholder { color: rgb(255 255 255 / 0.5); }
+.tm-own-input:focus { outline: none; border-color: rgb(255 255 255 / 0.45); box-shadow: none; }
+@media (max-width: 639.98px) {
+  .tm-own { padding: 12px 2px 4px 12px; }
+  .tm-own-label { font-size: 16px; }
+  .tm-own-input { width: 76px; height: 40px; font-size: 16px; }
+}
 /* One height, with or without Watch this table, so the seats of the tables side by side stay level. */
 .px-head[data-judge-table-head] { min-height: 51px; }
 /* Words in a table's foot, and the foot of a table whose result is missing: only in the list of those, in the place of
@@ -9097,8 +9106,9 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .mt-a > .mt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid rgb(255 255 255 / 0.16); }
 .sx-ini::before { content: attr(data-who-initial); }
 /* A card with seat menus lets them out of its edge; no blur, so the phone's menu sheet is fixed to the screen. */
-.card.px-card.px-card:has([data-seat-menu]), .px-card:has([data-seat-menu]) { overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.px-card:has([data-seat-menu]) > :first-child { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.card.px-card.px-card:has([data-seat-menu], [data-time-menu]), .px-card:has([data-seat-menu], [data-time-menu]) { overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.px-card:has([data-seat-menu], [data-time-menu]) > :first-child { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.px-card:has([data-time-menu]) > .ox-foot:last-child { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
 /* A league table's free seats show from 640 px only (the row's own display beat the hidden utility). */
 @media (max-width: 639.98px) { .px-row.px-free { display: none; } }
 .sx-name > a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

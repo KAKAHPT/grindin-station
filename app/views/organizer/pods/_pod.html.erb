@@ -36,7 +36,8 @@
         <%= button_to t("rounds.draw"), [:organizer, pod.event, pod.round.becomes(Round), pod, :results], params: { seen: seen, result: { type: "Draw" } }, form_class: "hidden", form: { data: { turbo_action: "replace", pod_result_target: "drawForm" } }, class: "hidden" %>
       <% end %>
       <% if staff_can_act %>
-        <%= button_to t("rounds.add_extra_time"), [:extra_time, :organizer, pod.event, pod.round.becomes(Round), pod], method: :patch, form_class: "contents", form: { data: { turbo_action: "replace" } }, class: button_classes(:ghost, nil, size: :sm) %>
+        <%= render "organizer/pods/time_menu", pod: pod, event: pod.event, round: pod.round.becomes(Round), id: "time_pod_#{pod.id}", back: nil,
+                   button: button_classes(:ghost, nil, size: :sm) %>
       <% end %>
       <% if time_called %>
         <%= button_to t("rounds.time_called"), timeout_organizer_tournament_round_pod_results_path(pod.event, pod.round.becomes(Round), pod), method: :post, data: { turbo_confirm: t("results.timeout_confirm") }, form_class: "contents", form: { data: { turbo_action: "replace" } }, class: button_classes(:danger, nil, size: :sm) %>

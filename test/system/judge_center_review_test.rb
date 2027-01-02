@@ -31,42 +31,67 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metric
     assert_equal [255, 255, 255], rgb(badge.evaluate_script("getComputedStyle(this).color"))
   end
 
-  test "a table's foot: Call on the left and a little bigger, +5 min at the right end, the typed time beside it" do
+  test "a table's foot: Call on the left and a little bigger, Add time at the right end" do
     card = find("[data-judge-table]", match: :first)
     box = card.evaluate_script(<<~JS)
       (() => {
         const r = (el) => el.getBoundingClientRect();
         const c = r(this), call = r(this.querySelector("[data-judge-open-call]")),
-              add = r(this.querySelector("[data-judge-add-time]")), custom = r(this.querySelector("[data-judge-custom-time]"));
+              add = r(this.querySelector("[data-time-menu] > summary"));
         return { left: call.left - c.left, right: c.right - add.right, callH: call.height, addH: add.height,
-                 customBeforeAdd: custom.right <= add.left + 1, sameRow: Math.abs(call.top - add.top) < 12 };
+                 sameRow: Math.abs(call.top - add.top) < 12 };
       })()
     JS
     assert box["left"] < 24, box.inspect
     assert box["right"] < 24, box.inspect
     assert box["callH"] > box["addH"], box.inspect
-    assert box["customBeforeAdd"], box.inspect
     assert box["sameRow"], box.inspect
   end
 
-  # Giving time must leave the page whole (it must never come back empty), by the Add button, by
-  # Enter in the field and by +5 min.
-  test "typed minutes, Enter and +5 min each add time and the page stays whole" do
+  # Giving time must leave the page whole (it must never come back empty), by 2 and 5 minutes, by the typed ones and
+  # by Enter in the field; the menu closes by itself each time.
+  test "Add time: 2, 5 and typed minutes each add time and the page stays whole" do
     table = "[data-judge-table-grid] [data-judge-table]"
-    within(first(table)) do
-      find("[data-judge-custom-time] input[name=custom]").fill_in(with: "7")
-      find("[data-judge-custom-give]").click
+    { "+2 min" => -> { click_button "2 minutes" }, "+7 min" => -> { click_button "5 minutes" },
+      "+14 min" => -> { type_minutes("7") && find("[data-custom-time] button").click },
+      "+17 min" => -> { type_minutes("3").send_keys(:enter) } }.each do |now, give|
+      within(first(table)) do
+        find("[data-time-menu] summary").click
+        instance_exec(&give)
+      end
+      assert_selector table, text: now
+      assert_no_selector "[data-time-menu][open]"
+      assert_page_whole
     end
-    assert_selector table, text: "+7 min"
-    assert_page_whole
+  end
 
-    within(first(table)) { find("[data-judge-custom-time] input[name=custom]").fill_in(with: "3").send_keys(:enter) }
-    assert_selector table, text: "+10 min"
-    assert_page_whole
+  test "typing nothing keeps the menu open, for the reason to be read" do
+    within(first("[data-judge-table-grid] [data-judge-table]")) do
+      find("[data-time-menu] summary").click
+      find("[data-custom-time] button").click
+      assert_selector "[data-time-menu][open] [data-custom-time] input:invalid"
+    end
+  end
 
-    within(first(table)) { find("[data-judge-add-time]").click }
-    assert_selector table, text: "+15 min"
-    assert_page_whole
+  test "on the round page the menu opens in sight, on a computer and on a phone" do
+    visit organizer_tournament_round_path(@tournament, @round)
+    [nil, :phone].each do |screen|
+      use_phone_viewport if screen
+      visit organizer_tournament_round_path(@tournament, @round)
+      menu = all(".px-card [data-time-menu]").last
+      menu.find("summary").click
+      seen = menu.find(".seat-menu-panel").evaluate_script(<<~JS)
+        (() => { const b = this.getBoundingClientRect(), x = b.left + b.width / 2;
+          return [b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight + 1,
+                  this.contains(document.elementFromPoint(x, b.top + 8)), this.contains(document.elementFromPoint(x, b.bottom - 12))]; })()
+      JS
+      assert_equal [true, true, true], seen, screen.inspect
+      before = @tournament.pods.sum(:extra_time)
+      menu.click_button "2 minutes"
+      assert_no_selector "[data-time-menu][open]"
+      assert_selector "#notices", text: "min of extra time"
+      assert_equal before + 2, @tournament.pods.sum(:extra_time)
+    end
   end
 
   test "the waiting calls and the calls a judge is at sit side by side, and the tables fill the row" do
@@ -123,6 +148,8 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metric
   private
 
   def box(selector) = first(selector).evaluate_script("this.getBoundingClientRect().toJSON()")
+
+  def type_minutes(text) = find("[data-custom-time] input[name=custom]").fill_in(with: text)
 
   def assert_page_whole
     assert_operator page.evaluate_script("document.querySelector('main').getBoundingClientRect().height"), :>, 400

@@ -1,0 +1,23 @@
+<%# Add time to one table: 2 or 5 minutes at a tap, or any other typed by hand (1 to 60). On the Judge Center's tables and
+    the round page's, in the ⋯ menus' panel. Locals: pod, event, round, id, button (the summary's classes), back ("judge"
+    comes back to the Judge Center). %>
+<% url = [:extra_time, :organizer, event, round, pod] %>
+<details id="<%= id %>" class="seat-menu" data-controller="seat-menu" data-action="toggle->seat-menu#toggled" data-time-menu>
+  <summary class="<%= button %> cursor-pointer"><%= t("organizer.time_menu.open") %></summary>
+  <div class="seat-menu-panel" role="group" aria-label="<%= t("organizer.time_menu.open") %>">
+    <p class="seat-menu-head"><%= judge_table_name(pod) %></p>
+    <% [2, 5].each do |minutes| %>
+      <%= button_to t("organizer.time_menu.minutes", count: minutes), url, method: :patch, params: { custom: minutes, back: back }.compact,
+                    form: { data: { turbo_action: "replace", give_time: minutes, action: "submit->seat-menu#close" } } %>
+    <% end %>
+    <%= form_with url: url, method: :patch, class: "tm-own", data: { turbo_action: "replace", custom_time: true, action: "submit->seat-menu#close" } do |f| %>
+      <%= hidden_field_tag :back, back, id: nil if back %>
+      <label class="tm-own-label">
+        <span><%= t("organizer.time_menu.other") %></span>
+        <%= number_field_tag :custom, nil, min: 1, max: Organizer::PodsController::CUSTOM_TIME_MAX, step: 1, required: true, id: nil,
+                             inputmode: "numeric", placeholder: t("organizer.judge_calls.custom_time_placeholder"), class: "tm-own-input" %>
+      </label>
+      <%= f.button t("organizer.time_menu.give"), class: button_classes(:secondary, size: :sm) %>
+    <% end %>
+  </div>
+</details>

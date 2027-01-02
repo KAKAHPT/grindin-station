@@ -2364,6 +2364,13 @@ en:
         zero: "Just ended"
         one: "Ended 1 min ago"
         other: "Ended %{count} min ago"
+    time_menu:
+      open: "Add time"
+      minutes:
+        one: "1 minute"
+        other: "%{count} minutes"
+      other: "Other"
+      give: "Add"
     judge_calls:
       ask:
         head_judge:
@@ -2454,10 +2461,8 @@ en:
       penalties:
         one: "1 penalty"
         other: "%{count} penalties"
-      add_time: "+5 min"
       custom_time_placeholder: "min"
       custom_time_label: "Minutes to add to this table"
-      custom_time_give: "Give time"
       custom_time_refused: "Type between 1 and 60 minutes."
       remove_time: "−5 min"
       judges: "Judges of the event"
@@ -2909,7 +2914,6 @@ en:
     win: "Seat %{seat} wins"
     draw: "Draw"
     extra_time: "+%{minutes} min"
-    add_extra_time: "+5 min"
     time_called: "Time called"
     change_result: "Change result"
     insert_result: "Insert result"

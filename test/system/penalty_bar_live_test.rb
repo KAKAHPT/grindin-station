@@ -25,7 +25,8 @@ class PenaltyBarLiveTest < ApplicationSystemTestCase
       visit organizer_tournament_judge_calls_path(@tournament)
       assert_streams_connected
       table = find("[data-judge-table='#{@pod.number}']")
-      table.find("[data-judge-custom-time] input[name=custom]").fill_in(with: "7")
+      table.find("[data-time-menu] summary").click
+      table.find("[data-custom-time] input[name=custom]").fill_in(with: "7")
       table.first("[data-seat-menu] summary").click
       within(table) { click_link "Write a note" }
       find("turbo-frame#modal [data-judge-note-form] textarea").fill_in(with: "Shuffles too little")
@@ -38,7 +39,8 @@ class PenaltyBarLiveTest < ApplicationSystemTestCase
       assert_selector "[data-judge-table='#{@pod.number}'] li[data-penalty=game_loss]"
       assert_page_kept
       assert_equal "Shuffles too little", find("turbo-frame#modal [data-judge-note-form] textarea").value
-      assert_equal "7", find("[data-judge-table='#{@pod.number}'] [data-judge-custom-time] input[name=custom]").value
+      minutes = find("[data-judge-table='#{@pod.number}'] [data-custom-time] input[name=custom]", visible: :all)
+      assert_equal "7", minutes.value
     end
   end
 

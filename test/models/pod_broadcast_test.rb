@@ -55,7 +55,7 @@ class PodBroadcastTest < ActiveSupport::TestCase
     assert_equal "pod_#{@pod.id}_state", state["target"]
     assert_includes state.to_html, "Finished"
     assert(round_broadcasts.any? { |b| b["action"] == "refresh" })
-    assert_not_includes state.to_html, I18n.t("rounds.add_extra_time"), "staff buttons stay out of the stream"
+    assert_not_includes state.to_html, I18n.t("organizer.time_menu.open"), "staff buttons stay out of the stream"
 
     @seated.each do |participant|
       assert_includes capture_turbo_stream_broadcasts(table_stream(participant)).last.to_html, "data-report-status"

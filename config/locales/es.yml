@@ -2364,6 +2364,13 @@ es:
         zero: "Acaba de terminar"
         one: "Terminó hace 1 min"
         other: "Terminó hace %{count} min"
+    time_menu:
+      open: "Dar tiempo"
+      minutes:
+        one: "1 minuto"
+        other: "%{count} minutos"
+      other: "Otro"
+      give: "Dar"
     judge_calls:
       ask:
         head_judge:
@@ -2454,10 +2461,8 @@ es:
       penalties:
         one: "1 penalización"
         other: "%{count} penalizaciones"
-      add_time: "+5 min"
       custom_time_placeholder: "min"
       custom_time_label: "Minutos para dar a esta mesa"
-      custom_time_give: "Dar tiempo"
       custom_time_refused: "Escribe entre 1 y 60 minutos."
       remove_time: "−5 min"
       judges: "Jueces del evento"
@@ -2909,7 +2914,6 @@ es:
     win: "Gana el asiento %{seat}"
     draw: "Empate"
     extra_time: "+%{minutes} min"
-    add_extra_time: "+5 min"
     time_called: "Tiempo"
     change_result: "Cambiar resultado"
     insert_result: "Introducir resultado"
