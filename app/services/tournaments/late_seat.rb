@@ -47,8 +47,14 @@ module Tournaments
       pod.update!(size: Event::PREFERRED_POD_SIZE)
       pod.seatings.create!(event_participant: participant, order: pod.seatings.map(&:order).max + 1,
                            assigned_by: "manual")
+      check_in(participant)
       Notify.create_for([participant.player.user_id], kind: "round_published", subject: pod.round)
       Live::BroadcastRoundJob.perform_later(pod.round, tables: true)
+    end
+
+    # They are here: where check-in is used, a start made again after an undo does not leave them out.
+    def check_in(participant)
+      participant.update!(checked_in: true) if participant.event.event_participants.enrolled.exists?(checked_in: true)
     end
 
     def round_one(event)

@@ -232,6 +232,7 @@ module Organizer
       return redirect_to(roster_path(event), notice: late_notice || added) unless refused
 
       @event_participant.errors.add(:base, refused)
+      @late_tables = Tournaments::LateSeat.tables(event)
       render :new, status: :unprocessable_entity, layout: modal_layout
     end
 

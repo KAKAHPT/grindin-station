@@ -170,6 +170,65 @@ class FirstRoundUndoneTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_equal %w[swiss registration_closed], step.data.values_at("from", "to")
   end
 
+  test "a cut made smaller before the undo does not come back over the one chosen afterwards" do
+    event = start_event(16, swiss_rounds_count: "2", top_cut_size: "16")
+    Audit.record(:event_state_changed, subject: event, event: event, from: "swiss", to: "single_elimination",
+                                       cut_was: 16)
+    undo_round(event)
+    patch organizer_tournament_path(event), params: { tournament: { top_cut_size: "4" } }
+    step_to(event, "swiss")
+    %w[publish start].each { |step| press(event, step) }
+    report_tables(event)
+    press(event, "close")
+    undo_round(event)
+
+    assert_equal [1, 4], [last_round(event).number, event.reload.top_cut_size]
+  end
+
+  test "canceled while the undo waited: it stays canceled, with its round" do
+    event = start_event(8)
+    round = last_round(event)
+    Tournament.where(id: event.id).update_all(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_not round.undo!
+    assert_predicate event.reload, :canceled?
+    assert Round.exists?(round.id)
+  end
+
+  test "closing the round while somebody undoes it leads to where the tournament is, not to an error" do
+    event = start_event(8)
+    %w[publish start].each { |step| press(event, step) }
+    report_tables(event)
+    controller = Organizer::RoundsController
+    gone = last_round(event)
+    controller.class_eval { alias_method :was_closing, :close_round }
+    controller.define_method(:close_round) { |tournament| Round.find(gone.id).undo! && was_closing(tournament) }
+    press(event, "close")
+
+    assert_redirected_to organizer_tournament_path(event)
+    assert_equal I18n.t("rounds.taken_back"), flash[:alert]
+  ensure
+    controller&.class_eval { alias_method :close_round, :was_closing }
+    controller&.send(:private, :close_round)
+  end
+
+  test "who the judges wrote about in round 1 and then cancels keeps what was written" do
+    event = start_event(7)
+    users = users(:player_one, :player_two)
+    plain, known = users.map { |user| event.event_participants.create!(player: user.player, accepted_terms: true) }
+    undo_round(event)
+    JudgeNotes::Add.call(event: event, participant: known, author: users(:organizer_user), body: "Chegou tarde")
+    users.zip([plain, known]).each do |user, entry|
+      delete session_path
+      sign_in_desk(user)
+      delete tournament_event_participant_path(event, entry)
+    end
+
+    assert_not EventParticipant.exists?(plain.id)
+    assert_predicate known.reload, :dropped?
+    assert_equal 1, known.judge_notes.count
+  end
+
   test "a finished or canceled tournament keeps its round 1" do
     event = start_event(8)
     event.update_columns(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations

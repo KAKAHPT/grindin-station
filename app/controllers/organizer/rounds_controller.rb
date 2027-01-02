@@ -71,7 +71,8 @@ module Organizer
       end
       return not_undone(event, round) unless round.undo!
 
-      bring_back_the_cut(event.reload)
+      event.reload
+      bring_back_the_cut(event) if round.is_a?(SingleEliminationRound)
       Audit.record(:round_undone, event: event, round_number: round.number)
       latest = event.rounds.reload.max_by(&:number)
       return redirect_to([:organizer, event, latest.becomes(Round)], notice: t("flash.notice.round_rollback")) if latest
@@ -139,12 +140,16 @@ module Organizer
 
       Audit.record(:round_closed, subject: @round, event: event, round_number: @round.number)
       latest = event.rounds.reload.max_by(&:number)
-      notice =
-        if event.reload.finished? then t("rounds.tournament_finished")
-        elsif latest == @round then t("rounds.closed")
-        else t("rounds.next_round_created")
-        end
-      redirect_to [:organizer, event, latest.becomes(Round)], notice: notice
+      redirect_to [:organizer, event, latest.becomes(Round)], notice: closed_notice(event.reload, latest)
+    rescue ActiveRecord::RecordNotFound
+      load_round(event) # undone by somebody else at this moment: to the round there is (RoundGone)
+      raise
+    end
+
+    def closed_notice(event, latest)
+      return t("rounds.tournament_finished") if event.finished?
+
+      latest == @round ? t("rounds.closed") : t("rounds.next_round_created")
     end
 
     def refuse_close

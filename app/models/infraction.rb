@@ -131,6 +131,7 @@ class Infraction < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # Given from the roster to a player at a table being played: it is that table's too, which then needs another winner.
   def sit_at_the_table
+    hold_the_event # in turn with whoever is being seated at this moment (Tournaments::LateSeat)
     self.pod = Pod.joins(:round, seatings: :event_participant)
       .find_by(rounds: { event_id: event_id, published: true, finished_at: nil },
                event_participants: { player_id: player_id })

@@ -148,6 +148,45 @@ class LateSeatTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/C
     assert_select "[data-table-number]", table.number.to_s
   end
 
+  test "seated where check-in is used: here, so a start made again does not leave them out" do
+    event = make_event(11)
+    step_to(event, "registration_closed")
+    patch check_in_all_organizer_tournament_event_participants_path(event)
+    step_to(event, "swiss")
+    press(event, "publish")
+    late = add_player(event, "Atrasado", pod_id: three(event).id)
+    undo_round(event)
+    step_to(event, "swiss")
+    assert_equal [true, 12], [late.reload.enrolled?, seated(last_round(event)).size]
+
+    unused = playing(11)
+    assert_not add_player(unused, "Outro", pod_id: three(unused).id).checked_in?
+  end
+
+  test "the choice of table is still there after a list of names is refused" do
+    event = playing(11)
+    post organizer_tournament_event_participants_path(event),
+         params: { mode: "list", names: "", event_participant: { accepted_terms: "1" } }
+
+    assert_response :unprocessable_entity
+    assert_select "select[name=pod_id]", 1
+  end
+
+  test "disqualified from the roster: the tournament is held before the table is looked for" do
+    event = playing(11)
+    late = add_player(event, "Atrasado", pod_id: three(event).id)
+    asked = []
+    looked = /FOR NO KEY UPDATE|FROM "pods" INNER JOIN/
+    watch = ->(*, payload) { asked << payload[:sql] if payload[:sql].match?(looked) }
+    ActiveSupport::Notifications.subscribed(watch, "sql.active_record") do
+      Infraction.create!(event: event, player: late.player, kind: "unsporting_conduct", category: "cheating",
+                         penalty: "disqualification", description: "teste")
+    end
+
+    assert_match(/FOR NO KEY UPDATE/, asked.first)
+    assert three(event).nil? && last_round(event).pods.find { |pod| pod.seated?(late) }.penalised?(late)
+  end
+
   test "a 1v1 has no such seat; a caster or a scorekeeper does not seat" do
     event = start_event(5, game_format: "modern", swiss_rounds_count: "3", top_cut_size: "0")
     press(event, "publish")

@@ -66,11 +66,11 @@ class Round < ApplicationRecord
   def settled? = blocking_pods.all? { |pod| pod.finished? && !pod.disputed? }
 
   # Takes the latest round back and opens the one before it again; with round 1 the start itself is taken back
-  # (Tournaments::TakeBackStart). In turn with close!: false when the round is not the
-  # latest any more (undone already, or closed and followed by another), nor once the event ended with it: Reopen first.
+  # (Tournaments::TakeBackStart). In turn with close!: false when the round is not the latest any more (undone already,
+  # or closed and followed by another), nor once the event ended with it (Reopen first) or was canceled meanwhile.
   def undo! # rubocop:disable Metrics/AbcSize
     in_turn do
-      next false if event.finished?
+      next false if event.finished? || event.canceled?
       next false unless event.rounds.exists?(id: id, number: event.rounds.maximum(:number))
 
       remove_with_tables

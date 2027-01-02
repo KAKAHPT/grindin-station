@@ -304,7 +304,10 @@ export default class extends Controller {
     try {
       this.prune();
       const saved = JSON.parse(localStorage.getItem(this.storageKey) || "null");
-      if (saved && Array.isArray(saved.lives) && saved.lives.length === state.lives.length) Object.assign(state, saved);
+      // Fewer lives than places: a fourth player sat down at a table of three, and the three keep theirs.
+      if (saved && Array.isArray(saved.lives) && saved.lives.length && saved.lives.length <= state.lives.length) {
+        Object.assign(state, saved, { lives: [...saved.lives, ...state.lives.slice(saved.lives.length)] });
+      }
     } catch { /* storage refused or broken: start fresh */ }
     state.open = this.wasOpen();
     return state;

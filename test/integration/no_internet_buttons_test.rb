@@ -26,7 +26,7 @@ class NoInternetButtonsTest < ActionDispatch::IntegrationTest # rubocop:disable 
   test "the buttons, the computer and the way back say the same at every press" do # rubocop:disable Metrics/BlockLength
     first, second, third = @event.event_participants.order(:id).ids
     no("close", round: 1)
-    no("undo_round", round: 1)
+    not_offered("undo_round", round: 1) # only the site takes a start back
     not_offered("cut")
     results(1)
     yes("result", round: 1, table: 1, type: "Draw")

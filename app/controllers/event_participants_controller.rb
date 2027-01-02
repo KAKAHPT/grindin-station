@@ -141,13 +141,19 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
     canceled =
       @event.with_lock do
         # Read again under the lock: the event may have started meanwhile, with a seat for this player.
-        next false if @event.points_locked?
+        next false if @event.points_locked? || judges_wrote_about?(participant)
 
         participant.destroy
         @event.fill_from_waitlist!
         true
       end
     canceled ? decline_final_seat : Registrations::Drop.call(participant: participant, by: current_user)
+  end
+
+  # Round 1 was played and undone (Tournaments::TakeBackStart): leaving now is a drop, or the judges' notes and deck
+  # checks would go with the registration.
+  def judges_wrote_about?(participant)
+    @event.registration_closed? && (participant.judge_notes.exists? || participant.deck_checks.exists?)
   end
 
   def check_in_open_to?(participant) = participant&.enrolled? && @event.check_in_open?

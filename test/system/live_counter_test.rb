@@ -131,6 +131,29 @@ class LiveCounterTest < ApplicationSystemTestCase # rubocop:disable Metrics/Clas
     other.close
   end
 
+  test "a fourth player who sits down at a table of three takes no lives from the three" do
+    tournament = TournamentBuilder.build(players: 7, organizer: event_organizers(:standard_organizer))
+    round = tournament.rounds.create!(type: SwissRound, number: 1)
+    round.update!(published: true, started_at: 10.minutes.ago)
+    pod = round.pods.find { |table| table.seatings.size == 3 }
+    user = pod.seatings.min_by(&:order).event_participant.player.user
+    user.update!(password: "password123")
+    late = tournament.event_participants.create!(player_name: "Atrasado", accepted_terms: true)
+
+    use_phone_viewport
+    sign_in_as(user)
+    visit play_me_path(tournament.slug)
+    find("[data-open-clock]").click
+    within("dialog.lcx[open]") { 3.times { find("[data-quadrant='2'] .lcx-tap-minus").click } }
+    Tournaments::LateSeat.call(participant: late, pod_id: pod.id, by: users(:organizer_user))
+    draw_again
+
+    within "#my_table[data-drawn-again] dialog.lcx[open]" do
+      assert_selector "[data-quadrant='2'] .lcx-life", text: "37"
+      assert_selector "[data-quadrant='4'] .lcx-life", text: "40"
+    end
+  end
+
   # The phone's screen must not lock while the counter is open (Screen Wake Lock), asked again
   # when the page comes back into view (the browser drops the lock when it is hidden) and let go when it closes.
   test "the open counter keeps the phone's screen on and lets it go when closed" do
