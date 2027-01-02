@@ -136,18 +136,19 @@ class EventParticipantsController < ApplicationController # rubocop:disable Metr
   # What is done from a /my-events ticket (check-in, decklist, drop) comes back to that list.
   def back_to(event) = params[:from] == "my_events" ? my_events_path(locale: params[:locale]) : event
 
-  # Before the swiss the registration is removed and the waitlist moves up; afterwards it is a drop.
+  # Before the swiss the registration is removed and the waitlist moves up; afterwards it is a drop. Before it, leaving
+  # a circuit's final gives the seat there back either way.
   def cancel_registration(participant)
+    before_start = false
     canceled =
       @event.with_lock do
         # Read again under the lock: the event may have started meanwhile, with a seat for this player.
-        next false if @event.points_locked? || judges_wrote_about?(participant)
-
-        participant.destroy
-        @event.fill_from_waitlist!
-        true
+        before_start = !@event.points_locked?
+        before_start && !judges_wrote_about?(participant) && participant.destroy && @event.fill_from_waitlist!
+        participant.destroyed?
       end
-    canceled ? decline_final_seat : Registrations::Drop.call(participant: participant, by: current_user)
+    Registrations::Drop.call(participant: participant, by: current_user) unless canceled
+    decline_final_seat if before_start
   end
 
   # Round 1 was played and undone (Tournaments::TakeBackStart): leaving now is a drop, or the judges' notes and deck

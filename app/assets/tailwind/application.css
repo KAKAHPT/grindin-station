@@ -9044,6 +9044,10 @@ nav.event-tabs a:not([aria-current]):hover { color: #fff !important; }
 .jt-time { margin-left: auto; }
 /* Add time: the minutes typed by hand, under 2 and 5 minutes. */
 .ox-foot .seat-menu { flex: 0 0 auto; }
+/* On the round page another button may stand after it (Time called): the menu opens from the end of the row, or it left
+   the screen on a narrow one. */
+.ox-foot > div:not(.jt-time):has(> [data-time-menu]) { position: relative; }
+.ox-foot > div:not(.jt-time) > [data-time-menu] { position: static; }
 .tm-own { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding: 8px 6px 4px 10px;
   border-top: 1px solid rgb(255 255 255 / 0.12); }
 .tm-own-label { display: flex; align-items: center; gap: 10px; color: #fff; font: 600 13px var(--font-body); white-space: nowrap; }
@@ -13455,8 +13459,8 @@ p.cm-item { margin: 0; }
 .ob-hide p { font-size: 14px; line-height: 1.3; color: #fff; text-align: right; }
 .ob-hide p span { display: block; font-size: 12px; color: var(--color-muted); }
 .ob-all-done { display: none; grid-column: 1 / -1; font-size: 14px; color: #fff; }
-body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding] > .px-card:not(:has([data-pod-open])) { display: none; }
-body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:has([data-pod-open])) > .ob-all-done { display: block; }
+body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding] > .px-card:not(:has([data-pod-open], [data-time-menu][open])) { display: none; }
+body:has(#table-search:placeholder-shown) [data-round-tables][data-hiding]:not(:has([data-pod-open], [data-time-menu][open])) > .ob-all-done { display: block; }
 
 /* The TV screen's tables, and its earlier results when they are many: what does not fit climbs (screen_roll_controller),
    fading at both edges of its window. */

@@ -48,6 +48,19 @@ class HideFinishedTablesTest < ApplicationSystemTestCase
     assert_tables @second, @third
   end
 
+  test "a table whose Add time menu is open waits for it, and the phone's page scrolls again" do
+    use_phone_viewport
+    @tournament.update!(hide_finished_tables: true)
+    visit organizer_tournament_round_path(@tournament, @round)
+    assert_connected
+    find("#pod_#{@second.id} [data-time-menu] summary").click
+    report(@second)
+    assert_selector "#pod_#{@second.id} [data-time-menu][open] .seat-menu-panel"
+    find("body").send_keys(:escape)
+    assert_tables @third
+    assert_no_selector "html.seat-menu-open"
+  end
+
   test "the TV screen follows the switch and each result" do
     visit play_screen_path(@tournament.slug)
     assert_connected

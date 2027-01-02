@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 # The Judge Center on a computer: the tab's call count in red (yellow on the white
-# open tab could not be read), the bell switch over the judges, each table's foot with Call on the left and +5 min at
+# open tab could not be read), the bell switch over the judges, each table's foot with Call on the left and Add time at
 # the right end, and no wide empty middle (the waiting calls and the calls a judge is at side by side, the tables
 # filling the row).
 class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metrics/ClassLength
@@ -70,6 +70,28 @@ class JudgeCenterReviewTest < ApplicationSystemTestCase # rubocop:disable Metric
       find("[data-time-menu] summary").click
       find("[data-custom-time] button").click
       assert_selector "[data-time-menu][open] [data-custom-time] input:invalid"
+    end
+  end
+
+  test "in a cut round, with Time called beside it, the menu stays inside the screen" do
+    event = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
+    event.update_columns(swiss_rounds_count: 1, top_cut_size: 4) # rubocop:disable Rails/SkipsModelValidations
+    event.rounds.create!(type: SwissRound, number: 1)
+    TournamentBuilder.play_round!(event, winners: { 1 => 0, 2 => 0 })
+    event.update_columns(state: Tournament.states[:single_elimination]) # rubocop:disable Rails/SkipsModelValidations
+    event = Tournament.find(event.id)
+    cut = event.rounds.create!(type: SingleEliminationRound, number: 2)
+    cut.update!(published: true, started_at: Time.current)
+    [1024, 700, 640].each do |width|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+                                      width: width, height: 800, deviceScaleFactor: 1, mobile: false)
+      visit organizer_tournament_round_path(event, cut, locale: "pt")
+      menu = first(".px-card [data-time-menu]")
+      menu.find("summary").click
+      left, right = menu.find(".seat-menu-panel").evaluate_script("(r => [r.left, r.right])(this.getBoundingClientRect())") # rubocop:disable Layout/LineLength
+      assert_operator left, :>=, 8, "#{width} px"
+      assert_operator right, :<=, width, "#{width} px"
+      assert_button I18n.t("rounds.time_called", locale: :pt)
     end
   end
 

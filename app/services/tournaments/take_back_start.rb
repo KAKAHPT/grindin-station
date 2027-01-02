@@ -40,9 +40,18 @@ module Tournaments
     def bring_back(event, start)
       return unless start
 
-      event.event_participants.where(id: Array(start.data["left_out"]), dropped: true, drop_reason: "no_show")
+      event.event_participants.where(id: left_out(event, start), dropped: true, drop_reason: "no_show")
         .where(dropped_at: ..start.created_at)
         .update_all(dropped: false, dropped_at: nil, drop_reason: nil, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    # A start from before the log kept this list wrote a row for each player it left out, in the same request.
+    def left_out(event, start)
+      start.data.fetch("left_out") do
+        next [] if start.request_id.blank?
+
+        AuditEvent.where(event: event, action: "participant_dropped", request_id: start.request_id).pluck(:subject_id)
+      end
     end
 
     # "Round 1 is out, your table is 3" is no longer true; the next one says it again.

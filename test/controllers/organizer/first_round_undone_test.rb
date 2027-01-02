@@ -229,6 +229,27 @@ class FirstRoundUndoneTest < ActionDispatch::IntegrationTest # rubocop:disable M
     assert_equal 1, known.judge_notes.count
   end
 
+  test "a start the log says little about: who it left out is found by what it wrote with it" do
+    event = make_event(10, maximum_participants: "10", minimum_participants: "4")
+    waiting = event.event_participants.create!(player: users(:player_one).player, accepted_terms: true,
+                                               waitlisted: true, waitlist_position: 1)
+    step_to(event, "registration_closed")
+    *here, late, marked = event.event_participants.enrolled.order(:created_at)
+    here.each { |player| patch check_in_organizer_tournament_event_participant_path(event, player) }
+    patch drop_organizer_tournament_event_participant_path(event, marked), params: { reason: "no_show" }
+    event.reload.update!(maximum_participants: 9)
+    waiting.reload.update!(waitlisted: true, waitlist_position: 1) if waiting.reload.enrolled?
+    step_to(event, "swiss")
+    AuditEvent.where(event: event, action: "event_state_changed").find_each do |row|
+      row.update_columns(data: row.data.except("left_out", "worked_out")) # rubocop:disable Rails/SkipsModelValidations
+    end
+    undo_round(event)
+
+    assert_equal [false, nil], late.reload.values_at(:dropped, :drop_reason)
+    assert_predicate marked.reload, :dropped?
+    assert_predicate waiting.reload, :waitlisted?
+  end
+
   test "a finished or canceled tournament keeps its round 1" do
     event = start_event(8)
     event.update_columns(state: Tournament.states[:canceled]) # rubocop:disable Rails/SkipsModelValidations

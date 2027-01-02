@@ -4,7 +4,7 @@ require "test_helper"
 
 # The invited player's "I can't go" (2026-12-17): the invitation stays, marked declined, the organizers are told,
 # and in a circuit's final the seat passes on to the next player of the standings.
-class InvitationDeclineTest < ActionDispatch::IntegrationTest
+class InvitationDeclineTest < ActionDispatch::IntegrationTest # rubocop:disable Metrics/ClassLength
   setup do
     @organizer = event_organizers(:standard_organizer)
     @tournament = TournamentBuilder.build(players: 4, organizer: @organizer, state: :registration_open)
@@ -107,6 +107,21 @@ class InvitationDeclineTest < ActionDispatch::IntegrationTest
       delete tournament_event_participant_path(@tournament, entry)
     end
     assert @invitation.reload.declined?
+  end
+
+  test "who the judges wrote about gives the seat of the final back too, and the note stays" do
+    make_final
+    entry = EventParticipant.create!(event: @tournament, player: @player, accepted_terms: true)
+    JudgeNotes::Add.call(event: @tournament, participant: entry, author: users(:organizer_user), body: "Late")
+    @tournament.update_columns(state: Tournament.states.fetch("registration_closed")) # rubocop:disable Rails/SkipsModelValidations
+    sign_in @user
+
+    assert_difference -> { Notification.where(kind: "invitation_declined").count }, 1 do
+      delete tournament_event_participant_path(@tournament, entry)
+    end
+    assert_predicate @invitation.reload, :declined?
+    assert_predicate entry.reload, :dropped?
+    assert_equal 1, entry.judge_notes.count
   end
 
   test "the same cancel in an invitation-only event that is no final keeps the invitation" do
