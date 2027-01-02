@@ -4,8 +4,8 @@
 # their result and who sat with them; in a tournament also the published round being played (Playing). Read by the
 # standings' player dialog (Play::StandingsController#player) and the leagues' paths.
 class PlayPlayerPath
-  Step = Data.define(:round, :pod, :seat, :result, :others, :winner)
-  # Tone of each outcome (status_chip and the timeline dot): green won, yellow drew, red lost.
+  Step = Data.define(:round, :pod, :seat, :seats, :result, :winner)
+  # Tone of each outcome (the word's colour): green won, yellow drew, red lost.
   TONES = { "win" => :ok, "advance" => :ok, "winner" => :ok, "draw" => :warn, "bye" => :ink, "playing" => :ink,
             "loss" => :danger, "eliminated" => :danger, "penalty" => :danger, "none" => :muted }.freeze
 
@@ -45,7 +45,7 @@ class PlayPlayerPath
     seatings = pod ? pod.seatings.sort_by(&:order) : []
     mine = seatings.find { |s| s.event_participant_id == @participant.id }
     Step.new(round: round, pod: pod, seat: mine&.order, result: outcome(result, pod, round),
-             others: seatings - [mine], winner: winner_id(round, seatings))
+             seats: seatings, winner: winner_id(round, seatings))
   end
 
   # The participant who won (or advanced from) the table, if any.

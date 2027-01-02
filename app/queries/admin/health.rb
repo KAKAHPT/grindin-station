@@ -33,9 +33,9 @@ module Admin
 
     def per_event(scope, events) = scope.where(event_id: events.map(&:id)).group(:event_id).count
 
-    # Enrolled players per event, and a league's full tables still being played.
+    # Players per event, and a league's full tables still being played.
     def count_players_and_tables(events)
-      @enrolled = per_event(EventParticipant.enrolled, events)
+      @enrolled = per_event(EventParticipant.counted, events)
       @tables = LeagueTable.where(event_id: events.grep(League).map(&:id), state: "filled").group(:event_id).count
     end
 

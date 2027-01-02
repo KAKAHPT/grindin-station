@@ -359,7 +359,11 @@ class Event < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def players_count
     @players_count ||=
-      event_participants.loaded? ? event_participants.count(&:counted?) : event_participants.counted.count
+      if event_participants.loaded? && event_participants.none? { |entry| entry.dropped? && !entry.counted? }
+        event_participants.count(&:counted?)
+      else
+        EventParticipant.counted.where(event_id: id).count
+      end
   end
 
   def self.load_players_counts(events)

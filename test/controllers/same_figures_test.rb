@@ -62,6 +62,28 @@ class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     assert_equal 3, event.players_count, "from the loaded entries"
   end
 
+  test "who drops once the tournament is being played still counts, and is paired no more" do
+    event = TournamentBuilder.build(players: 8, organizer: @organizer, state: :swiss)
+    event.rounds.create!(type: SwissRound, number: 1).update!(published: true, started_at: 1.hour.ago)
+    TournamentBuilder.play_round!(event, winners: { 1 => 0, 2 => 0 })
+    Registrations::Drop.call(participant: event.event_participants.order(:created_at).first, by: @admin, reason: "drop")
+    event = Event.find(event.id)
+
+    assert_equal 8, event.players_count
+    assert_equal 8, Event.preload(:event_participants).find(event.id).players_count, "from the loaded entries"
+    assert_equal({ event.id => 8 }, EventParticipant.counts([event.id]))
+    assert_equal 7, event.playing_participants_count, "paired, and holding a place"
+    get events_path(locale: :en, view: "list")
+    assert_match(/\b8\s?registered/, css_select("[data-upcoming-event='#{event.slug}']").text)
+    get play_event_path(event.slug, locale: :en)
+    assert_match(/\b8 players\b/, css_select("[data-event-header], .evhead, header").text.squish)
+    get "/api/v1/events/#{event.slug}/info"
+    assert_equal 8, response.parsed_body["players"]
+    sign_in(@admin)
+    get organizer_tournament_path(event, locale: :en)
+    assert_match(/\A\s*8\b/, css_select("[data-overview-counters]").text)
+  end
+
   test "the organizer's cards and the admin pages count the same players" do
     event = finished_event
     sign_in(@admin)

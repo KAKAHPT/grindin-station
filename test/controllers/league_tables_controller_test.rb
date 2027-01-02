@@ -223,7 +223,7 @@ class LeagueTablesControllerTest < ActionDispatch::IntegrationTest # rubocop:dis
     as(1) do
       get league_path(@league, tab: "mine")
       assert_select "[data-my-games] [data-path-result=loss]", 1
-      assert_select "[data-my-games] [data-path-lost-to] a[data-turbo-frame=player_path]", text: @players[0].name
+      assert_select "[data-my-games] [data-path-seat] a[data-turbo-frame=player_path]", text: @players[0].name
       get league_path(@league, tab: "feed")
       assert_select "[data-league-feed] [data-feed-game=win] b", text: @players[0].name
       assert_select "[data-league-feed] [data-feed-game=win] .fd-event", text: "Game 1"

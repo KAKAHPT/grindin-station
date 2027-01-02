@@ -3595,14 +3595,9 @@
    stays in it (2026-12-05). */
 html.path-open { overflow-y: hidden; }
 
-/* It opens before its player arrives, already as tall as a path of four games (it opened as a strip
-   and jumped to its size). */
-[data-player-path-dialog] { min-height: min(710px, calc(100dvh - 80px)); overscroll-behavior: contain; }
-
-/* In the dialog a league path scrolls as one, like a tournament's (2026-12-18): its games' own box
-   (26rem, made for My round) was taller than the room left in the dialog and kept the finger's scroll, so the last
-   games stayed under the dialog's bottom edge. My round keeps the box. */
-[data-player-path-dialog] [data-path-scroll] { max-height: none; overflow: visible; }
+/* It opens before its player arrives, already about as tall as a path of five rounds (it opened as a strip and jumped
+   to its size). */
+[data-player-path-dialog] { min-height: min(400px, calc(100dvh - 80px)); overscroll-behavior: contain; }
 
 /* The player path a step lighter, in step with the lighter standings and tables (2026-12-05). */
 [data-player-path-dialog] {
@@ -3610,50 +3605,6 @@ html.path-open { overflow-y: hidden; }
   --color-surface-raised: #3a4047;
   --color-line: #474e56;
   --color-line-strong: #525a63;
-}
-
-/* Player path (final standings dialog), in the profile's style: a dark name block, the profile's stats strip, and
-   round cards like the pairing tables, a won round marked green like the winner's row. */
-[data-player-path] .path-head {
-  background: linear-gradient(180deg, #050506, color-mix(in srgb, var(--color-surface-raised) 62%, black));
-}
-
-[data-player-path] .path-stats {
-  /* No dividers; the strip darkens downwards and melts into the rounds below. */
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
-  margin-bottom: 8px;
-}
-
-[data-player-path] .path-stats > div {
-  border-right: 0;
-}
-
-/* Round cards with depth: a light top edge, a dark bottom edge, a soft sheen and a shadow under them. */
-[data-player-path] .path-step {
-  border-color: transparent;
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
-    linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.18)),
-    color-mix(in srgb, var(--color-surface-raised) 88%, white);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 -2px 0 rgb(0 0 0 / 0.3),
-    0 2px 3px rgb(0 0 0 / 0.35),
-    0 10px 20px -8px rgb(0 0 0 / 0.8);
-}
-
-[data-player-path] .path-step[data-tone="win"] {
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
-    linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.18)),
-    linear-gradient(rgb(74 222 128 / 0.12), rgb(74 222 128 / 0.12)),
-    color-mix(in srgb, var(--color-surface-raised) 88%, white);
-}
-
-/* The timeline dot sits at the middle of its round card, whatever the card's height. */
-[data-player-path] .path-step > [data-path-dot] {
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 /* League standings, the same look as the tournament standings and the pairing tables: a lighter card whose edge and
@@ -3989,14 +3940,7 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   }
 }
 
-/* Player path numbers stay on one line (a W-L-D like 2-0-2 broke at its dashes on phones): less side padding,
-   and a size down on the narrowest screens. */
-[data-player-path] .path-stats > div { padding-inline: 4px; }
-[data-player-path] .path-stats b { white-space: nowrap; }
 
-@media (max-width: 380px) {
-  [data-player-path] .path-stats b { font-size: 16px; }
-}
 
 /* Live counter (shared/_live_counter): a full-screen dialog of four grey quadrants (the profile
    band's grey) in seat order clockwise from the top left, the Grindin Station mark exactly in the centre and a round
@@ -6469,11 +6413,6 @@ form[data-filter-bar] [data-filter-count] {
   color: #fff;
 }
 
-/* A player's path, round by round: table, seat, With: and the seat numbers in white, on the grey and green boxes. */
-.path-step .text-muted {
-  color: #fff;
-}
-
 /* Phones: a field's text at 16 px; the iPhone's zoom on a tapped field
    is stopped by its viewport (ViewportHelper). Buttons
    made of an input (form.submit) are not fields and keep their button size (Corrigir was huge). */
@@ -6493,16 +6432,6 @@ form[data-filter-bar] [data-filter-count] {
 /* Judge Center: the section titles (Waiting, Judges of the event...) in bold (2026-12-07). */
 [data-judge-center] h2 {
   color: #fff;
-}
-
-/* Player path: the labels under the four numbers (place, points, W-L-D, win rate) in a much lighter grey, not white. */
-[data-player-path] .path-stats dt {
-  color: #d5dae0;
-}
-
-/* Player path: View profile (and the no-profile / private notes) beside the name, much lighter. */
-[data-path-profile] {
-  color: #e3e6ea;
 }
 
 /* Event banners (event page, organizer's event pages): the date / players / format line in white (2026-12-07). */
@@ -7706,10 +7635,6 @@ button[data-action="pod-result#cancel"]:hover, main:has([data-tournament-hero]) 
                  letter-spacing: 0.02em;
                  transition: color 0.2s; }
 .path-sw label svg { width: 13px; height: 13px; }
-/* The player path's Close: white with dark text, like the staff's decklist window. */
-.path-close { height: 30px; padding: 0 12px; border-radius: 8px; background: #f0f2f5; color: #111316;
-              font: 600 12px var(--font-display); }
-.path-close:hover { background: #fff; }
 @media (prefers-reduced-motion: reduce) { .path-sw::before, .path-sw label { transition: none; } }
 [data-player-path] .path-deck { display: none; }
 [data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-deck { display: block; }
@@ -9382,11 +9307,6 @@ section.card.cx-box.cx-info .cx-rules p[data-circuit-ties] { margin-top: 22px !i
    are shared with My round's Road so far (`[data-my-games]`, the same path on the league page). */
 dialog[data-player-path-dialog] { background: rgb(24 27 31 / 0.94) !important; border: 0 !important; border-radius: 14px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 60px -20px #000 !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 dialog[data-player-path-dialog]::backdrop { background: rgb(10 12 14 / 0.6) !important; }
-dialog[data-player-path-dialog] > div:first-child { border-color: rgb(255 255 255 / 0.10) !important; }
-dialog[data-player-path-dialog] .path-head { background: none !important; }
-dialog[data-player-path-dialog] .path-head img,
-dialog[data-player-path-dialog] .path-head > span { border: 0 !important; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); }
-dialog[data-player-path-dialog] .path-head [data-path-profile] { color: #e3e6ea !important; }
 dialog[data-player-path-dialog] .path-sw { background: rgb(30 34 39 / 0.82) !important; border: 0 !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10) !important; }
 dialog[data-player-path-dialog] .path-sw::before { background: rgb(255 255 255 / 0.12) !important; box-shadow: none !important; border-radius: 7px !important; }
 dialog[data-player-path-dialog] .path-sw label { color: #dde1e6 !important; font: 600 13px var(--font-display) !important; }
@@ -9394,32 +9314,47 @@ dialog[data-player-path-dialog] [data-player-path]:has(.path-sw-in:nth-of-type(1
 dialog[data-player-path-dialog] [data-player-path]:has(.path-sw-in:nth-of-type(2):checked) .path-sw label[data-path-tab="deck"] { color: #fff !important; }
 dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"] { background: #fff !important; color: #111 !important; border: 0 !important; box-shadow: none !important; }
 dialog[data-player-path-dialog] .path-deck a.btn-secondary[href*="moxfield.com"]:hover { background: #e9ecef !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-lost-to] .text-muted,
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-step p.text-muted { color: #fff !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-step p a { color: #fff !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="win"] { color: #7fd9a4 !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="loss"],
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="eliminated"] { color: #ff9b9b !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-result="draw"] { color: #f1cf7a !important; }
-/* Only a white ×, no circle (option A); the tap area reaches 10 px past it. */
-dialog[data-player-path-dialog] .path-close { width: 36px; height: 36px; padding: 0 !important; justify-content: center; border-radius: 999px !important; background: transparent !important; color: #fff !important; }
-dialog[data-player-path-dialog] .path-close:hover { background: rgb(255 255 255 / 0.08) !important; }
-dialog[data-player-path-dialog] .path-close span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-dialog[data-player-path-dialog] .path-close svg { font-size: 20px !important; width: 20px; height: 20px; }
-dialog[data-player-path-dialog] .path-head { flex-direction: column; text-align: center; padding-top: 22px !important; }
-dialog[data-player-path-dialog] .path-head img,
-dialog[data-player-path-dialog] .path-head > span { width: 64px !important; height: 64px !important; }
-dialog[data-player-path-dialog] .path-head > div { justify-content: center; }
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-stats { background: none !important; border-block: 1px solid rgb(255 255 255 / 0.10) !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-stats > div + div { border-left: 1px solid rgb(255 255 255 / 0.10) !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-stats dt { color: #d5dae0 !important; }
-/* The games' box half a step lighter than the box around it (more contrast, not too light). */
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-games] ol { padding-left: 0 !important; gap: 0 !important; background: rgb(40 45 51 / 0.84); border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10); overflow: clip; }
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-games] ol::before,
-:is(dialog[data-player-path-dialog], [data-my-games]) [data-path-dot] { display: none !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-step { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-step { padding: 12px 16px !important; min-height: 54px; }
-:is(dialog[data-player-path-dialog], [data-my-games]) .path-step + .path-step { border-top: 1px solid rgb(255 255 255 / 0.08) !important; }
+/* Only a white ×, no circle; the tap area reaches 10 px past it. */
+dialog[data-player-path-dialog] .path-close { position: absolute; top: 10px; right: 8px; width: 36px; height: 36px; justify-content: center; border-radius: 999px; color: #fff; }
+dialog[data-player-path-dialog] .path-close:hover { background: rgb(255 255 255 / 0.08); }
+dialog[data-player-path-dialog] .path-close svg { width: 20px; height: 20px; font-size: 20px; }
+
+/* A player's path: the name, the figures, then a line per round that opens its table. */
+.pl-path { color: #fff; }
+.pl-path-head { padding: 16px 16px 20px; }
+.path-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-right: 40px; }
+.path-head h3 { font: 600 20px/24px var(--font-display); overflow-wrap: anywhere; }
+.path-head [data-path-profile] { color: #e3e6ea; font-size: 13px; line-height: 20px; }
+.path-head a[data-path-profile] { text-decoration: underline; text-underline-offset: 3px; }
+.path-stats { display: flex; justify-content: space-between; gap: 12px; }
+.path-head + .path-stats { margin-top: 14px; }
+.path-stats b { font: 600 20px/24px var(--font-display); white-space: nowrap; }
+.path-stats dt { color: #d5dae0; font-size: 13px; line-height: 18px; }
+.path-games { margin-top: 8px; }
+.path-step { border-bottom: 1px solid rgb(255 255 255 / 0.10); }
+.path-games > ol:last-child > .path-step:last-child, .path-all .path-step:last-child { border-bottom: 0; }
+.path-step summary, .path-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; padding: 11px 0; }
+.path-step summary, .path-all > summary { cursor: pointer; list-style: none; }
+.path-step summary::-webkit-details-marker, .path-all > summary::-webkit-details-marker { display: none; }
+.path-what b { display: block; font: 600 16px/20px var(--font-display); }
+.path-what small { display: block; color: #c9ced4; font-size: 13px; line-height: 18px; }
+.path-result { font-size: 14px; font-weight: 600; line-height: 20px; }
+.path-result[data-tone="ok"] { color: #7fd9a4; }
+.path-result[data-tone="danger"] { color: #ff9b9b; }
+.path-result[data-tone="warn"] { color: #f1cf7a; }
+.path-caret { width: 14px; height: 14px; color: #aab2bb; }
+.path-step details[open] .path-caret { transform: rotate(180deg); }
+.path-step ul { padding-bottom: 10px; }
+.path-step ul li { display: flex; align-items: center; gap: 8px; min-height: 32px; color: #e3e6ea; font-size: 14px; line-height: 20px; }
+.path-step ul i { flex: none; width: 10px; color: #aab2bb; font: 600 12px/20px var(--font-display); }
+.path-step ul b { color: #fff; font-weight: 700; }
+.path-step ul a { padding-block: 6px; }
+.path-step ul :is(a, b) { min-width: 0; overflow-wrap: anywhere; }
+.path-step ul a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.path-won { flex: none; margin-left: auto; width: 14px; height: 14px; color: #e9d58c; }
+/* The older games of Road so far: the words give way to them. */
+.path-all > summary { padding: 12px 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.path-all[open] > summary { display: none; }
 
 /* The Euro page's commander boxes (thin lines) */
 .mg-stats span { color: #aab2bb !important; }
@@ -11840,16 +11775,9 @@ section.card.cx-box.cx-nextbox[data-calendar-view=calendar] { background: rgb(30
    every screen. The attribute is repeated to outweigh the glass rules (`.card:not(…):not(…):not(…)`, 0-4-0, with
    !important). */
 /* My round's Road so far (2026-12-21): no outer box (data-plain-box), the title a small grey word
-   instead of the dark band, no lines around and between place, score, W-L-D and win rate; the games keep their box. */
+   instead of the dark band. */
 html body [data-my-games][data-my-games][data-my-games][data-my-games][data-my-games] > .card-title { background: none !important; box-shadow: none !important;
-  border: 0 !important; padding: 0 2px 10px !important; font: 700 12px var(--font-display) !important; color: #c9ced4 !important; }
-html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-stats,
-html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-stats > div + div { border: 0 !important; }
-/* …and the games' box keeps its ground but no lines: no edge, none between the games (later that evening).
-   The Player path dialog the same, and no line under its title (the same evening). */
-html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) [data-path-games] ol { box-shadow: none !important; }
-html body :is(dialog[data-player-path-dialog][data-player-path-dialog], [data-my-games][data-my-games]) .path-step + .path-step { border-top: 0 !important; }
-
+  border: 0 !important; padding: 0 0 12px !important; font: 700 12px var(--font-display) !important; color: #c9ced4 !important; }
 /* The league Tables tab's sentence-and-button boxes (Open a table, You are at a table, the suspension, Register to open
    or join tables) float the same way ("still boxes in the leagues"). */
 html body [data-empty-note][data-empty-note][data-empty-note][data-empty-note][data-empty-note],

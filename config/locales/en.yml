@@ -2788,8 +2788,6 @@ en:
       private_profile: "This profile is private."
       round: "Round %{number}"
       seat: "seat %{seat}"
-      with: "With:"
-      won_by: "Won by"
       stats:
         place: "Place"
         place_value: "#%{position}"

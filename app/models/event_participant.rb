@@ -40,11 +40,20 @@ class EventParticipant < ApplicationRecord
   scope :playing, -> { where(dropped: false) }
   # Playing and holding a place: counted against the cap and paired.
   scope :enrolled, -> { playing.where(waitlisted: false) }
+  # In a tournament already: a seat at one of its tables, or a bye.
+  PLAYED = <<~SQL.squish
+    EXISTS (SELECT 1 FROM seatings JOIN pods ON pods.id = seatings.pod_id JOIN rounds ON rounds.id = pods.round_id
+            WHERE seatings.event_participant_id = event_participants.id
+              AND rounds.type IN ('SwissRound', 'SingleEliminationRound'))
+    OR EXISTS (SELECT 1 FROM results JOIN rounds ON rounds.id = results.round_id
+               WHERE results.event_participant_id = event_participants.id AND results.type = 'Advance'
+                 AND rounds.type IN ('SwissRound', 'SingleEliminationRound'))
+  SQL
   # The players an event has, for every page that says how many (2026-12-22): never the waiting list, nor a
-  # no-show; whoever played and dropped counts again once the event is finished (they have a final place).
+  # no-show. Whoever drops once the tournament is being played still counts; in a league, once it is finished.
   scope :counted, lambda {
     where(waitlisted: false)
-      .where("event_participants.dropped = FALSE OR event_participants.final_position IS NOT NULL")
+      .where("event_participants.dropped = FALSE OR event_participants.final_position IS NOT NULL OR #{PLAYED}")
   }
   scope :waitlist, -> { playing.where(waitlisted: true).order(:waitlist_position) }
   scope :not_eliminated, lambda {
@@ -152,6 +161,7 @@ class EventParticipant < ApplicationRecord
     playing? && !waitlisted?
   end
 
+  # Without asking the database: who dropped from a tournament still being played is missing (Event#players_count).
   def counted? = !waitlisted? && (playing? || final_position.present?)
 
   # { event id => its players } (#counted) for a list of events, in one query.

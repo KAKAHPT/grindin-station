@@ -1,0 +1,36 @@
+<%# One line of a player's path (play/standings/_path): a round, or a league's game, with the player's result. It opens
+    the table, seat by seat; a bye has no table and nothing to open. Locals: step (PlayPlayerPath::Step), player,
+    path_url, link_data, scope (two paths on one page need their own ids). %>
+<% event = player.event %>
+<% seat = (t("play.path.seat", seat: step.seat) if step.seat && !event.one_v_one?) %>
+<% table = ("#{t("play.tables.table")} #{step.pod.number}" if step.pod && !event.is_a?(League)) %>
+<% line = capture do %>
+  <span class="path-what">
+    <b><%= step.round.is_a?(SwissRound) ? t("play.path.round", number: step.round.number) : step.round.display_name %></b>
+    <% if table || seat %><small data-path-where><%= [table, seat].compact.join(", ").upcase_first %></small><% end %>
+  </span>
+  <span class="path-result" data-tone="<%= PlayPlayerPath::TONES.fetch(step.result) %>" data-path-result="<%= step.result %>"><%= t("play.path.results.#{step.result}") %></span>
+<% end %>
+<li class="path-step" data-path-round="<%= step.round.number %>">
+  <% if step.pod %>
+    <details id="<%= scope %>_<%= dom_id(step.pod) %>">
+      <summary><%= line %><%= icon("caret-down", class: "path-caret") %></summary>
+      <ul>
+        <% step.seats.each do |seating| %>
+          <% won = step.winner == seating.event_participant_id %>
+          <li data-path-seat="<%= seating.order %>">
+            <% unless event.one_v_one? %><i class="tabular"><%= seating.order %></i><% end %>
+            <% if seating.event_participant_id == player.id %>
+              <b><%= player.name %></b>
+            <% else %>
+              <%= link_to seating.event_participant.name, path_url.call(seating.event_participant), data: link_data %>
+            <% end %>
+            <% if won %><%= icon("trophy", class: "path-won") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %>
+          </li>
+        <% end %>
+      </ul>
+    </details>
+  <% else %>
+    <div class="path-line"><%= line %></div>
+  <% end %>
+</li>

@@ -22,8 +22,7 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
                               s(stats).borderTopWidth, s(stats).borderBottomWidth,
                               ...[...stats.children].map((cell) => s(cell).borderLeftWidth)],
                       games: s(box.querySelector("[data-path-games] ol")).backgroundColor,
-                      gamesEdge: s(box.querySelector("[data-path-games] ol")).boxShadow,
-                      between: [...box.querySelectorAll(".path-step + .path-step")].map((row) => s(row).borderTopWidth) }; })()
+                      gamesEdge: s(box.querySelector("[data-path-games] ol")).boxShadow }; })()
   JS
 
   setup do
@@ -69,7 +68,7 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
   end
 
   # My round's Road so far loses its outer box and title band, and the lines between
-  # place, score, W-L-D and win rate; the games keep their own ground, without lines.
+  # place, score, W-L-D and win rate; the games are lines straight on the page.
   test "Road so far: no outer box, no lines between the figures" do
     play_two_games
     [[390, 844], [1280, 900]].each_with_index do |(width, height), index|
@@ -80,11 +79,8 @@ class LeagueTablesNoBoxesTest < ApplicationSystemTestCase
       look = road_so_far_look
       assert_includes ["rgba(0, 0, 0, 0)", "transparent"], look["title"], width
       assert_equal ["0px"], look["lines"].uniq, width
-      assert_not_includes ["rgba(0, 0, 0, 0)", "transparent"], look["games"], width
-      # Later the same evening: no lines in the games' box either, neither its edge nor between the games.
+      assert_includes ["rgba(0, 0, 0, 0)", "transparent"], look["games"], width
       assert_equal "none", look["gamesEdge"], width
-      assert_operator look["between"].size, :>=, 1
-      assert_equal ["0px"], look["between"].uniq, width
     end
   end
 

@@ -23,6 +23,8 @@ class PlayerPathTest < ApplicationSystemTestCase # rubocop:disable Metrics/Class
     within "dialog[data-player-path-dialog][open]" do
       assert_selector "h3", text: @winner.name
       assert_selector "[data-path-result=win]"
+      assert_no_link @loser.name
+      find(".path-step summary").click
       click_link @loser.name
       assert_selector "h3", text: @loser.name
       assert_selector "[data-path-result=loss]"

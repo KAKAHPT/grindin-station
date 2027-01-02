@@ -36,7 +36,9 @@ class LeaguePlayerPathTest < ActionDispatch::IntegrationTest
     assert_select "[data-path-round]", 1
     assert_select "[data-path-round] b", text: "Game 1"
     assert_select "[data-path-result=loss]"
-    assert_select "[data-path-lost-to] a[href=?]", league_standing_player_path(@league, @winner), text: @winner.name
+    assert_select "[data-path-where]", text: /\ASeat \d\z/
+    assert_select "[data-path-seat] a[href=?]", league_standing_player_path(@league, @winner), text: @winner.name
+    assert_select "[data-path-seat]:has(a[href='#{league_standing_player_path(@league, @winner)}']) .path-won", 1
   end
 
   test "someone who has not played yet has an empty path; another league's player is not found" do
@@ -48,20 +50,21 @@ class LeaguePlayerPathTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a long path scrolls inside its own box, the latest game first, in the dialog and on My round" do
-    6.times do
+  test "the latest game comes first; My round shows ten, the rest behind Show all, the dialog every game" do
+    11.times do
       pod = LeagueBuilder.fill_table!(@league, @players.first(4))
       Results::Report.call(pod: pod, participant: @winner, type: "Win", winner: @winner)
     end
 
     get league_standing_player_path(@league, @winner)
-    assert_select "[data-path-scroll] [data-path-round]", 7
-    assert_select "[data-path-scroll] [data-path-round]:first-child b", text: "Game 7"
-    assert_select "[data-path-scroll] [data-path-round]:last-child b", text: "Game 1"
+    assert_equal (1..12).map { |number| "Game #{number}" }.reverse, css_select(".path-what b").map(&:text)
+    assert_select "[data-path-all]", 0
 
     post session_path,
          params: { session: { email_address: @winner.player.user.email_address, password: "password123" } }
     get league_path(@league, tab: "mine")
-    assert_select "[data-my-games] [data-path-scroll] [data-path-round]", 7
+    assert_select "[data-my-games] [data-path-games] > ol > [data-path-round]", 10
+    assert_select "[data-my-games] [data-path-all] summary", text: "Show all 12"
+    assert_select "[data-my-games] [data-path-all] [data-path-round]", 2
   end
 end

@@ -1,43 +1,34 @@
-<%# One player's path, inside the standings' player dialog (frame "player_path"), for a finished tournament
-    (play/standings/player) and a league (leagues/standings/player). A timeline: the numbers on top, then one card
-    per round or game on a vertical line (a filled dot where they won); on a loss the table's winner gets their own
-    line, so the player sees who beat them.
+<%# One player's path, inside the standings' player dialog (frame "player_path"), for a tournament
+    (play/standings/player) and a league (leagues/standings/player), and as Road so far on a league's My round. The
+    name, the figures, then a line per round or game: its name, the table and the seat, the result; the line opens the
+    whole table, the player in bold and the trophy beside who won.
     Locals: player (EventParticipant), steps (PlayPlayerPath), tiles [[value, label]], path_url (->(participant) the
     path of another player of the same event), link_data (optional data for those links, e.g. a frame to open in),
-    scroll (a league: the games scroll inside a box of fixed height), head (false: no picture and name block, when
-    the page already shows who it is, as My round does), deck (the participant whose registered list is public
-    after the event, Moxfield decks 2026-12-09: adds the Games · Deck switch). %>
-<div data-player-path="<%= player.id %>">
-  <%# Head in the profile's style: picture (or initials), name and the profile link on a dark block. %>
+    latest (optional: only that many lines, the rest behind "Show all"), head (false: no name line, when the page
+    already shows who it is, as My round does), deck (the participant whose registered list is public after the event:
+    adds the Games · Deck switch). %>
+<% head = local_assigns.fetch(:head, true) %>
+<% row = { player: player, path_url: path_url, link_data: local_assigns[:link_data], scope: head ? "path" : "road" } %>
+<div class="pl-path<%= " pl-path-head" if head %>" data-player-path="<%= player.id %>">
   <% user = player.player.user %>
-  <% if local_assigns.fetch(:head, true) %>
-  <div class="path-head flex items-center gap-3.5 px-[18px] py-4">
-    <% if user&.avatar&.attached? %>
-      <%= image_tag url_for(user.avatar.variant(:thumb)), alt: "", width: 48, height: 48, class: "size-12 shrink-0 rounded-full object-cover border border-line" %>
-    <% else %>
-      <span aria-hidden="true" class="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-raised border border-line font-display text-base font-semibold text-muted"><%= player.name.to_s.split.first(2).map { |w| w[0] }.join.upcase %></span>
-    <% end %>
-  <div class="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-    <h3 class="font-display text-lg font-semibold tracking-tight text-ink"><%= player.name %></h3>
+  <% if head %>
+  <div class="path-head">
+    <h3><%= player.name %></h3>
     <%= render "shared/judge_badge", user: user %>
     <%# The link leaves the dialog's frame (data-turbo-frame on the link itself); without a profile to open, a note. %>
     <% if user&.handle.blank? %>
-      <span class="text-xs text-muted" data-path-profile="none"><%= t("play.path.no_profile") %></span>
+      <span data-path-profile="none"><%= t("play.path.no_profile") %></span>
     <% elsif user.profile_visible_to?(current_user) %>
-      <%= link_to t("play.path.profile"), profile_path(user.handle, locale: params[:locale]), data: { turbo_frame: "_top", path_profile: "link" }, class: "text-xs text-muted underline underline-offset-[3px] hover:text-accent" %>
+      <%= link_to t("play.path.profile"), profile_path(user.handle, locale: params[:locale]), data: { turbo_frame: "_top", path_profile: "link" } %>
     <% else %>
-      <span class="text-xs text-muted" data-path-profile="private"><%= t("play.path.private_profile") %></span>
+      <span data-path-profile="private"><%= t("play.path.private_profile") %></span>
     <% end %>
-  </div>
   </div>
   <% end %>
 
-  <dl class="pf-stats path-stats" style="grid-template-columns: repeat(<%= tiles.size %>, minmax(0, 1fr))" data-path-stats>
+  <dl class="path-stats" data-path-stats>
     <% tiles.each do |value, label| %>
-      <div>
-        <dd><b class="font-display text-xl font-bold leading-tight text-ink tabular"><%= value %></b></dd>
-        <dt class="text-[12px] font-semibold text-muted"><%= label %></dt>
-      </div>
+      <div><dd><b class="tabular"><%= value %></b></dd><dt><%= label %></dt></div>
     <% end %>
   </dl>
   <% deck = local_assigns[:deck] %>
@@ -46,7 +37,7 @@
     <input type="radio" name="<%= switch %>" id="<%= switch %>_games" class="path-sw-in sr-only" checked>
     <input type="radio" name="<%= switch %>" id="<%= switch %>_deck" class="path-sw-in sr-only">
     <%# Two equal halves with an icon each; a white pill slides under the chosen one (2026-12-09). %>
-    <div class="path-sw mx-[18px] mt-3" data-path-switch>
+    <div class="path-sw mt-3" data-path-switch>
       <label for="<%= switch %>_games" data-path-tab="games">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
         <span><%= t("decks.path.games") %></span>
@@ -57,54 +48,22 @@
       </label>
     </div>
   <% end %>
-  <div class="path-games px-[18px] pb-4" data-path-games>
-
+  <div class="path-games" data-path-games>
   <% if steps.empty? %>
     <p class="mt-4 text-[13px] text-ink"><%= t("play.path.empty") %></p>
   <% else %>
-    <% if local_assigns[:scroll] %><div class="path-scroll mt-4 max-h-[26rem] overflow-y-auto pe-1" data-path-scroll><% end %>
-    <ol class="relative <%= "mt-4" unless local_assigns[:scroll] %> flex flex-col gap-2 ps-6 before:absolute before:start-[7px] before:top-3 before:bottom-3 before:w-0.5 before:bg-line">
-      <% steps.each do |step| %>
-        <%# The dot and the result word share the result's colour, kept subtle: greenish won, reddish lost, yellowish drew. %>
-        <% tone = PlayPlayerPath::TONES.fetch(step.result) %>
-        <% dot_kind, dot_classes, word_classes = { ok: ["win", "border-ok/45 bg-ok/30", "text-ok/70"],
-                                                   danger: ["loss", "border-danger/45 bg-danger/30", "text-danger/70"],
-                                                   warn: ["draw", "border-warn/45 bg-warn/30", "text-warn/70"] }
-                                                 .fetch(tone, ["none", "border-line-strong bg-surface", PaletteHelper::CHIP_TONES.fetch(tone)]) %>
-        <li class="path-step relative rounded-lg border border-line bg-surface-raised px-3 py-2.5" data-tone="<%= dot_kind %>" data-path-round="<%= step.round.number %>">
-          <span aria-hidden="true" data-path-dot="<%= dot_kind %>" class="absolute -start-[22px] top-3.5 size-3 rounded-full border-2 <%= dot_classes %>"></span>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
-            <b class="font-display font-semibold text-ink"><%= step.round.is_a?(SwissRound) ? t("play.path.round", number: step.round.number) : step.round.display_name %></b>
-            <%# A league game is its own table: no table number, only the seat. %>
-            <% if step.pod && player.event.is_a?(League) %>
-              <% if step.seat %><span class="text-muted">· <%= t("play.path.seat", seat: step.seat) %></span><% end %>
-            <% elsif step.pod %>
-              <span class="text-muted">· <%= t("play.tables.table") %> <%= step.pod.number %><% if step.seat && !player.event.one_v_one? %> · <%= t("play.path.seat", seat: step.seat) %><% end %></span>
-            <% end %>
-            <span class="ms-auto text-[12px] font-semibold <%= word_classes %>" data-path-result="<%= step.result %>"><%= t("play.path.results.#{step.result}") %></span>
-          </div>
-          <% beaten_by = (step.others.find { |s| s.event_participant_id == step.winner } if step.result.in?(%w[loss eliminated])) %>
-          <% if beaten_by %>
-            <p class="mt-1.5 flex items-center gap-1.5 text-[13px] text-ink" data-path-lost-to>
-              <%= icon("trophy", class: "text-[13px] text-accent") %>
-              <span class="text-muted"><%= t("play.path.won_by") %></span>
-              <%= link_to beaten_by.event_participant.name, path_url.call(beaten_by.event_participant), data: local_assigns[:link_data], class: "font-semibold hover:underline underline-offset-[3px]" %>
-            </p>
-          <% end %>
-          <% if step.others.any? %>
-            <p class="mt-1 text-[12px] text-muted">
-              <%= t("play.path.with") %>
-              <% step.others.each_with_index do |seating, index| %><%= ", " unless index.zero? %><%= link_to seating.event_participant.name, path_url.call(seating.event_participant), data: local_assigns[:link_data], class: "text-ink hover:underline underline-offset-[3px]" %><% unless player.event.one_v_one? %> <span class="tabular">(<%= seating.order %>)</span><% end %><% if step.winner == seating.event_participant_id %> <%= icon("trophy", class: "text-[12px] text-muted") %><span class="sr-only"><%= t("play.pairings.winner") %></span><% end %><% end %>
-            </p>
-          <% end %>
-        </li>
-      <% end %>
-    </ol>
-    <% if local_assigns[:scroll] %></div><% end %>
+    <% shown = local_assigns[:latest] || steps.size %>
+    <ol><%= render partial: "play/standings/path_step", collection: steps.first(shown), as: :step, locals: row %></ol>
+    <% if steps.size > shown %>
+      <details class="path-all" id="<%= dom_id(player, :road_all) %>" data-path-all>
+        <summary><%= t("rankings.show_all", count: steps.size) %></summary>
+        <ol><%= render partial: "play/standings/path_step", collection: steps.drop(shown), as: :step, locals: row %></ol>
+      </details>
+    <% end %>
   <% end %>
   </div>
 <% if deck %>
-    <div class="path-deck px-[18px] pb-4 pt-3" data-path-deck>
+    <div class="path-deck pt-4" data-path-deck>
       <% if deck.deck_snapshot.present? %>
         <% arts = commander_art_urls(deck.deck_snapshot) %>
         <% if arts.any? %>

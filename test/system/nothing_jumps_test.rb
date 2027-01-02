@@ -29,7 +29,7 @@ class NothingJumpsTest < ApplicationSystemTestCase
       (() => {
         const dialog = document.querySelector("[data-player-path-dialog]");
         dialog.showModal();
-        return [dialog.getBoundingClientRect().height, Math.min(710, innerHeight - 80)].map(Math.round);
+        return [dialog.getBoundingClientRect().height, Math.min(400, innerHeight - 80)].map(Math.round);
       })()
     JS
 

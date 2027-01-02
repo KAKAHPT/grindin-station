@@ -7,7 +7,8 @@ module OrganizerOverviewHelper
   # Overview counters from the loaded participants.
   def tournament_counters(tournament)
     participants = tournament.event_participants
-    { enrolled: participants.count(&:counted?), waitlist: participants.count { |p| p.playing? && p.waitlisted? },
+    { enrolled: tournament.players_count, playing: tournament.playing_participants_count,
+      waitlist: participants.count { |p| p.playing? && p.waitlisted? },
       checked_in: participants.count { |p| p.enrolled? && p.checked_in? },
       unpaid: roster_unpaid_count(tournament), no_decklist: roster_no_decklist_count(tournament) }
   end
@@ -41,7 +42,7 @@ module OrganizerOverviewHelper
   # in, unpaid (not in a free event) and without a decklist.
   def overview_figures(tournament, counters)
     [overview_enrolled(tournament, counters),
-     { count: counters[:checked_in], of: counters[:enrolled], label: t("organizer.roster.counters.checked_in") },
+     { count: counters[:checked_in], of: counters[:playing], label: t("organizer.roster.counters.checked_in") },
      ({ count: counters[:unpaid], label: t("organizer.roster.counters.unpaid") } unless tournament.free?),
      { count: counters[:no_decklist], label: t("organizer.overview.without_decklist") }].compact
   end

@@ -64,20 +64,33 @@ module Play
         assert_select "[data-path-round='1']", 1 do
           assert_select "[data-path-result=win]", text: /Win/
           assert_select "b", text: "Round 1"
-          assert_select "span", text: /Table\s+1\s+· seat 1/
+          assert_select "[data-path-where]", text: "Table 1, seat 1"
+          # The round opens the whole table, seat by seat: the player in bold, the others lead to their own path.
+          assert_select "details:not([open]) [data-path-seat]", 4
+          assert_select "[data-path-seat='1'] b", text: @winner.name
+          assert_select "[data-path-seat='1'] .path-won", 1
           assert_select "a[href=?]", play_standing_player_path(@tournament.slug, @loser), text: @loser.name
         end
       end
 
-      assert_select "[data-path-lost-to]", 0
-      assert_select "[data-path-round='1'] [data-path-dot=win]"
-
       get play_standing_player_path(@tournament.slug, @loser)
       assert_select "[data-path-result=loss]"
-      assert_select "[data-path-round='1'] p", text: /#{Regexp.escape(@winner.name)}/
-      # On a loss the winner is named on its own line, so the player sees who beat them.
-      assert_select "[data-path-round='1'] [data-path-lost-to]", text: /Won by\s+#{Regexp.escape(@winner.name)}/
-      assert_select "[data-path-round='1'] [data-path-dot=loss]"
+      # On a loss the trophy is beside who beat them.
+      assert_select "[data-path-round='1'] .path-won", 1
+      assert_select "[data-path-round='1'] [data-path-seat='1']", text: /#{Regexp.escape(@winner.name)}\s+Winner/
+      assert_select "img", 0
+    end
+
+    test "a bye is a line with nothing to open" do
+      round = @tournament.rounds.find_by!(number: 1)
+      round.pods.each { |pod| pod.seatings.where(event_participant: @loser).delete_all }
+      Result.where(event_participant: @loser).delete_all
+      Advance.create!(round: round, event_participant: @loser)
+      @tournament.update!(state: :finished)
+
+      get play_standing_player_path(@tournament.slug, @loser)
+      assert_select "[data-path-round='1'] .path-line [data-path-result=bye]"
+      assert_select "[data-path-round='1'] details", 0
     end
 
     test "the path links the profile out of the dialog's frame, or says why there is none" do

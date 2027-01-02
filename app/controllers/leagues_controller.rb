@@ -83,7 +83,7 @@ class LeaguesController < ApplicationController
     # Only what is still open: a finished game stays "filled" for good, and has its own tab.
     tables = @league.league_tables.where(state: %w[waiting filled]).left_joins(pod: :round)
       .where(rounds: { finished_at: nil }).preload(TABLE_PRELOAD).order(:created_at).to_a
-    @participant = current_user&.player && @league.event_participants.find_by(player: current_user.player)
+    @participant = @registration
     @my_table = @participant && tables.find { |table| mine?(table) }
     @waiting = tables.select { |table| table.waiting? && !table.overdue? }
     @in_play = tables.select(&:in_play?)
@@ -116,8 +116,8 @@ class LeaguesController < ApplicationController
   end
 
   # The Completed rounds tab: the games with a final result, latest first.
-  def load_played # rubocop:disable Metrics/AbcSize
-    @participant = current_user&.player && @league.event_participants.find_by(player: current_user.player)
+  def load_played
+    @participant = @registration
     @played = @league.league_tables.filled.joins(pod: :round).where.not(rounds: { finished_at: nil })
       .order("rounds.finished_at DESC").preload(TABLE_PRELOAD).page(params[:page]).per(24)
   end

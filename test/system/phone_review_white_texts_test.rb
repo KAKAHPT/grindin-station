@@ -76,7 +76,7 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
                  page.evaluate_script("getComputedStyle(document.querySelector('.you-drop')).backgroundColor")
   end
 
-  test "a player's path: table, seat and With: are white" do
+  test "a player's path: the round is white, its table and the figures' words a much lighter grey" do
     tournament = TournamentBuilder.build(players: 8, organizer: event_organizers(:standard_organizer))
     tournament.update_columns(swiss_rounds_count: 1, top_cut_size: 0) # rubocop:disable Rails/SkipsModelValidations
     round = tournament.rounds.create!(type: SwissRound, number: 1)
@@ -88,7 +88,8 @@ class PhoneReviewWhiteTextsTest < ApplicationSystemTestCase
     click_link winner.name
 
     within("dialog[data-player-path-dialog][open]") { assert_selector ".path-step" }
-    assert_equal WHITE, colour_of(".path-step .text-muted")
+    assert_equal WHITE, colour_of(".path-what b")
+    assert_equal "rgb(201, 206, 212)", colour_of(".path-what small")
     # The labels under the four numbers: a much lighter grey, not white.
     assert_equal "rgb(213, 218, 224)", colour_of("[data-player-path] .path-stats dt")
     assert_equal "rgb(227, 230, 234)", colour_of("[data-path-profile]")
