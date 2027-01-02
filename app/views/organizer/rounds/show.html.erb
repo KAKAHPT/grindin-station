@@ -77,8 +77,8 @@
         <% end %>
       <% end %>
 
-      <% if manager && !@round.past? && @round.number > 1 %>
-        <%= button_to [:organizer, @round.event, @round.becomes(Round)], method: :delete, data: {turbo_confirm: t("rounds.undo_confirm")}, form_class: "w-full lg:w-auto", class: button_classes(:danger, "w-full lg:w-auto", size: :sm) do %>
+      <% if manager && !@round.past? %>
+        <%= button_to [:organizer, @round.event, @round.becomes(Round)], method: :delete, data: {turbo_confirm: t(@round.number == 1 ? "rounds.undo_first_confirm" : "rounds.undo_confirm")}, form_class: "w-full lg:w-auto", class: button_classes(:danger, "w-full lg:w-auto", size: :sm) do %>
           <%= icon("arrow-counter-clockwise", class: "me-2") %>
           <%= t("rounds.undo") %>
         <% end %>

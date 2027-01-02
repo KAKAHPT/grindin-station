@@ -477,7 +477,9 @@ Rails.application.routes.draw do
       resources :infractions, only: %i[new create]
       resources :event_participants, except: %i[show edit] do
         member do
-          %i[check_in undo_check_in mark_paid mark_unpaid drop promote invite fix_table].each { |action| patch action }
+          %i[check_in undo_check_in mark_paid mark_unpaid drop promote invite fix_table seat].each do |action|
+            patch action
+          end
         end
         get :search, on: :collection
         patch :check_in_all, on: :collection

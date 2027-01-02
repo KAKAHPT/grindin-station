@@ -26,6 +26,8 @@ module Organizer
                if: -> { params[:event_participant].try(:[], :player_email).present? },
                with: -> { redirect_to roster_path(load_tournament), alert: t("flash.alert.try_again_later") }
 
+    helper_method :late_tables_for
+
     SCOREKEEPER_ATTRIBUTES = %w[checked_in paid].freeze
     ADD_MODES = %w[email name manual list].freeze
     # The "Several" tab: guests pasted one name per line.
@@ -58,6 +60,7 @@ module Organizer
 
     def new
       @event_participant = EventParticipant.new(event: load_tournament)
+      @late_tables = Tournaments::LateSeat.tables(@event_participant.event)
       @mode = "email"
     end
 
@@ -86,8 +89,9 @@ module Organizer
       if picked_by_name? && email_given? && saved_in_turn?
         tell_by_mail if email_typed?
         redirect_to [:organizer, @event_participant.event, :event_participants, { layout: "application" }],
-                    notice: late_notice || t("flash.notice.participant_added", name: @event_participant.name)
+                    notice: added_notice
       else
+        @late_tables = Tournaments::LateSeat.tables(@event_participant.event)
         render :new, status: :unprocessable_entity, layout: modal_layout
       end
     end
@@ -141,6 +145,16 @@ module Organizer
       else
         redirect_to roster_path(@event), alert: t("flash.alert.table_fixed_taken", table: params[:fixed_table])
       end
+    end
+
+    # Round 1 is being played: the player takes the free seat of a table of three (Tournaments::LateSeat).
+    def seat
+      @event = load_tournament
+      participant = load_event_participant(@event)
+      pod = Tournaments::LateSeat.call(participant: participant, pod_id: params[:pod_id], by: current_user)
+      redirect_to roster_path(@event), notice: seated_notice(participant, pod)
+    rescue Tournaments::LateSeat::Refused
+      redirect_to roster_path(@event), alert: t("flash.alert.late_seat_taken")
     end
 
     def drop
@@ -293,6 +307,33 @@ module Organizer
         @event_participant.errors.add(:base, t("flash.alert.registration_closed"))
         false
       end
+    end
+
+    # With the table chosen in the dialog, seated there at once; taken meanwhile, they play from round 2.
+    def added_notice
+      name = @event_participant.name
+      if params[:pod_id].present?
+        return seated_notice(@event_participant, Tournaments::LateSeat.call(participant: @event_participant,
+                                                                            pod_id: params[:pod_id], by: current_user))
+      end
+
+      late_notice || t("flash.notice.participant_added", name: name)
+    rescue Tournaments::LateSeat::Refused
+      round = @event_participant.event.late_round
+      round ? t("flash.notice.late_player_not_seated", round: round) : t("flash.notice.participant_added", name: name)
+    end
+
+    # The tables of round 1 a player of the roster may still be seated at, worked out once for the page.
+    def late_tables_for(participant, event)
+      @late_tables ||= Tournaments::LateSeat.tables(event)
+      return [] if @late_tables.empty? || !participant.enrolled?
+
+      @placed_ids ||= Tournaments::LateSeat.placed_ids(event)
+      @placed_ids.include?(participant.id) ? [] : @late_tables
+    end
+
+    def seated_notice(participant, pod)
+      t("flash.notice.late_player_seated", name: participant.name, table: pod.number)
     end
 
     # Added after the start: the round they play first.

@@ -59,6 +59,16 @@
     </div>
   <% end %>
 
+  <%# Round 1 is being played and a table has three: the staff may seat them there. One player at a time. %>
+  <% if @late_tables.present? %>
+    <%= tag.div class: "field mb-4", data: { add_player_target: "table" }, hidden: mode == "list" do %>
+      <label for="pod_id" class="<%= ModalFormBuilder::LABEL_CLASSES %>"><%= t("organizer.roster.add.starts") %></label>
+      <%= select_tag :pod_id, options_for_select([[t("organizer.roster.add.in_round_two"), ""],
+                                                  *@late_tables.map { |pod| [t("organizer.roster.add.at_table", table: pod.number), pod.id] }], params[:pod_id]),
+                     class: "field-input" %>
+    <% end %>
+  <% end %>
+
   <%# No deck here (2026-12-13): each player gives theirs on the event's You card. %>
   <%# required: the browser asks for the tick before sending, instead of the form coming back with an error. %>
   <%= f.check_box_with_label :accepted_terms, switch: false, required: true, label: { text: t("organizer.roster.add.terms") } %>

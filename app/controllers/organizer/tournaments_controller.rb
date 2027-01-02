@@ -165,12 +165,13 @@ module Organizer
       t("flash.notice.cut_made_smaller", size: @tournament.top_cut_size, was: @tournament.cut_was)
     end
 
-    # cut_was: undoing a cut that was made smaller brings the announced one back (RoundsController#destroy).
+    # cut_was: undoing a cut that was made smaller brings the announced one back (RoundsController#destroy); start_marks:
+    # so does undoing round 1 with what the start did by itself.
     def audit_settings(tournament)
       if tournament.state_previously_changed?
         from, to = tournament.state_previous_change
         Audit.record(:event_state_changed, subject: tournament, event: tournament, from: from, to: to,
-                                           **{ cut_was: tournament.cut_was }.compact)
+                                           **tournament.start_marks, **{ cut_was: tournament.cut_was }.compact)
       end
       Events::FeaturedRequest.record(tournament)
       return unless tournament.saved_change_to_featured?

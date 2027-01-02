@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus";
 // account from the list of names (people_picker_controller.js), which fills the hidden player_id; the fields of the
 // hidden tabs are disabled so only the active tab is submitted.
 export default class extends Controller {
-  static targets = ["tab", "panel", "playerId", "mode"];
+  static targets = ["tab", "panel", "playerId", "mode", "table"];
   static values = { mode: String };
 
   connect() {
@@ -26,6 +26,11 @@ export default class extends Controller {
       panel.hidden = !active;
       panel.querySelectorAll("input, textarea").forEach((field) => { field.disabled = !active; });
       if (active) this.playerIdTarget.value = panel.dataset.picked || "";
+    });
+    // A free seat in round 1 is for one player, not for a list of names.
+    this.tableTargets.forEach((field) => {
+      field.hidden = mode === "list";
+      field.querySelector("select").disabled = field.hidden;
     });
   }
 

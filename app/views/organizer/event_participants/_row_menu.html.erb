@@ -19,6 +19,11 @@
                   role: "menuitem", data: { turbo_frame: "modal", row_act: "infraction" } %>
       <% if participant.playing? %>
         <%= act.("promote", [:promote, :organizer, event, participant]) if participant.waitlisted? && !event.points_locked? %>
+        <% late_tables_for(participant, event).each do |pod| %>
+          <%= button_to t("organizer.roster.seat", table: pod.number), [:seat, :organizer, event, participant], method: :patch, params: { pod_id: pod.id },
+                        role: "menuitem", form: { role: "none" },
+                        data: { turbo_action: "replace", row_act: "seat", turbo_confirm: t("organizer.roster.confirm_seat", name: participant.name, table: pod.number) } %>
+        <% end %>
         <% unless event.finished? %>
         <%= act.("drop", [:drop, :organizer, event, participant], params: { reason: "drop" }, confirm: t("organizer.roster.confirm_drop", name: participant.name)) %>
         <%= act.("no_show", [:drop, :organizer, event, participant], params: { reason: "no_show" }, confirm: t("organizer.roster.confirm_no_show", name: participant.name)) %>

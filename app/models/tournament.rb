@@ -166,6 +166,9 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
   # The announced cut, when a smaller one was made in its place.
   attr_reader :cut_was
 
+  # What the start did by itself, for the log: undoing round 1 takes it back (Tournaments::TakeBackStart).
+  def start_marks = @start_marks || {}
+
   # Right before the cut is made on the site. The structure is locked by now, so the size is written past its check. The
   # emergency mode makes the announced cut: the two versions of an event must have the same settings (NoInternet::Played).
   def fit_the_cut!
@@ -209,7 +212,9 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
   end
 
   def leave_out_no_shows
-    no_show_participants.each do |participant|
+    left_out = no_show_participants
+    @start_marks = { left_out: left_out.map(&:id) }
+    left_out.each do |participant|
       participant.update!(dropped: true, drop_reason: "no_show")
       Audit.record(:participant_dropped, subject: participant, event: self, participant_id: participant.id,
                                          reason: "no_show")
@@ -255,6 +260,7 @@ class Tournament < Event # rubocop:disable Metrics/ClassLength
   # The seed for fair-seating tie-breaks is drawn at the same moment.
   def snapshot_structure
     suggested = suggested_structure
+    @start_marks = start_marks.merge(worked_out: %w[swiss_rounds_count top_cut_size].select { |name| self[name].nil? })
     self.swiss_rounds_count ||= suggested[:swiss_rounds]
     self.top_cut_size ||= suggested[:top_cut_size]
     self.seed ||= SecureRandom.random_number(2**31)

@@ -59,7 +59,8 @@ module Organizer
       redirect_to [:organizer, event, @round.becomes(Round)]
     end
 
-    # Round 1 cannot be undone: the state machine has no way back from swiss to registration_closed.
+    # Undoing round 1 takes the start back too: the tournament is before it again, on the Roster, where whoever was
+    # missing is added.
     def destroy
       event = load_tournament
       return redirect_to([:organizer, event], alert: t("flash.alert.not_allowed")) if event.canceled?
@@ -68,16 +69,15 @@ module Organizer
       if round.number != event.rounds.maximum(:number)
         return redirect_to [:organizer, event, round.becomes(Round)], alert: t("rounds.cannot_undo_older")
       end
-      if round.number == 1
-        return redirect_to [:organizer, event, round.becomes(Round)], alert: t("rounds.cannot_undo_first")
-      end
-
       return not_undone(event, round) unless round.undo!
 
       bring_back_the_cut(event.reload)
       Audit.record(:round_undone, event: event, round_number: round.number)
-      redirect_to [:organizer, event, event.rounds.reload.max_by(&:number).becomes(Round)],
-                  notice: t("flash.notice.round_rollback")
+      latest = event.rounds.reload.max_by(&:number)
+      return redirect_to([:organizer, event, latest.becomes(Round)], notice: t("flash.notice.round_rollback")) if latest
+
+      redirect_to [:organizer, event, :event_participants, { layout: "application" }],
+                  notice: t("flash.notice.start_taken_back")
     end
 
     private
@@ -115,6 +115,8 @@ module Organizer
     # Two staff at once: it was undone already, or closed and another one followed, or the event ended with it.
     def not_undone(event, round)
       latest = event.reload.rounds.max_by(&:number)
+      return redirect_to([:organizer, event], alert: t("rounds.taken_back")) unless latest
+
       reason = "finished" if event.finished?
       reason ||= "older" if latest.number > round.number
       redirect_to [:organizer, event, latest.becomes(Round)], alert: (t("rounds.cannot_undo_#{reason}") if reason)

@@ -34,9 +34,10 @@ module Play
       pods.find { |pod| pod.seatings.any? { |seating| seating.event_participant_id == current_participant.id } }
     end
 
-    # The latest published round, or the published round ?round=N (an unpublished or unknown one is not found).
+    # The latest published round, or the published round ?round=N (an unpublished or unknown one is not found). With
+    # none out, a page left on round 1 before it was undone waits for the pairings.
     def requested_round
-      return @rounds.last if params[:round].blank?
+      return @rounds.last if params[:round].blank? || @rounds.empty?
 
       @rounds.find { |round| round.number.to_s == params[:round] } || raise(ActiveRecord::RecordNotFound)
     end

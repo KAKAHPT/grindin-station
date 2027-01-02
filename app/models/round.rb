@@ -65,7 +65,8 @@ class Round < ApplicationRecord
   # Every table has its result and nobody disputes one.
   def settled? = blocking_pods.all? { |pod| pod.finished? && !pod.disputed? }
 
-  # Takes the latest round back and opens the one before it again. In turn with close!: false when the round is not the
+  # Takes the latest round back and opens the one before it again; with round 1 the start itself is taken back
+  # (Tournaments::TakeBackStart). In turn with close!: false when the round is not the
   # latest any more (undone already, or closed and followed by another), nor once the event ended with it: Reopen first.
   def undo! # rubocop:disable Metrics/AbcSize
     in_turn do
@@ -73,7 +74,8 @@ class Round < ApplicationRecord
       next false unless event.rounds.exists?(id: id, number: event.rounds.maximum(:number))
 
       remove_with_tables
-      open_again(event.rounds.reload.max_by(&:number))
+      previous = event.rounds.reload.max_by(&:number)
+      previous ? open_again(previous) : Tournaments::TakeBackStart.call(event, self)
       # The staff pages open on this round go to the one there is.
       ActiveRecord.after_all_transactions_commit { LiveBroadcasts.refresh_round(id) }
       true

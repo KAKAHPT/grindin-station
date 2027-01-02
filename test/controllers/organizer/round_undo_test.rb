@@ -79,17 +79,5 @@ module Organizer
       assert Round.exists?(@round.id)
       assert Round.exists?(round2.id)
     end
-
-    test "the only round cannot be undone and offers no undo button" do
-      get organizer_tournament_round_path(@t, @round)
-      assert_select "button", text: I18n.t("rounds.undo"), count: 0
-
-      delete organizer_tournament_round_path(@t, @round)
-
-      assert_redirected_to organizer_tournament_round_path(@t, @round)
-      assert_equal I18n.t("rounds.cannot_undo_first"), flash[:alert]
-      assert Round.exists?(@round.id)
-      assert_predicate @t.reload, :swiss?
-    end
   end
 end
