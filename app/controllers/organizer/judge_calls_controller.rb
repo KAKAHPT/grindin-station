@@ -19,9 +19,9 @@ module Organizer
       redirect_to judge_center_path, alert: key ? t("flash.alert.#{key}", name: name) : over_alert
     end
 
-    def index # rubocop:disable Metrics/AbcSize
+    def index
       @tournament = load_event
-      @tournament.judge_calls.stale.find_each(&:expire!)
+      expire_old_calls(@tournament)
       @desk = JudgeCalls::Desk.new(@tournament)
       @rounds = @tournament.rounds.published.order(:number).to_a
       @past = past_round

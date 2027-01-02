@@ -141,6 +141,7 @@ module OrganizerShellHelper # rubocop:disable Metrics/ModuleLength
   def tab_allowed?(tournament, roles, role)
     return true if roles.nil?
     return roles.include?(role) unless roles == :owner
+    return true if admin_look?
 
     tournament.event_organizer_id.present? && tournament.event_organizer_id == current_user.event_organizer&.id
   end

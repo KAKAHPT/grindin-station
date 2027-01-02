@@ -1,4 +1,4 @@
-<% role = current_user.staff_role_for(@event) %>
+<% role = staff_role(@event) %>
 <% scorekeeper = role == "scorekeeper" %>
 <% read_only = role == "caster" %>
 <% content_for :title do %>

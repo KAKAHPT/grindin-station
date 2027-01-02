@@ -36,7 +36,7 @@ module Organizer
     private
 
     def load_event
-      @event = Event.staffed_by(current_user).includes(event_organizer: :user).find(params.expect(:id))
+      @event = within_reach(Event).includes(event_organizer: :user).find(params.expect(:id))
     end
 
     def send_csv(kind, csv)

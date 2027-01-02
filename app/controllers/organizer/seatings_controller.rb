@@ -55,7 +55,7 @@ module Organizer
     end
 
     def load_tournament
-      Tournament.staffed_by(current_user).find(path_tournament_id)
+      within_reach(Tournament).find(path_tournament_id)
     end
 
     def load_seating(round, player_id, pod_id)

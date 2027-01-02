@@ -85,7 +85,7 @@
       <% end %>
     </div>
   </div>
-  <% if no_internet_offered?(@round.event, role) %>
+  <% if no_internet_offered?(@round.event, role) && !admin_look? %>
     <%= render "no_internet", event: @round.event %>
   <% end %>
 <% end %>

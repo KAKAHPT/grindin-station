@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
 module Organizer
-  class OrganizerController < ApplicationController
+  class OrganizerController < ApplicationController # rubocop:disable Metrics/ClassLength
+    include AdminLook
+
     # Fail closed: an action runs only if a macro below declared how it is authorized.
     class_attribute :authorization_rules, instance_accessor: false, default: []
 
     before_action :authorize_user!
+    before_action :refuse_admin_changes
     before_action :require_declared_action!
     before_action :use_event_zone
     before_action :refuse_while_held
@@ -49,9 +52,9 @@ module Organizer
       end
     end
 
-    # Owns events or works one as staff; everything else is checked per event.
+    # Owns events or works one as staff, or a site admin looking at one; everything else is checked per event.
     def authorize_user!
-      redirect_to root_url, alert: t("flash.alert.not_allowed") unless current_user.staff?
+      redirect_to root_url, alert: t("flash.alert.not_allowed") unless current_user.staff? || admin_look?
     end
 
     def require_declared_action!
@@ -68,6 +71,7 @@ module Organizer
 
     # The event's owner only (not a staff organizer), while not suspended.
     def require_owner!
+      return if admin_look?
       return if role_event && current_user.organizer? && role_event.event_organizer_id == current_organizer.id
 
       redirect_to organizer_root_url, alert: t("flash.alert.not_allowed")
@@ -79,6 +83,8 @@ module Organizer
     end
 
     def staff_role(event = role_event)
+      return "organizer" if event && admin_look? && event.id == role_event.id
+
       event && current_user.staff_role_for(event)
     end
 
@@ -115,7 +121,7 @@ module Organizer
     def staffed_event
       path = request.path_parameters
       scope = path[:league_id] ? League : Tournament
-      scope.staffed_by(current_user).find(path[:league_id] || path[:tournament_id])
+      within_reach(scope).find(path[:league_id] || path[:tournament_id])
     end
 
     # Marks or unmarks a staff row as the event's head judge (judge profile, 2026-12-09), audited; the flash to

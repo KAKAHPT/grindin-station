@@ -151,7 +151,7 @@ module Organizer
     def render_confirmation = draw_the_dialog
 
     def load_tournament
-      Tournament.staffed_by(current_user).find(path_tournament_id)
+      within_reach(Tournament).find(path_tournament_id)
     end
 
     def load_round(tournament)

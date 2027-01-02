@@ -31,7 +31,7 @@ module Organizer
     end
 
     def show
-      @league = League.staffed_by(current_user).preload(
+      @league = within_reach(League).preload(
         rounds: :pods,
         event_participants: { player: :user }
       ).find(params[:id])
@@ -46,7 +46,7 @@ module Organizer
     end
 
     def edit
-      @league = League.staffed_by(current_user).find params[:id]
+      @league = within_reach(League).find params[:id]
     end
 
     def create
@@ -299,7 +299,7 @@ module Organizer
 
     # What the open tab of an open-tables league needs, on top of the desk's own lists.
     def load_tab
-      @owner = @league.event_organizer_id == current_organizer&.id
+      @owner = admin_look? || @league.event_organizer_id == current_organizer&.id
       load_desk
       load_judge_center
       @staff = @league.event_staff.includes(:user).order(:created_at) if @tab == "staff" && @owner
@@ -318,7 +318,7 @@ module Organizer
     # The calls waiting, for the note above the tabs, and on the Judge Center tab (the organizer and the judges) what
     # the tournaments' Judge Center shows: the calls, who is where, the tables in play, the latest calls.
     def load_judge_center
-      @league.judge_calls.stale.find_each(&:expire!)
+      expire_old_calls(@league)
       @judge_waiting = @league.judge_calls.where(status: "open").count
       return unless @tab == "judge"
       # A scorekeeper or a caster has no Judge Center: the Tables tab instead.

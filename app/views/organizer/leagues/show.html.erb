@@ -1,3 +1,4 @@
+<%= render "organizer/admin_look", event: @league if admin_look? %>
 <% unless @league.play_mode_open_tables? %>
 <div class="col-span-full flex flex-wrap items-end justify-between gap-3">
   <div class="min-w-0">

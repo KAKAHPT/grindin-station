@@ -27,8 +27,7 @@ module Organizer
 
     def show
       @tournament =
-        Tournament
-          .staffed_by(current_user)
+        within_reach(Tournament)
           .with_attached_cover
           .preload(
             rounds: :pods,
@@ -43,7 +42,7 @@ module Organizer
     end
 
     def edit
-      @tournament = Tournament.staffed_by(current_user).with_attached_cover.find params[:id]
+      @tournament = within_reach(Tournament).with_attached_cover.find params[:id]
     end
 
     def create

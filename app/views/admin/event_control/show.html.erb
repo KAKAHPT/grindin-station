@@ -14,7 +14,7 @@
     <% if !@event.hidden_from_public? && (@event.is_a?(Tournament) || Features.on?(:leagues)) %>
       <%= link_to t("admin.events.manage.open_public"), (@event.is_a?(League) ? league_path(@event.slug_in_database) : play_event_path(@event.slug_in_database)), class: button_classes(:ghost, size: :sm) %>
     <% end %>
-    <% if current_user.staff_role_for(@event) && (@event.is_a?(Tournament) || Features.on?(:leagues)) %>
+    <% if @event.is_a?(Tournament) || Features.on?(:leagues) %>
       <%= link_to t("admin.events.manage.organizer_mode"), [:organizer, @event], class: button_classes(:ghost, size: :sm) %>
     <% end %>
   </div>

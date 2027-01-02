@@ -8,6 +8,7 @@ module Organizer
   class LeagueDiscordController < OrganizerController
     require_owner only: %i[connect update destroy]
     public_actions :callback
+    before_action(only: :connect) { only_look if admin_look? }
 
     SETTINGS = [:channel_id, :staff_role_id, :standings_post, :convoke, :invite_url,
                 { player_role_ids: [] }].freeze

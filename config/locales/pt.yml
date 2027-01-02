@@ -1340,6 +1340,11 @@ pt:
         about: "Sobre o campeonato"
         how_to_qualify: "Como se qualificar"
   organizer:
+    admin_look:
+      strip: "Estás aqui como admin. Vês tudo e não mudas nada."
+      back: "Evento no Admin"
+      only_look: "Estás só a ver, como admin. Nada foi alterado."
+      open: "Abrir no modo organizador"
     stream_kit: "Stream Kit"
     infractions:
       about_table: "Sobre algo que aconteceu na mesa %{table}, %{round}, em %{event}."

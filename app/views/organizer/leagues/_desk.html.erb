@@ -18,7 +18,7 @@
 <section class="col-span-full co-hero" data-league-desk="<%= league.state %>">
   <div class="co-hero-art"><%= league.cover.attached? ? ticket_cover(league) : auto_banner(league) %></div>
   <div class="co-hero-in">
-    <%= link_to safe_join([icon("caret-left"), t("organizer.leagues.title")]), organizer_leagues_path, class: "co-back" %>
+    <%= link_to safe_join([icon("caret-left"), t(admin_look? ? "admin.events.manage.back" : "organizer.leagues.title")]), (admin_look? ? admin_events_path : organizer_leagues_path), class: "co-back" %>
     <h1 class="co-title"><%= league.name %></h1>
     <p class="co-sub" data-league-state>
       <% if league.state == "closing" %>

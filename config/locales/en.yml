@@ -1340,6 +1340,11 @@ en:
         about: "About the championship"
         how_to_qualify: "How to qualify"
   organizer:
+    admin_look:
+      strip: "You are here as a site admin. You see everything and change nothing."
+      back: "Event in Admin"
+      only_look: "You are only looking, as a site admin. Nothing was changed."
+      open: "Open in Organizer mode"
     stream_kit: "Stream Kit"
     infractions:
       about_table: "About something that happened at table %{table}, %{round}, in %{event}."

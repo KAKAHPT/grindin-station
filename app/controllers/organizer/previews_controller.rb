@@ -21,7 +21,7 @@ module Organizer
     before_action { @page_look = "event" }
 
     def show
-      @tournament = Tournament.staffed_by(current_user).with_attached_cover.find(params.expect(:id))
+      @tournament = within_reach(Tournament).with_attached_cover.find(params.expect(:id))
       render_preview
     end
 

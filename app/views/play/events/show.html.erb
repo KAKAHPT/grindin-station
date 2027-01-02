@@ -28,6 +28,8 @@
     <% if @staff_role %>
       <%# White with dark text, like Register (the ghost button could hardly be seen). %>
       <%= link_to t("play.events.manage"), organizer_tournament_path(event, locale: params[:locale]), class: button_classes(:primary, "w-full", size: :sm), data: { manage_event: true } %>
+    <% elsif current_user&.admin? %>
+      <%= link_to t("organizer.admin_look.open"), organizer_tournament_path(event, locale: params[:locale]), class: button_classes(:secondary, "w-full", size: :sm), data: { admin_look: true } %>
     <% end %>
   </div>
   <%= render "play/events/about", event: event %>

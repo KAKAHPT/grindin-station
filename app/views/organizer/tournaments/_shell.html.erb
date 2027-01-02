@@ -39,7 +39,7 @@
       <%= icon("plus-circle") %><span><b><%= t("organizer.copy.action") %></b><small><%= t("organizer.copy.hint") %></small></span>
     <% end %>
   <% end %>
-  <% if no_internet_offered?(tournament, role) %>
+  <% if no_internet_offered?(tournament, role) && !admin_look? %>
     <%# Set from a phone: the internet went at the venue and a computer goes on with the event (NoInternet::Hold). %>
     <%= button_to no_internet_event_hold_path(tournament), class: "hero-menu-item text-start", form_class: "contents #{NoInternetHelper::PHONE_ONLY}", role: "menuitem",
                   form: { data: { no_internet_hold: true, turbo_confirm: t("no_internet.site.hold.confirm") } } do %>
@@ -50,6 +50,7 @@
 <%# The banner and the tab bar at the top of the page, above a tab's own sub navigation (layouts/application), like the
     league desk (2026-12-08). On phones the tabs fold into the drawer button, in a glass bar under the top bar. %>
 <% content_for :page_top do %>
+  <%= render "organizer/admin_look", event: tournament if admin_look? %>
   <%= render "organizer/tournaments/hero", tournament: tournament, actions: render("organizer/hero_menu", main: main, items: items) %>
   <%# A page picked from the phone's Menu bar opens at the held bar, the Overview at its top (2026-12-15). %>
   <%= tag.div class: "col-span-full lg-tabs", data: { controller: "stuck", menu_jump: ("off" if tournament_active_tab == :overview),

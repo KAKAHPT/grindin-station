@@ -1,0 +1,5 @@
+<%# Over an event's Organizer mode pages for a site admin who does not work at it: only to look (AdminLook). Local event:. %>
+<div class="col-span-full es-viewing" data-admin-view>
+  <span><%= t("organizer.admin_look.strip") %></span>
+  <%= link_to t("organizer.admin_look.back"), admin_event_path(event), class: button_classes(:secondary, size: :sm) %>
+</div>
