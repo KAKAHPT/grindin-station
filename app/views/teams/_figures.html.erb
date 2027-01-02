@@ -8,7 +8,7 @@
         <%= tag.div data: { figure: key } do %><b><%= value %></b><span><%= label.upcase_first %></span><% end %>
       <% end %>
     </div>
-    <% marks = { wins: figures.wins, finals: figures.finals, cuts: figures.top_cuts }.select { |_, count| count.positive? } %>
+    <% marks = figures.marks.select { |_, count| count.positive? } %>
     <% if marks.any? %>
       <ul class="pp-marks" data-team-marks>
         <% marks.each do |key, count| %>

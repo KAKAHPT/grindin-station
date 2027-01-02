@@ -15,6 +15,13 @@ module Profiles
         # A cut that reached the last table: first to fourth in tables of four, the last two in 1v1.
         def final? = made_cut && position.present? && position <= (event.try(:one_v_one?) ? 2 : 4)
 
+        # The one mark of an event, the best thing done in it: won it, else reached its last table, else its cut.
+        def mark
+          return :wins if position == 1
+
+          final? ? :finals : (:cuts if made_cut)
+        end
+
         # The same for "Kraum / Tymna" and "Tymna / Kraum".
         def pair = commander.to_s.split(%r{\s*/+\s*}).sort.join(" / ")
       end

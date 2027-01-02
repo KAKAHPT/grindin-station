@@ -7,7 +7,7 @@ module Teams
   # queries whatever the players and events.
   class Page
     # win_rate and conversion in whole percents, average_elo rounded; each nil without what it is made of.
-    Figures = Data.define(:tournaments, :win_rate, :average_elo, :conversion, :wins, :finals, :top_cuts)
+    Figures = Data.define(:tournaments, :win_rate, :average_elo, :conversion, :marks)
     Rank = Data.define(:place, :season, :points)
     Coming = Data.define(:event, :who)
     Placing = Data.define(:member, :event, :players, :place)
@@ -42,7 +42,7 @@ module Teams
           summary = Profiles::Summary.call(rows)
           Figures.new(tournaments: rows.uniq { |row| row.event.id }.size, average_elo: @people.average_elo,
                       conversion: summary.conversion_rate,
-                      **summary.to_h.slice(:win_rate, :wins, :finals, :top_cuts))
+                      **summary.to_h.slice(:win_rate, :marks))
         end
     end
 

@@ -36,7 +36,6 @@
                          "unpaid" => "text-[#e9a0a0]", "no_decklist" => "text-[#e9a0a0]", "dropped" => "text-[#d45f5f]" } %>
     <% ["enrolled", "checked_in", "not_checked_in", ("unpaid" unless @event.free?), "no_decklist", "waitlisted", "dropped"].compact.each do |key| %>
       <% count = { "unpaid" => -> { roster_unpaid_count(@event) },
-                   "not_checked_in" => -> { @roster_counts[:enrolled] - @roster_counts[:checked_in] },
                    "no_decklist" => -> { roster_no_decklist_count(@event) } }.fetch(key) { -> { @roster_counts[key.to_sym] } }.call %>
       <% label = capture do %>
         <b id="roster_count_<%= key %>" class="<%= count_colours.fetch(key, "text-ink") %>"><%= count %></b>

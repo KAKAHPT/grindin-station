@@ -51,9 +51,21 @@ export default class extends Controller {
     if (!panel) return
     this.show(null, this.savedView())
     if (!wasOpen) {
-      const top = this.frameTarget.getBoundingClientRect().top + window.scrollY - 76
-      window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+      const top = this.frameTarget.getBoundingClientRect().top + window.scrollY - this.covered() - 11
+      window.scrollTo({ top, behavior: this.behavior() })
     }
+  }
+
+  // How far down the bars held at the top of the screen reach: the top bar and, on a phone, the event's Menu bar.
+  covered() {
+    const bar = document.querySelector(".event-bar")
+    if (!bar?.offsetHeight) return 65
+    const style = getComputedStyle(bar)
+    return style.position === "sticky" ? parseFloat(style.top) + bar.offsetHeight : 65
+  }
+
+  behavior() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
   }
 
   show(event, name) {
@@ -84,10 +96,15 @@ export default class extends Controller {
   }
 
   close() {
+    const opener = this.element.querySelector(`[data-deck-cards-open="${this.openId}"]`)
     this.openId = null
     this.frameTarget.removeAttribute("src")
     this.frameTarget.replaceChildren()
     this.mark()
+    if (!opener?.getClientRects().length) return
+    // Back to where it was opened from, when a long list took it off the screen.
+    const box = opener.getBoundingClientRect()
+    if (box.top < this.covered() || box.bottom > window.innerHeight) opener.scrollIntoView({ block: "center", behavior: this.behavior() })
   }
 
   mark() {

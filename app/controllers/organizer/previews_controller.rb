@@ -44,9 +44,8 @@ module Organizer
 
     def render_preview
       apply_form_values
-      counts = @tournament.event_participants.playing.group(:waitlisted).count
-      @enrolled_count = counts.fetch(false, 0)
-      @waitlist_count = counts.fetch(true, 0)
+      @enrolled_count = @tournament.players_count
+      @waitlist_count = @tournament.event_participants.waitlist.count
       @decklist_locked = @tournament.points_locked?
       render "play/events/show"
     end

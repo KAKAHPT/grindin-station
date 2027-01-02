@@ -120,7 +120,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     assert_select "[data-profile-marks]:not([hidden])" do
       assert_select "[data-mark=wins]:not([hidden])", text: /\AWin\s*1\z/
       assert_select "[data-mark=finals]:not([hidden])", text: /\AFinal\s*1\z/
-      assert_select "[data-mark=cuts]:not([hidden])", text: /\ATop cut\s*1\z/
+      assert_select "[data-mark=cuts][hidden]", 1, "the final they lost is a final, not a top cut as well"
     end
     assert_select "[data-stat=record]", text: record.join("-") # W-L-D over every game (2026-12-05)
     assert_select "[data-figure=events] [data-profile-line] small", text: "W-L-D"
@@ -399,7 +399,7 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest # rubocop:disable
     date = cut.start_time.to_date
     expected = { "data-date" => date.iso8601, "data-year" => date.year.to_s,
                  "data-commander" => "Kinnan, Bonder Prodigy", "data-pair" => "Kinnan, Bonder Prodigy",
-                 "data-position" => "2", "data-cut" => "1", "data-final" => "1" }
+                 "data-position" => "2", "data-cut" => "1", "data-mark" => "finals" }
     assert_equal expected, row.to_h.slice(*expected.keys)
     assert_equal(2, %w[data-wins data-losses data-draws].sum { |key| row[key].to_i }) # two swiss rounds
   end

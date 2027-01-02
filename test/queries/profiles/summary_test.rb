@@ -17,14 +17,24 @@ module Profiles
     end
 
     # The profile's three figures (2026-12-27): a final is a cut that reached the last table, first to fourth in
-    # tables of four and the last two in 1v1; a win from the cut is one of them.
+    # tables of four and the last two in 1v1; a win is a win and no final.
     test "finals: the cuts that ended in the top 4, or in the top 2 of a 1v1" do
       duel = Struct.new(:one_v_one?).new(true)
       rows = [row(position: 1, made_cut: true), row(position: 4, made_cut: true), row(position: 5, made_cut: true),
               row(position: 1, made_cut: false), row(position: nil, made_cut: true),
               row(position: 2, made_cut: true, event: duel), row(position: 3, made_cut: true, event: duel)]
 
-      assert_equal 3, Summary.call(rows).finals
+      assert_equal({ wins: 2, finals: 2, cuts: 3 }, Summary.call(rows).marks)
+    end
+
+    test "marks: an event gives only the best one, the win over the final and the final over the cut" do
+      rows = [row(position: 1, made_cut: true), row(position: 1, made_cut: false), row(position: 2, made_cut: true),
+              row(position: 9, made_cut: true), row(position: 12, made_cut: true), row(position: 13, made_cut: true),
+              row(position: 2, made_cut: false)]
+      summary = Summary.call(rows)
+
+      assert_equal({ wins: 2, finals: 1, cuts: 3 }, summary.marks)
+      assert_equal [5, 71], [summary.top_cuts, summary.conversion_rate], "every cut still counts in the conversion"
     end
 
     test "nil positions count neither as wins nor top 4" do

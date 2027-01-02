@@ -6,7 +6,7 @@
 <%= tag.li hidden: row.kind != kind,
            data: { event: "", kind: row.kind, date: date.iso8601, year: date.year, name: event.name,
                    commander: row.commander.to_s, pair: row.pair, position: row.position.to_s, wins: row.wins,
-                   losses: row.losses, draws: row.draws, cut: row.made_cut ? 1 : 0, final: row.final? ? 1 : 0,
+                   losses: row.losses, draws: row.draws, cut: row.made_cut ? 1 : 0, mark: row.mark,
                    late: (true if late.include?(row)) } do %>
   <details>
     <summary>

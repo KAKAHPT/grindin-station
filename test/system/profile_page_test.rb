@@ -32,6 +32,7 @@ class ProfilePageTest < ApplicationSystemTestCase
     assert_no_selector "button[data-more]"
     assert_selector "[data-kind-count=tournament]", text: "2"
     assert_selector "[data-mark=wins]", text: /\AWin\s*1\z/
+    assert_no_selector "[data-mark=finals], [data-mark=cuts]"
     assert_selector "[data-figure=events]", text: /\A2\s*Tournaments\b/
     assert_selector "[data-figure=conversion]", text: /\A\d+%\s*Conversion\z/
     assert_selector "[data-commanders] li", count: 1, text: "Kinnan, Bonder Prodigy"

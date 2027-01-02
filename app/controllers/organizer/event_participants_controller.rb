@@ -424,12 +424,17 @@ module Organizer
 
     def roster_counts(event)
       participants = event.event_participants.to_a
-      STATUSES.index_with { |status| participants.count { |p| p.roster_status?(status) } }.symbolize_keys
+      counts = STATUSES.index_with { |status| participants.count { |p| p.roster_status?(status) } }.symbolize_keys
+      counts.merge(enrolled: registered_ids(event).size, not_checked_in: counts[:enrolled] - counts[:checked_in])
     end
+
+    # The registered players, as every page counts them: who drops during the tournament stays one.
+    def registered_ids(event) = @registered_ids ||= EventParticipant.counted.where(event_id: event.id).ids.to_set
 
     def filter_by_status(participants)
       desk = DESK_FILTERS[params[:status]]
       return participants.select { |p| p.enrolled? && desk.call(p) } if desk
+      return participants.select { |p| registered_ids(@event).include?(p.id) } if params[:status] == "enrolled"
       return participants unless STATUSES.include?(params[:status])
 
       participants.select { |p| p.roster_status?(params[:status]) }

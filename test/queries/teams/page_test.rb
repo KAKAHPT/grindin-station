@@ -83,7 +83,7 @@ module Teams
       through_the_cut(played(["a", "b", "c", "d", @ines], top_cut_size: 10), @ines)
       figures = page.figures
       assert_equal 2, figures.tournaments
-      assert_equal [1, 2, 3], [figures.wins, figures.finals, figures.top_cuts]
+      assert_equal({ wins: 1, finals: 1, cuts: 1 }, figures.marks)
       assert_equal 75, figures.conversion, "three of four entries"
       assert_nil figures.win_rate
     end
@@ -129,7 +129,7 @@ module Teams
       played([@rui, "a"])
       played([@marta, "a"])
       played(["a", @ines])
-      assert_equal [3, 2], [page.figures.tournaments, page.figures.wins]
+      assert_equal [3, 2], [page.figures.tournaments, page.figures.marks[:wins]]
       assert_equal([@ines.user], page.results.map { |line| line.member.user })
     end
 

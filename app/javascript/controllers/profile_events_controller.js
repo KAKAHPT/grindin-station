@@ -88,7 +88,8 @@ export default class extends Controller {
     line.hidden = games === 0;
     line.querySelector("[data-stat=record]").textContent = record.join("-");
 
-    const marks = { wins: rows.filter((row) => row.position === "1").length, finals: sum("final"), cuts: sum("cut") };
+    const marked = (key) => rows.filter((row) => row.mark === key).length;
+    const marks = { wins: marked("wins"), finals: marked("finals"), cuts: marked("cuts") };
     this.element.querySelector("[data-profile-marks]").hidden = Object.values(marks).every((count) => count === 0);
     Object.entries(marks).forEach(([key, count]) => {
       const mark = this.element.querySelector(`[data-mark=${key}]`), label = mark.querySelector("span");

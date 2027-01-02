@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 module Profiles
-  # Profile totals from Profiles::History rows: events, top cuts, wins (1st place), finals (cuts that reached the last
-  # table: History::Row#final?), top 4 (2nd to 4th, for cedhpt.com), win rate (wins over games), the record (games won,
-  # lost and drawn), conversion rate (cuts over events) in whole percents (nil without a denominator),
+  # Profile totals from Profiles::History rows: events, top cuts, wins (1st place), marks (each event once, for the
+  # best thing done in it: History::Row#mark), top 4 (2nd to 4th, for cedhpt.com), win rate (wins over games), the
+  # record (games won, lost and drawn), conversion rate (cuts over events) in whole percents (nil without a denominator),
   # the six most played commanders as [[name, count], ...] and their win rates as { name => whole percent or nil }
   # (games won over games played in the events with that commander, nil without a game). A pair written in either order
   # is one commander, named as in the newest event.
   class Summary
-    Result = Data.define(:events, :top_cuts, :record, :win_rate, :conversion_rate, :wins, :finals, :top4,
+    Result = Data.define(:events, :top_cuts, :record, :win_rate, :conversion_rate, :wins, :marks, :top4,
                          :commanders, :commander_win_rates)
 
     COMMANDERS = 6
@@ -31,7 +31,7 @@ module Profiles
 
     def placings
       { wins: @rows.count { |row| row.position == 1 },
-        finals: @rows.count(&:final?),
+        marks: { wins: 0, finals: 0, cuts: 0 }.merge(@rows.filter_map(&:mark).tally),
         top4: @rows.count { |row| row.position&.between?(2, 4) } }
     end
 

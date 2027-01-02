@@ -82,6 +82,23 @@ class SameFiguresTest < ActionDispatch::IntegrationTest # rubocop:disable Metric
     sign_in(@admin)
     get organizer_tournament_path(event, locale: :en)
     assert_match(/\A\s*8\b/, css_select("[data-overview-counters]").text)
+    get organizer_tournament_event_participants_path(event, layout: "application", status: "enrolled", locale: :en)
+    figures = %w[enrolled not_checked_in dropped].map { |key| css_select("#roster_count_#{key}").text }
+    assert_equal %w[8 7 1], figures, "the roster: registered, still to check in, dropped"
+    assert_select "tr[id^=event_participant_]:not([hidden])", 8
+    get preview_organizer_tournament_path(event, locale: :en)
+    assert_match(/\b8 players\b/, css_select("[data-event-header], .evhead, header").text.squish)
+  end
+
+  test "a league of the older pickup mode counts the same on its page and its ticket when somebody leaves" do
+    league = LeagueBuilder.build(players: 4, organizer: @organizer)
+    change(league, play_mode: :pickup)
+    pod = league.rounds.create!(type: SwissRound, number: 1).pods.first!
+    change(pod.seatings.first!.event_participant, dropped: true)
+    league = League.find(league.id)
+
+    assert_equal league.event_participants.count(&:counted?), EventParticipant.counts([league.id])[league.id]
+    assert_equal 3, league.players_count
   end
 
   test "the organizer's cards and the admin pages count the same players" do

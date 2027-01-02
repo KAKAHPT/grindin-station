@@ -1,6 +1,6 @@
 <%# Events with the games won, lost and drawn under them, win rate and conversion (events that reached the top cut, as in
-    the rankings), then a mark each for wins, finals and top cuts, only the ones there are. A win from the cut is also one of the finals
-    and of the cuts. What has no sum yet is left out. profile_events_controller works them out again when the year or the
+    the rankings), then a mark each for wins, finals and top cuts, only the ones there are. Each event
+    gives one mark, the best: a win, else a final, else a top cut. What has no sum yet is left out. profile_events_controller works them out again when the year or the
     kind changes. Locals: summary (Profiles::Summary::Result), kind. %>
 <div class="pp-figs" data-profile-figures>
   <div data-figure="events"><b><%= summary.events %></b><span><%= t("profiles.nouns.#{kind}", count: summary.events).upcase_first %></span>
@@ -10,7 +10,7 @@
     <%= tag.div hidden: value.nil?, data: { figure: key } do %><b><%= profile_percent(value) %></b><span><%= label.upcase_first %></span><% end %>
   <% end %>
 </div>
-<% marks = { wins: summary.wins, finals: summary.finals, cuts: summary.top_cuts } %>
+<% marks = summary.marks %>
 <%= tag.ul class: "pp-marks", hidden: marks.values.none?(&:positive?), data: { profile_marks: true } do %>
   <% marks.each do |key, count| %>
     <%= tag.li hidden: count.zero?, data: { mark: key } do %><%= profile_mark_icon(key) %><%= tag.span t("profiles.figures.#{key}", count: count).upcase_first, data: { one: t("profiles.figures.#{key}.one").upcase_first, other: t("profiles.figures.#{key}.other").upcase_first } %><b><%= count %></b><% end %>

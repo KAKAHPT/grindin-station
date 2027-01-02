@@ -11037,11 +11037,26 @@ span.ac-edit { display: grid; }
   .mm-who { gap: 10px; }
   .mm-who small { display: block; }
   .mm-all { width: 100%; }
-  /* My decks hides its card panel on a phone; a tournament's list shows it in one column, without the large preview. */
-  .mm-page #deck_cards { display: block; }
-  .mm-page .dk-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
-  .mm-page .dk-preview { display: none; }
-  .mm-page .dk-head { flex-wrap: wrap; }
+}
+/* A phone has one view of a tournament's decklist, the list: on the page itself with no box round it, the × beside the
+   deck's name and long card names on a second line (the four views side by side were wider than the screen). */
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  .mm-page #deck_cards { display: block; margin-top: 24px; }
+  .mm-page .dk-panel { background: none !important; box-shadow: none !important; border-radius: 0; overflow: visible; }
+  .mm-page .dk-head { flex-wrap: nowrap; align-items: flex-start; padding: 0; background: none !important; }
+  .mm-page .dk-head h2 { overflow-wrap: anywhere; }
+  .mm-page .dk-head-r { flex: none; margin: -6px -8px 0 0; }
+  .mm-page .dk-seg, .mm-page .dk-preview, .mm-page .dk-view { display: none; }
+  .mm-page .dk-view[data-deck-view="list"] { display: block; }
+  .mm-page .dk-sum { gap: 6px 16px; padding: 12px 0 0; border: 0; }
+  .mm-page .dk-body { display: block; padding: 20px 0 0; }
+  .mm-page .dk-list { columns: auto; }
+  .mm-page .dk-lgrp { margin: 0 0 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .mm-page .dk-panel h4 { margin: 0 0 2px; font-size: 16px; }
+  .mm-page .dk-panel h4 span { font-size: 14px; }
+  .mm-page .dk-row { align-items: baseline; gap: 10px; padding: 8px 0; border-radius: 0; border-bottom: 1px solid rgb(255 255 255 / 0.09); background: none; font-size: 14px; line-height: 20px; }
+  .mm-page .dk-q { font-weight: 400; }
+  .mm-page .dk-n { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 }
 
 /* Organizer mode's dashboard (organizer/dashboard/show):
