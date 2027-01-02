@@ -157,7 +157,8 @@ module Organizer
        organizer_tournament_judge_sheet_path(@event, @player), organizer_tournament_table_sheet_path(@event, @pod),
        organizer_tournament_infraction_log_path(@event),
        organizer_tournament_event_participant_infractions_path(@event, @player),
-       new_organizer_tournament_event_participant_path(@event), new_organizer_tournament_infraction_path(@event, player_id: @player.player_id),
+       new_organizer_tournament_event_participant_path(@event),
+       new_organizer_tournament_infraction_path(@event, player_id: @player.player_id),
        new_organizer_tournament_round_pod_result_path(@event, @round, @pod),
        new_organizer_tournament_deck_check_path(@event, participant_id: @player.id),
        *%w[players melee standings rounds pairings].map do |kind|
